@@ -33,6 +33,7 @@ from cloudbot.plugin import PluginManager
 from cloudbot.reloader import ConfigReloader, PluginReloader
 from cloudbot.util import CLIENT_ATTR, database, formatting
 from cloudbot.util.database import create_table
+from cloudbot.util.extensible_data import Extensible
 from cloudbot.util.mapping import KeyFoldDict
 
 if TYPE_CHECKING:
@@ -46,10 +47,11 @@ __all__ = ["bot", "bot_instance", "AbstractBot", "CloudBot"]
 logger = logging.getLogger("cloudbot")
 
 
-class AbstractBot(ABC):
+class AbstractBot(Extensible, ABC):
     def __init__(
         self, *, config: Config, loop: AbstractEventLoop | None = None
     ) -> None:
+        super().__init__()
         self._config: Config = config
         self._loop: AbstractEventLoop | None = loop
 

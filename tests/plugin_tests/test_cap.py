@@ -71,7 +71,8 @@ async def test_cap_req(
         assert called
         assert res is None
 
-    caps = event.conn.memory["server_caps"]
-    assert caps == {c: True for c in cap_names}
+    info = cap.CapInfoExt.ensure(conn)
+    assert info.server_caps == {c: True for c in cap_names}
 
     assert calls == [("CAP", "REQ", c) for c in cap_names]
+    assert conn.mock_calls == [("send", ("CAP END", True), {})]

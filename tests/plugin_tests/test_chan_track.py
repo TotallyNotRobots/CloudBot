@@ -10,6 +10,7 @@ from cloudbot.clients.irc import _IrcProtocol
 from cloudbot.event import Event
 from cloudbot.util.func_utils import call_with_args
 from plugins.core import chan_track, server_info
+from plugins.core.cap import CapInfoExt
 from tests.util.mock_conn import MockClient
 from tests.util.mock_irc_client import MockIrcClient
 
@@ -21,7 +22,7 @@ if TYPE_CHECKING:
 
 
 def get_statuses(conn: Client, chars: str) -> list[StatusMode]:
-    return [conn.memory["server_info"]["statuses"][c] for c in chars]
+    return [server_info.get_server_info(conn).statuses[c] for c in chars]
 
 
 @pytest.mark.asyncio
@@ -30,13 +31,10 @@ async def test_replace_user_data(
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
     conn = MockClient(bot=bot)
-    conn.memory.update(
-        {
-            "server_info": {"statuses": {}},
-            "server_caps": {"userhost-in-names": True, "multi-prefix": True},
-        }
+    CapInfoExt.ensure(conn).server_caps.update(
+        {"userhost-in-names": True, "multi-prefix": True}
     )
-    serv_info = conn.memory["server_info"]
+    serv_info = server_info.get_server_info(conn)
     server_info.handle_prefixes("(YohvV)!@%+-", serv_info)
     users = chan_track.UsersDict(conn)
     conn.memory["users"] = users
@@ -84,13 +82,11 @@ async def test_channel_members(
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
     conn = MockClient(bot=bot)
-    conn.memory.update(
-        {
-            "server_info": {"statuses": {}},
-            "server_caps": {"userhost-in-names": True, "multi-prefix": True},
-        }
+    CapInfoExt.ensure(conn).server_caps.update(
+        {"userhost-in-names": True, "multi-prefix": True}
     )
-    serv_info = conn.memory["server_info"]
+
+    serv_info = server_info.get_server_info(conn)
     server_info.handle_prefixes("(YohvV)!@%+-", serv_info)
     server_info.handle_chan_modes(
         "IXZbegw,k,FHJLWdfjlx,ABCDKMNOPQRSTcimnprstuz", serv_info
@@ -173,13 +169,11 @@ async def test_names_handling(
     bot = mock_bot_factory(db=mock_db)
 
     conn = MockIrcClient(bot=bot, name="testconn", nick="BotFoo")
-    conn.memory.update(
-        {
-            "server_info": {"statuses": {}},
-            "server_caps": {"userhost-in-names": True, "multi-prefix": True},
-        }
+    CapInfoExt.ensure(conn).server_caps.update(
+        {"userhost-in-names": True, "multi-prefix": True}
     )
-    serv_info = conn.memory["server_info"]
+
+    serv_info = server_info.get_server_info(conn)
     server_info.handle_prefixes("(YohvV)!@%+-", serv_info)
     server_info.handle_chan_modes(
         "IXZbegw,k,FHJLWdfjlx,ABCDKMNOPQRSTcimnprstuz", serv_info
