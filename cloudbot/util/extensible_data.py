@@ -1,22 +1,24 @@
 from abc import ABC, abstractmethod
 from contextlib import suppress
-from typing import Any, Generic, TypeVar
+from typing import Any, Final, Generic, TypeVar
 
 _T = TypeVar("_T")
 
 
 class Extensible:
     def __init__(self) -> None:
-        self._exts = dict[ExtItem[Any], Any]()
+        self._exts: Final[dict[ExtItem[Any], Any]] = {}
 
     def clear_extents(self) -> None:
         self._exts.clear()
 
     def clear_ephemeral_extents(self) -> None:
-        self._exts = {k: v for k, v in self._exts.items() if not k.ephemeral}
+        for ext in list(self._exts.keys()):
+            if ext.ephemeral:
+                ext.clear(self)
 
 
-_extents = dict[str, "ExtItem[Any]"]()
+_extents: Final = dict[str, "ExtItem[Any]"]()
 
 
 class ExtItem(ABC, Generic[_T]):

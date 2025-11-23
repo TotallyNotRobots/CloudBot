@@ -307,6 +307,8 @@ class IrcClient(Client):
 
         self._transport, self._protocol = await coro
 
+        self.clear_ephemeral_extents()
+
         tasks = [
             self.bot.plugin_manager.launch(
                 hook, Event(bot=self.bot, conn=self, hook=hook)
