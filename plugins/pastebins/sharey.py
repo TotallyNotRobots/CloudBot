@@ -1,4 +1,5 @@
 import json
+
 import requests
 from requests import HTTPError, RequestException
 from typing_extensions import override
@@ -18,15 +19,11 @@ class Sharey(Pastebin):
         self.url = base_url
 
     @override
-    def paste(self, data, ext) -> str:
+    def paste(self, data: str | bytes, ext: str) -> str:
         try:
             encoded = json.loads(data)
         except json.JSONDecodeError:
             encoded = {"content": data}
-
-        # params = {
-        #     "content": encoded,
-        # }
 
         try:
             with requests.post(self.url, json=encoded) as response:
