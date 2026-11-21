@@ -25607,13 +25607,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/core/regex_chans.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`load_cache` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/core/regex_chans.py",
       "name": "implicit-any-empty-container",
@@ -25621,73 +25614,10 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `row` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `execute` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `conn` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `connection` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `chan` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `channel` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `status` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `status` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/core/regex_chans.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
@@ -25712,59 +25642,10 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/core/regex_chans.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`set_status` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "plugins/core/regex_chans.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`set_status` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `execute` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "plugins/core/regex_chans.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `execute` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `commit` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -25782,31 +25663,10 @@
       "severity": "error"
     },
     {
-      "column": 34,
-      "path": "plugins/core/regex_chans.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`delete_status` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `execute` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/core/regex_chans.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `commit` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -73627,87 +73487,10 @@
       "severity": "error"
     },
     {
-      "column": 21,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `load_cache` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `set_status` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `load_cache` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `set_status` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `load_cache` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `delete_status` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `load_cache` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `load_cache` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `load_cache` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `load_cache` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "tests/plugin_tests/test_regex_chans.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `load_cache` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -73725,13 +73508,6 @@
       "severity": "error"
     },
     {
-      "column": 25,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `load_cache` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 43,
       "path": "tests/plugin_tests/test_regex_chans.py",
       "name": "bad-argument-type",
@@ -73746,13 +73522,6 @@
       "severity": "error"
     },
     {
-      "column": 25,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `load_cache` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 43,
       "path": "tests/plugin_tests/test_regex_chans.py",
       "name": "bad-argument-type",
@@ -73764,13 +73533,6 @@
       "path": "tests/plugin_tests/test_regex_chans.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `load_cache` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -73939,13 +73701,6 @@
       "path": "tests/plugin_tests/test_regex_chans.py",
       "name": "missing-override-decorator",
       "concise_description": "Class member `TestResetRegex.get_initial_db_data` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `load_cache` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {

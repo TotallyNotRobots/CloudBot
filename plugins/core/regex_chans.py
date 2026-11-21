@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, final
 
-from sqlalchemy import Column, String, Table, UniqueConstraint
+from sqlalchemy import delete, insert, update
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
 from cloudbot.client import Client
@@ -17,14 +18,15 @@ if TYPE_CHECKING:
     from cloudbot.event_functions import EventMessage, EventNotice
     from cloudbot.plugin_hooks import Hook
 
-table = Table(
-    "regex_chans",
-    database.metadata,
-    Column("connection", String),
-    Column("channel", String),
-    Column("status", String),
-    UniqueConstraint("connection", "channel"),
-)
+
+@final
+class RegexChans(database.Base):
+    __tablename__ = "regex_chans"
+
+    connection: Mapped[str] = mapped_column(primary_key=True)
+    channel: Mapped[str] = mapped_column(primary_key=True)
+    status: Mapped[str | None]
+
 
 ENABLED = "ENABLED"
 DISABLED = "DISABLED"
@@ -38,9 +40,9 @@ logger = logging.getLogger("cloudbot")
 
 
 @hook.on_start()
-def load_cache(db) -> None:
+def load_cache(db: Session) -> None:
     new_cache = {}
-    for row in db.execute(table.select()):
+    for row in db.query(RegexChans).all():
         conn = row.connection
         chan = row.channel
         status = row.status
@@ -51,8 +53,7 @@ def load_cache(db) -> None:
         else:
             # Unknown values just use the default (existing behavior)
             logger.warning(
-                "[regex_chans] Unknown status: %s, falling back to default",
-                tuple(row),
+                "[regex_chans] Unknown status: %s, falling back to default", row
             )
             continue
 
@@ -62,20 +63,20 @@ def load_cache(db) -> None:
     status_cache.update(new_cache)
 
 
-def set_status(db, conn: str, chan, status: bool) -> None:
+def set_status(db: Session, conn: str, chan: str, status: bool) -> None:
     status_value = ENABLED if status else DISABLED
     if (conn, chan) in status_cache:
         # if we have a set value, update
         db.execute(
-            table.update()
+            update(RegexChans)
             .values(status=status_value)
-            .where(table.c.connection == conn)
-            .where(table.c.channel == chan)
+            .where(RegexChans.connection == conn)
+            .where(RegexChans.channel == chan)
         )
     else:
         # otherwise, insert
         db.execute(
-            table.insert().values(
+            insert(RegexChans).values(
                 connection=conn, channel=chan, status=status_value
             )
         )
@@ -84,11 +85,11 @@ def set_status(db, conn: str, chan, status: bool) -> None:
     load_cache(db)
 
 
-def delete_status(db, conn: str, chan) -> None:
+def delete_status(db: Session, conn: str, chan: str) -> None:
     db.execute(
-        table.delete()
-        .where(table.c.connection == conn)
-        .where(table.c.channel == chan)
+        delete(RegexChans)
+        .where(RegexChans.connection == conn)
+        .where(RegexChans.channel == chan)
     )
 
     db.commit()
