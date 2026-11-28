@@ -88,7 +88,7 @@ def do_request(
 ) -> requests.Response:
     api_key = bot_instance.config_manager.get_api_key("google_dev_key")
     if not api_key:
-        raise NoApiKeyError()
+        raise NoApiKeyError
 
     if params:
         kwargs.update(params)

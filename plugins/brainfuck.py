@@ -45,14 +45,14 @@ class BrainfuckProgram:
                 open_brackets.append(pos)
             elif c == "]":
                 if not open_brackets:
-                    raise UnbalancedBrackets()
+                    raise UnbalancedBrackets
 
                 pos1 = open_brackets.pop()
                 bracket_map[pos] = pos1
                 bracket_map[pos1] = pos
 
         if open_brackets:
-            raise UnbalancedBrackets()
+            raise UnbalancedBrackets
 
         return bracket_map
 

@@ -93,7 +93,7 @@ def api_request(endpoint: str, params=(), **kwargs) -> list[dict[str, Any]]:
 
     api_key = bot_instance.config_manager.get_api_key("wordnik")
     if not api_key:
-        raise NoAPIKey()
+        raise NoAPIKey
 
     url = API_URL + endpoint
 
