@@ -255,11 +255,10 @@ class Event(Mapping[str, Any]):
         :param message: The message to log
         :param broadcast: Should this be broadcast to all connections
         """
-        conns = [self.conn] if not broadcast else self.bot.connections.values()
-
-        for conn in conns:
-            if conn and conn.connected:
-                conn.admin_log(message, console=not broadcast)
+        if broadcast:
+            self.bot.admin_log(message)
+        elif self.conn is not None and self.conn.connected:
+            self.conn.admin_log(message, console=not broadcast)
 
     def reply(self, *messages: str, target: str | None = None) -> None:
         """sends a message to the current channel/user with a prefix"""

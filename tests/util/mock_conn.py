@@ -73,6 +73,10 @@ class MockClient(Client):
         self._client.notice(target, text)
 
     @override
+    def admin_log(self, text: str, console: bool = True) -> None:
+        self._client.admin_log(text, console=console)
+
+    @override
     def is_nick_valid(self, nick: str) -> bool:
         return self.is_nick_valid_return
 

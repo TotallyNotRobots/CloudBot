@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import MagicMock
 
 import pytest
@@ -73,7 +73,14 @@ class MockBot(AbstractBot):
         self.observer.stop()
 
     def migrate_db(self, *, old_db_url: str) -> None:
-        return CloudBot.migrate_db(self, old_db_url=old_db_url)
+        return CloudBot.migrate_db(self.as_cloudbot(), old_db_url=old_db_url)
+
+    def as_cloudbot(self) -> CloudBot:
+        return cast("CloudBot", cast("AbstractBot", self))
+
+    @override
+    def admin_log(self, text: str) -> None:
+        CloudBot.admin_log(self.as_cloudbot(), text)
 
 
 MockBotFactory = Callable[..., MockBot]
