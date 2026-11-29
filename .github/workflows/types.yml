@@ -28,6 +28,7 @@ jobs:
       run: |
         pip install -U pip wheel
         pip install -Ur requirements-dev.txt
-    - uses: pyrefly-org/pyrefly@main
-      with:
-        python-version: "3.11"
+    - name: run Pyrefly
+      # We don't use the official action because we install our libs and interpreter first
+      run: |
+        pyrefly check --output-format=full-text-with-github
