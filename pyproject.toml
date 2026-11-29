@@ -213,10 +213,15 @@ script_location = "%(here)s/alembic"
 # additional paths to be prepended to sys.path. defaults to the current working directory.
 prepend_sys_path = ["."]
 
-[tool.basedpyright]
-analyzeUnannotatedFunctions = true
-reportUnusedCallResult = "none"
-reportImplicitStringConcatenation = "none"
-reportExplicitAny = "none"
-reportImportCycles = "none"
-pythonVersion = "3.11"
+[tool.pyrefly]
+python-platform = "all"
+python-version = "3.11.0"
+preset = "all"
+infer-with-first-use = false
+baseline = ".pyrefly/baseline.json"
+enabled-ignores = ["pyrefly", "type", "pyright"]
+check-unannotated-defs = true
+infer-return-types = "never"
+
+[tool.pyrefly.errors]
+explicit-any = "ignore"

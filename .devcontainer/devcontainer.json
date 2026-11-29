@@ -21,7 +21,8 @@
                 "GitHub.vscode-pull-request-github",
                 "redhat.vscode-yaml",
                 "charliermarsh.ruff",
-                "detachhead.basedpyright"
+                "meta.pyrefly",
+                "github.vscode-github-actions"
             ],
             "settings": {
                 "python.defaultInterpreterPath": "/usr/local/bin/python",
