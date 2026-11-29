@@ -7,17 +7,11 @@ from __future__ import annotations
 from collections import defaultdict
 from functools import total_ordering
 from threading import RLock
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, final
 
 from irclib.util.compare import match_mask
-from sqlalchemy import (
-    Boolean,
-    Column,
-    PrimaryKeyConstraint,
-    String,
-    Table,
-    and_,
-)
+from sqlalchemy import and_, delete
+from sqlalchemy.orm import Mapped, mapped_column
 
 from cloudbot import hook
 from cloudbot.hook import HookType, Priority
@@ -35,15 +29,6 @@ if TYPE_CHECKING:
     from cloudbot.event import CommandEvent, Event
     from cloudbot.event_functions import EventAsyncCall
 
-optout_table = Table(
-    "optout",
-    database.metadata,
-    Column("network", String),
-    Column("chan", String),
-    Column("hook", String),
-    Column("allow", Boolean, default=False),
-    PrimaryKeyConstraint("network", "chan", "hook"),
-)
 
 optout_cache: MutableMapping[str, list[OptOut]] = DefaultKeyFoldDict(list)
 
@@ -51,16 +36,19 @@ cache_lock = RLock()
 
 
 @total_ordering
-class OptOut:
-    def __init__(self, channel, hook_pattern, allow) -> None:
-        self.channel = channel.casefold()
-        self.hook = hook_pattern.casefold()
-        self.allow = allow
+@final
+class OptOut(database.Base):
+    __tablename__ = "optout"
+
+    network: Mapped[str] = mapped_column(primary_key=True)
+    chan: Mapped[str] = mapped_column(primary_key=True)
+    hook: Mapped[str] = mapped_column(primary_key=True)
+    allow: Mapped[bool | None] = mapped_column(default=False)
 
     def __lt__(self, other):
         if isinstance(other, OptOut):
-            return (self.channel.rstrip("*"), self.hook.rstrip("*")) < (
-                other.channel.rstrip("*"),
+            return (self.chan.rstrip("*"), self.hook.rstrip("*")) < (
+                other.chan.rstrip("*"),
                 other.hook.rstrip("*"),
             )
 
@@ -68,12 +56,9 @@ class OptOut:
 
     def __eq__(self, other):
         if isinstance(other, OptOut):
-            return self.channel == other.channel and self.hook == other.hook
+            return self.chan == other.chan and self.hook == other.hook
 
         return NotImplemented
-
-    def __repr__(self) -> str:
-        return f"{self.__class__.__name__}({self.channel}, {self.hook}, {self.allow})"
 
     def match(self, channel, hook_name):
         return self.match_chan(channel) and match_mask(
@@ -81,7 +66,7 @@ class OptOut:
         )
 
     def match_chan(self, channel):
-        return match_mask(channel.casefold(), self.channel)
+        return match_mask(channel.casefold(), self.chan)
 
 
 async def check_channel_permissions(event, chan, *perms):
@@ -116,11 +101,10 @@ def get_first_matching_optout(conn_name, chan, hook_name) -> OptOut | None:
     return None
 
 
-def format_optout_list(opts):
+def format_optout_list(opts: list[OptOut]) -> str:
     headers = ("Channel Pattern", "Hook Pattern", "Allowed")
     table = [
-        (opt.channel, opt.hook, "true" if opt.allow else "false")
-        for opt in opts
+        (opt.chan, opt.hook, "true" if opt.allow else "false") for opt in opts
     ]
     return gen_markdown_table(headers, table)
 
@@ -131,19 +115,9 @@ def set_optout(
     conn_cf = conn.casefold()
     chan_cf = chan.casefold()
     pattern_cf = pattern.casefold()
-    clause = and_(
-        optout_table.c.network == conn_cf,
-        optout_table.c.chan == chan_cf,
-        optout_table.c.hook == pattern_cf,
+    db.merge(
+        OptOut(network=conn_cf, chan=chan_cf, hook=pattern_cf, allow=allowed)
     )
-    res = db.execute(optout_table.update().values(allow=allowed).where(clause))
-    if not res.rowcount:  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue] # TODO: switch to more reliable upsert
-        db.execute(
-            optout_table.insert().values(
-                network=conn_cf, chan=chan_cf, hook=pattern_cf, allow=allowed
-            )
-        )
-
     db.commit()
     load_cache(db)
 
@@ -152,12 +126,15 @@ def del_optout(db: Session, conn: str, chan: str, pattern: str) -> bool:
     conn_cf = conn.casefold()
     chan_cf = chan.casefold()
     pattern_cf = pattern.casefold()
-    clause = and_(
-        optout_table.c.network == conn_cf,
-        optout_table.c.chan == chan_cf,
-        optout_table.c.hook == pattern_cf,
+    res = db.execute(
+        delete(OptOut).where(
+            and_(
+                OptOut.network == conn_cf,
+                OptOut.chan == chan_cf,
+                OptOut.hook == pattern_cf,
+            )
+        )
     )
-    res = db.execute(optout_table.delete().where(clause))
 
     db.commit()
     load_cache(db)
@@ -165,28 +142,26 @@ def del_optout(db: Session, conn: str, chan: str, pattern: str) -> bool:
     return res.rowcount > 0  # pyright: ignore[reportUnknownVariableType, reportAttributeAccessIssue] # TODO: switch to more reliable upsert
 
 
-def clear_optout(db, conn: str, chan=None):
+def clear_optout(db: Session, conn: str, chan: str | None = None):
     conn_cf = conn.casefold()
     if chan:
         chan_cf = chan.casefold()
-        clause = and_(
-            optout_table.c.network == conn_cf, optout_table.c.chan == chan_cf
-        )
+        clause = and_(OptOut.network == conn_cf, OptOut.chan == chan_cf)
     else:
-        clause = optout_table.c.network == conn_cf
+        clause = OptOut.network == conn_cf
 
-    res = db.execute(optout_table.delete().where(clause))
+    res = db.execute(delete(OptOut).where(clause))
     db.commit()
     load_cache(db)
 
-    return res.rowcount
+    return res.rowcount  # pyright: ignore[reportAttributeAccessIssue] # TODO: switch to more reliable upsert
 
 
 @hook.on_start()
-def load_cache(db) -> None:
-    new_cache = defaultdict(list)
-    for row in db.execute(optout_table.select()):
-        new_cache[row.network].append(OptOut(row.chan, row.hook, row.allow))
+def load_cache(db: Session) -> None:
+    new_cache: defaultdict[str, list[OptOut]] = defaultdict(list)
+    for row in db.query(OptOut).all():
+        new_cache[row.network].append(row)
 
     for opts in new_cache.values():
         opts.sort(reverse=True)

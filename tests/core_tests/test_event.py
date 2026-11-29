@@ -22,7 +22,7 @@ def test_event_copy() -> None:
         conn=MagicMock(),
         hook=object(),
         event_type=object(),
-        channel=object(),
+        channel="#foo",
         nick="foobar",
         user=object(),
         host=object(),

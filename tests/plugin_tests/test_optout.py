@@ -12,7 +12,6 @@ from tests.util.mock_db import MockDB
 
 if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot
-    from tests.util.mock_db import MockDB
 
 
 def test_conn_case() -> None:
@@ -42,7 +41,7 @@ def test_ignore_core() -> None:
 
     conn.name = "test"
 
-    opt = optout.OptOut("#test", "*", False)
+    opt = optout.OptOut("test", "#test", "*", False)
 
     with patch.dict(optout.optout_cache, clear=True, test=[opt]):
         res = optout.optout_sieve(bot, event, _hook)
@@ -62,7 +61,7 @@ def test_match() -> None:
 
     conn.name = "test"
 
-    opt = optout.OptOut("#test", "*", False)
+    opt = optout.OptOut("test", "#test", "*", False)
 
     with patch.dict(optout.optout_cache, clear=True, test=[opt]):
         res = optout.optout_sieve(bot, event, _hook)
@@ -70,9 +69,9 @@ def test_match() -> None:
 
 
 def test_get_first_matching_optout(mock_db: MockDB) -> None:
-    optout.optout_table.create(mock_db.engine)
+    mock_db.create_table(optout.OptOut)
     mock_db.load_data(
-        optout.optout_table,
+        optout.OptOut,
         [
             {"network": "my_net", "chan": "#*", "hook": "my.*", "allow": False},
             {"network": "my_net", "chan": "#my*", "hook": "*.*", "allow": True},
@@ -90,49 +89,56 @@ def test_get_first_matching_optout(mock_db: MockDB) -> None:
 
 def test_optout_match() -> None:
     assert optout.OptOut(
-        channel="#foo*", hook_pattern="foo.*", allow=True
+        network="foo", chan="#foo*", hook="foo.*", allow=True
     ).match("#foobar", "foo.bar")
 
 
 def test_optout_compare() -> None:
     with pytest.raises(TypeError):
         assert (
-            optout.OptOut(channel="#foo*", hook_pattern="foo.*", allow=True) > 5
+            optout.OptOut(network="foo", chan="#foo*", hook="foo.*", allow=True)
+            > 5
         )
 
 
 def test_optout_eq_other() -> None:
-    assert optout.OptOut(channel="#foo*", hook_pattern="foo.*", allow=True) != 5
+    assert (
+        optout.OptOut(network="foo", chan="#foo*", hook="foo.*", allow=True)
+        != 5
+    )
 
 
 def test_optout_equals() -> None:
-    args = {"channel": "#foo", "hook_pattern": "foo", "allow": True}
-    assert optout.OptOut(**args) == optout.OptOut(**args)
+    assert optout.OptOut(
+        network="foo", chan="#foo", hook="foo", allow=True
+    ) == optout.OptOut(network="foo", chan="#foo", hook="foo", allow=True)
 
 
 def test_optout_sort() -> None:
     optouts = [
-        optout.OptOut(channel="#aaa", hook_pattern="test", allow=True),
-        optout.OptOut(channel="#aaa", hook_pattern="test*", allow=True),
-        optout.OptOut(channel="#aaa", hook_pattern="tes*", allow=True),
+        optout.OptOut(network="foo", chan="#aaa", hook="test", allow=True),
+        optout.OptOut(network="foo", chan="#aaa", hook="test*", allow=True),
+        optout.OptOut(network="foo", chan="#aaa", hook="tes*", allow=True),
         optout.OptOut(
-            channel="#aaa",
-            hook_pattern="te*",  # codespell:ignore te
+            network="foo",
+            chan="#aaa",
+            hook="te*",  # codespell:ignore te
             allow=True,
         ),
-        optout.OptOut(channel="#aa", hook_pattern="test", allow=True),
+        optout.OptOut(network="foo", chan="#aa", hook="test", allow=True),
     ]
 
     assert sorted(optouts) == [
-        optout.OptOut(channel="#aa", hook_pattern="test", allow=True),
+        optout.OptOut(network="foo", chan="#aa", hook="test", allow=True),
         optout.OptOut(
-            channel="#aaa",
-            hook_pattern="te*",  # codespell:ignore te
+            network="foo",
+            chan="#aaa",
+            hook="te*",  # codespell:ignore te
             allow=True,
         ),
-        optout.OptOut(channel="#aaa", hook_pattern="tes*", allow=True),
-        optout.OptOut(channel="#aaa", hook_pattern="test", allow=True),
-        optout.OptOut(channel="#aaa", hook_pattern="test*", allow=True),
+        optout.OptOut(network="foo", chan="#aaa", hook="tes*", allow=True),
+        optout.OptOut(network="foo", chan="#aaa", hook="test", allow=True),
+        optout.OptOut(network="foo", chan="#aaa", hook="test*", allow=True),
     ]
 
 
@@ -142,10 +148,18 @@ def test_exact_override() -> None:
     hook = "my.hook"
     optouts = {
         net: [
-            optout.OptOut(channel="#foo*", hook_pattern="my.*", allow=False),
-            optout.OptOut(channel="#foobar", hook_pattern="my.*", allow=True),
-            optout.OptOut(channel="#fooba*", hook_pattern="my.*", allow=False),
-            optout.OptOut(channel="#foobar*", hook_pattern="my.*", allow=False),
+            optout.OptOut(
+                network="foo", chan="#foo*", hook="my.*", allow=False
+            ),
+            optout.OptOut(
+                network="foo", chan="#foobar", hook="my.*", allow=True
+            ),
+            optout.OptOut(
+                network="foo", chan="#fooba*", hook="my.*", allow=False
+            ),
+            optout.OptOut(
+                network="foo", chan="#foobar*", hook="my.*", allow=False
+            ),
         ]
     }
 
@@ -172,14 +186,24 @@ async def test_check_channel_permissions() -> None:
 def test_get_global_optouts() -> None:
     optouts = {
         "net2": [
-            optout.OptOut(channel="#foo*", hook_pattern="my.*", allow=True)
+            optout.OptOut(network="foo", chan="#foo*", hook="my.*", allow=True)
         ],
         "net": [
-            optout.OptOut("#baz", hook_pattern="my.hook", allow=True),
-            optout.OptOut(channel="#foo*", hook_pattern="my.*", allow=False),
-            optout.OptOut(channel="#foobar", hook_pattern="my.*", allow=True),
-            optout.OptOut(channel="#fooba*", hook_pattern="my.*", allow=False),
-            optout.OptOut(channel="#foobar*", hook_pattern="my.*", allow=False),
+            optout.OptOut(
+                network="foo", chan="#baz", hook="my.hook", allow=True
+            ),
+            optout.OptOut(
+                network="foo", chan="#foo*", hook="my.*", allow=False
+            ),
+            optout.OptOut(
+                network="foo", chan="#foobar", hook="my.*", allow=True
+            ),
+            optout.OptOut(
+                network="foo", chan="#fooba*", hook="my.*", allow=False
+            ),
+            optout.OptOut(
+                network="foo", chan="#foobar*", hook="my.*", allow=False
+            ),
         ],
     }
 
@@ -188,26 +212,48 @@ def test_get_global_optouts() -> None:
 
     with patch.dict(optout.optout_cache, clear=True, values=optouts):
         assert optout.get_channel_optouts("net", None) == [
-            optout.OptOut(channel="#foobar", hook_pattern="my.*", allow=True),
-            optout.OptOut(channel="#foobar*", hook_pattern="my.*", allow=False),
-            optout.OptOut(channel="#fooba*", hook_pattern="my.*", allow=False),
-            optout.OptOut(channel="#foo*", hook_pattern="my.*", allow=False),
-            optout.OptOut("#baz", hook_pattern="my.hook", allow=True),
+            optout.OptOut(
+                network="foo", chan="#foobar", hook="my.*", allow=True
+            ),
+            optout.OptOut(
+                network="foo", chan="#foobar*", hook="my.*", allow=False
+            ),
+            optout.OptOut(
+                network="foo", chan="#fooba*", hook="my.*", allow=False
+            ),
+            optout.OptOut(
+                network="foo", chan="#foo*", hook="my.*", allow=False
+            ),
+            optout.OptOut(
+                network="foo", chan="#baz", hook="my.hook", allow=True
+            ),
         ]
 
 
 def test_match_optout() -> None:
     optouts = {
         "net2": [
-            optout.OptOut(channel="#foo*", hook_pattern="my.*", allow=True)
+            optout.OptOut(network="foo", chan="#foo*", hook="my.*", allow=True)
         ],
         "net": [
-            optout.OptOut(channel="#other", hook_pattern="my.hook", allow=True),
-            optout.OptOut("#baz", hook_pattern="my.hook", allow=True),
-            optout.OptOut(channel="#foo*", hook_pattern="my.*", allow=False),
-            optout.OptOut(channel="#foobar", hook_pattern="my.*", allow=True),
-            optout.OptOut(channel="#fooba*", hook_pattern="my.*", allow=False),
-            optout.OptOut(channel="#foobar*", hook_pattern="my.*", allow=False),
+            optout.OptOut(
+                network="foo", chan="#other", hook="my.hook", allow=True
+            ),
+            optout.OptOut(
+                network="foo", chan="#baz", hook="my.hook", allow=True
+            ),
+            optout.OptOut(
+                network="foo", chan="#foo*", hook="my.*", allow=False
+            ),
+            optout.OptOut(
+                network="foo", chan="#foobar", hook="my.*", allow=True
+            ),
+            optout.OptOut(
+                network="foo", chan="#fooba*", hook="my.*", allow=False
+            ),
+            optout.OptOut(
+                network="foo", chan="#foobar*", hook="my.*", allow=False
+            ),
         ],
     }
 
@@ -239,12 +285,12 @@ def test_match_optout() -> None:
 
 def test_format() -> None:
     optouts = [
-        optout.OptOut(channel="#other", hook_pattern="my.hook", allow=True),
-        optout.OptOut("#baz", hook_pattern="my.hook", allow=True),
-        optout.OptOut(channel="#foo*", hook_pattern="my.*", allow=False),
-        optout.OptOut(channel="#foobar", hook_pattern="my.*", allow=True),
-        optout.OptOut(channel="#fooba*", hook_pattern="my.*", allow=False),
-        optout.OptOut(channel="#foobar*", hook_pattern="my.*", allow=False),
+        optout.OptOut(network="foo", chan="#other", hook="my.hook", allow=True),
+        optout.OptOut(network="foo", chan="#baz", hook="my.hook", allow=True),
+        optout.OptOut(network="foo", chan="#foo*", hook="my.*", allow=False),
+        optout.OptOut(network="foo", chan="#foobar", hook="my.*", allow=True),
+        optout.OptOut(network="foo", chan="#fooba*", hook="my.*", allow=False),
+        optout.OptOut(network="foo", chan="#foobar*", hook="my.*", allow=False),
     ]
 
     expected = """\
@@ -264,7 +310,7 @@ class TestSetOptOut:
     @pytest.mark.asyncio
     async def test_cmd(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         with mock_db.session() as session:
-            optout.optout_table.create(mock_db.engine)
+            mock_db.create_table(optout.OptOut)
             optout.load_cache(session)
             conn = MagicMock()
             conn.configure_mock(name="net")
@@ -289,25 +335,25 @@ class TestSetOptOut:
             ]
             assert conn.mock_calls == []
             assert has_perm.mock_calls == [call("op", notice=True)]
-            assert mock_db.get_data(optout.optout_table) == [
+            assert mock_db.get_data(optout.OptOut) == [
                 ("net", "#chan", "foo.*", False)
             ]
 
     def test_add(self, mock_db: MockDB) -> None:
         with mock_db.session() as session:
-            optout.optout_table.create(mock_db.engine)
+            mock_db.create_table(optout.OptOut)
             optout.load_cache(session)
             optout.set_optout(session, "net", "#chan", "my.hook", True)
 
-            assert mock_db.get_data(optout.optout_table) == [
+            assert mock_db.get_data(optout.OptOut) == [
                 ("net", "#chan", "my.hook", True)
             ]
 
     def test_update(self, mock_db: MockDB) -> None:
         with mock_db.session() as session:
-            optout.optout_table.create(mock_db.engine)
+            mock_db.create_table(optout.OptOut)
             mock_db.load_data(
-                optout.optout_table,
+                optout.OptOut,
                 [
                     {
                         "network": "net",
@@ -320,13 +366,13 @@ class TestSetOptOut:
 
             optout.load_cache(session)
 
-            assert mock_db.get_data(optout.optout_table) == [
+            assert mock_db.get_data(optout.OptOut) == [
                 ("net", "#chan", "my.hook", False)
             ]
 
             optout.set_optout(session, "net", "#chan", "my.hook", True)
 
-            assert mock_db.get_data(optout.optout_table) == [
+            assert mock_db.get_data(optout.OptOut) == [
                 ("net", "#chan", "my.hook", True)
             ]
 
@@ -335,9 +381,9 @@ class TestDelOptOut:
     @pytest.mark.asyncio
     async def test_del_cmd(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         with mock_db.session() as session:
-            optout.optout_table.create(mock_db.engine)
+            mock_db.create_table(optout.OptOut)
             mock_db.load_data(
-                optout.optout_table,
+                optout.OptOut,
                 [
                     {
                         "network": "net",
@@ -389,7 +435,7 @@ class TestDelOptOut:
             ]
             assert conn.mock_calls == []
             assert has_perm.mock_calls == [call("op", notice=True)]
-            assert mock_db.get_data(optout.optout_table) == [
+            assert mock_db.get_data(optout.OptOut) == [
                 ("net", "#chan", "foo1.*", False),
                 ("net1", "#chan", "foo.*", False),
                 ("net", "#chan1", "foo.*", False),
@@ -397,16 +443,16 @@ class TestDelOptOut:
 
     def test_del_no_match(self, mock_db: MockDB) -> None:
         with mock_db.session() as session:
-            optout.optout_table.create(mock_db.engine)
+            mock_db.create_table(optout.OptOut)
             assert (
                 optout.del_optout(session, "net", "#chan", "my.hook") is False
             )
 
     def test_del(self, mock_db: MockDB) -> None:
         with mock_db.session() as session:
-            optout.optout_table.create(mock_db.engine)
+            mock_db.create_table(optout.OptOut)
             mock_db.load_data(
-                optout.optout_table,
+                optout.OptOut,
                 [
                     {
                         "network": "net",
@@ -417,22 +463,22 @@ class TestDelOptOut:
                 ],
             )
 
-            assert mock_db.get_data(optout.optout_table) == [
+            assert mock_db.get_data(optout.OptOut) == [
                 ("net", "#chan", "my.hook", False)
             ]
 
             assert optout.del_optout(session, "net", "#chan", "my.hook") is True
 
-            assert mock_db.get_data(optout.optout_table) == []
+            assert mock_db.get_data(optout.OptOut) == []
 
 
 class TestClearOptOut:
     @pytest.mark.asyncio
     async def test_clear_cmd(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         with mock_db.session() as session:
-            optout.optout_table.create(mock_db.engine)
+            mock_db.create_table(optout.OptOut)
             mock_db.load_data(
-                optout.optout_table,
+                optout.OptOut,
                 [
                     {
                         "network": "net",
@@ -482,16 +528,16 @@ class TestClearOptOut:
             assert res == [("return", "Cleared 2 opt outs from the list.")]
             assert conn.mock_calls == []
             assert has_perm.mock_calls == [call("snoonetstaff", notice=True)]
-            assert mock_db.get_data(optout.optout_table) == [
+            assert mock_db.get_data(optout.OptOut) == [
                 ("net1", "#chan", "foo.*", False),
                 ("net", "#chan1", "foo.*", False),
             ]
 
     def test_clear_chan(self, mock_db: MockDB) -> None:
         with mock_db.session() as session:
-            optout.optout_table.create(mock_db.engine)
+            mock_db.create_table(optout.OptOut)
             mock_db.load_data(
-                optout.optout_table,
+                optout.OptOut,
                 [
                     {
                         "network": "net",
@@ -520,17 +566,17 @@ class TestClearOptOut:
                 ],
             )
 
-            assert len(mock_db.get_data(optout.optout_table)) == 4
+            assert len(mock_db.get_data(optout.OptOut)) == 4
 
             assert optout.clear_optout(session, "net", "#chan") == 2
 
-            assert len(mock_db.get_data(optout.optout_table)) == 2
+            assert len(mock_db.get_data(optout.OptOut)) == 2
 
     def test_clear_conn(self, mock_db: MockDB) -> None:
         with mock_db.session() as session:
-            optout.optout_table.create(mock_db.engine)
+            mock_db.create_table(optout.OptOut)
             mock_db.load_data(
-                optout.optout_table,
+                optout.OptOut,
                 [
                     {
                         "network": "net",
@@ -559,8 +605,19 @@ class TestClearOptOut:
                 ],
             )
 
-            assert len(mock_db.get_data(optout.optout_table)) == 4
+            assert len(mock_db.get_data(optout.OptOut)) == 4
 
             assert optout.clear_optout(session, "net") == 3
 
-            assert len(mock_db.get_data(optout.optout_table)) == 1
+            assert len(mock_db.get_data(optout.OptOut)) == 1
+
+
+def test_load_outside_db_session() -> None:
+    with MockDB().configure_global() as mock_db:
+        mock_db.create_table(optout.OptOut)
+        with mock_db.session() as db:
+            optout.set_optout(db, "foo", "#bar", "pattern", True)
+
+        assert optout.optout_cache["foo"][0].hook == "pattern"
+
+    assert optout.optout_cache["foo"][0].hook == "pattern"

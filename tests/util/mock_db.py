@@ -1,18 +1,18 @@
 from __future__ import annotations
 
 from contextlib import AbstractContextManager
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Self
 
 import pytest
 from sqlalchemy import Table, create_engine, insert, inspect, select
 from sqlalchemy.orm import close_all_sessions, scoped_session, sessionmaker
 
+from cloudbot.util import database
 from cloudbot.util.database import Base, Session
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
     from types import TracebackType
-    from typing import Self
 
     from sqlalchemy.engine.row import Row
 
@@ -29,7 +29,16 @@ class MockDB(AbstractContextManager):
         else:
             self.session = Session
 
+        self._configure_global: bool = False
+
+    def configure_global(self) -> Self:
+        self._configure_global = True
+        return self
+
     def __enter__(self) -> Self:
+        if self._configure_global:
+            database.configure(self.engine)
+
         return self
 
     def __exit__(
@@ -38,6 +47,9 @@ class MockDB(AbstractContextManager):
         exc_value: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
+        if self._configure_global:
+            database.configure()
+
         self.close()
 
     def _get_table(self, table: Table | type[Base]) -> Table:
