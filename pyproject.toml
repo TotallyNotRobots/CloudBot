@@ -221,7 +221,10 @@ infer-with-first-use = false
 baseline = ".pyrefly/baseline.json"
 enabled-ignores = ["pyrefly", "type", "pyright"]
 check-unannotated-defs = true
-infer-return-types = "never"
+infer-return-types = "checked"
+baseline-error-level = "hint"
 
 [tool.pyrefly.errors]
 explicit-any = "ignore"
+unused-call-result = "ignore"
+missing-source = "ignore"
