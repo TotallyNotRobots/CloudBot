@@ -1,4 +1,4 @@
-exclude: ^(\.vscode/.*|\.basedpyright/baseline\.json)$
+exclude: ^(\.vscode/.*|\.pyrefly/baseline\.json)$
 repos:
 - repo: https://github.com/JelleZijlstra/autotyping
   rev: 4dcb8d9dcb3dceedce8de4df074d18de0b7cfe3c  # frozen: 24.9.0
@@ -28,7 +28,7 @@ repos:
   - id: trailing-whitespace
     args: ['--markdown-linebreak-ext=md,markdown']
   - id: end-of-file-fixer
-    exclude: '^\.basedpyright/baseline\.json$'
+    exclude: '^\.pyrefly/baseline\.json$'
   - id: check-yaml
   - id: check-added-large-files
   - id: check-ast
@@ -44,7 +44,7 @@ repos:
   - id: check-json
     exclude: '.devcontainer/.*'
   - id: pretty-format-json
-    exclude: '(.devcontainer/.*|\.basedpyright/baseline\.json$)'
+    exclude: '(.devcontainer/.*|\.pyrefly/baseline\.json$)'
     args:
     - --indent
     - '4'
@@ -69,9 +69,9 @@ repos:
 
 - repo: local
   hooks:
-  - id: basedpyright
-    name: basedpyright
-    entry: basedpyright
+  - id: pyrefly
+    name: pyrefly
+    entry: pyrefly check
     pass_filenames: false
     language: system
     types_or: [python, pyi]

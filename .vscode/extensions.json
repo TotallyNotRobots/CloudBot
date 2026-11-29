@@ -2,6 +2,7 @@
     "recommendations": [
         "github.vscode-pull-request-github",
         "charliermarsh.ruff",
-        "detachhead.basedpyright"
+        "meta.pyrefly",
+        "github.vscode-github-actions"
     ]
 }
