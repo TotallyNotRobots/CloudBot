@@ -19,12 +19,9 @@ from freezegun.api import (
 )
 from responses import RequestsMock
 from sqlalchemy import orm as sa_orm
-from sqlalchemy.orm import close_all_sessions
 
 import cloudbot
 from cloudbot.bot import bot_instance
-from cloudbot.util import database
-from cloudbot.util.database import Session
 from tests.util.mock_bot import (
     CloudBotLogCaptureFixture,
     MockApiKeys,
@@ -81,15 +78,10 @@ def patch_import_reload() -> Generator[PatchImportReload]:
 
 @pytest.fixture
 def mock_db(tmp_path: Path) -> Generator[MockDB]:
-    db = MockDB(f"sqlite:///{tmp_path / 'database.db'!s}")
-    database.configure(db.engine)
-    try:
+    with MockDB(
+        f"sqlite:///{tmp_path / 'database.db'!s}"
+    ).configure_global() as db:
         yield db
-    finally:
-        close_all_sessions()
-        Session.remove()
-        database.configure()
-        db.close()
 
 
 @pytest.fixture
