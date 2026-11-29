@@ -73,7 +73,7 @@ class MockBot(AbstractBot):
         self.observer.stop()
 
     def migrate_db(self, *, old_db_url: str) -> None:
-        return CloudBot.migrate_db(self, old_db_url=old_db_url)  # type: ignore[arg-type]
+        return CloudBot.migrate_db(self, old_db_url=old_db_url)
 
 
 MockBotFactory = Callable[..., MockBot]

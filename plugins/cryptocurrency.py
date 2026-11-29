@@ -152,7 +152,7 @@ class FiatCurrency(ApiModel):
 class FiatCurrencyMap(APIRequestResponse):
     data: list[FiatCurrency]
 
-    @computed_field  # type: ignore[prop-decorator]
+    @computed_field
     @property
     def symbols(self) -> dict[str, str]:
         return {currency.symbol: currency.sign for currency in self.data}
@@ -174,7 +174,7 @@ class CryptoCurrencyMap(APIRequestResponse):
     data: list[CryptoCurrencyEntry]
     status: ResponseStatus
 
-    @computed_field  # type: ignore[prop-decorator]
+    @computed_field
     @property
     def names(self) -> set[str]:
         return {currency.symbol for currency in self.data}
