@@ -79,6 +79,9 @@ class AbstractBot:
     def plugin_manager(self) -> PluginManager:
         return self.get_plugin_manager()
 
+    def admin_log(self, text: str) -> None:
+        raise NotImplementedError
+
     async def process(self, event: Event) -> None:
         raise NotImplementedError
 
@@ -419,6 +422,12 @@ class CloudBot(AbstractBot):
                     continue
 
                 self.register_client(_type, obj)
+
+    @override
+    def admin_log(self, text: str) -> None:
+        for conn in self.connections.values():
+            if conn.connected:
+                conn.admin_log(text, console=False)
 
     @override
     async def process(self, event) -> None:

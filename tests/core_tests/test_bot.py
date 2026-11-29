@@ -606,3 +606,19 @@ async def test_load_clients(tmp_path: Path, mock_db: MockDB) -> None:
             assert bot.data_dir == str(tmp_path / "data")
 
         bot.observer.stop()
+
+
+@pytest.mark.asyncio
+async def test_admin_log(mock_bot: MockBot) -> None:
+    conns = [
+        MockClient(bot=mock_bot, name=f"conn{i}", connected=i % 2 == 0)
+        for i in range(5)
+    ]
+    mock_bot.connections.update({conn.name: conn for conn in conns})
+
+    mock_bot.admin_log("foobar")
+    assert conns[0].mock_calls() == [call.admin_log("foobar", console=False)]
+    assert conns[1].mock_calls() == []
+    assert conns[2].mock_calls() == [call.admin_log("foobar", console=False)]
+    assert conns[3].mock_calls() == []
+    assert conns[4].mock_calls() == [call.admin_log("foobar", console=False)]

@@ -138,7 +138,7 @@ class Client:
         """
         raise NotImplementedError
 
-    def admin_log(self, text, console=True):
+    def admin_log(self, text: str, console: bool = True) -> None:
         """
         Log a message to the configured admin channel
         """

@@ -8,6 +8,7 @@ from irclib.parser import Message
 
 from cloudbot import hook
 from cloudbot.event import CommandEvent, Event, IrcOutEvent
+from tests.util.mock_conn import MockClient
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
@@ -243,3 +244,48 @@ def test_notice_doc() -> None:
     assert conn.mock_calls == [
         call.notice("bar", ".foo requires additional arguments.")
     ]
+
+
+def test_admin_log_single_conn(mock_bot: MockBot) -> None:
+    conns = [
+        MockClient(bot=mock_bot, name=f"conn{i}", connected=i % 2 == 0)
+        for i in range(5)
+    ]
+    mock_bot.connections.update({conn.name: conn for conn in conns})
+    event = Event(bot=mock_bot, conn=conns[2])
+    event.admin_log("foobar", broadcast=False)
+    assert conns[0].mock_calls() == []
+    assert conns[1].mock_calls() == []
+    assert conns[2].mock_calls() == [call.admin_log("foobar", console=True)]
+    assert conns[3].mock_calls() == []
+    assert conns[4].mock_calls() == []
+
+
+def test_admin_log_single_conn_not_connected(mock_bot: MockBot) -> None:
+    conns = [
+        MockClient(bot=mock_bot, name=f"conn{i}", connected=i % 2 == 0)
+        for i in range(5)
+    ]
+    mock_bot.connections.update({conn.name: conn for conn in conns})
+    event = Event(bot=mock_bot, conn=conns[1])
+    event.admin_log("foobar", broadcast=False)
+    assert conns[0].mock_calls() == []
+    assert conns[1].mock_calls() == []
+    assert conns[2].mock_calls() == []
+    assert conns[3].mock_calls() == []
+    assert conns[4].mock_calls() == []
+
+
+def test_admin_log_broadcast(mock_bot: MockBot) -> None:
+    conns = [
+        MockClient(bot=mock_bot, name=f"conn{i}", connected=i % 2 == 0)
+        for i in range(5)
+    ]
+    mock_bot.connections.update({conn.name: conn for conn in conns})
+    event = Event(bot=mock_bot, conn=conns[2])
+    event.admin_log("foobar", broadcast=True)
+    assert conns[0].mock_calls() == [call.admin_log("foobar", console=False)]
+    assert conns[1].mock_calls() == []
+    assert conns[2].mock_calls() == [call.admin_log("foobar", console=False)]
+    assert conns[3].mock_calls() == []
+    assert conns[4].mock_calls() == [call.admin_log("foobar", console=False)]
