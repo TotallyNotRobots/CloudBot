@@ -97,7 +97,7 @@ def test_optout_match() -> None:
 def test_optout_compare() -> None:
     with pytest.raises(TypeError):
         assert (
-            optout.OptOut(channel="#foo*", hook_pattern="foo.*", allow=True) > 5  # type: ignore[operator]
+            optout.OptOut(channel="#foo*", hook_pattern="foo.*", allow=True) > 5
         )
 
 

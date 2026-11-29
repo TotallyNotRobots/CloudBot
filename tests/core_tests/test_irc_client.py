@@ -518,7 +518,7 @@ class TestConnect:
             runs += 1
             raise OSError("foo")
 
-        client.connect = connect  # type: ignore[method-assign, assignment]
+        client.connect = connect
         await client.try_connect()
         assert caplog_bot.record_tuples == [
             (
@@ -575,7 +575,7 @@ class TestConnect:
             runs += 1
             raise TimeoutError("foo")
 
-        client.connect = connect  # type: ignore[assignment, method-assign]
+        client.connect = connect
         await client.try_connect()
         assert caplog_bot.record_tuples == [
             (
@@ -618,7 +618,7 @@ class TestConnect:
     ) -> None:
         client, bot = await self.make_client()
 
-        client.connect = AsyncMock()  # type: ignore[method-assign]
+        client.connect = AsyncMock()
         client.connect.side_effect = Exception("foo")
 
         with pytest.raises(ClientConnectError):
@@ -644,7 +644,7 @@ class TestConnect:
             if timeout is not None:
                 await asyncio.sleep(timeout)
 
-        client._connect = _connect  # type: ignore[method-assign]
+        client._connect = _connect
         with pytest.raises(
             ValueError,
             match="Attempted to connect while another connect attempt is happening",

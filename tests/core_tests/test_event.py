@@ -113,7 +113,7 @@ async def test_check_permission_hooks(
 
     mod = MockModule()
 
-    mod.foo_perm = foo_perm  # type: ignore[attr-defined]
+    mod.foo_perm = foo_perm
     patch_import_module.return_value = mod
 
     await mock_bot.plugin_manager.load_plugin(
