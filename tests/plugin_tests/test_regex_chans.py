@@ -13,6 +13,7 @@ from cloudbot.plugin import Plugin
 from cloudbot.plugin_hooks import CommandHook, EventHook, RegexHook
 from plugins.core import regex_chans
 from tests.util import wrap_hook_response
+from tests.util.mock_bot import CloudBotLogCaptureFixture, MockBot
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
@@ -37,15 +38,15 @@ pytestmark = pytest.mark.usefixtures("clear_cache")
 
 
 def test_status_new(mock_db: MockDB) -> None:
-    regex_chans.table.create(mock_db.engine)
+    mock_db.create_table(regex_chans.RegexChans)
     with mock_db.session() as session:
-        mock_db.load_data(regex_chans.table, [])
+        mock_db.load_data(regex_chans.RegexChans, [])
 
         regex_chans.load_cache(session)
 
         regex_chans.set_status(session, "net", "#chan", True)
 
-        assert mock_db.get_data(regex_chans.table) == [
+        assert mock_db.get_data(regex_chans.RegexChans) == [
             ("net", "#chan", "ENABLED")
         ]
 
@@ -53,10 +54,10 @@ def test_status_new(mock_db: MockDB) -> None:
 
 
 def test_status_existing(mock_db: MockDB) -> None:
-    regex_chans.table.create(mock_db.engine)
+    mock_db.create_table(regex_chans.RegexChans)
     with mock_db.session() as session:
         mock_db.load_data(
-            regex_chans.table,
+            regex_chans.RegexChans,
             [{"connection": "net", "channel": "#chan", "status": "DISABLED"}],
         )
 
@@ -64,7 +65,7 @@ def test_status_existing(mock_db: MockDB) -> None:
 
         regex_chans.set_status(session, "net", "#chan", True)
 
-        assert mock_db.get_data(regex_chans.table) == [
+        assert mock_db.get_data(regex_chans.RegexChans) == [
             ("net", "#chan", "ENABLED")
         ]
 
@@ -72,10 +73,10 @@ def test_status_existing(mock_db: MockDB) -> None:
 
 
 def test_delete_status(mock_db: MockDB) -> None:
-    regex_chans.table.create(mock_db.engine)
+    mock_db.create_table(regex_chans.RegexChans)
     with mock_db.session() as session:
         mock_db.load_data(
-            regex_chans.table,
+            regex_chans.RegexChans,
             [{"connection": "net", "channel": "#chan", "status": "DISABLED"}],
         )
 
@@ -83,16 +84,16 @@ def test_delete_status(mock_db: MockDB) -> None:
 
         regex_chans.delete_status(session, "net", "#chan")
 
-        assert mock_db.get_data(regex_chans.table) == []
+        assert mock_db.get_data(regex_chans.RegexChans) == []
 
         assert regex_chans.status_cache == {}
 
 
 def test_listregex(mock_db: MockDB, mock_bot: MockBot) -> None:
-    regex_chans.table.create(mock_db.engine)
+    mock_db.create_table(regex_chans.RegexChans)
     with mock_db.session() as session:
         mock_db.load_data(
-            regex_chans.table,
+            regex_chans.RegexChans,
             [
                 {"connection": "net", "channel": "#chan", "status": "DISABLED"},
                 {"connection": "net", "channel": "#chan1", "status": "ENABLED"},
@@ -125,10 +126,10 @@ def test_listregex(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 class TestRegexStatus:
     def test_current_chan(self, mock_db: MockDB, mock_bot: MockBot) -> None:
-        regex_chans.table.create(mock_db.engine)
+        mock_db.create_table(regex_chans.RegexChans)
         with mock_db.session() as session:
             mock_db.load_data(
-                regex_chans.table,
+                regex_chans.RegexChans,
                 [
                     {
                         "connection": "net",
@@ -167,10 +168,10 @@ class TestRegexStatus:
             )
 
     def test_other_chan(self, mock_db: MockDB, mock_bot: MockBot) -> None:
-        regex_chans.table.create(mock_db.engine)
+        mock_db.create_table(regex_chans.RegexChans)
         with mock_db.session() as session:
             mock_db.load_data(
-                regex_chans.table,
+                regex_chans.RegexChans,
                 [
                     {
                         "connection": "net",
@@ -211,10 +212,10 @@ class TestRegexStatus:
     def test_other_chan_no_prefix(
         self, mock_db: MockDB, mock_bot: MockBot
     ) -> None:
-        regex_chans.table.create(mock_db.engine)
+        mock_db.create_table(regex_chans.RegexChans)
         with mock_db.session() as session:
             mock_db.load_data(
-                regex_chans.table,
+                regex_chans.RegexChans,
                 [
                     {
                         "connection": "net",
@@ -262,10 +263,10 @@ class TestRegexSieve:
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
         mock_bot = mock_bot_factory(db=mock_db)
-        regex_chans.table.create(mock_db.engine)
+        mock_db.create_table(regex_chans.RegexChans)
         with mock_db.session() as session:
             mock_db.load_data(
-                regex_chans.table,
+                regex_chans.RegexChans,
                 [
                     {
                         "connection": "net",
@@ -340,10 +341,10 @@ class TestRegexSieve:
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
         mock_bot = mock_bot_factory(db=mock_db)
-        regex_chans.table.create(mock_db.engine)
+        mock_db.create_table(regex_chans.RegexChans)
         with mock_db.session() as session:
             mock_db.load_data(
-                regex_chans.table,
+                regex_chans.RegexChans,
                 [
                     {
                         "connection": "net",
@@ -418,10 +419,10 @@ class TestRegexSieve:
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
         mock_bot = mock_bot_factory(db=mock_db)
-        regex_chans.table.create(mock_db.engine)
+        mock_db.create_table(regex_chans.RegexChans)
         with mock_db.session() as session:
             mock_db.load_data(
-                regex_chans.table,
+                regex_chans.RegexChans,
                 [
                     {
                         "connection": "net",
@@ -486,10 +487,10 @@ class TestRegexSieve:
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
         mock_bot = mock_bot_factory(db=mock_db)
-        regex_chans.table.create(mock_db.engine)
+        mock_db.create_table(regex_chans.RegexChans)
         with mock_db.session() as session:
             mock_db.load_data(
-                regex_chans.table,
+                regex_chans.RegexChans,
                 [
                     {
                         "connection": "net",
@@ -568,8 +569,8 @@ class SetStatusBase:
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
         mock_bot = mock_bot_factory(db=mock_db)
-        regex_chans.table.create(mock_db.engine)
-        mock_db.load_data(regex_chans.table, self.get_initial_db_data())
+        mock_db.create_table(regex_chans.RegexChans)
+        mock_db.load_data(regex_chans.RegexChans, self.get_initial_db_data())
 
         conn = MagicMock()
         conn.configure_mock(name="net", config={})
@@ -610,7 +611,8 @@ class SetStatusBase:
         assert hook.mock_calls == []
 
         assert (
-            mock_db.get_data(regex_chans.table) == self.get_expected_db_data()
+            mock_db.get_data(regex_chans.RegexChans)
+            == self.get_expected_db_data()
         )
 
 
@@ -759,9 +761,9 @@ class TestResetRegex(SetStatusBase):
 def test_bad_value(
     mock_db: MockDB, caplog_bot: CloudBotLogCaptureFixture
 ) -> None:
-    regex_chans.table.create(mock_db.engine)
+    mock_db.create_table(regex_chans.RegexChans)
     mock_db.load_data(
-        regex_chans.table,
+        regex_chans.RegexChans,
         [{"connection": "net", "channel": "#chan", "status": "UNKNOWN"}],
     )
 
@@ -770,6 +772,7 @@ def test_bad_value(
     assert not regex_chans.status_cache
 
     assert caplog_bot.messages == [
-        "[regex_chans] Unknown status: ('net', '#chan', 'UNKNOWN'), falling back "
+        "[regex_chans] Unknown status: RegexChans(connection='net', "
+        "channel='#chan', status='UNKNOWN'), falling back "
         "to default"
     ]
