@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 __all__ = ["RegexHookKwargs", "RegexFuncHook", "regex"]
+
 _T = TypeVar("_T")
 _P = ParamSpec("_P")
 

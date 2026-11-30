@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 __all__ = ["OnStopFuncHook", "on_stop"]
+
 _T = TypeVar("_T")
 _P = ParamSpec("_P")
 

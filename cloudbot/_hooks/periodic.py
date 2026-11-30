@@ -5,13 +5,19 @@ from typing import TYPE_CHECKING, NotRequired, ParamSpec, TypeVar
 
 from typing_extensions import Unpack, override
 
-from cloudbot._hooks.base import FuncHook, HookDecorator, HookFunc, HookType
-from cloudbot.hook import HookKwargs
+from cloudbot._hooks.base import (
+    FuncHook,
+    HookDecorator,
+    HookFunc,
+    HookKwargs,
+    HookType,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
 __all__ = ["PeriodicHookKwargs", "PeriodicFuncHook", "periodic"]
+
 _T = TypeVar("_T")
 _P = ParamSpec("_P")
 

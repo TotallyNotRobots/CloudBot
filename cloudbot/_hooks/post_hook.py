@@ -15,7 +15,9 @@ from cloudbot._hooks.base import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
 __all__ = ["PostHookFuncHook", "post_hook"]
+
 _T = TypeVar("_T")
 _P = ParamSpec("_P")
 

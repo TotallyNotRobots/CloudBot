@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
 __all__ = ["PermissionFuncHook", "permission"]
+
 _T = TypeVar("_T")
 _P = ParamSpec("_P")
 

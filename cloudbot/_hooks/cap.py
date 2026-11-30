@@ -24,6 +24,7 @@ __all__ = [
     "on_cap_available",
     "on_cap_ack",
 ]
+
 _T = TypeVar("_T")
 _P = ParamSpec("_P")
 
