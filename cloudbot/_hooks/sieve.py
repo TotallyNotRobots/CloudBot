@@ -1,0 +1,71 @@
+from __future__ import annotations
+
+import inspect
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, ParamSpec, TypeVar, overload
+
+from typing_extensions import Unpack, deprecated, override
+
+from cloudbot._hooks.base import (
+    FuncHook,
+    HookDecorator,
+    HookKwargs,
+    HookType,
+    hook_warn,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+__all__ = ["SieveFuncHook", "sieve"]
+
+_T = TypeVar("_T")
+_P = ParamSpec("_P")
+
+
+class SieveFuncHook(FuncHook[HookKwargs]):
+    @classmethod
+    @override
+    def get_type(cls) -> HookType:
+        return HookType.SIEVE
+
+    def add_hook(self, kwargs: HookKwargs) -> None:
+        self._add_hook(kwargs)
+
+
+@dataclass
+class _SieveDecorator(HookDecorator[HookKwargs]):
+    @override
+    def __call__(self, func: Callable[_P, _T], /) -> Callable[_P, _T]:
+        if len(inspect.signature(func).parameters) != 3:
+            raise ValueError(
+                "Sieve hook has incorrect argument count. Needs params: bot, input, plugin"
+            )
+
+        hook = SieveFuncHook.get_or_add_hook(func)
+        hook.add_hook(self.kwargs)
+        return func
+
+
+@overload
+@deprecated(
+    "Bare decorators are deprecated, use @sieve() instead of @sieve",
+    category=DeprecationWarning,
+)
+def sieve(param: Callable[_P, _T], /) -> Callable[_P, _T]: ...
+
+
+@overload
+def sieve(**kwargs: Unpack[HookKwargs]) -> _SieveDecorator: ...
+
+
+def sieve(
+    param: Callable[_P, _T] | None = None, /, **kwargs: Unpack[HookKwargs]
+) -> _SieveDecorator | Callable[_P, _T]:
+    """External sieve decorator. Can be used directly as a decorator, or with args to return a decorator"""
+
+    if callable(param):
+        hook_warn()
+        return _SieveDecorator(kwargs=kwargs)(param)
+
+    return _SieveDecorator(kwargs=kwargs)

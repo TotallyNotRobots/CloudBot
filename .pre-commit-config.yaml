@@ -71,7 +71,7 @@ repos:
   hooks:
   - id: pyrefly
     name: pyrefly
-    entry: pyrefly check
+    entry: pyrefly check --prune-baseline
     pass_filenames: false
     language: system
     types_or: [python, pyi]
