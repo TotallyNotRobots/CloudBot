@@ -138,6 +138,7 @@ ignore = [
     "PIE808", # unnecessary start in range
     "PIE810", # merge startswith
     "PLC0206", # consider using dict.items
+    "PLC0414", # We use same-name import aliases for re-exporting names
     "PLR0911", # too-many-return-statements
     "PLR0912", # too-many-branches
     "PLR0913", # too-many-arguments
@@ -228,3 +229,4 @@ baseline-error-level = "hint"
 explicit-any = "ignore"
 unused-call-result = "ignore"
 missing-source = "ignore"
+implicit-bool = "ignore"

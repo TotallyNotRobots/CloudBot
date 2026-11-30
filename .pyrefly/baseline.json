@@ -449,13 +449,6 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "cloudbot/__init__.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Path | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 25,
       "path": "cloudbot/__init__.py",
       "name": "explicit-any-use",
@@ -544,13 +537,6 @@
       "path": "cloudbot/__init__.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/__main__.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `CloudBot | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -764,20 +750,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `AbstractBot | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Path | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
@@ -981,13 +953,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Future[bool] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
@@ -999,27 +964,6 @@
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `load_all` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | bool | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Future[bool] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -1331,13 +1275,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[Unknown] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 34,
       "path": "cloudbot/bot.py",
       "name": "missing-attribute",
@@ -1499,13 +1436,6 @@
       "severity": "error"
     },
     {
-      "column": 24,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Unknown]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
@@ -1657,13 +1587,6 @@
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Sequence[RowMapping]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -2117,13 +2040,6 @@
     {
       "column": 20,
       "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[False] | tuple[str, str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "cloudbot/clients/irc.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of `coro` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
@@ -2157,13 +2073,6 @@
       "severity": "error"
     },
     {
-      "column": 20,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str] | object` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 36,
       "path": "cloudbot/clients/irc.py",
       "name": "not-iterable",
@@ -2175,27 +2084,6 @@
       "path": "cloudbot/clients/irc.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `_IrcProtocol | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -2220,20 +2108,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "cloudbot/clients/irc.py",
       "name": "partially-unknown-type",
@@ -2248,24 +2122,10 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `_IrcProtocol | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "cloudbot/clients/irc.py",
       "name": "bad-assignment",
       "concise_description": "`BaseTransport` is not assignable to attribute `_transport` with type `Transport | None`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Exception | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -2280,13 +2140,6 @@
       "path": "cloudbot/clients/irc.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `auto_reconnect` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Transport | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -2341,13 +2194,6 @@
     {
       "column": 20,
       "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `bytes | str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "cloudbot/clients/irc.py",
       "name": "unknown-variable-type",
       "concise_description": "The type of `line` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
@@ -2385,27 +2231,6 @@
       "path": "cloudbot/clients/irc.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `process` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -3214,13 +3039,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "cloudbot/event.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `tuple[str, ...]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "cloudbot/event.py",
       "name": "partially-unknown-type",
@@ -3386,13 +3204,6 @@
       "path": "cloudbot/event.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `conn` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/event.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -4187,111 +3998,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "cloudbot/hook.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `hook` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "cloudbot/hook.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/hook.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/hook.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Sequence[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/hook.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "cloudbot/hook.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/hook.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `float` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "cloudbot/hook.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Sequence[str] | str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "cloudbot/hook.py",
-      "name": "protected-access",
-      "concise_description": "Protected attribute `_add_hook` cannot be accessed outside of its defining class or a subclass",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "cloudbot/hook.py",
-      "name": "protected-access",
-      "concise_description": "Protected attribute `_add_hook` cannot be accessed outside of its defining class or a subclass",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "cloudbot/hook.py",
-      "name": "protected-access",
-      "concise_description": "Protected attribute `_add_hook` cannot be accessed outside of its defining class or a subclass",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "cloudbot/hook.py",
-      "name": "protected-access",
-      "concise_description": "Protected attribute `_add_hook` cannot be accessed outside of its defining class or a subclass",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "cloudbot/hook.py",
-      "name": "protected-access",
-      "concise_description": "Protected attribute `_add_hook` cannot be accessed outside of its defining class or a subclass",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "cloudbot/hook.py",
-      "name": "protected-access",
-      "concise_description": "Protected attribute `_add_hook` cannot be accessed outside of its defining class or a subclass",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "cloudbot/hook.py",
-      "name": "protected-access",
-      "concise_description": "Protected attribute `_add_hook` cannot be accessed outside of its defining class or a subclass",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "cloudbot/permissions.py",
       "name": "unnecessary-type-conversion",
@@ -4310,41 +4016,6 @@
       "path": "cloudbot/permissions.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/permissions.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Group | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/permissions.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `GroupMember | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/permissions.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `GroupPermission | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/permissions.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/permissions.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | bool | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -4369,20 +4040,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "cloudbot/permissions.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Group | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/permissions.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Group | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "cloudbot/permissions.py",
       "name": "redundant-cast",
@@ -4397,13 +4054,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "cloudbot/permissions.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Group | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "cloudbot/permissions.py",
       "name": "unannotated-return",
@@ -4411,24 +4061,10 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "cloudbot/permissions.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Group | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "cloudbot/permissions.py",
       "name": "unannotated-return",
       "concise_description": "`remove_group_user` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/permissions.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Group | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -4831,13 +4467,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "cloudbot/plugin.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Plugin | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "cloudbot/plugin.py",
       "name": "partially-unknown-type",
@@ -5080,41 +4709,6 @@
       "path": "cloudbot/plugin.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `get_plugin` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/plugin.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Plugin | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/plugin.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[CapHook]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/plugin.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[CapHook]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/plugin.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[RawHook]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/plugin.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[EventHook]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -6252,13 +5846,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "cloudbot/plugin.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Table]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "cloudbot/plugin.py",
       "name": "unknown-attribute-access",
@@ -6273,45 +5860,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "cloudbot/plugin.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Table]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 41,
       "path": "cloudbot/plugin_hooks.py",
       "name": "bad-assignment",
       "concise_description": "`object` is not assignable to attribute `priority` with type `Priority | int`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `object` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `bool | (object & Falsy)` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `object` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `_KwargsT` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -6501,13 +6053,6 @@
       "path": "cloudbot/reloader.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `recursive` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/reloader.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -7617,13 +7162,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "cloudbot/util/formatting.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "cloudbot/util/formatting.py",
       "name": "unknown-variable-type",
@@ -7691,13 +7229,6 @@
       "path": "cloudbot/util/formatting.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "cloudbot/util/formatting.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -8555,13 +8086,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "cloudbot/util/formatting.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, int]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "cloudbot/util/formatting.py",
       "name": "unannotated-return",
@@ -9276,13 +8800,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "cloudbot/util/http.py",
       "name": "explicit-any-use",
@@ -9458,13 +8975,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Mapping[str, str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "cloudbot/util/http.py",
       "name": "unnecessary-type-conversion",
@@ -9507,45 +9017,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `ChannelMode | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "cloudbot/util/irc.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "cloudbot/util/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `ChannelMode | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `ChannelMode | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/irc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `(ChannelMode & Falsy) | bool | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -9598,38 +9073,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "cloudbot/util/pager.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/pager.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "cloudbot/util/pager.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "cloudbot/util/pager.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "cloudbot/util/pager.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -9647,13 +9094,6 @@
       "severity": "error"
     },
     {
-      "column": 51,
-      "path": "cloudbot/util/pager.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 22,
       "path": "cloudbot/util/pager.py",
       "name": "partially-unknown-type",
@@ -9661,45 +9101,10 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "cloudbot/util/textgen.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "cloudbot/util/textgen.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/textgen.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[int] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/util/textgen.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `int | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 47,
       "path": "cloudbot/util/textgen.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `deepcopy` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/textgen.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -9787,20 +9192,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `datetime | Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `bool | (datetime & Falsy) | Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "cloudbot/util/timeformat.py",
       "name": "unknown-argument-type",
@@ -9840,13 +9231,6 @@
       "path": "cloudbot/util/timeformat.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `day` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `datetime | Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -9959,13 +9343,6 @@
       "path": "cloudbot/util/timeformat.py",
       "name": "implicit-any-parameter",
       "concise_description": "`time_until` is missing an annotation for parameter `simple`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -10288,13 +9665,6 @@
       "path": "cloudbot/util/timeformat.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `format` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Unknown]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -10704,27 +10074,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 25,
       "path": "cloudbot/util/timeparse.py",
       "name": "unknown-variable-type",
@@ -10743,13 +10092,6 @@
       "path": "cloudbot/util/timeparse.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `values` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 65,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Any` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -10802,13 +10144,6 @@
       "severity": "error"
     },
     {
-      "column": 48,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Unknown` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 40,
       "path": "cloudbot/util/timeparse.py",
       "name": "partially-unknown-type",
@@ -10820,27 +10155,6 @@
       "path": "cloudbot/util/timeparse.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `items` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/web.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `RegistryItem[_T] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/web.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[RegistryItem[_T]]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "cloudbot/util/web.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -10858,31 +10172,10 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "cloudbot/util/web.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Unknown` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 35,
       "path": "cloudbot/util/web.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/web.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `RegistryItem[Pastebin] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "cloudbot/util/web.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `RegistryItem[Pastebin] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -10897,13 +10190,6 @@
       "path": "cloudbot/util/web.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Response | None` is not assignable to parameter `response` with type `Response` in function `ServiceHTTPError.__init__`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/web.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -11058,20 +10344,6 @@
       "path": "cloudbot/util/web.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Response | None` is not assignable to parameter `response` with type `Response` in function `ServiceHTTPError.__init__`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/web.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/web.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | bool | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -11145,13 +10417,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 70,
       "path": "plugins/admin_bot.py",
       "name": "unknown-argument-type",
@@ -11198,13 +10463,6 @@
       "path": "plugins/admin_bot.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -11320,13 +10578,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 26,
       "path": "plugins/admin_bot.py",
       "name": "unknown-variable-type",
@@ -11387,13 +10638,6 @@
       "path": "plugins/admin_bot.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -11565,13 +10809,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "plugins/admin_bot.py",
       "name": "unknown-attribute-access",
@@ -11579,31 +10816,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | bool` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "plugins/admin_bot.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `notice` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -11632,13 +10848,6 @@
       "path": "plugins/admin_bot.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_permissions_user` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -11723,13 +10932,6 @@
       "path": "plugins/admin_bot.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `reload_config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -13630,27 +12832,6 @@
       "severity": "error"
     },
     {
-      "column": 28,
-      "path": "plugins/attacks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "plugins/attacks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `tuple[str, ...]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/attacks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/badwords.py",
       "name": "partially-unknown-type",
@@ -13938,24 +13119,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/badwords.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Pattern[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 33,
       "path": "plugins/badwords.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/badwords.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -14283,13 +13450,6 @@
     {
       "column": 24,
       "path": "plugins/brainfuck.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Unknown]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/brainfuck.py",
       "name": "unknown-variable-type",
       "concise_description": "The type of `pos1` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
@@ -14334,13 +13494,6 @@
       "path": "plugins/brainfuck.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/brainfuck.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Unknown]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -14516,27 +13669,6 @@
       "path": "plugins/brainfuck.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `get_cur_op` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/brainfuck.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/brainfuck.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/brainfuck.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -14943,20 +14075,6 @@
       "path": "plugins/chain.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/chain.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/chain.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `bool | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -15471,13 +14589,6 @@
       "severity": "error"
     },
     {
-      "column": 27,
-      "path": "plugins/chain.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | Unknown` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "plugins/chain.py",
       "name": "unknown-variable-type",
@@ -15510,13 +14621,6 @@
       "path": "plugins/chain.py",
       "name": "implicit-any-parameter",
       "concise_description": "`reply` is missing an annotation for parameter `target`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/chain.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | Unknown` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -15562,13 +14666,6 @@
       "severity": "error"
     },
     {
-      "column": 27,
-      "path": "plugins/chain.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | Unknown` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "plugins/chain.py",
       "name": "unknown-variable-type",
@@ -15587,13 +14684,6 @@
       "path": "plugins/chain.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of `_target` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/chain.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Unknown]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -15702,13 +14792,6 @@
       "severity": "error"
     },
     {
-      "column": 36,
-      "path": "plugins/chain.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 61,
       "path": "plugins/chain.py",
       "name": "unknown-attribute-access",
@@ -15762,20 +14845,6 @@
       "path": "plugins/chain.py",
       "name": "redundant-condition",
       "concise_description": "String literal used as condition. It's equivalent to `False`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "plugins/chain.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal['']` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/chain.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | Unknown` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -15937,13 +15006,6 @@
       "path": "plugins/chatbot.py",
       "name": "implicit-any-parameter",
       "concise_description": "`chitchat` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/chatbot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `CleverWrap | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -17116,31 +16178,10 @@
       "severity": "error"
     },
     {
-      "column": 67,
-      "path": "plugins/core/chan_key_db.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/core/chan_key_db.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Any` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/core/chan_log.py",
       "name": "unannotated-return",
       "concise_description": "`indent` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/core/chan_log.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -17169,13 +16210,6 @@
       "path": "plugins/core/chan_log.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/core/chan_log.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `BaseException | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -18677,20 +17711,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "plugins/core/chan_track.py",
       "name": "explicit-any-use",
@@ -19029,13 +18049,6 @@
     {
       "column": 13,
       "path": "plugins/core/chan_track.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Client | Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/core/chan_track.py",
       "name": "explicit-any-use",
       "concise_description": "The type of `chans` is an explicit `Any`",
       "severity": "error"
@@ -19332,20 +18345,6 @@
       "path": "plugins/core/chan_track.py",
       "name": "explicit-any-use",
       "concise_description": "The type of `users` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `TagList` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `MessageTag | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -19696,13 +18695,6 @@
       "path": "plugins/core/chan_track.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `getuser` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[False] | list[Unknown]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -21841,13 +20833,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/core/core_misc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/core/core_misc.py",
       "name": "partially-unknown-type",
@@ -21873,13 +20858,6 @@
       "path": "plugins/core/core_misc.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/core_misc.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -22286,13 +21264,6 @@
       "path": "plugins/core/core_sieve.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/core_sieve.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `object` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -22786,20 +21757,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/core/help.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/help.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/core/help.py",
       "name": "partially-unknown-type",
@@ -22811,13 +21768,6 @@
       "path": "plugins/core/help.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/core/help.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[tuple[Unknown, Unknown]]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -22891,13 +21841,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/core/help.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `object` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 29,
       "path": "plugins/core/help.py",
       "name": "not-iterable",
@@ -22951,13 +21894,6 @@
       "path": "plugins/core/help.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/core/help.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[tuple[Unknown, Unknown]]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -24263,13 +23199,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/core/hook_stats.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[tuple[str, ...]]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/core/hook_stats.py",
       "name": "partially-unknown-type",
@@ -24361,13 +23290,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `tuple[str, str, str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 26,
       "path": "plugins/core/ignore.py",
       "name": "unknown-argument-type",
@@ -24414,13 +23336,6 @@
       "path": "plugins/core/ignore.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `tuple[str, str, str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -26062,13 +24977,6 @@
       "severity": "error"
     },
     {
-      "column": 20,
-      "path": "plugins/core/optout.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "plugins/core/optout.py",
       "name": "partially-unknown-type",
@@ -26132,24 +25040,10 @@
       "severity": "error"
     },
     {
-      "column": 40,
-      "path": "plugins/core/optout.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `bool | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/core/optout.py",
       "name": "unannotated-return",
       "concise_description": "`clear_optout` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/optout.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -26265,27 +25159,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/core/optout.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `OptOut | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/optout.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `bool | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/core/optout.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `bool | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 18,
       "path": "plugins/core/optout.py",
       "name": "unknown-attribute-access",
@@ -26318,13 +25191,6 @@
       "path": "plugins/core/optout.py",
       "name": "unknown-variable-type",
       "concise_description": "The type of `has_perm` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/optout.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -26374,13 +25240,6 @@
       "path": "plugins/core/optout.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `chan` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/optout.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -26958,13 +25817,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/core/regex_chans.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "plugins/core/regex_chans.py",
       "name": "implicit-any-parameter",
@@ -27455,20 +26307,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/core/sasl.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Any | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/sasl.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `bool | Any | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 30,
       "path": "plugins/core/sasl.py",
       "name": "explicit-any-use",
@@ -27494,20 +26332,6 @@
       "path": "plugins/core/sasl.py",
       "name": "implicit-any-parameter",
       "concise_description": "`sasl_numerics` is missing an annotation for parameter `irc_command`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/sasl.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Any | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/core/sasl.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `bool | Any | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -28078,13 +26902,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/core/server_info.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `((data: Unknown, serv_info: Unknown) -> None) | ((value: Unknown, serv_info: Unknown) -> None) | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "plugins/core/server_info.py",
       "name": "unknown-argument-type",
@@ -28155,24 +26972,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/correction.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 55,
       "path": "plugins/correction.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/correction.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -28229,20 +27032,6 @@
       "path": "plugins/cryptocurrency.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `dict[str, str | None]` is not assignable to parameter `headers` with type `Mapping[str, bytes | str] | None` in function `requests.api.get`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/cryptocurrency.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/cryptocurrency.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -28925,13 +27714,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/dragonvale.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `float | int | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/dragonvale.py",
       "name": "unknown-variable-type",
@@ -28950,13 +27732,6 @@
       "path": "plugins/dragonvale.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `strip` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/dragonvale.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `float | int | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -30374,13 +29149,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/duckhunt.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[Unknown, Unknown]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/duckhunt.py",
       "name": "unknown-argument-type",
@@ -31459,13 +30227,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/duckhunt.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, int] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 34,
       "path": "plugins/duckhunt.py",
       "name": "unsupported-operation",
@@ -31515,31 +30276,10 @@
       "severity": "error"
     },
     {
-      "column": 25,
-      "path": "plugins/duckhunt.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/duckhunt.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "plugins/duckhunt.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `notice_doc` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/duckhunt.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, int] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -33048,20 +31788,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/factoids.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[False] | str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/factoids.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/factoids.py",
       "name": "unannotated-return",
@@ -33195,13 +31921,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/factoids.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/factoids.py",
       "name": "partially-unknown-type",
@@ -33237,13 +31956,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/factoids.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Unknown]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 54,
       "path": "plugins/factoids.py",
       "name": "unknown-argument-type",
@@ -33255,13 +31967,6 @@
       "path": "plugins/factoids.py",
       "name": "unknown-variable-type",
       "concise_description": "The type of `s` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/factoids.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[Unknown, Unknown]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -33601,13 +32306,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/factoids.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | Unknown` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 47,
       "path": "plugins/factoids.py",
       "name": "unknown-argument-type",
@@ -33766,13 +32464,6 @@
       "path": "plugins/feeds.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `parse` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/feeds.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[FeedParserDict] | Unknown` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -34042,20 +32733,6 @@
       "severity": "error"
     },
     {
-      "column": 42,
-      "path": "plugins/foods.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `tuple[str, ...]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "plugins/foods.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/fortune.py",
       "name": "partially-unknown-type",
@@ -34322,13 +32999,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/gaming.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "plugins/gaming.py",
       "name": "unknown-attribute-access",
@@ -34410,13 +33080,6 @@
       "path": "plugins/gaming.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `reply` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/gaming.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Any` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -34777,13 +33440,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/github.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 30,
       "path": "plugins/github.py",
       "name": "partially-unknown-type",
@@ -34830,13 +33486,6 @@
       "path": "plugins/github.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/github.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -35442,13 +34091,6 @@
       "severity": "error"
     },
     {
-      "column": 20,
-      "path": "plugins/google_translate.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 35,
       "path": "plugins/google_translate.py",
       "name": "unknown-argument-type",
@@ -35481,13 +34123,6 @@
       "path": "plugins/google_translate.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/google_translate.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -35677,13 +34312,6 @@
       "path": "plugins/grab.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/grab.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `CommandPager | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -35904,13 +34532,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/grab.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "plugins/grab.py",
       "name": "unknown-argument-type",
@@ -36072,13 +34693,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/grab.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 29,
       "path": "plugins/grab.py",
       "name": "unknown-argument-type",
@@ -36163,13 +34777,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/grab.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[tuple[str, str]]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/grab.py",
       "name": "partially-unknown-type",
@@ -36237,13 +34844,6 @@
       "path": "plugins/grab.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/grab.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[tuple[str, str]]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -36884,20 +35484,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/herald.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/herald.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "plugins/herald.py",
       "name": "explicit-any-use",
@@ -36909,34 +35495,6 @@
       "path": "plugins/herald.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `grabrandom` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/herald.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Any` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "plugins/herald.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 63,
-      "path": "plugins/hookup.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `TemplateConfig | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/hookup.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Sequence[Row[Any]]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -37206,13 +35764,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/horoscope.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/horoscope.py",
       "name": "partially-unknown-type",
@@ -37231,13 +35782,6 @@
       "path": "plugins/horoscope.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/horoscope.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -37332,24 +35876,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/horoscope.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Tag | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 64,
       "path": "plugins/horoscope.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/horoscope.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Tag | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -37451,13 +35981,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/horoscope.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 44,
       "path": "plugins/horoscope.py",
       "name": "partially-unknown-type",
@@ -37483,13 +36006,6 @@
       "path": "plugins/horoscope.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/horoscope.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `bool | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -37647,13 +36163,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/imgur.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "plugins/imgur.py",
       "name": "partially-unknown-type",
@@ -37665,13 +36174,6 @@
       "path": "plugins/imgur.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `subreddit_gallery` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/imgur.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -37819,13 +36321,6 @@
       "path": "plugins/imgur.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `lower` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/imgur.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `CustomImgurClient | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -38053,13 +36548,6 @@
       "severity": "error"
     },
     {
-      "column": 43,
-      "path": "plugins/imgur.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Unknown]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/imgur.py",
       "name": "partially-unknown-type",
@@ -38099,13 +36587,6 @@
       "path": "plugins/imgur.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `lower` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/imgur.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `CustomImgurClient | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -38302,20 +36783,6 @@
       "path": "plugins/jokes.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/jokes.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/jokes.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | bool` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -39103,13 +37570,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/karma.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/karma.py",
       "name": "partially-unknown-type",
@@ -39425,13 +37885,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/karma.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/karma.py",
       "name": "partially-unknown-type",
@@ -39576,13 +38029,6 @@
       "path": "plugins/karma.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/karma.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | Unknown` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -40370,13 +38816,6 @@
       "severity": "error"
     },
     {
-      "column": 35,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Unknown]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/lastfm.py",
       "name": "unannotated-return",
@@ -40524,13 +38963,6 @@
       "severity": "error"
     },
     {
-      "column": 38,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Unknown]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/lastfm.py",
       "name": "unannotated-return",
@@ -40587,20 +39019,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | bool | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "plugins/lastfm.py",
       "name": "explicit-any-use",
@@ -40647,13 +39065,6 @@
       "path": "plugins/lastfm.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Unknown` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -40720,13 +39131,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/lastfm.py",
       "name": "partially-unknown-type",
@@ -40738,13 +39142,6 @@
       "path": "plugins/lastfm.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -40804,24 +39201,10 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal['Error: No API key set.', 'No last.fm username specified and no last.fm username is set in the database.'] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -40867,13 +39250,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "plugins/lastfm.py",
       "name": "explicit-any-use",
@@ -40916,31 +39292,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/lastfm.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of `user` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -40955,13 +39310,6 @@
       "path": "plugins/lastfm.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -41084,45 +39432,10 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[0] | str | Any` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 31,
       "path": "plugins/lastfm.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | bool` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -41214,13 +39527,6 @@
       "path": "plugins/lastfm.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -41497,13 +39803,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 35,
       "path": "plugins/lastfm.py",
       "name": "unknown-argument-type",
@@ -41515,13 +39814,6 @@
       "path": "plugins/lastfm.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of `user2` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -41557,13 +39849,6 @@
       "path": "plugins/lastfm.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -41623,13 +39908,6 @@
       "severity": "error"
     },
     {
-      "column": 55,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Unknown]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 61,
       "path": "plugins/lastfm.py",
       "name": "unknown-argument-type",
@@ -41686,13 +39964,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal['Error: No API key set.', 'No last.fm username specified and no last.fm username is set in the database.'] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/lastfm.py",
       "name": "explicit-any-use",
@@ -41704,13 +39975,6 @@
       "path": "plugins/lastfm.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -42106,34 +40370,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 8,
       "path": "plugins/librefm.py",
       "name": "not-iterable",
@@ -42267,13 +40503,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 31,
       "path": "plugins/librefm.py",
       "name": "partially-unknown-type",
@@ -42288,20 +40517,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[''] | bool` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "plugins/librefm.py",
       "name": "implicit-any-parameter",
@@ -42313,13 +40528,6 @@
       "path": "plugins/librefm.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -42430,13 +40638,6 @@
     {
       "column": 8,
       "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/librefm.py",
       "name": "not-iterable",
       "concise_description": "`in` is not supported between `Literal['error']` and `None`",
       "severity": "error"
@@ -42495,13 +40696,6 @@
       "path": "plugins/librefm.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Unknown` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -42575,13 +40769,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "plugins/librefm.py",
       "name": "unknown-variable-type",
@@ -42596,24 +40783,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 50,
       "path": "plugins/librefm.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -42701,13 +40874,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "plugins/librefm.py",
       "name": "unknown-variable-type",
@@ -42722,24 +40888,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 51,
       "path": "plugins/librefm.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -42939,13 +41091,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "plugins/librefm.py",
       "name": "unknown-variable-type",
@@ -42960,13 +41105,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 31,
       "path": "plugins/librefm.py",
       "name": "partially-unknown-type",
@@ -42978,13 +41116,6 @@
       "path": "plugins/librefm.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/librefm.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -43034,34 +41165,6 @@
       "path": "plugins/link_announcer.py",
       "name": "implicit-any-parameter",
       "concise_description": "`no_parens` is missing an annotation for parameter `pattern`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Tag | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `(Tag & Falsy) | bool | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Tag | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `(Tag & Falsy) | bool | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -43156,13 +41259,6 @@
       "severity": "error"
     },
     {
-      "column": 20,
-      "path": "plugins/link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "plugins/link_announcer.py",
       "name": "explicit-any-use",
@@ -43212,20 +41308,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Tag | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `(Tag & Falsy) | str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/lmgtfy.py",
       "name": "partially-unknown-type",
@@ -43265,13 +41347,6 @@
       "path": "plugins/locate.py",
       "name": "implicit-any-parameter",
       "concise_description": "`check_status` is missing an annotation for parameter `status`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/locate.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -43667,13 +41742,6 @@
       "severity": "error"
     },
     {
-      "column": 22,
-      "path": "plugins/mock.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `int` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "plugins/mock.py",
       "name": "unknown-argument-type",
@@ -43713,13 +41781,6 @@
       "path": "plugins/myfitnesspal.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `status_code`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/myfitnesspal.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Tag | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -45844,13 +43905,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/password.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `LiteralString` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/password.py",
       "name": "implicit-any-empty-container",
@@ -46159,13 +44213,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/piglatin.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, list[list[str]]]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/piglatin.py",
       "name": "implicit-any-empty-container",
@@ -46289,13 +44336,6 @@
       "path": "plugins/ping.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/ping.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -47237,45 +45277,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/profile.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `CommandPager | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/profile.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/profile.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/profile.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 8,
       "path": "plugins/profile.py",
       "name": "explicit-any-use",
       "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/profile.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -48203,13 +46208,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/quote.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "plugins/quote.py",
       "name": "unknown-attribute-access",
@@ -48238,13 +46236,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/quote.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 38,
       "path": "plugins/quote.py",
       "name": "unknown-argument-type",
@@ -48256,13 +46247,6 @@
       "path": "plugins/quote.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/quote.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -48448,13 +46432,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/reddit_info.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 31,
       "path": "plugins/reddit_info.py",
       "name": "unknown-argument-type",
@@ -48473,13 +46450,6 @@
       "path": "plugins/reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_sub` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/reddit_info.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -48728,13 +46698,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/reddit_info.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `CommandPager | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "plugins/reddit_info.py",
       "name": "unknown-argument-type",
@@ -48809,20 +46772,6 @@
       "path": "plugins/reddit_info.py",
       "name": "explicit-any-use",
       "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/reddit_info.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/reddit_info.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -50058,13 +48007,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/remind.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `float | int | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "plugins/remind.py",
       "name": "unknown-argument-type",
@@ -50118,13 +48060,6 @@
       "path": "plugins/seen.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `chan` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "plugins/seen.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Any]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -51164,20 +49099,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/spotify.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Self@SpotifyAPI` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/spotify.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "plugins/spotify.py",
       "name": "partially-unknown-type",
@@ -52025,13 +49946,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/steam_store.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Tag | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/steam_store.py",
       "name": "partially-unknown-type",
@@ -52536,13 +50450,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/stock.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/stock.py",
       "name": "unknown-variable-type",
@@ -52603,13 +50510,6 @@
       "path": "plugins/stock.py",
       "name": "implicit-any-parameter",
       "concise_description": "`stock` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/stock.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `AVApi` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -52718,13 +50618,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/suggest.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Any]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 33,
       "path": "plugins/suggest.py",
       "name": "unknown-argument-type",
@@ -52799,13 +50692,6 @@
       "path": "plugins/system.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `repo_link` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/system.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Module[psutil] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -53852,13 +51738,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/tell.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[TellMessage]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 47,
       "path": "plugins/tell.py",
       "name": "partially-unknown-type",
@@ -53926,13 +51805,6 @@
       "path": "plugins/tell.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/tell.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[TellMessage]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -54706,13 +52578,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/tell.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/time_plugin.py",
       "name": "unannotated-return",
@@ -54734,20 +52599,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/time_plugin.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 64,
-      "path": "plugins/time_plugin.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Any` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 28,
       "path": "plugins/time_plugin.py",
       "name": "partially-unknown-type",
@@ -54766,13 +52617,6 @@
       "path": "plugins/time_plugin.py",
       "name": "explicit-any-use",
       "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/time_plugin.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -54815,13 +52659,6 @@
       "path": "plugins/time_plugin.py",
       "name": "explicit-any-use",
       "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/time_plugin.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -54878,27 +52715,6 @@
       "path": "plugins/tvdb.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `status_code`",
-      "severity": "error"
-    },
-    {
-      "column": 64,
-      "path": "plugins/tvdb.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, int | str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/tvdb.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, int | str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/tvdb.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -55000,13 +52816,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/tvdb.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Any | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 45,
       "path": "plugins/tvdb.py",
       "name": "explicit-any-use",
@@ -55039,13 +52848,6 @@
       "path": "plugins/tvdb.py",
       "name": "explicit-any-use",
       "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/tvdb.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -55212,13 +53014,6 @@
     {
       "column": 12,
       "path": "plugins/tvdb.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Unknown]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/tvdb.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
@@ -55256,13 +53051,6 @@
       "path": "plugins/tvdb.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/tvdb.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -55389,13 +53177,6 @@
       "path": "plugins/urban.py",
       "name": "explicit-any-use",
       "concise_description": "The type of `definitions` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/urban.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `int | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -57079,13 +54860,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/weather.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 33,
       "path": "plugins/weather.py",
       "name": "partially-unknown-type",
@@ -57118,13 +54892,6 @@
       "path": "plugins/weather.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `name` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/weather.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -57975,13 +55742,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/wolframalpha.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 25,
       "path": "plugins/wolframalpha.py",
       "name": "partially-unknown-type",
@@ -57993,13 +55753,6 @@
       "path": "plugins/wolframalpha.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/wolframalpha.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Unknown]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -58035,13 +55788,6 @@
       "path": "plugins/wolframalpha.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/wolframalpha.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Unknown]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -58199,13 +55945,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/wordnik.py",
       "name": "partially-unknown-type",
@@ -58276,13 +56015,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `int` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "plugins/wordnik.py",
       "name": "implicit-any-empty-container",
@@ -58301,13 +56033,6 @@
       "path": "plugins/wordnik.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `int` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -58843,24 +56568,10 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 52,
       "path": "plugins/wordnik.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | Any` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -59074,13 +56785,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/xkcd.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Tag | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/xkcd.py",
       "name": "partially-unknown-type",
@@ -59277,13 +56981,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/yelling.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 26,
       "path": "plugins/yelling.py",
       "name": "unknown-argument-type",
@@ -59365,20 +57062,6 @@
       "path": "plugins/youtube.py",
       "name": "explicit-any-use",
       "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/youtube.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/youtube.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Mapping[str, ParamValues] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -61237,38 +58920,10 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "tests/core_tests/test_hook.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `HookKwargs | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/core_tests/test_hook.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Hooks | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "tests/core_tests/test_hook.py",
       "name": "unannotated-return",
       "concise_description": "`sieve_func2` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/core_tests/test_hook.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Hooks | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/core_tests/test_hook.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Hooks | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -61818,55 +59473,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "tests/core_tests/test_permission_manager.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Sequence[Group]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/test_permission_manager.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/test_permission_manager.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/test_permission_manager.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `set[str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/test_permission_manager.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Group]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/test_permission_manager.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Group]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/test_permission_manager.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `set[str]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "tests/core_tests/test_permission_manager.py",
       "name": "partially-unknown-type",
@@ -61916,27 +59522,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[Plugin]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "tests/core_tests/test_plugin_hooks.py",
       "name": "missing-attribute",
@@ -61969,27 +59554,6 @@
       "path": "tests/core_tests/test_plugin_hooks.py",
       "name": "explicit-any-use",
       "concise_description": "The type of `attr` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -62077,20 +59641,6 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str] | object` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `bool | (list[str] & Falsy) | (object & Falsy)` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 25,
       "path": "tests/core_tests/test_plugin_hooks.py",
       "name": "not-iterable",
@@ -62130,20 +59680,6 @@
       "path": "tests/core_tests/test_plugin_hooks.py",
       "name": "explicit-any-use",
       "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Hooks | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `FuncHook[Any] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -62889,13 +60425,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, Plugin]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/core_tests/test_plugin_manager.py",
       "name": "partially-unknown-type",
@@ -63502,20 +61031,6 @@
       "path": "tests/core_tests/util_tests/test_http.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `get_soup` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/util_tests/test_textgen.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/util_tests/test_textgen.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -64282,13 +61797,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "tests/plugin_tests/test_badwords.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Pattern[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "tests/plugin_tests/test_badwords.py",
       "name": "partially-unknown-type",
@@ -64303,24 +61811,10 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "tests/plugin_tests/test_badwords.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Pattern[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "tests/plugin_tests/test_badwords.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `check_badwords` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_badwords.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Pattern[str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -64706,27 +62200,6 @@
       "path": "tests/plugin_tests/test_brew.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "tests/plugin_tests/test_brew.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "tests/plugin_tests/test_brew.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "tests/plugin_tests/test_brew.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -65619,13 +63092,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "tests/plugin_tests/test_chan_track.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[StatusMode]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/plugin_tests/test_chan_track.py",
       "name": "partially-unknown-type",
@@ -66193,13 +63659,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/plugin_tests/test_core_connect.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `SSLContext | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/plugin_tests/test_core_connect.py",
       "name": "partially-unknown-type",
@@ -66211,13 +63670,6 @@
       "path": "tests/plugin_tests/test_core_connect.py",
       "name": "unknown-from-error",
       "concise_description": "The type of attribute `use_ssl` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_core_connect.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `SSLContext | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -67320,13 +64772,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "tests/plugin_tests/test_cryptocurrency.py",
       "name": "partially-unknown-type",
@@ -67411,20 +64856,6 @@
       "severity": "error"
     },
     {
-      "column": 38,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "tests/plugin_tests/test_cryptocurrency.py",
       "name": "partially-unknown-type",
@@ -67436,13 +64867,6 @@
       "path": "tests/plugin_tests/test_cryptocurrency.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `config` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, Any] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -67831,20 +65255,6 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "tests/plugin_tests/test_data_plugins.py",
       "name": "missing-attribute",
@@ -67905,13 +65315,6 @@
       "path": "tests/plugin_tests/test_data_plugins.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -69032,13 +66435,6 @@
       "path": "tests/plugin_tests/test_duckhunt.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_duckhunt.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `list[str]` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -70799,13 +68195,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/plugin_tests/test_googleurlparse.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "tests/plugin_tests/test_googleurlparse.py",
       "name": "partially-unknown-type",
@@ -71657,13 +69046,6 @@
       "path": "tests/plugin_tests/test_hookup.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `MockBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.hookup.load_data`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_hookup.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `TemplateConfig | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -73893,27 +71275,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "tests/plugin_tests/test_link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "tests/plugin_tests/test_link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/plugin_tests/test_link_announcer.py",
       "name": "partially-unknown-type",
@@ -73949,13 +71310,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/plugin_tests/test_link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "tests/plugin_tests/test_link_announcer.py",
       "name": "partially-unknown-type",
@@ -73963,31 +71317,10 @@
       "severity": "error"
     },
     {
-      "column": 8,
-      "path": "tests/plugin_tests/test_link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Literal[False] | str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "tests/plugin_tests/test_link_announcer.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `print_url_title` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -74044,13 +71377,6 @@
       "path": "tests/plugin_tests/test_link_announcer.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_link_announcer.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -76154,13 +73480,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/plugin_tests/test_reddit_info.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/plugin_tests/test_reddit_info.py",
       "name": "partially-unknown-type",
@@ -76172,13 +73491,6 @@
       "path": "tests/plugin_tests/test_reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_post_re_no_match` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_reddit_info.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -76637,13 +73949,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[tuple[str, str], bool]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 25,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "partially-unknown-type",
@@ -76704,13 +74009,6 @@
       "path": "tests/plugin_tests/test_remind.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `called` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_remind.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -77855,13 +75153,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/plugin_tests/test_spotify.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/plugin_tests/test_spotify.py",
       "name": "partially-unknown-type",
@@ -77894,13 +75185,6 @@
       "path": "tests/plugin_tests/test_spotify.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_spotify.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Match[str] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -77967,20 +75251,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/plugin_tests/test_spotify.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `SpotifyAPI` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_spotify.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `SpotifyAPI` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "tests/plugin_tests/test_spotify.py",
       "name": "partially-unknown-type",
@@ -78034,13 +75304,6 @@
       "path": "tests/plugin_tests/test_spotify.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `spotify` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "tests/plugin_tests/test_steam_store.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `int | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -79815,24 +77078,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/plugin_tests/test_utility.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "tests/plugin_tests/test_utility.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `leet` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_utility.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -80571,27 +77820,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `int` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, Any] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, Any]` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "implicit-any-parameter",
@@ -80603,13 +77831,6 @@
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "implicit-any-parameter",
       "concise_description": "`build_url` is missing an annotation for parameter `op`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -81285,13 +78506,6 @@
       "severity": "error"
     },
     {
-      "column": 26,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `Unknown | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "missing-override-decorator",
@@ -81901,13 +79115,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "tests/util/__init__.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, Any] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "tests/util/__init__.py",
       "name": "partially-unknown-type",
@@ -82034,13 +79241,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/util/mock_bot.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `AbstractEventLoop | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 25,
       "path": "tests/util/mock_bot.py",
       "name": "partially-unknown-type",
@@ -82059,27 +79259,6 @@
       "path": "tests/util/mock_config.py",
       "name": "missing-override-decorator",
       "concise_description": "Class member `MockConfig.load_config` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "tests/util/mock_conn.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "tests/util/mock_conn.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "tests/util/mock_conn.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, Any] | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -82111,31 +79290,10 @@
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "tests/util/mock_irc_client.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `dict[str, Any] | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "tests/util/mock_irc_client.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `__init__` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "tests/util/mock_irc_client.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "tests/util/mock_irc_client.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
@@ -82178,13 +79336,6 @@
       "path": "tests/util/mock_irc_client.py",
       "name": "missing-override-decorator",
       "concise_description": "Class member `MockIrcClient.send` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "tests/util/mock_module.py",
-      "name": "implicit-bool",
-      "concise_description": "Implicit conversion of `str | None` to `bool` is not allowed",
       "severity": "error"
     },
     {
