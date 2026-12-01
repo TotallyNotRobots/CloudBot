@@ -41,7 +41,7 @@ class CapFuncHook(FuncHook[HookKwargs, _T], ABC):
         self.caps.update(caps)
 
 
-CapAvailableReturn: TypeAlias = bool
+CapAvailableReturn: TypeAlias = bool | None
 _CapAvailableReturnT = TypeVar("_CapAvailableReturnT", bound=CapAvailableReturn)
 
 

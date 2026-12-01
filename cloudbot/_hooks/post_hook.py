@@ -22,7 +22,7 @@ __all__ = ["PostHookFuncHook", "post_hook"]
 
 _P = ParamSpec("_P")
 
-Return: TypeAlias = None
+Return: TypeAlias = bool | None
 _ReturnT = TypeVar("_ReturnT", bound=Return)
 
 
