@@ -2080,6 +2080,62 @@
       "severity": "error"
     },
     {
+      "column": 21,
+      "path": "cloudbot/clients/irc.py",
+      "name": "unknown-argument-type",
+      "concise_description": "The type of this argument is unknown",
+      "severity": "error"
+    },
+    {
+      "column": 31,
+      "path": "cloudbot/clients/irc.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 38,
+      "path": "cloudbot/clients/irc.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 41,
+      "path": "cloudbot/clients/irc.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 21,
+      "path": "cloudbot/clients/irc.py",
+      "name": "unknown-argument-type",
+      "concise_description": "The type of this argument is unknown",
+      "severity": "error"
+    },
+    {
+      "column": 31,
+      "path": "cloudbot/clients/irc.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 38,
+      "path": "cloudbot/clients/irc.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 41,
+      "path": "cloudbot/clients/irc.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
       "column": 49,
       "path": "cloudbot/clients/irc.py",
       "name": "partially-unknown-type",
@@ -56901,6 +56957,55 @@
       "path": "tests/core_tests/test_irc_client.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `send` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 21,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `send` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 21,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `send` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 21,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `send` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 18,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "explicit-any-use",
+      "concise_description": "The type of attribute `write` is an explicit `Any`",
       "severity": "error"
     },
     {
