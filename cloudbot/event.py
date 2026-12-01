@@ -116,7 +116,7 @@ class Event(Mapping[str, Any]):
             self.host = base_event.host
             self.mask = base_event.mask
             # clients-specific parameters
-            self.irc_raw = base_event.irc_raw
+            self._irc_raw = base_event._irc_raw
             self.irc_tags = base_event.irc_tags
             self.irc_prefix = base_event.irc_prefix
             self.irc_command = base_event.irc_command
@@ -134,12 +134,16 @@ class Event(Mapping[str, Any]):
             self.host = host
             self.mask = mask
             # clients-specific parameters
-            self.irc_raw = irc_raw
+            self._irc_raw = irc_raw
             self.irc_tags = irc_tags
             self.irc_prefix = irc_prefix
             self.irc_command = irc_command
             self.irc_paramlist = irc_paramlist
             self.irc_ctcp_text = irc_ctcp_text
+
+    @property
+    def irc_raw(self) -> str | None:
+        return self._irc_raw
 
     def __len__(self) -> int:
         return len(self.__dict__)
