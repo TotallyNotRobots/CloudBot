@@ -519,7 +519,7 @@ class _IrcProtocol(asyncio.Protocol):
             if _line is not None and not isinstance(_line, bytes):
                 _line = str(_line)
 
-            if _line is None:
+            if not _line:
                 return
 
             new_line = _line
