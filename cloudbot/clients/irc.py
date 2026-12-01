@@ -501,17 +501,7 @@ class _IrcProtocol(asyncio.Protocol):
 
         for out_sieve in self.bot.plugin_manager.out_sieves:
             event = IrcOutEvent(
-                bot=self.bot,
-                hook=out_sieve,
-                conn=self.conn,
-                line=new_line,
-                # TODO: deprecate irc_raw in irc_out hooks, since it is typed only as `str`
-                irc_raw=new_line
-                if isinstance(new_line, str)
-                else new_line.decode(
-                    self.conn.config.get("encoding", "utf-8"),
-                    self.conn.config.get("encoding_errors", "replace"),
-                ),
+                bot=self.bot, hook=out_sieve, conn=self.conn, line=new_line
             )
 
             res = await self.bot.plugin_manager.internal_launch(

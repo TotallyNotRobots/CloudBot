@@ -4,10 +4,11 @@ import concurrent.futures
 import enum
 import logging
 from collections.abc import Mapping
-from functools import partial
-from typing import TYPE_CHECKING, Any, ParamSpec, Self, TypeVar
+from functools import cached_property, partial
+from typing import TYPE_CHECKING, Any, Self
 
 from irclib.parser import Message
+from typing_extensions import ParamSpec, TypeVar, deprecated, override
 
 from cloudbot.util.database import Session
 
@@ -509,6 +510,21 @@ class IrcOutEvent(Event):
         super().__init__(*args, **kwargs)
         self.line: str | bytes = line
         self.parsed_line: Message | None = None
+
+    @cached_property
+    @override
+    @deprecated(
+        "irc_raw is deprecated, use line directly", category=DeprecationWarning
+    )
+    def irc_raw(self) -> str | None:
+        return (
+            self.line
+            if isinstance(self.line, str)
+            else self.line.decode(
+                self.conn.config.get("encoding", "utf-8"),
+                self.conn.config.get("encoding_errors", "replace"),
+            )
+        )
 
     async def prepare(self) -> None:
         await super().prepare()
