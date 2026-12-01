@@ -5,7 +5,9 @@ import importlib
 import inspect
 import logging
 import sys
+from asyncio import Task
 from collections import defaultdict
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from functools import partial
 from operator import attrgetter
@@ -23,7 +25,7 @@ from weakref import WeakValueDictionary
 
 from sqlalchemy import Table
 
-from cloudbot.event import Event, PostHookEvent
+from cloudbot.event import Event, EventType, PostHookEvent
 from cloudbot.hook import Hooks, HookType
 from cloudbot.plugin_hooks import (
     CommandHook,
@@ -49,12 +51,17 @@ from cloudbot.util.func_utils import call_with_args
 
 if TYPE_CHECKING:
     import os
-    from collections.abc import Callable, Iterable, MutableMapping
+    from collections.abc import (
+        Awaitable,
+        Callable,
+        Generator,
+        Iterable,
+        MutableMapping,
+    )
     from re import Pattern
     from types import ModuleType
 
     from cloudbot.bot import CloudBot
-    from cloudbot.event import EventType
     from cloudbot.typedefs import AsyncCallable, OptExcInfo
 
 logger = logging.getLogger("cloudbot")
@@ -134,6 +141,13 @@ class HookHookDict(TypedDict):
 class CapHookDict(TypedDict):
     on_ack: MutableMapping[str, list[OnCapAckHook]]
     on_available: MutableMapping[str, list[OnCapAvailableHook]]
+
+
+def _validate_hook_return(val: _T | Awaitable[_T]) -> _T:
+    if inspect.isawaitable(val):
+        raise TypeError("Hook returned awaitable")
+
+    return val
 
 
 class PluginManager:
@@ -623,19 +637,12 @@ class PluginManager:
             )
 
         task = asyncio.ensure_future(coro)
-        hook.plugin.tasks.append(task)
-        try:
-            out = await task
-        except Exception:
-            logger.exception("Error in hook %s", hook.description)
-            return False, sys.exc_info()
-        else:
-            if inspect.isawaitable(out):
-                raise TypeError("Hook returned awaitable")
-
-            return True, out
-        finally:
-            hook.plugin.tasks.remove(task)
+        with with_task(hook.plugin, task):
+            try:
+                return True, _validate_hook_return(await task)
+            except Exception:
+                logger.exception("Error in hook %s", hook.description)
+                return False, sys.exc_info()
 
     async def _execute_hook(self, hook: Hook[Any, Any], event: Event) -> bool:
         """
@@ -681,21 +688,16 @@ class PluginManager:
 
         result, error = None, None
         task = asyncio.ensure_future(coro)
-        sieve.plugin.tasks.append(task)
-        try:
-            result = await task
-        except Exception:
-            logger.exception(
-                "Error running sieve %s on %s:",
-                sieve.description,
-                hook.description,
-            )
-            error = sys.exc_info()
-        else:
-            if inspect.isawaitable(result):
-                raise TypeError("Sieve returned awaitable")
-
-        sieve.plugin.tasks.remove(task)
+        with with_task(sieve.plugin, task):
+            try:
+                result = _validate_hook_return(await task)
+            except Exception:
+                logger.exception(
+                    "Error running sieve %s on %s:",
+                    sieve.description,
+                    hook.description,
+                )
+                error = sys.exc_info()
 
         post_event = partial(
             PostHookEvent,
@@ -759,6 +761,15 @@ def _create_table(table: Table, bot) -> None:
     table.create(bot.db_engine, checkfirst=True)
 
 
+@contextmanager
+def with_task(plugin: Plugin, task: Task[Any]) -> Generator[None]:
+    plugin.tasks.append(task)
+    try:
+        yield
+    finally:
+        plugin.tasks.remove(task)
+
+
 class Plugin:
     """
     Each Plugin represents a plugin file, and contains loaded hooks.
@@ -768,7 +779,7 @@ class Plugin:
         self, filepath: str, filename: str, title: str, code: ModuleType
     ) -> None:
         """ """
-        self.tasks: list[asyncio.Task[Any]] = []
+        self.tasks: list[Task[Any]] = []
         self.file_path = filepath
         self.file_name = filename
         self.title = title
