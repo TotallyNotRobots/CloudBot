@@ -1,7 +1,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, NotRequired, ParamSpec, TypeVar
+from typing import (
+    TYPE_CHECKING,
+    NotRequired,
+    ParamSpec,
+    TypeAlias,
+    TypeVar,
+    overload,
+)
 
 from typing_extensions import Unpack, override
 
@@ -16,18 +23,22 @@ from cloudbot._hooks.base import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from cloudbot.typedefs import AsyncCallable
+
 __all__ = ["PeriodicHookKwargs", "PeriodicFuncHook", "periodic"]
 
-_T = TypeVar("_T")
 _P = ParamSpec("_P")
+
+Return: TypeAlias = None
+_ReturnT = TypeVar("_ReturnT", bound=Return)
 
 
 class PeriodicHookKwargs(HookKwargs):
     initial_interval: NotRequired[float]
 
 
-class PeriodicFuncHook(FuncHook[PeriodicHookKwargs]):
-    def __init__(self, function: HookFunc) -> None:
+class PeriodicFuncHook(FuncHook[PeriodicHookKwargs, Return]):
+    def __init__(self, function: HookFunc[Return]) -> None:
         super().__init__(function)
         self.interval = 60.0
 
@@ -44,11 +55,22 @@ class PeriodicFuncHook(FuncHook[PeriodicHookKwargs]):
 
 
 @dataclass
-class _PeriodicDecorator(HookDecorator[PeriodicHookKwargs]):
+class _PeriodicDecorator(HookDecorator[PeriodicHookKwargs, Return]):
     interval: float
 
+    @overload
+    def __call__(
+        self, func: AsyncCallable[_P, _ReturnT], /
+    ) -> AsyncCallable[_P, _ReturnT]: ...
+    @overload
+    def __call__(
+        self, func: Callable[_P, _ReturnT], /
+    ) -> Callable[_P, _ReturnT]: ...
+
     @override
-    def __call__(self, func: Callable[_P, _T], /) -> Callable[_P, _T]:
+    def __call__(
+        self, func: AsyncCallable[_P, _ReturnT] | Callable[_P, _ReturnT], /
+    ) -> AsyncCallable[_P, _ReturnT] | Callable[_P, _ReturnT]:
         hook = PeriodicFuncHook.get_or_add_hook(func)
         hook.add_hook(self.interval, self.kwargs)
         return func

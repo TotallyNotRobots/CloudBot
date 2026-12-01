@@ -26,7 +26,11 @@ def task_clear() -> None:
 
 
 @hook.sieve()
-def check_acls(bot: CloudBot, event: Event, _hook: Hook[Any]) -> Event | None:  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+def check_acls(
+    bot: CloudBot,  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+    event: Event,
+    _hook: Hook[Any, Any],
+) -> Event | None:
     """
     Handle config ACLs
     """
@@ -56,7 +60,7 @@ def check_acls(bot: CloudBot, event: Event, _hook: Hook[Any]) -> Event | None:  
 async def perm_sieve(
     bot: CloudBot,  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
     event: Event,
-    _hook: Hook[Any],
+    _hook: Hook[Any, Any],
 ) -> Event | None:
     """check permissions"""
     allowed_permissions = _hook.permissions
@@ -78,7 +82,7 @@ async def perm_sieve(
 def check_disabled(
     bot: CloudBot,  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
     event: CommandEvent,
-    _hook: Hook[Any],
+    _hook: Hook[Any, Any],
 ) -> Event | None:
     """
     check disabled_commands
@@ -93,7 +97,11 @@ def check_disabled(
 
 
 @hook.sieve()
-def rate_limit(bot: CloudBot, event: Event, _hook: Hook[Any]) -> Event | None:  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+def rate_limit(
+    bot: CloudBot,  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+    event: Event,
+    _hook: Hook[Any, Any],
+) -> Event | None:
     """
     Handle rate limiting certain hooks
     """

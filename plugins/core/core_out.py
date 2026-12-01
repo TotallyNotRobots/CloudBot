@@ -11,13 +11,18 @@ from cloudbot.hook import Priority
 from cloudbot.util import colors
 
 if TYPE_CHECKING:
+    from irclib.parser import Message
+
     from cloudbot.client import Client
 
-NEW_LINE_TRANS_TBL = str.maketrans({"\r": None, "\n": None, "\0": None})
+NEWLINE_CHARS = "\r\n\0"
+BYTES_NEWLINE_CHARS = b"\r\n\0"
+NEW_LINE_TRANS_TBL = str.maketrans({c: None for c in NEWLINE_CHARS})
+BYTES_TRANS_TBL = bytes.maketrans(b"", b"")
 
 
 @hook.irc_out(priority=Priority.HIGHEST)
-def strip_newlines(line, conn: Client):
+def strip_newlines(line: str | bytes, conn: Client) -> bytes | str:
     """
     Removes newline characters from a message
     :param line: str
@@ -26,19 +31,25 @@ def strip_newlines(line, conn: Client):
     """
     do_strip = conn.config.get("strip_newlines", True)  # pyright: ignore[reportAny] # TODO: type configs
     if do_strip:
+        if isinstance(line, bytes):
+            return line.translate(BYTES_TRANS_TBL, delete=BYTES_NEWLINE_CHARS)
+
         return line.translate(NEW_LINE_TRANS_TBL)
 
     return line
 
 
 @hook.irc_out(priority=Priority.HIGH)
-def truncate_line(line, conn: Client) -> str:
-    line_len = conn.config.get("max_line_length", 510)  # pyright: ignore[reportAny] # TODO: type configs
+def truncate_line(line: str | bytes, conn: Client) -> str | bytes:
+    line_len: int = conn.config.get("max_line_length", 510)  # pyright: ignore[reportAny] # TODO: type configs
+    if isinstance(line, bytes):
+        return line[:line_len] + b"\r\n"
+
     return f"{line[:line_len]}\r\n"
 
 
 @hook.irc_out(priority=Priority.LOWEST)
-def encode_line(line, conn: Client):
+def encode_line(line: str | bytes, conn: Client):
     if not isinstance(line, str):
         return line
 
@@ -48,8 +59,10 @@ def encode_line(line, conn: Client):
 
 
 @hook.irc_out(priority=Priority.HIGH)
-def strip_command_chars(parsed_line, conn: Client, line):
-    chars = conn.config.get("strip_cmd_chars", "!.@;$")  # pyright: ignore[reportAny] # TODO: type configs
+def strip_command_chars(
+    parsed_line: Message, conn: Client, line: str | bytes
+) -> Message | bytes | str:
+    chars: str = conn.config.get("strip_cmd_chars", "!.@;$")  # pyright: ignore[reportAny] # TODO: type configs
     if (
         chars
         and parsed_line
@@ -60,7 +73,6 @@ def strip_command_chars(parsed_line, conn: Client, line):
             colors.parse("$(red)[!!]$(clear) ") + parsed_line.parameters[-1]
         )
         parsed_line.parameters[-1] = new_msg
-        parsed_line.has_trail = True
         return parsed_line
 
     return line

@@ -4,61 +4,81 @@ import asyncio
 import inspect
 import logging
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Generic, TypeVar
+from typing import TYPE_CHECKING, Generic
 
-from typing_extensions import override
+from typing_extensions import TypeVar, override
 
 from cloudbot.hook import (
     Action,
+    CapAckReturn,
+    CapAvailableReturn,
     CapFuncHook,
     CommandFuncHook,
     CommandHookKwargs,
+    CommandReturn,
     ConfigFuncHook,
+    ConfigReturn,
     ConnectFuncHook,
+    ConnectReturn,
     EventFuncHook,
+    EventReturn,
     FuncHook,
     HookKwargs,
     HookType,
     IrcOutFuncHook,
+    IrcOutReturn,
     OnStartFuncHook,
+    OnStartReturn,
     OnStopFuncHook,
+    OnStopReturn,
     PeriodicFuncHook,
     PeriodicHookKwargs,
+    PeriodicReturn,
     PermissionFuncHook,
+    PermissionReturn,
     PostHookFuncHook,
+    PostHookReturn,
     Priority,
     RawFuncHook,
+    RawReturn,
     RegexFuncHook,
     RegexHookKwargs,
+    RegexReturn,
     SieveFuncHook,
+    SieveReturn,
 )
 
 if TYPE_CHECKING:
+    from cloudbot._hooks.base import HookFunc
     from cloudbot.plugin import Plugin
 
 logger = logging.getLogger("cloudbot")
 
 _KwargsT = TypeVar("_KwargsT", bound=HookKwargs)
+_T = TypeVar("_T")
 
 
-class Hook(ABC, Generic[_KwargsT]):
+class Hook(ABC, Generic[_KwargsT, _T]):
     """
     Each hook is specific to one function. This class is never used by itself,
     rather extended.
     """
 
     def __init__(
-        self, plugin: Plugin, func_hook: FuncHook[_KwargsT], kwargs: _KwargsT
+        self,
+        plugin: Plugin,
+        func_hook: FuncHook[_KwargsT, _T],
+        kwargs: HookKwargs,
     ) -> None:
         """ """
-        self.plugin = plugin
-        self.function = func_hook.function
-        self.function_name = self.function.__name__
+        self.plugin: Plugin = plugin
+        self.function: HookFunc[_T] = func_hook.function
+        self.function_name: str = self.function.__name__
 
         sig = inspect.signature(self.function)
 
         # don't process args starting with "_"
-        self.required_args = [
+        self.required_args: list[str] = [
             arg for arg in sig.parameters.keys() if not arg.startswith("_")
         ]
 
@@ -67,25 +87,25 @@ class Hook(ABC, Generic[_KwargsT]):
         else:
             self.threaded = True
 
-        self.permissions = kwargs.pop("permissions", [])
-        self.single_thread = kwargs.pop("singlethread", False)
-        self.action = kwargs.pop("action", Action.CONTINUE)
+        self.permissions: list[str] = kwargs.pop("permissions", [])
+        self.single_thread: bool = kwargs.pop("singlethread", False)
+        self.action: Action = kwargs.pop("action", Action.CONTINUE)
         self.priority: int | Priority = kwargs.pop("priority", Priority.NORMAL)
-        self.do_sieve = kwargs.pop("do_sieve", True)
+        self.do_sieve: bool = kwargs.pop("do_sieve", True)
 
-        lock = kwargs.pop("lock", None)
+        lock: asyncio.Lock | None = kwargs.pop("lock", None)
 
         if self.single_thread and not lock:
             lock = asyncio.Lock()
 
-        self.lock = lock
+        self.lock: asyncio.Lock | None = lock
 
         clients = kwargs.pop("clients", [])
 
         if isinstance(clients, str):
             clients = [clients]
 
-        self.clients = clients
+        self.clients: list[str] = clients
 
         if kwargs:
             # we should have popped all the args, so warn if there are any left
@@ -119,7 +139,7 @@ class Hook(ABC, Generic[_KwargsT]):
         return ", ".join(f"{k}: {v}" for k, v in parts)
 
 
-class CommandHook(Hook[CommandHookKwargs]):
+class CommandHook(Hook[CommandHookKwargs, CommandReturn]):
     def __init__(self, plugin: Plugin, cmd_hook: CommandFuncHook) -> None:
         kwargs = cmd_hook.kwargs
         if kwargs is None:
@@ -154,7 +174,7 @@ class CommandHook(Hook[CommandHookKwargs]):
         return f"command {'/'.join(self.aliases)} from {self.plugin.file_name}"
 
 
-class RegexHook(Hook[RegexHookKwargs]):
+class RegexHook(Hook[RegexHookKwargs, RegexReturn]):
     def __init__(self, plugin: Plugin, regex_hook: RegexFuncHook) -> None:
         kwargs = regex_hook.kwargs
         if kwargs is None:
@@ -182,7 +202,7 @@ class RegexHook(Hook[RegexHookKwargs]):
         return f"regex {self.function_name} from {self.plugin.file_name}"
 
 
-class PeriodicHook(Hook[PeriodicHookKwargs]):
+class PeriodicHook(Hook[PeriodicHookKwargs, PeriodicReturn]):
     def __init__(self, plugin: Plugin, periodic_hook: PeriodicFuncHook) -> None:
         kwargs = periodic_hook.kwargs
         if kwargs is None:
@@ -208,7 +228,7 @@ class PeriodicHook(Hook[PeriodicHookKwargs]):
         return f"periodic hook ({self.interval} seconds) {self.function_name} from {self.plugin.file_name}"
 
 
-class RawHook(Hook[HookKwargs]):
+class RawHook(Hook[HookKwargs, RawReturn]):
     def __init__(self, plugin: Plugin, irc_raw_hook: RawFuncHook) -> None:
         kwargs = irc_raw_hook.kwargs
         if kwargs is None:
@@ -233,7 +253,7 @@ class RawHook(Hook[HookKwargs]):
         return f"irc raw {self.function_name} ({','.join(self.triggers)}) from {self.plugin.file_name}"
 
 
-class SieveHook(Hook[HookKwargs]):
+class SieveHook(Hook[HookKwargs, SieveReturn]):
     def __init__(self, plugin: Plugin, sieve_hook: SieveFuncHook) -> None:
         kwargs = sieve_hook.kwargs
         if kwargs is None:
@@ -253,7 +273,7 @@ class SieveHook(Hook[HookKwargs]):
         return f"sieve {self.function_name} from {self.plugin.file_name}"
 
 
-class EventHook(Hook[HookKwargs]):
+class EventHook(Hook[HookKwargs, EventReturn]):
     def __init__(self, plugin: Plugin, event_hook: EventFuncHook) -> None:
         kwargs = event_hook.kwargs
         if kwargs is None:
@@ -275,7 +295,7 @@ class EventHook(Hook[HookKwargs]):
         return f"event {self.function_name} ({','.join(str(t) for t in self.types)}) from {self.plugin.file_name}"
 
 
-class OnStartHook(Hook[HookKwargs]):
+class OnStartHook(Hook[HookKwargs, OnStartReturn]):
     def __init__(self, plugin: Plugin, on_start_hook: OnStartFuncHook) -> None:
         """ """
         kwargs = on_start_hook.kwargs
@@ -296,7 +316,7 @@ class OnStartHook(Hook[HookKwargs]):
         return f"on_start {self.function_name} from {self.plugin.file_name}"
 
 
-class OnStopHook(Hook[HookKwargs]):
+class OnStopHook(Hook[HookKwargs, OnStopReturn]):
     def __init__(self, plugin: Plugin, on_stop_hook: OnStopFuncHook) -> None:
         kwargs = on_stop_hook.kwargs
         if kwargs is None:
@@ -316,8 +336,8 @@ class OnStopHook(Hook[HookKwargs]):
         return f"on_stop {self.function_name} from {self.plugin.file_name}"
 
 
-class CapHook(Hook[HookKwargs], ABC):
-    def __init__(self, plugin: Plugin, base_hook: CapFuncHook) -> None:
+class CapHook(Hook[HookKwargs, _T], ABC):
+    def __init__(self, plugin: Plugin, base_hook: CapFuncHook[_T]) -> None:
         kwargs = base_hook.kwargs
         if kwargs is None:
             kwargs = HookKwargs()
@@ -333,7 +353,7 @@ class CapHook(Hook[HookKwargs], ABC):
         return f"{self.type} {self.function_name} from {self.plugin.file_name}"
 
 
-class OnCapAvailableHook(CapHook):
+class OnCapAvailableHook(CapHook[CapAvailableReturn]):
     @classmethod
     @override
     def get_type(cls) -> HookType:
@@ -343,14 +363,14 @@ class OnCapAvailableHook(CapHook):
 OnCapAvaliableHook = OnCapAvailableHook
 
 
-class OnCapAckHook(CapHook):
+class OnCapAckHook(CapHook[CapAckReturn]):
     @classmethod
     @override
     def get_type(cls) -> HookType:
         return HookType.CAP_ACK
 
 
-class OnConnectHook(Hook[HookKwargs]):
+class OnConnectHook(Hook[HookKwargs, ConnectReturn]):
     def __init__(self, plugin: Plugin, sieve_hook: ConnectFuncHook) -> None:
         """ """
         kwargs = sieve_hook.kwargs
@@ -371,7 +391,7 @@ class OnConnectHook(Hook[HookKwargs]):
         return f"{self.type} {self.function_name} from {self.plugin.file_name}"
 
 
-class IrcOutHook(Hook[HookKwargs]):
+class IrcOutHook(Hook[HookKwargs, IrcOutReturn]):
     def __init__(self, plugin: Plugin, out_hook: IrcOutFuncHook) -> None:
         kwargs = out_hook.kwargs
         if kwargs is None:
@@ -391,7 +411,7 @@ class IrcOutHook(Hook[HookKwargs]):
         return f"irc_out {self.function_name} from {self.plugin.file_name}"
 
 
-class PostHookHook(Hook[HookKwargs]):
+class PostHookHook(Hook[HookKwargs, PostHookReturn]):
     def __init__(self, plugin: Plugin, out_hook: PostHookFuncHook) -> None:
         kwargs = out_hook.kwargs
         if kwargs is None:
@@ -411,7 +431,7 @@ class PostHookHook(Hook[HookKwargs]):
         return f"post_hook {self.function_name} from {self.plugin.file_name}"
 
 
-class ConfigHook(Hook[HookKwargs]):
+class ConfigHook(Hook[HookKwargs, ConfigReturn]):
     def __init__(self, plugin: Plugin, out_hook: ConfigFuncHook) -> None:
         kwargs = out_hook.kwargs
         if kwargs is None:
@@ -431,7 +451,7 @@ class ConfigHook(Hook[HookKwargs]):
         return f"Config hook {self.function_name} from {self.plugin.file_name}"
 
 
-class PermHook(Hook[HookKwargs]):
+class PermHook(Hook[HookKwargs, PermissionReturn]):
     def __init__(self, plugin: Plugin, perm_hook: PermissionFuncHook) -> None:
         kwargs = perm_hook.kwargs
         if kwargs is None:

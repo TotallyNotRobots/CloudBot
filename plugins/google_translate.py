@@ -48,7 +48,7 @@ def match_language(fragment):
 
 
 @hook.command("google_translate")
-def translate(text, bot):
+def translate(text, bot) -> str:
     """[source language [target language]] <sentence> - translates <sentence> from source language (default autodetect)
     to target language (default English) using Google Translate"""
     api_key = bot.config.get_api_key("google_dev_key")
@@ -73,7 +73,7 @@ def translate(text, bot):
                 return goog_trans(args[2], sl, tl)
         return goog_trans(text, "", "en")
     except OSError as e:
-        return e
+        return str(e)
 
 
 lang_pairs = [

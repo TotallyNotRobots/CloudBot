@@ -55,11 +55,13 @@ class _Decorator(Protocol):
         (hook.irc_out, IrcOutFuncHook),
     ],
 )
-def test_deprecated_hooks(func: _Decorator, cls: type[FuncHook[Any]]) -> None:
+def test_deprecated_hooks(
+    func: _Decorator, cls: type[FuncHook[Any, Any]]
+) -> None:
     with pytest.deprecated_call():
 
         @func
-        def f():
+        def f() -> Any:
             raise NotImplementedError
 
         assert cls.get_hook(f, raise_on_missing=True).function is f
@@ -77,11 +79,11 @@ def test_deprecated_hooks(func: _Decorator, cls: type[FuncHook[Any]]) -> None:
     ],
 )
 def test_bare_decorators_preserve_kwargs(
-    func: _Decorator, cls: type[FuncHook[HookKwargs]]
+    func: _Decorator, cls: type[FuncHook[HookKwargs, None]]
 ) -> None:
     with pytest.deprecated_call():
 
-        def f():
+        def f() -> None:
             raise NotImplementedError
 
         f = func(f, permissions=["foo"])
@@ -95,7 +97,7 @@ def test_sieve_deprecated_bare() -> None:
     with pytest.deprecated_call():
 
         @hook.sieve  # pyright: ignore[reportDeprecated]
-        def f(_bot: CloudBot, _event: Event, _hook: Hook[Any]) -> None:
+        def f(_bot: CloudBot, _event: Event, _hook: Hook[Any, Any]) -> None:
             raise NotImplementedError
 
         assert SieveFuncHook.get_hook(f, raise_on_missing=True).function is f
@@ -119,7 +121,7 @@ def test_hook_decorate() -> None:
     @hook.on_connect()
     @hook.on_cap_ack("capname")
     @hook.on_cap_available("capname")
-    def f() -> None:
+    def f() -> Any:
         raise NotImplementedError
 
     assert EventFuncHook.get_hook(f, raise_on_missing=True).types == {
@@ -167,7 +169,9 @@ def test_hook_decorate() -> None:
         hook.irc_raw(f)  # pyright: ignore[reportArgumentType]
 
     @hook.sieve()
-    def sieve_func(_bot: CloudBot, _event: Event, _hook: Hook[Any]) -> None:
+    def sieve_func(
+        _bot: CloudBot, _event: Event, _hook: Hook[Any, Any]
+    ) -> None:
         raise NotImplementedError
 
     hooks = Hooks.get_from_func(sieve_func)
@@ -175,7 +179,9 @@ def test_hook_decorate() -> None:
     assert HookType.SIEVE in hooks.get_types()
 
     @hook.sieve()
-    def sieve_func2(_bot: CloudBot, _event: Event, _hook: Hook[Any]):
+    def sieve_func2(
+        _bot: CloudBot, _event: Event, _hook: Hook[Any, Any]
+    ) -> None:
         raise NotImplementedError
 
     hooks = Hooks.get_from_func(sieve_func2)
@@ -187,7 +193,7 @@ def test_hook_decorate() -> None:
     @hook.post_hook()
     @hook.on_start()
     @hook.on_stop()
-    def plain_dec(_bot: CloudBot, _event: Event, _hook: Hook[Any]) -> None:
+    def plain_dec(_bot: CloudBot, _event: Event, _hook: Hook[Any, Any]) -> None:
         raise NotImplementedError
 
     hooks = Hooks.get_from_func(plain_dec)

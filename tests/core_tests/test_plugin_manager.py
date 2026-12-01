@@ -712,7 +712,7 @@ async def test_launch(
 
     @hook.sieve()
     @hook.sieve()
-    def sieve_cb(_bot: CloudBot, _event: Event, _hook: Hook[Any]):
+    def sieve_cb(_bot: CloudBot, _event: Event, _hook: Hook[Any, Any]):
         nonlocal sieve_called
         sieve_called = True
         if sieve_error:
@@ -806,7 +806,7 @@ async def test_launch_async(
 
     @hook.sieve()
     async def sieve_cb(
-        _bot: CloudBot, _event: Event, _hook: Hook[Any]
+        _bot: CloudBot, _event: Event, _hook: Hook[Any, Any]
     ) -> Event | None:
         nonlocal sieve_called
         sieve_called = True

@@ -12,14 +12,15 @@ from typing import (
     Generic,
     Literal,
     NotRequired,
-    ParamSpec,
     Self,
     TypedDict,
-    TypeVar,
     cast,
     overload,
 )
 
+from typing_extensions import ParamSpec, TypeVar
+
+from cloudbot.typedefs import AsyncCallable
 from cloudbot.util import HOOK_ATTR
 
 if TYPE_CHECKING:
@@ -27,7 +28,9 @@ if TYPE_CHECKING:
 
 __all__ = ["HookFunc", "Priority", "Action", "HookKwargs"]
 
-HookFunc = Callable[..., Any]
+_HookReturnT = TypeVar("_HookReturnT")
+
+HookFunc = AsyncCallable[..., _HookReturnT] | Callable[..., _HookReturnT]
 
 
 @unique
@@ -83,12 +86,12 @@ class HookType(StrEnum):
     CAP_ACK = "on_cap_ack"
 
 
-_HookT = TypeVar("_HookT", bound="FuncHook[Any]")
+_HookT = TypeVar("_HookT", bound="FuncHook[Any, Any]")
 
 
 @dataclass
 class Hooks:
-    _hooks: dict[HookType, FuncHook[Any]] = field(default_factory=dict)
+    _hooks: dict[HookType, FuncHook[Any, Any]] = field(default_factory=dict)
 
     def get_types(self) -> list[HookType]:
         return list(self._hooks.keys())
@@ -96,11 +99,11 @@ class Hooks:
     def get(self, hook_cls: type[_HookT]) -> _HookT | None:
         return cast("_HookT", self._hooks.get(hook_cls.get_type()))
 
-    def set(self, hook: FuncHook[Any]) -> None:
+    def set(self, hook: FuncHook[Any, Any]) -> None:
         self._hooks[hook.type] = hook
 
     @classmethod
-    def ensure_present(cls, func: HookFunc) -> Self:
+    def ensure_present(cls, func: HookFunc[Any]) -> Self:
         try:
             out = getattr(func, HOOK_ATTR)  # pyright: ignore[reportAny]
         except AttributeError:
@@ -115,11 +118,11 @@ class Hooks:
 
             return out
 
-    def items(self) -> Iterable[tuple[HookType, FuncHook[Any]]]:
+    def items(self) -> Iterable[tuple[HookType, FuncHook[Any, Any]]]:
         return self._hooks.items()
 
     @classmethod
-    def get_from_func(cls, func: HookFunc) -> Self | None:
+    def get_from_func(cls, func: HookFunc[Any]) -> Self | None:
         try:
             out = getattr(func, HOOK_ATTR)  # pyright: ignore[reportAny]
         except AttributeError:
@@ -137,7 +140,7 @@ class Hooks:
         return out
 
     @classmethod
-    def pop_from_func(cls, func: HookFunc) -> Self | None:
+    def pop_from_func(cls, func: HookFunc[Any]) -> Self | None:
         out = cls.get_from_func(func)
         if out is not None:
             delattr(func, HOOK_ATTR)
@@ -145,9 +148,9 @@ class Hooks:
         return out
 
 
-class FuncHook(ABC, Generic[_KwargsT]):
-    def __init__(self, function: HookFunc) -> None:
-        self.function: HookFunc = function
+class FuncHook(ABC, Generic[_KwargsT, _HookReturnT]):
+    def __init__(self, function: HookFunc[_HookReturnT]) -> None:
+        self.function: HookFunc[_HookReturnT] = function
         self.kwargs: _KwargsT | None = None
 
     @classmethod
@@ -158,18 +161,21 @@ class FuncHook(ABC, Generic[_KwargsT]):
     @classmethod
     @overload
     def get_hook(
-        cls, func: HookFunc, *, raise_on_missing: Literal[True]
+        cls, func: HookFunc[_HookReturnT], *, raise_on_missing: Literal[True]
     ) -> Self: ...
 
     @classmethod
     @overload
     def get_hook(
-        cls, func: HookFunc, *, raise_on_missing: Literal[False] = False
+        cls,
+        func: HookFunc[_HookReturnT],
+        *,
+        raise_on_missing: Literal[False] = False,
     ) -> Self | None: ...
 
     @classmethod
     def get_hook(
-        cls, func: HookFunc, *, raise_on_missing: bool = False
+        cls, func: HookFunc[_HookReturnT], *, raise_on_missing: bool = False
     ) -> Self | None:
         if (hooks := Hooks.get_from_func(func)) is not None:
             hook = hooks.get(cls)
@@ -182,7 +188,7 @@ class FuncHook(ABC, Generic[_KwargsT]):
         return None
 
     @classmethod
-    def get_or_add_hook(cls, func: HookFunc) -> Self:
+    def get_or_add_hook(cls, func: HookFunc[_HookReturnT]) -> Self:
         hooks = Hooks.ensure_present(func)
         hook: Self | None = hooks.get(cls)
         if hook is not None:
@@ -209,11 +215,20 @@ _T = TypeVar("_T")
 
 
 @dataclass
-class HookDecorator(ABC, Generic[_KwargsT]):
+class HookDecorator(ABC, Generic[_KwargsT, _T]):
     kwargs: _KwargsT
 
+    @overload
+    def __call__(
+        self, func: AsyncCallable[_P, _T], /
+    ) -> AsyncCallable[_P, _T]: ...
+    @overload
+    def __call__(self, func: Callable[_P, _T], /) -> Callable[_P, _T]: ...
+
     @abstractmethod
-    def __call__(self, func: Callable[_P, _T], /) -> Callable[_P, _T]:
+    def __call__(
+        self, func: AsyncCallable[_P, _T] | Callable[_P, _T], /
+    ) -> AsyncCallable[_P, _T] | Callable[_P, _T]:
         raise NotImplementedError
 
 

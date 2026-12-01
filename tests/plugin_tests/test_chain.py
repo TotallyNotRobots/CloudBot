@@ -37,7 +37,7 @@ async def test_chainlist(
     mock_bot = mock_bot_factory(db=mock_db)
 
     @command()
-    def func():
+    def func() -> None:
         raise NotImplementedError
 
     mock_bot.plugin_manager.commands["bar"] = CommandHook(
@@ -107,11 +107,11 @@ async def test_chainallow_del_hook_not_set(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     @hook.command("foo")
-    def hook_func():
+    def hook_func() -> None:
         raise NotImplementedError
 
     @hook.command("bar")
-    def other_hook_func():
+    def other_hook_func() -> None:
         raise NotImplementedError
 
     mock_bot = mock_bot_factory(db=mock_db)
@@ -139,11 +139,11 @@ async def test_chainallow_del_hook(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     @hook.command("foo")
-    def hook_func():
+    def hook_func() -> None:
         raise NotImplementedError
 
     @hook.command("bar")
-    def other_hook_func():
+    def other_hook_func() -> None:
         raise NotImplementedError
 
     mock_bot = mock_bot_factory(db=mock_db)
@@ -388,11 +388,11 @@ async def test_chainallow_add_partial_cmd(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     @hook.command("foo")
-    def hook_func():
+    def hook_func() -> None:
         raise NotImplementedError
 
     @hook.command("bar")
-    def other_hook_func():
+    def other_hook_func() -> None:
         raise NotImplementedError
 
     mock_bot = mock_bot_factory(db=mock_db)

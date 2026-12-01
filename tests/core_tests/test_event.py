@@ -193,14 +193,14 @@ def test_event_message() -> None:
 
 def test_irc_out_prepare_threaded() -> None:
     _hook = MagicMock(required_args=["parsed_line"])
-    event = IrcOutEvent(hook=_hook, irc_raw=Message(None, None, "PING", "foo"))
+    event = IrcOutEvent(hook=_hook, line="PING foo")
     event.prepare_threaded()
-    assert event.parsed_line == "PING foo"
+    assert event.parsed_line == Message(None, None, "PING", "foo")
 
 
 def test_irc_out_prepare_error_threaded() -> None:
     _hook = MagicMock(required_args=["parsed_line"])
-    event = IrcOutEvent(hook=_hook, irc_raw="@")
+    event = IrcOutEvent(hook=_hook, line="@")
     with patch("cloudbot.event.Message.parse") as mocked:
         mocked.side_effect = ValueError()
         event.prepare_threaded()
@@ -211,15 +211,15 @@ def test_irc_out_prepare_error_threaded() -> None:
 @pytest.mark.asyncio
 async def test_irc_out_prepare() -> None:
     _hook = MagicMock(required_args=["parsed_line"])
-    event = IrcOutEvent(hook=_hook, irc_raw=Message(None, None, "PING", "foo"))
+    event = IrcOutEvent(hook=_hook, line="PING foo")
     await event.prepare()
-    assert event.parsed_line == "PING foo"
+    assert event.parsed_line == Message(None, None, "PING", "foo")
 
 
 @pytest.mark.asyncio
 async def test_irc_out_prepare_error() -> None:
     _hook = MagicMock(required_args=["parsed_line"])
-    event = IrcOutEvent(hook=_hook, irc_raw="@")
+    event = IrcOutEvent(hook=_hook, line="@")
     with patch("cloudbot.event.Message.parse") as mocked:
         mocked.side_effect = ValueError()
         await event.prepare()

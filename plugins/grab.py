@@ -52,7 +52,7 @@ def load_cache(db) -> None:
 
 
 @hook.command("moregrab", autohelp=False)
-def moregrab(text, chan, conn: Client):
+def moregrab(text, chan, conn: Client) -> str | list[str]:
     """[page] - if a grab search has lots of results the results are pagintated. If the most recent search is paginated
     the pages are stored for retrieval. If no argument is given the next page will be returned else a page number can
     be specified."""
