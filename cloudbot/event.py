@@ -145,11 +145,16 @@ class Event(Mapping[str, Any]):
     def irc_raw(self) -> str | None:
         return self._irc_raw
 
+    def _keys(self) -> list[str]:
+        return [s for s in self.__dict__.keys() if not s.startswith("_")] + [
+            "irc_raw"
+        ]
+
     def __len__(self) -> int:
-        return len(self.__dict__)
+        return len(self._keys())
 
     def __iter__(self) -> Iterator[str]:
-        return iter(self.__dict__)
+        return iter(self._keys())
 
     def __getitem__(self, item: str) -> Any:
         try:
