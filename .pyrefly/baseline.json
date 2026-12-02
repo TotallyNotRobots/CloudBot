@@ -4978,881 +4978,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unannotated-return",
-      "concise_description": "`time_since` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`time_since` is missing an annotation for parameter `d`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`time_since` is missing an annotation for parameter `now`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`time_since` is missing an annotation for parameter `count`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`time_since` is missing an annotation for parameter `accuracy`",
-      "severity": "error"
-    },
-    {
-      "column": 50,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`time_since` is missing an annotation for parameter `simple`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `year` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `month` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `day` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `year` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `month` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 48,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 52,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `day` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `delta` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `since` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `days` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `seconds` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 48,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `timesince` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unannotated-return",
-      "concise_description": "`time_until` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`time_until` is missing an annotation for parameter `d`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`time_until` is missing an annotation for parameter `now`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`time_until` is missing an annotation for parameter `count`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`time_until` is missing an annotation for parameter `accuracy`",
-      "severity": "error"
-    },
-    {
-      "column": 50,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`time_until` is missing an annotation for parameter `simple`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 48,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `timeuntil` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `seconds`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `short_name`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `long_name`",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `long_name_plural`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-type",
-      "concise_description": "This expression is implicitly inferred to be `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-type",
-      "concise_description": "This expression is implicitly inferred to be `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-type",
-      "concise_description": "This expression is implicitly inferred to be `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-type",
-      "concise_description": "This expression is implicitly inferred to be `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unannotated-return",
-      "concise_description": "`__mul__` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__mul__` is missing an annotation for parameter `other`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `seconds` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unannotated-return",
-      "concise_description": "`__rmul__` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__rmul__` is missing an annotation for parameter `other`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `seconds` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unannotated-return",
-      "concise_description": "`format` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`format` is missing an annotation for parameter `count`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`format` is missing an annotation for parameter `simple`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `short_name` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 45,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `long_name` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 56,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 61,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `long_name_plural` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `parts`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-type",
-      "concise_description": "This expression is implicitly inferred to be `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unannotated-return",
-      "concise_description": "`format` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`format` is missing an annotation for parameter `simple`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`format` is missing an annotation for parameter `skip_empty`",
-      "severity": "error"
-    },
-    {
-      "column": 52,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`format` is missing an annotation for parameter `count`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `num` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `unit` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `parts` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `append` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `format` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `append` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `format` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unannotated-return",
-      "concise_description": "`split_time` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`split_time` is missing an annotation for parameter `seconds`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`split_time` is missing an annotation for parameter `accuracy`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `seconds` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `p_val` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `seconds` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 50,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 55,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `seconds` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `append` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unannotated-return",
-      "concise_description": "`format_time` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`format_time` is missing an annotation for parameter `seconds`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`format_time` is missing an annotation for parameter `count`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`format_time` is missing an annotation for parameter `accuracy`",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`format_time` is missing an annotation for parameter `simple`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `split_time` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `format` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "cloudbot/util/timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 7,
       "path": "cloudbot/util/timeparse.py",
       "name": "partially-unknown-type",
@@ -5878,160 +5003,6 @@
       "path": "cloudbot/util/timeparse.py",
       "name": "implicit-any-lambda",
       "concise_description": "Type of lambda parameter `x` is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "unannotated-return",
-      "concise_description": "`_interpret_as_minutes` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_interpret_as_minutes` is missing an annotation for parameter `mdict`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `pop` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `mdict` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 52,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `values` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 50,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `items` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 59,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `isdigit` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 48,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 54,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `items` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "cloudbot/util/timeparse.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `items` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/web.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`paste` is missing an annotation for parameter `service`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/web.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`paste` is missing an annotation for parameter `raise_on_no_paste`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "cloudbot/util/web.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -12097,13 +11068,6 @@
       "severity": "error"
     },
     {
-      "column": 23,
-      "path": "plugins/core/chan_log.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 22,
       "path": "plugins/core/chan_log.py",
       "name": "partially-unknown-type",
@@ -12150,13 +11114,6 @@
       "path": "plugins/core/chan_log.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/core/chan_log.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -20917,13 +19874,6 @@
       "severity": "error"
     },
     {
-      "column": 33,
-      "path": "plugins/core/optout.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/core/optout.py",
       "name": "partially-unknown-type",
@@ -21061,13 +20011,6 @@
       "path": "plugins/core/plugin_control.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/core/plugin_control.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -22419,13 +21362,6 @@
       "path": "plugins/cryptocurrency.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `dict[str, str | None]` is not assignable to parameter `headers` with type `Mapping[str, bytes | str] | None` in function `requests.api.get`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/cryptocurrency.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -27158,13 +26094,6 @@
       "path": "plugins/factoids.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/factoids.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -35680,13 +34609,6 @@
       "severity": "error"
     },
     {
-      "column": 33,
-      "path": "plugins/librefm.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `time_since` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/librefm.py",
       "name": "partially-unknown-type",
@@ -39636,20 +38558,6 @@
     },
     {
       "column": 24,
-      "path": "plugins/plpaste.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/plpaste.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
       "path": "plugins/poll.py",
       "name": "implicit-any-parameter",
       "concise_description": "`__init__` is missing an annotation for parameter `title`",
@@ -40605,13 +39513,6 @@
       "path": "plugins/profiling.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/profiling.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -41753,13 +40654,6 @@
       "path": "plugins/reddit_info.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "plugins/reddit_info.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `time_since` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -42967,13 +41861,6 @@
       "severity": "error"
     },
     {
-      "column": 40,
-      "path": "plugins/remind.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 18,
       "path": "plugins/remind.py",
       "name": "unknown-attribute-access",
@@ -42985,13 +41872,6 @@
       "path": "plugins/remind.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `message` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/remind.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `late_time` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -43573,20 +42453,6 @@
       "path": "plugins/seen.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `fetchone` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/seen.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `reltime` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "plugins/seen.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `time_since` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -45848,13 +44714,6 @@
       "path": "plugins/tell.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of `reltime` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/tell.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `time_since` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -49596,13 +48455,6 @@
       "severity": "error"
     },
     {
-      "column": 35,
-      "path": "plugins/vimeo.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `format_time` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 47,
       "path": "plugins/vimeo.py",
       "name": "explicit-any-use",
@@ -52172,13 +51024,6 @@
       "severity": "error"
     },
     {
-      "column": 40,
-      "path": "plugins/youtube.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `format_time` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/youtube.py",
       "name": "explicit-any-use",
@@ -52354,34 +51199,6 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "plugins/youtube.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `length_text` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/youtube.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `format_time` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/youtube.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `total_text` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/youtube.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `format_time` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "plugins/youtube.py",
       "name": "explicit-any-use",
@@ -52390,13 +51207,6 @@
     },
     {
       "column": 27,
-      "path": "plugins/youtube.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 47,
       "path": "plugins/youtube.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
@@ -55595,48 +54405,6 @@
       "severity": "error"
     },
     {
-      "column": 35,
-      "path": "tests/core_tests/util_tests/test_timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `split_time` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/core_tests/util_tests/test_timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `parts` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "tests/core_tests/util_tests/test_timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `split_time` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/core_tests/util_tests/test_timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `parts` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "tests/core_tests/util_tests/test_timeformat.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `split_time` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/core_tests/util_tests/test_timeformat.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `parts` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "tests/core_tests/util_tests/test_tokenbucket.py",
       "name": "protected-access",
@@ -55662,48 +54430,6 @@
       "path": "tests/core_tests/util_tests/test_tokenbucket.py",
       "name": "protected-access",
       "concise_description": "Protected attribute `_tokens` cannot be accessed outside of its defining class or a subclass",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "tests/core_tests/util_tests/test_web.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/util_tests/test_web.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/util_tests/test_web.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/util_tests/test_web.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/util_tests/test_web.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/core_tests/util_tests/test_web.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `paste` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {

@@ -82,7 +82,7 @@ MULTIPLIERS = dict(
 )
 
 
-def _interpret_as_minutes(string: str, mdict):
+def _interpret_as_minutes(string: str, mdict: dict[str, str]) -> dict[str, str]:
     """
     Times like "1:22" are ambiguous; do they represent minutes and seconds
     or hours and minutes?  By default, timeparse assumes the latter.  Call
