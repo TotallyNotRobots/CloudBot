@@ -146,9 +146,9 @@ class Event(Mapping[str, Any]):
         return self._irc_raw
 
     def _keys(self) -> list[str]:
-        return [s for s in self.__dict__.keys() if not s.startswith("_")] + [
-            "irc_raw"
-        ]
+        out = {s for s in self.__dict__.keys() if not s.startswith("_")}
+        out.add("irc_raw")
+        return list(out)
 
     def __len__(self) -> int:
         return len(self._keys())
