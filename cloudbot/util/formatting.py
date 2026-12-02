@@ -45,12 +45,18 @@ License for final section (all code after the "DJANGO LICENCE" comment):
     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 """
 
+from __future__ import annotations
+
 import copy
 import re
 import warnings
 from html.parser import HTMLParser
+from typing import TYPE_CHECKING, Any, AnyStr, Protocol
 
 from cloudbot.util.colors import strip_irc
+
+if TYPE_CHECKING:
+    from collections.abc import Generator, Iterable, Mapping, Sequence
 
 # Constants
 
@@ -121,7 +127,7 @@ class HTMLTextExtractor(HTMLParser):
     """
 
     def __init__(self) -> None:
-        HTMLParser.__init__(self)
+        super().__init__()
         self.result: list[str] = []
 
     def handle_data(self, d: str) -> None:
@@ -143,7 +149,7 @@ def strip_html(to_strip: str) -> str:
     return s.get_text()
 
 
-def munge(text, count=0):
+def munge(text: str, count: int = 0) -> str:
     """
     Replaces characters in a string with visually similar characters to avoid pinging users in IRC.
     Count sets how many characters are replaced, defaulting to all characters.
@@ -159,7 +165,9 @@ def munge(text, count=0):
     return text
 
 
-def ireplace(text, old, new, count=None):
+def ireplace(
+    text: AnyStr, old: AnyStr, new: AnyStr, count: int | None = None
+) -> AnyStr:
     """
     A case-insensitive replace() clone. Return a copy of text with all occurrences of substring
     old replaced by new. If the optional argument count is given, only the first count
@@ -173,14 +181,14 @@ def ireplace(text, old, new, count=None):
     return pattern.sub(new, text)
 
 
-def multi_replace(text, word_dic):
+def multi_replace(text: str, word_dic: Mapping[str, str]) -> str:
     """
     Takes a string and replace words that match a key in a dictionary with the associated value,
     then returns the changed text
     """
     rc = re.compile("|".join(map(re.escape, word_dic)))
 
-    def translate(match):
+    def translate(match: re.Match[str]) -> str:
         return word_dic[match.group(0)]
 
     return rc.sub(translate, text)
@@ -190,7 +198,7 @@ def multi_replace(text, word_dic):
 multiword_replace = multi_replace
 
 
-def truncate_words(content, length=10, suffix="..."):
+def truncate_words(content: str, length: int = 10, suffix: str = "...") -> str:
     """
     Truncates a string after a certain number of words.
     """
@@ -201,7 +209,9 @@ def truncate_words(content, length=10, suffix="..."):
     return " ".join(split[:length]) + suffix
 
 
-def truncate(content, length=100, suffix="...", sep=" "):
+def truncate(
+    content: str, length: int = 100, suffix: str = "...", sep: str = " "
+) -> str:
     """
     Truncates a string after a certain number of characters.
     Function always tries to truncate on a word boundary.
@@ -222,7 +232,7 @@ def chunk_str(content: str, length: int = 420) -> list[str]:
     Chunks a string into smaller strings of given length. Returns chunks.
     """
 
-    def chunk(c, l):
+    def chunk(c: str, l: int) -> Generator[str]:
         while c:
             out = f"{c} "[:l].rsplit(" ", 1)[0]
             c = c[len(out) :].strip()
@@ -231,7 +241,7 @@ def chunk_str(content: str, length: int = 420) -> list[str]:
     return list(chunk(content, length))
 
 
-def pluralize(num=0, text=""):  # pragma: no cover
+def pluralize(num: float = 0, text: str = "") -> str:  # pragma: no cover
     """
     Takes a number and a string, and pluralizes that string using the number and combines the results.
     """
@@ -242,7 +252,7 @@ def pluralize(num=0, text=""):  # pragma: no cover
     return pluralize_suffix(num, text)
 
 
-def pluralise(num=0, text=""):  # pragma: no cover
+def pluralise(num: float = 0, text: str = "") -> str:  # pragma: no cover
     """
     Takes a number and a string, and pluralizes that string using the number and combines the results.
     """
@@ -253,7 +263,7 @@ def pluralise(num=0, text=""):  # pragma: no cover
     return pluralise_suffix(num, text)
 
 
-def pluralize_suffix(num=0, text="", suffix="s"):
+def pluralize_suffix(num: float = 0, text: str = "", suffix: str = "s") -> str:
     """
     Takes a number and a string, and pluralizes that string using the number and combines the results.
     """
@@ -263,14 +273,14 @@ def pluralize_suffix(num=0, text="", suffix="s"):
 pluralise_suffix = pluralize_suffix
 
 
-def pluralize_select(count, single, plural) -> str:
+def pluralize_select(count: float, single: str, plural: str) -> str:
     return f"{count:,} {single if count == 1 else plural}"
 
 
 pluralise_select = pluralize_select
 
 
-def pluralize_auto(count, thing):
+def pluralize_auto(count: float, thing: str) -> str:
     if thing.endswith("us"):
         return pluralize_select(count, thing, f"{thing[:-2]}i")
 
@@ -301,7 +311,11 @@ def pluralize_auto(count, thing):
 pluralise_auto = pluralize_auto
 
 
-def dict_format(args, formats):
+class _FormatMapMapping(Protocol):
+    def __getitem__(self, key: str, /) -> Any: ...
+
+
+def dict_format(args: _FormatMapMapping, formats: Iterable[str]) -> str | None:
     matches: dict[str, int] = {}
     for f in formats:
         try:
@@ -330,7 +344,7 @@ split_re = re.compile(
 )
 
 
-def smart_split(text):
+def smart_split(text: str) -> Generator[str]:
     r"""
     Generator that splits a string by spaces, leaving quoted phrases together.
     Supports both single and double quotes, and supports escaping quotes with
@@ -349,7 +363,7 @@ def smart_split(text):
         yield bit.group(0)
 
 
-def get_text_list(list_, last_word="or"):
+def get_text_list(list_: Sequence[str], last_word: str = "or") -> str:
     """
     >>> get_text_list(["a", "b", "c", "d"])
     'a, b, c or d'
@@ -371,11 +385,13 @@ def get_text_list(list_, last_word="or"):
     return f"{', '.join([*list_][:-1])} {last_word} {list_[-1]}"
 
 
-def gen_markdown_table(headers, rows):
+def gen_markdown_table(
+    headers: Sequence[str], rows: Sequence[Sequence[str]]
+) -> str:
     """
     Generates a Markdown formatted table from the data
     """
-    rows = copy.copy(rows)
+    rows = copy.copy(list(rows))
     rows.insert(0, headers)
     rotated = zip(*reversed(rows))
 
