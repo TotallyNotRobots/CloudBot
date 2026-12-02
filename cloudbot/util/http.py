@@ -7,7 +7,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import warnings
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal, overload
 from urllib.parse import quote_plus as _quote_plus
 
 from bs4 import BeautifulSoup
@@ -16,9 +16,12 @@ from multidict import MultiDict
 from yarl import URL
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Mapping, MutableMapping, Sequence
 
+    from lxml.etree import _Element
+    from lxml.html import HtmlElement
     from typing_extensions import Buffer
+    from urllib3 import HTTPResponse
 
 # security
 parser = etree.XMLParser(resolve_entities=False, no_network=True)
@@ -41,22 +44,148 @@ ua_chrome = (
 jar = http.cookiejar.CookieJar()
 
 
-def get(*args, **kwargs):
-    if kwargs.get("decode", True):
-        return open_request(*args, **kwargs).read().decode()
+@overload
+def get(
+    url: str,
+    query_params: MutableMapping[str, str] | None = None,
+    user_agent: str | None = None,
+    post_data: Any | None = None,
+    referer: str | None = None,
+    get_method: str | None = None,
+    cookies: bool = False,
+    timeout: float | None = None,
+    headers: Mapping[str, str] | None = None,
+    *,
+    decode: Literal[True] = True,
+    **kwargs: str,
+) -> str: ...
+@overload
+def get(
+    url: str,
+    query_params: MutableMapping[str, str] | None = None,
+    user_agent: str | None = None,
+    post_data: Any | None = None,
+    referer: str | None = None,
+    get_method: str | None = None,
+    cookies: bool = False,
+    timeout: float | None = None,
+    headers: Mapping[str, str] | None = None,
+    *,
+    decode: Literal[False],
+    **kwargs: str,
+) -> bytes: ...
+@overload
+def get(
+    url: str,
+    query_params: MutableMapping[str, str] | None = None,
+    user_agent: str | None = None,
+    post_data: Any | None = None,
+    referer: str | None = None,
+    get_method: str | None = None,
+    cookies: bool = False,
+    timeout: float | None = None,
+    headers: Mapping[str, str] | None = None,
+    *,
+    decode: bool,
+    **kwargs: str,
+) -> str | bytes: ...
 
-    return open_request(*args, **kwargs).read()
+
+def get(
+    url: str,
+    query_params: MutableMapping[str, str] | None = None,
+    user_agent: str | None = None,
+    post_data: Any | None = None,
+    referer: str | None = None,
+    get_method: str | None = None,
+    cookies: bool = False,
+    timeout: float | None = None,
+    headers: Mapping[str, str] | None = None,
+    *,
+    decode: bool = True,
+    **kwargs: str,
+) -> str | bytes:
+    out = open_request(
+        url=url,
+        query_params=query_params,
+        user_agent=user_agent,
+        post_data=post_data,
+        referer=referer,
+        get_method=get_method,
+        cookies=cookies,
+        timeout=timeout,
+        headers=headers,
+        **kwargs,
+    ).read()
+
+    if decode:
+        return out.decode()
+
+    return out
 
 
-def get_url(*args, **kwargs):
-    return open_request(*args, **kwargs).geturl()
+def get_url(
+    url: str,
+    query_params: MutableMapping[str, str] | None = None,
+    user_agent: str | None = None,
+    post_data: Any | None = None,
+    referer: str | None = None,
+    get_method: str | None = None,
+    cookies: bool = False,
+    timeout: float | None = None,
+    headers: Mapping[str, str] | None = None,
+    **kwargs: str,
+) -> str | None:
+    return open_request(
+        url=url,
+        query_params=query_params,
+        user_agent=user_agent,
+        post_data=post_data,
+        referer=referer,
+        get_method=get_method,
+        cookies=cookies,
+        timeout=timeout,
+        headers=headers,
+        **kwargs,
+    ).url
 
 
-def get_html(*args, **kwargs):
-    return html.fromstring(get(*args, **kwargs))
+def get_html(
+    url: str,
+    query_params: MutableMapping[str, str] | None = None,
+    user_agent: str | None = None,
+    post_data: Any | None = None,
+    referer: str | None = None,
+    get_method: str | None = None,
+    cookies: bool = False,
+    timeout: float | None = None,
+    headers: Mapping[str, str] | None = None,
+    *,
+    decode: bool = True,
+    **kwargs: str,
+) -> HtmlElement:
+    return html.fromstring(
+        get(
+            url=url,
+            query_params=query_params,
+            user_agent=user_agent,
+            post_data=post_data,
+            referer=referer,
+            get_method=get_method,
+            cookies=cookies,
+            timeout=timeout,
+            headers=headers,
+            decode=decode,
+            **kwargs,
+        )
+    )
 
 
-def parse_soup(text, features=None, **kwargs) -> BeautifulSoup:
+def parse_soup(
+    text: str | bytes,
+    features: str | Sequence[str] | None = None,
+    **kwargs: Any,
+) -> BeautifulSoup:
     """
     Parse HTML using BeautifulSoup
 
@@ -70,16 +199,67 @@ def parse_soup(text, features=None, **kwargs) -> BeautifulSoup:
     return BeautifulSoup(text, features=features, **kwargs)
 
 
-def get_soup(*args, **kwargs) -> BeautifulSoup:
-    return parse_soup(get(*args, **kwargs))
+def get_soup(
+    url: str,
+    query_params: MutableMapping[str, str] | None = None,
+    user_agent: str | None = None,
+    post_data: Any | None = None,
+    referer: str | None = None,
+    get_method: str | None = None,
+    cookies: bool = False,
+    timeout: float | None = None,
+    headers: Mapping[str, str] | None = None,
+    *,
+    decode: bool = True,
+    **kwargs: str,
+) -> BeautifulSoup:
+    return parse_soup(
+        get(
+            url=url,
+            query_params=query_params,
+            user_agent=user_agent,
+            post_data=post_data,
+            referer=referer,
+            get_method=get_method,
+            cookies=cookies,
+            timeout=timeout,
+            headers=headers,
+            decode=decode,
+            **kwargs,
+        )
+    )
 
 
-def get_xml(*args, **kwargs):
-    kwargs["decode"] = False  # we don't want to decode, for etree
-    return parse_xml(get(*args, **kwargs))
+def get_xml(
+    url: str,
+    query_params: MutableMapping[str, str] | None = None,
+    user_agent: str | None = None,
+    post_data: Any | None = None,
+    referer: str | None = None,
+    get_method: str | None = None,
+    cookies: bool = False,
+    timeout: float | None = None,
+    headers: Mapping[str, str] | None = None,
+    **kwargs: str,
+) -> _Element:
+    return parse_xml(
+        get(
+            url=url,
+            query_params=query_params,
+            user_agent=user_agent,
+            post_data=post_data,
+            referer=referer,
+            get_method=get_method,
+            cookies=cookies,
+            timeout=timeout,
+            headers=headers,
+            decode=False,  # we don't want to decode, for etree
+            **kwargs,
+        )
+    )
 
 
-def parse_xml(text: str | Buffer):
+def parse_xml(text: str | Buffer) -> _Element:
     """
     >>> elem = parse_xml("<foo>bar</foo>")
     >>> elem.tag
@@ -90,22 +270,48 @@ def parse_xml(text: str | Buffer):
     return etree.fromstring(text, parser=parser)
 
 
-def get_json(*args, **kwargs):
-    return json.loads(get(*args, **kwargs))
+def get_json(
+    url: str,
+    query_params: MutableMapping[str, str] | None = None,
+    user_agent: str | None = None,
+    post_data: Any | None = None,
+    referer: str | None = None,
+    get_method: str | None = None,
+    cookies: bool = False,
+    timeout: float | None = None,
+    headers: Mapping[str, str] | None = None,
+    decode: bool = True,
+    **kwargs: str,
+) -> Any:
+    return json.loads(
+        get(
+            url=url,
+            query_params=query_params,
+            user_agent=user_agent,
+            post_data=post_data,
+            referer=referer,
+            get_method=get_method,
+            cookies=cookies,
+            timeout=timeout,
+            headers=headers,
+            decode=decode,
+            **kwargs,
+        )
+    )
 
 
 def open_request(
-    url,
-    query_params=None,
-    user_agent=None,
-    post_data=None,
-    referer=None,
-    get_method=None,
-    cookies=False,
-    timeout=None,
-    headers=None,
-    **kwargs,
-):
+    url: str,
+    query_params: MutableMapping[str, str] | None = None,
+    user_agent: str | None = None,
+    post_data: Any | None = None,
+    referer: str | None = None,
+    get_method: str | None = None,
+    cookies: bool = False,
+    timeout: float | None = None,
+    headers: Mapping[str, str] | None = None,
+    **kwargs: str,
+) -> HTTPResponse:
     if query_params is None:
         query_params = {}
 
@@ -141,17 +347,17 @@ def open_request(
 
 
 def open(  # noqa: A001
-    url,
-    query_params=None,
-    user_agent=None,
-    post_data=None,
-    referer=None,
-    get_method=None,
-    cookies=False,
-    timeout=None,
-    headers=None,
-    **kwargs,
-):  # pragma: no cover
+    url: str,
+    query_params: MutableMapping[str, str] | None = None,
+    user_agent: str | None = None,
+    post_data: Any | None = None,
+    referer: str | None = None,
+    get_method: str | None = None,
+    cookies: bool = False,
+    timeout: float | None = None,
+    headers: Mapping[str, str] | None = None,
+    **kwargs: str,
+) -> HTTPResponse:  # pragma: no cover
     warnings.warn(
         "http.open() is deprecated, use http.open_request() instead.",
         DeprecationWarning,
@@ -212,7 +418,7 @@ def to_utf8(s: Any) -> bytes:
     return to_utf8(str(s))
 
 
-def quote_plus(s):
+def quote_plus(s: Any) -> str:
     """
     >>> quote_plus(b"foo bar")
     'foo+bar'
@@ -220,7 +426,7 @@ def quote_plus(s):
     return _quote_plus(to_utf8(s))
 
 
-def unescape(s: str):
+def unescape(s: str) -> str:
     """
     >>> unescape("")
     ''

@@ -1485,20 +1485,6 @@
       "severity": "error"
     },
     {
-      "column": 40,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `txt_list` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get_text_list` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 65,
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
@@ -2493,17 +2479,17 @@
       "severity": "error"
     },
     {
-      "column": 28,
+      "column": 29,
       "path": "cloudbot/event.py",
       "name": "partially-unknown-type",
       "concise_description": "This expression's type is partially unknown; it contains an implicit `Any`. Please provide an explicit type annotation.",
       "severity": "error"
     },
     {
-      "column": 39,
+      "column": 40,
       "path": "cloudbot/event.py",
       "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `irc_raw` is partially unknown; it contains an implicit `Any`",
+      "concise_description": "The type of attribute `_irc_raw` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -2626,7 +2612,7 @@
       "severity": "error"
     },
     {
-      "column": 28,
+      "column": 29,
       "path": "cloudbot/event.py",
       "name": "partially-unknown-type",
       "concise_description": "This expression's type is partially unknown; it contains an implicit `Any`. Please provide an explicit type annotation.",
@@ -2665,6 +2651,13 @@
       "path": "cloudbot/event.py",
       "name": "partially-unknown-type",
       "concise_description": "This expression's type is partially unknown; it contains an implicit `Any`. Please provide an explicit type annotation.",
+      "severity": "error"
+    },
+    {
+      "column": 21,
+      "path": "cloudbot/event.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `_irc_raw` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -4859,731 +4852,17 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "unannotated-return",
-      "concise_description": "`get` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of the returned value is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `read` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 53,
-      "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `decode` is an explicit `Any`",
+      "name": "no-any-return-explicit",
+      "concise_description": "Returning Any from function declared to return \"HTTPResponse\"",
       "severity": "error"
     },
     {
       "column": 12,
       "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of the returned value is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `read` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "unannotated-return",
-      "concise_description": "`get_url` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_url` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_url` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of the returned value is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `geturl` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "unannotated-return",
-      "concise_description": "`get_html` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_html` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_html` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_soup` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_soup` is missing an annotation for parameter `features`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_soup` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/util/http.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_soup` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_soup` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "unannotated-return",
-      "concise_description": "`get_xml` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_xml` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_xml` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "unannotated-return",
-      "concise_description": "`parse_xml` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "unannotated-return",
-      "concise_description": "`get_json` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_json` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_json` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of the returned value is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "unannotated-return",
-      "concise_description": "`open_request` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open_request` is missing an annotation for parameter `url`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open_request` is missing an annotation for parameter `query_params`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open_request` is missing an annotation for parameter `user_agent`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open_request` is missing an annotation for parameter `post_data`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open_request` is missing an annotation for parameter `referer`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open_request` is missing an annotation for parameter `get_method`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open_request` is missing an annotation for parameter `cookies`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open_request` is missing an annotation for parameter `timeout`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open_request` is missing an annotation for parameter `headers`",
-      "severity": "error"
-    },
-    {
-      "column": 7,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open_request` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `update` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/http.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 54,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "cloudbot/util/http.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `header_key` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/util/http.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `header_value` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 49,
-      "path": "cloudbot/util/http.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `items` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "cloudbot/util/http.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "cloudbot/util/http.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "cloudbot/util/http.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of the returned value is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "cloudbot/util/http.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of the returned value is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "unannotated-return",
-      "concise_description": "`open` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open` is missing an annotation for parameter `url`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open` is missing an annotation for parameter `query_params`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open` is missing an annotation for parameter `user_agent`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open` is missing an annotation for parameter `post_data`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open` is missing an annotation for parameter `referer`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open` is missing an annotation for parameter `get_method`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open` is missing an annotation for parameter `cookies`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open` is missing an annotation for parameter `timeout`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open` is missing an annotation for parameter `headers`",
-      "severity": "error"
-    },
-    {
-      "column": 7,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`open` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/util/http.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of the returned value is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/http.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "name": "no-any-return-explicit",
+      "concise_description": "Returning Any from function declared to return \"HTTPResponse\"",
       "severity": "error"
     },
     {
@@ -5601,31 +4880,10 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "unannotated-return",
-      "concise_description": "`quote_plus` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/util/http.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`quote_plus` is missing an annotation for parameter `s`",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "cloudbot/util/http.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/util/http.py",
-      "name": "unannotated-return",
-      "concise_description": "`unescape` is missing a return annotation",
+      "name": "explicit-any-use",
+      "concise_description": "The type of this argument is an explicit `Any`",
       "severity": "error"
     },
     {
@@ -23675,13 +22933,6 @@
       "severity": "error"
     },
     {
-      "column": 21,
-      "path": "plugins/domainr.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get_json` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "plugins/domainr.py",
       "name": "unreachable-except-clause",
@@ -23987,13 +23238,6 @@
       "path": "plugins/dramatica.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/dramatica.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `summary` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -25915,13 +25159,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/duckhunt.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "plugins/duckhunt.py",
       "name": "unknown-argument-type",
@@ -26391,13 +25628,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/duckhunt.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/duckhunt.py",
       "name": "partially-unknown-type",
@@ -26437,13 +25667,6 @@
       "path": "plugins/duckhunt.py",
       "name": "implicit-any-parameter",
       "concise_description": "`friends` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/duckhunt.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -26514,13 +25737,6 @@
       "path": "plugins/duckhunt.py",
       "name": "implicit-any-parameter",
       "concise_description": "`killers` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/duckhunt.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -27571,13 +26787,6 @@
       "path": "plugins/fact.py",
       "name": "explicit-any-use",
       "concise_description": "The type of `json` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/fact.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get_json` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -29608,13 +28817,6 @@
       "path": "plugins/github.py",
       "name": "explicit-any-use",
       "concise_description": "The type of `title` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/github.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `truncate` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -38305,13 +37507,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/name_generator.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "plugins/name_generator.py",
       "name": "unknown-variable-type",
@@ -38351,13 +37546,6 @@
       "path": "plugins/name_generator.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 45,
-      "path": "plugins/name_generator.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get_text_list` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -40969,13 +40157,6 @@
       "path": "plugins/poll.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/poll.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `option_str` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -49148,13 +48329,6 @@
       "severity": "error"
     },
     {
-      "column": 24,
-      "path": "plugins/urban.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `def_text` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 44,
       "path": "plugins/urban.py",
       "name": "unknown-argument-type",
@@ -49208,13 +48382,6 @@
       "path": "plugins/urban.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `split` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/urban.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `def_text` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -49911,13 +49078,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/utility.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 29,
       "path": "plugins/utility.py",
       "name": "unknown-argument-type",
@@ -50419,13 +49579,6 @@
       "path": "plugins/vimeo.py",
       "name": "explicit-any-use",
       "concise_description": "The type of `data` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/vimeo.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get_json` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -51700,20 +50853,6 @@
       "path": "plugins/wolframalpha.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/wolframalpha.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `ret` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/wolframalpha.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `truncate` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -56379,13 +55518,6 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "tests/core_tests/util_tests/test_http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `open_request` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "tests/core_tests/util_tests/test_http.py",
       "name": "explicit-any-use",
@@ -56397,13 +55529,6 @@
       "path": "tests/core_tests/util_tests/test_http.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `open` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "tests/core_tests/util_tests/test_http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `open_request` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -56467,13 +55592,6 @@
       "path": "tests/core_tests/util_tests/test_http.py",
       "name": "implicit-any-lambda",
       "concise_description": "Type of lambda parameter `k` is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/core_tests/util_tests/test_http.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get_soup` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
