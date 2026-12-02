@@ -4,15 +4,17 @@ import concurrent.futures
 import enum
 import logging
 from collections.abc import Mapping
-from functools import partial
-from typing import TYPE_CHECKING, Any, ParamSpec, TypeVar
+from functools import cached_property, partial
+from typing import TYPE_CHECKING, Any, Self
 
 from irclib.parser import Message
+from typing_extensions import ParamSpec, TypeVar, deprecated, override
 
 from cloudbot.util.database import Session
 
 if TYPE_CHECKING:
     import re
+    from asyncio import AbstractEventLoop
     from collections.abc import Callable, Iterator
 
     import sqlalchemy.orm as sa_orm
@@ -114,7 +116,7 @@ class Event(Mapping[str, Any]):
             self.host = base_event.host
             self.mask = base_event.mask
             # clients-specific parameters
-            self.irc_raw = base_event.irc_raw
+            self._irc_raw = base_event._irc_raw
             self.irc_tags = base_event.irc_tags
             self.irc_prefix = base_event.irc_prefix
             self.irc_command = base_event.irc_command
@@ -132,18 +134,27 @@ class Event(Mapping[str, Any]):
             self.host = host
             self.mask = mask
             # clients-specific parameters
-            self.irc_raw = irc_raw
+            self._irc_raw = irc_raw
             self.irc_tags = irc_tags
             self.irc_prefix = irc_prefix
             self.irc_command = irc_command
             self.irc_paramlist = irc_paramlist
             self.irc_ctcp_text = irc_ctcp_text
 
+    @property
+    def irc_raw(self) -> str | None:
+        return self._irc_raw
+
+    def _keys(self) -> list[str]:
+        out = {s for s in self.__dict__.keys() if not s.startswith("_")}
+        out.add("irc_raw")
+        return list(out)
+
     def __len__(self) -> int:
-        return len(self.__dict__)
+        return len(self._keys())
 
     def __iter__(self) -> Iterator[str]:
-        return iter(self.__dict__)
+        return iter(self._keys())
 
     def __getitem__(self, item: str) -> Any:
         try:
@@ -151,7 +162,7 @@ class Event(Mapping[str, Any]):
         except AttributeError as e:
             raise KeyError(item) from e
 
-    async def prepare(self):
+    async def prepare(self) -> None:
         """
         Initializes this event to be run through it's hook
 
@@ -172,7 +183,7 @@ class Event(Mapping[str, Any]):
             # be sure to initialize the db in the database executor, so it will be accessible in that thread.
             self.db = await self.async_call(Session)
 
-    def prepare_threaded(self):
+    def prepare_threaded(self) -> None:
         """
         Initializes this event to be run through it's hook
 
@@ -190,7 +201,7 @@ class Event(Mapping[str, Any]):
 
             self.db = Session()
 
-    async def close(self):
+    async def close(self) -> None:
         """
         Closes this event after running it through it's hook.
 
@@ -208,7 +219,7 @@ class Event(Mapping[str, Any]):
             await self.async_call(self.db.close)
             self.db = None
 
-    def close_threaded(self):
+    def close_threaded(self) -> None:
         """
         Closes this event after running it through it's hook.
 
@@ -226,15 +237,15 @@ class Event(Mapping[str, Any]):
             self.db = None
 
     @property
-    def event(self):
+    def event(self) -> Self:
         return self
 
     @property
-    def loop(self):
+    def loop(self) -> AbstractEventLoop:
         return self.bot.loop
 
     @property
-    def logger(self):
+    def logger(self) -> logging.Logger:
         return logger
 
     def message(self, message: str, target: str | None = None) -> None:
@@ -504,9 +515,25 @@ class CapEvent(Event):
 
 
 class IrcOutEvent(Event):
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args, line: str | bytes, **kwargs) -> None:
         super().__init__(*args, **kwargs)
+        self.line: str | bytes = line
         self.parsed_line: Message | None = None
+
+    @cached_property
+    @override
+    @deprecated(
+        "irc_raw is deprecated, use line directly", category=DeprecationWarning
+    )
+    def irc_raw(self) -> str | None:
+        return (
+            self.line
+            if isinstance(self.line, str)
+            else self.line.decode(
+                self.conn.config.get("encoding", "utf-8"),
+                self.conn.config.get("encoding_errors", "replace"),
+            )
+        )
 
     async def prepare(self) -> None:
         await super().prepare()
@@ -531,10 +558,6 @@ class IrcOutEvent(Event):
                     "Unable to parse line requested by hook %s", self.hook
                 )
                 self.parsed_line = None
-
-    @property
-    def line(self):
-        return str(self.irc_raw)
 
 
 class PostHookEvent(Event):

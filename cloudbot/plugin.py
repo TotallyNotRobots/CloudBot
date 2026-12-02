@@ -2,19 +2,30 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+import inspect
 import logging
 import sys
+from asyncio import Task
 from collections import defaultdict
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from functools import partial
 from operator import attrgetter
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, TypedDict, TypeVar, cast
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Literal,
+    ParamSpec,
+    TypedDict,
+    TypeVar,
+    cast,
+)
 from weakref import WeakValueDictionary
 
 from sqlalchemy import Table
 
-from cloudbot.event import Event, PostHookEvent
+from cloudbot.event import Event, EventType, PostHookEvent
 from cloudbot.hook import Hooks, HookType
 from cloudbot.plugin_hooks import (
     CommandHook,
@@ -40,29 +51,39 @@ from cloudbot.util.func_utils import call_with_args
 
 if TYPE_CHECKING:
     import os
-    from collections.abc import Iterable, MutableMapping
+    from collections.abc import (
+        Awaitable,
+        Callable,
+        Generator,
+        Iterable,
+        MutableMapping,
+    )
     from re import Pattern
     from types import ModuleType
 
-    from cloudbot.event import EventType
-    from cloudbot.plugin_hooks import CapHook
+    from cloudbot.bot import CloudBot
+    from cloudbot.typedefs import AsyncCallable, OptExcInfo
 
 logger = logging.getLogger("cloudbot")
-_HookT = TypeVar("_HookT", bound=Hook[Any])
+
+_HookT = TypeVar("_HookT", bound=Hook[Any, Any])
+
+_T = TypeVar("_T")
+_P = ParamSpec("_P")
 
 
 @dataclass
 class PluginHooks:
-    _hooks: dict[HookType, list[Hook[Any]]] = field(default_factory=dict)
+    _hooks: dict[HookType, list[Hook[Any, Any]]] = field(default_factory=dict)
 
-    def get_all(self) -> Iterable[Hook[Any]]:
+    def get_all(self) -> Iterable[Hook[Any, Any]]:
         for hooks in self._hooks.values():
             yield from hooks
 
     def get(self, hook_cls: type[_HookT]) -> list[_HookT]:
         return cast("list[_HookT]", self._hooks.get(hook_cls.get_type(), []))
 
-    def add(self, hook: Hook[Any]) -> None:
+    def add(self, hook: Hook[Any, Any]) -> None:
         self._hooks.setdefault(hook.type, []).append(hook)
 
 
@@ -117,6 +138,18 @@ class HookHookDict(TypedDict):
     post: list[PostHookHook]
 
 
+class CapHookDict(TypedDict):
+    on_ack: MutableMapping[str, list[OnCapAckHook]]
+    on_available: MutableMapping[str, list[OnCapAvailableHook]]
+
+
+def _validate_hook_return(val: _T | Awaitable[_T]) -> _T:
+    if inspect.isawaitable(val):
+        raise TypeError("Hook returned awaitable")
+
+    return val
+
+
 class PluginManager:
     """
     PluginManager is the core of CloudBot plugin loading.
@@ -132,7 +165,7 @@ class PluginManager:
     - SievePlugin is a catch-all sieve, which all other plugins go through before being executed.
     """
 
-    def __init__(self, bot) -> None:
+    def __init__(self, bot: CloudBot) -> None:
         """
         Creates a new PluginManager. You generally only need to do this from inside cloudbot.bot.CloudBot
         """
@@ -150,7 +183,7 @@ class PluginManager:
         )
         self.regex_hooks: list[tuple[Pattern[str], RegexHook]] = []
         self.sieves: list[SieveHook] = []
-        self.cap_hooks: dict[str, dict[str, list[CapHook]]] = {
+        self.cap_hooks: CapHookDict = {
             "on_available": defaultdict(list),
             "on_ack": defaultdict(list),
         }
@@ -168,7 +201,7 @@ class PluginManager:
         del self.plugins[plugin.file_path]
         del self._plugin_name_map[plugin.title]
 
-    def find_plugin(self, title):
+    def find_plugin(self, title) -> Plugin | None:
         """
         Finds a loaded plugin and returns its Plugin object
         :param title: the title of the plugin to find
@@ -176,7 +209,7 @@ class PluginManager:
         """
         return self._plugin_name_map.get(title)
 
-    def file_path_to_import(self, file_path: str | os.PathLike) -> str:
+    def file_path_to_import(self, file_path: str | os.PathLike[str]) -> str:
         """
         Convert a path to a python file to the import path
 
@@ -275,7 +308,7 @@ class PluginManager:
 
         return plugin_module
 
-    async def load_plugin(self, path) -> None:
+    async def load_plugin(self, path: str | os.PathLike[str]) -> None:
         """
         Loads a plugin from the given path and plugin object,
         then registers all hooks from that plugin.
@@ -563,25 +596,31 @@ class PluginManager:
             logger.info("Loaded %s", hook)
             logger.debug("Loaded %r", hook)
 
-    def _execute_hook_threaded(self, hook, event):
+    def _execute_hook_threaded(
+        self, func: Callable[_P, _T], event: Event
+    ) -> _T:
         """ """
         event.prepare_threaded()
 
         try:
-            return call_with_args(hook.function, event)
+            return call_with_args(func, event)
         finally:
             event.close_threaded()
 
-    async def _execute_hook_sync(self, hook, event):
+    async def _execute_hook_sync(
+        self, func: AsyncCallable[_P, _T], event: Event
+    ) -> _T:
         """ """
         await event.prepare()
 
         try:
-            return await call_with_args(hook.function, event)
+            return await call_with_args(func, event)
         finally:
             await event.close()
 
-    async def internal_launch(self, hook, event):
+    async def internal_launch(
+        self, hook: Hook[Any, _T], event: Event
+    ) -> tuple[Literal[False], OptExcInfo] | tuple[Literal[True], _T]:
         """
         Launches a hook with the data from [event]
         :param hook: The hook to launch
@@ -589,28 +628,23 @@ class PluginManager:
         :return: a tuple of (ok, result) where ok is a boolean that determines if the hook ran without error and result
             is the result from the hook
         """
-        if hook.threaded:
-            coro = self.bot.loop.run_in_executor(
-                None, self._execute_hook_threaded, hook, event
-            )
+        func = hook.function
+        if inspect.iscoroutinefunction(func):
+            coro = self._execute_hook_sync(func, event)
         else:
-            coro = self._execute_hook_sync(hook, event)
+            coro = self.bot.loop.run_in_executor(
+                None, self._execute_hook_threaded, func, event
+            )
 
         task = asyncio.ensure_future(coro)
-        hook.plugin.tasks.append(task)
-        try:
-            out = await task
-            ok = True
-        except Exception:
-            logger.exception("Error in hook %s", hook.description)
-            ok = False
-            out = sys.exc_info()
+        with with_task(hook.plugin, task):
+            try:
+                return True, _validate_hook_return(await task)
+            except Exception:
+                logger.exception("Error in hook %s", hook.description)
+                return False, sys.exc_info()
 
-        hook.plugin.tasks.remove(task)
-
-        return ok, out
-
-    async def _execute_hook(self, hook, event):
+    async def _execute_hook(self, hook: Hook[Any, Any], event: Event) -> bool:
         """
         Runs the specific hook with the given bot and event.
 
@@ -641,29 +675,29 @@ class PluginManager:
 
         return ok
 
-    async def _sieve(self, sieve, event, hook):
-        """ """
-        if sieve.threaded:
-            coro = self.bot.loop.run_in_executor(
-                None, sieve.function, self.bot, event, hook
-            )
+    async def _sieve(
+        self, sieve: SieveHook, event: Event, hook: Hook[Any, Any]
+    ) -> Event | None:
+        func = sieve.function
+        if inspect.iscoroutinefunction(func):
+            coro = func(self.bot, event, hook)
         else:
-            coro = sieve.function(self.bot, event, hook)
+            coro = self.bot.loop.run_in_executor(
+                None, func, self.bot, event, hook
+            )
 
         result, error = None, None
         task = asyncio.ensure_future(coro)
-        sieve.plugin.tasks.append(task)
-        try:
-            result = await task
-        except Exception:
-            logger.exception(
-                "Error running sieve %s on %s:",
-                sieve.description,
-                hook.description,
-            )
-            error = sys.exc_info()
-
-        sieve.plugin.tasks.remove(task)
+        with with_task(sieve.plugin, task):
+            try:
+                result = _validate_hook_return(await task)
+            except Exception:
+                logger.exception(
+                    "Error running sieve %s on %s:",
+                    sieve.description,
+                    hook.description,
+                )
+                error = sys.exc_info()
 
         post_event = partial(
             PostHookEvent,
@@ -683,7 +717,7 @@ class PluginManager:
 
         return result
 
-    async def _start_periodic(self, hook) -> None:
+    async def _start_periodic(self, hook: PeriodicHook) -> None:
         interval = hook.interval
         initial_interval = hook.initial_interval
         await asyncio.sleep(initial_interval)
@@ -693,7 +727,7 @@ class PluginManager:
             await self.launch(hook, event)
             await asyncio.sleep(interval)
 
-    async def _launch(self, hook, event):
+    async def _launch(self, hook: Hook[Any, Any], event: Event) -> bool:
         # we don't need sieves on on_start hooks.
         if hook.do_sieve and hook.type not in (
             HookType.ON_START,
@@ -701,13 +735,15 @@ class PluginManager:
             HookType.PERIODIC,
         ):
             for sieve in self.bot.plugin_manager.sieves:
-                event = await self._sieve(sieve, event, hook)
-                if event is None:
+                new_event = await self._sieve(sieve, event, hook)
+                if new_event is None:
                     return False
+
+                event = new_event
 
         return await self._execute_hook(hook, event)
 
-    async def launch(self, hook, event):
+    async def launch(self, hook: Hook[Any, Any], event: Event) -> bool:
         """
         Dispatch a given event to a given hook using a given bot object.
 
@@ -725,6 +761,15 @@ def _create_table(table: Table, bot) -> None:
     table.create(bot.db_engine, checkfirst=True)
 
 
+@contextmanager
+def with_task(plugin: Plugin, task: Task[Any]) -> Generator[None]:
+    plugin.tasks.append(task)
+    try:
+        yield
+    finally:
+        plugin.tasks.remove(task)
+
+
 class Plugin:
     """
     Each Plugin represents a plugin file, and contains loaded hooks.
@@ -734,7 +779,7 @@ class Plugin:
         self, filepath: str, filename: str, title: str, code: ModuleType
     ) -> None:
         """ """
-        self.tasks: list[asyncio.Task[Any]] = []
+        self.tasks: list[Task[Any]] = []
         self.file_path = filepath
         self.file_name = filename
         self.title = title

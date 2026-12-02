@@ -53,7 +53,7 @@ class MockBot(AbstractBot):
         if config is not None:
             self.config.update(config)
 
-        self._plugin_manager = PluginManager(self)
+        self._plugin_manager = PluginManager(self.as_cloudbot())
         self.plugin_reloading_enabled = False
         self.config_reloading_enabled = False
         self.observer = Observer()

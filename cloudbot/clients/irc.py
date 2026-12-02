@@ -481,7 +481,7 @@ class _IrcProtocol(asyncio.Protocol):
             if not fut.done():
                 fut.cancel()
 
-    async def send(self, line, log: bool = True) -> None:
+    async def send(self, line: str, log: bool = True) -> None:
         # make sure we are connected before sending
         if not self.connected or self._transport is None:
             if self._connecting:
@@ -496,17 +496,18 @@ class _IrcProtocol(asyncio.Protocol):
                 )
 
         old_line = line
+        new_line: str | bytes = line
         filtered = bool(self.bot.plugin_manager.out_sieves)
 
         for out_sieve in self.bot.plugin_manager.out_sieves:
             event = IrcOutEvent(
-                bot=self.bot, hook=out_sieve, conn=self.conn, irc_raw=line
+                bot=self.bot, hook=out_sieve, conn=self.conn, line=new_line
             )
 
-            ok, new_line = await self.bot.plugin_manager.internal_launch(
+            res = await self.bot.plugin_manager.internal_launch(
                 out_sieve, event
             )
-            if not ok:
+            if res[0] is False:
                 logger.warning(
                     "Error occurred in outgoing sieve, falling back to old behavior"
                 )
@@ -514,26 +515,28 @@ class _IrcProtocol(asyncio.Protocol):
                 filtered = False
                 break
 
-            line = new_line
-            if line is not None and not isinstance(line, bytes):
-                line = str(line)
+            _line = res[1]
+            if _line is not None and not isinstance(_line, bytes):
+                _line = str(_line)
 
-            if not line:
+            if not _line:
                 return
+
+            new_line = _line
 
         if not filtered:
             # No outgoing sieves loaded or one of the sieves errored, fall back to old behavior
-            line = f"{old_line[:510]}\r\n"
-            line = line.encode("utf-8", "replace")
+            new_line = f"{old_line[:510]}\r\n"
+            new_line = new_line.encode("utf-8", "replace")
 
-        if not isinstance(line, bytes):
+        if not isinstance(new_line, bytes):
             # the line must be encoded before we send it, one of the sieves didn't encode it, fall back to the default
-            line = line.encode("utf-8", "replace")
+            new_line = new_line.encode("utf-8", "replace")
 
         if log:
-            logger.debug("[%s|out] >> %r", self.conn.name, line)
+            logger.debug("[%s|out] >> %r", self.conn.name, new_line)
 
-        self._transport.write(line)
+        self._transport.write(new_line)
 
     @override
     def data_received(self, data: bytes) -> None:

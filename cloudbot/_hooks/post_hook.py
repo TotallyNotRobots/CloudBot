@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ParamSpec, TypeVar, overload
+from typing import TYPE_CHECKING, ParamSpec, TypeAlias, TypeVar, overload
 
 from typing_extensions import Unpack, deprecated, override
 
@@ -16,13 +16,17 @@ from cloudbot._hooks.base import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from cloudbot.typedefs import AsyncCallable
+
 __all__ = ["PostHookFuncHook", "post_hook"]
 
-_T = TypeVar("_T")
 _P = ParamSpec("_P")
 
+Return: TypeAlias = bool | None
+_ReturnT = TypeVar("_ReturnT", bound=Return)
 
-class PostHookFuncHook(FuncHook[HookKwargs]):
+
+class PostHookFuncHook(FuncHook[HookKwargs, Return]):
     @classmethod
     @override
     def get_type(cls) -> HookType:
@@ -33,9 +37,20 @@ class PostHookFuncHook(FuncHook[HookKwargs]):
 
 
 @dataclass
-class _PostHookDecorator(HookDecorator[HookKwargs]):
+class _PostHookDecorator(HookDecorator[HookKwargs, Return]):
+    @overload
+    def __call__(
+        self, func: AsyncCallable[_P, _ReturnT], /
+    ) -> AsyncCallable[_P, _ReturnT]: ...
+    @overload
+    def __call__(
+        self, func: Callable[_P, _ReturnT], /
+    ) -> Callable[_P, _ReturnT]: ...
+
     @override
-    def __call__(self, func: Callable[_P, _T], /) -> Callable[_P, _T]:
+    def __call__(
+        self, func: AsyncCallable[_P, _ReturnT] | Callable[_P, _ReturnT], /
+    ) -> AsyncCallable[_P, _ReturnT] | Callable[_P, _ReturnT]:
         hook = PostHookFuncHook.get_or_add_hook(func)
         hook.add_hook(self.kwargs)
         return func
@@ -43,6 +58,14 @@ class _PostHookDecorator(HookDecorator[HookKwargs]):
 
 @overload
 def post_hook(**kwargs: Unpack[HookKwargs]) -> _PostHookDecorator: ...
+@overload
+@deprecated(
+    "Bare decorators are deprecated, use @post_hook() instead of @post_hook",
+    category=DeprecationWarning,
+)
+def post_hook(
+    param: AsyncCallable[_P, _ReturnT], /
+) -> AsyncCallable[_P, _ReturnT]: ...
 
 
 @overload
@@ -50,12 +73,14 @@ def post_hook(**kwargs: Unpack[HookKwargs]) -> _PostHookDecorator: ...
     "Bare decorators are deprecated, use @post_hook() instead of @post_hook",
     category=DeprecationWarning,
 )
-def post_hook(param: Callable[_P, _T], /) -> Callable[_P, _T]: ...
+def post_hook(param: Callable[_P, _ReturnT], /) -> Callable[_P, _ReturnT]: ...
 
 
 def post_hook(
-    param: Callable[_P, _T] | None = None, /, **kwargs: Unpack[HookKwargs]
-) -> Callable[_P, _T] | _PostHookDecorator:
+    param: AsyncCallable[_P, _ReturnT] | Callable[_P, _ReturnT] | None = None,
+    /,
+    **kwargs: Unpack[HookKwargs],
+) -> AsyncCallable[_P, _ReturnT] | Callable[_P, _ReturnT] | _PostHookDecorator:
     """
     This hook will be fired just after a hook finishes executing
     """

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ParamSpec, TypeVar
+from typing import TYPE_CHECKING, ParamSpec, TypeAlias, TypeVar, overload
 
 from typing_extensions import Unpack, override
 
@@ -16,14 +16,18 @@ from cloudbot._hooks.base import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
+    from cloudbot.typedefs import AsyncCallable
+
 __all__ = ["PermissionFuncHook", "permission"]
 
-_T = TypeVar("_T")
 _P = ParamSpec("_P")
 
+Return: TypeAlias = bool
+_ReturnT = TypeVar("_ReturnT", bound=Return)
 
-class PermissionFuncHook(FuncHook[HookKwargs]):
-    def __init__(self, func: HookFunc) -> None:
+
+class PermissionFuncHook(FuncHook[HookKwargs, Return]):
+    def __init__(self, func: HookFunc[Return]) -> None:
         super().__init__(func)
         self.perms = set[str]()
 
@@ -38,11 +42,22 @@ class PermissionFuncHook(FuncHook[HookKwargs]):
 
 
 @dataclass
-class _PermissionDecorator(HookDecorator[HookKwargs]):
+class _PermissionDecorator(HookDecorator[HookKwargs, Return]):
     perms: tuple[str, ...]
 
+    @overload
+    def __call__(
+        self, func: AsyncCallable[_P, _ReturnT], /
+    ) -> AsyncCallable[_P, _ReturnT]: ...
+    @overload
+    def __call__(
+        self, func: Callable[_P, _ReturnT], /
+    ) -> Callable[_P, _ReturnT]: ...
+
     @override
-    def __call__(self, func: Callable[_P, _T], /) -> Callable[_P, _T]:
+    def __call__(
+        self, func: AsyncCallable[_P, _ReturnT] | Callable[_P, _ReturnT], /
+    ) -> AsyncCallable[_P, _ReturnT] | Callable[_P, _ReturnT]:
         hook = PermissionFuncHook.get_or_add_hook(func)
         hook.add_hook(self.perms, self.kwargs)
         return func

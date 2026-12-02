@@ -73,7 +73,7 @@ def get_quote_num(num, count, name):
     return num
 
 
-def get_quote_by_nick(db, nick, num=False):
+def get_quote_by_nick(db, nick, num=False) -> str:
     """Returns a formatted quote from a nick, random or selected by number"""
 
     count_query = (
@@ -86,7 +86,7 @@ def get_quote_by_nick(db, nick, num=False):
     try:
         num = get_quote_num(num, count, nick)
     except Exception as error_message:
-        return error_message
+        return str(error_message)
 
     query = (
         select(qtable.c.time, qtable.c.nick, qtable.c.msg)
@@ -100,7 +100,7 @@ def get_quote_by_nick(db, nick, num=False):
     return format_quote(data, num, count)
 
 
-def get_quote_by_nick_chan(db, chan, nick, num=False):
+def get_quote_by_nick_chan(db, chan, nick, num=False) -> str:
     """Returns a formatted quote from a nick in a channel, random or selected by number"""
     count_query = (
         select(func.count(qtable.c.msg))
@@ -113,7 +113,7 @@ def get_quote_by_nick_chan(db, chan, nick, num=False):
     try:
         num = get_quote_num(num, count, nick)
     except Exception as error_message:
-        return error_message
+        return str(error_message)
 
     query = (
         select(qtable.c.time, qtable.c.nick, qtable.c.msg)
@@ -128,7 +128,7 @@ def get_quote_by_nick_chan(db, chan, nick, num=False):
     return format_quote(data, num, count)
 
 
-def get_quote_by_chan(db, chan, num=False):
+def get_quote_by_chan(db, chan, num=False) -> str:
     """Returns a formatted quote from a channel, random or selected by number"""
     count_query = (
         select(func.count(qtable.c.msg))
@@ -140,7 +140,7 @@ def get_quote_by_chan(db, chan, num=False):
     try:
         num = get_quote_num(num, count, chan)
     except Exception as error_message:
-        return error_message
+        return str(error_message)
 
     query = (
         select(qtable.c.time, qtable.c.nick, qtable.c.msg)
@@ -155,7 +155,7 @@ def get_quote_by_chan(db, chan, num=False):
 
 
 @hook.command("q", "quote")
-def quote(text, nick, chan, db, event):
+def quote(text, nick, chan, db, event) -> str | None:
     """[#chan] [nick] [#n] OR add <nick> <message> - gets the [#n]th quote by <nick> (defaulting to random)
     OR adds <message> as a quote for <nick> in the caller's channel"""
     add = re.match(r"add[^\w@]+(\S+?)>?\s+(.*)", text, re.I)

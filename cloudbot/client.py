@@ -91,7 +91,7 @@ class Client:
 
         self.cancelled_future = self.loop.create_future()
 
-    def describe_server(self):
+    def describe_server(self) -> str:
         raise NotImplementedError
 
     async def auto_reconnect(self) -> None:
@@ -120,19 +120,19 @@ class Client:
         """
         raise NotImplementedError
 
-    def quit(self, reason=None, set_inactive=True):
+    def quit(self, reason=None, set_inactive=True) -> None:
         """
         Gracefully disconnects from the server with reason <reason>, close() should be called shortly after.
         """
         raise NotImplementedError
 
-    def close(self):
+    def close(self) -> None:
         """
         Disconnects from the server, only for use when this Client object will *not* ever be connected again
         """
         raise NotImplementedError
 
-    def message(self, target, *text):
+    def message(self, target, *text) -> None:
         """
         Sends a message to the given target
         """
@@ -144,7 +144,7 @@ class Client:
         """
         raise NotImplementedError
 
-    def action(self, target, text):
+    def action(self, target, text) -> None:
         """
         Sends an action (or /me) to the given target channel
         """
@@ -156,7 +156,7 @@ class Client:
         """
         raise NotImplementedError
 
-    def set_nick(self, nick):
+    def set_nick(self, nick) -> None:
         """
         Sets the bot's nickname
         """

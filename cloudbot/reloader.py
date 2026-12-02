@@ -1,19 +1,44 @@
+from __future__ import annotations
+
 import asyncio
 from abc import ABC
 from pathlib import Path
+from typing import TYPE_CHECKING, Literal
 
 from typing_extensions import override
-from watchdog.events import PatternMatchingEventHandler
+from watchdog.events import (
+    DirCreatedEvent,
+    DirDeletedEvent,
+    DirModifiedEvent,
+    DirMovedEvent,
+    FileCreatedEvent,
+    FileDeletedEvent,
+    FileModifiedEvent,
+    FileMovedEvent,
+    IgnorePolicy,
+    PatternMatchingEventHandler,
+)
+
+if TYPE_CHECKING:
+    from watchdog.observers.api import BaseObserver, ObservedWatch
+
+    from cloudbot.bot import CloudBot
 
 
 class Reloader(ABC):
-    def __init__(self, bot, handler, pattern, recursive=False) -> None:
-        self.bot = bot
-        self.recursive = recursive
-        self.event_handler = handler(self, patterns=[pattern])
-        self.watch = None
+    def __init__(
+        self,
+        bot: CloudBot,
+        handler: type[ReloadHandler],
+        pattern: str,
+        recursive: bool = False,
+    ) -> None:
+        self.bot: CloudBot = bot
+        self.recursive: bool = recursive
+        self.event_handler: ReloadHandler = handler(self, patterns=[pattern])
+        self.watch: ObservedWatch | None = None
 
-    def start(self, path=".") -> None:
+    def start(self, path: str = ".") -> None:
         self.watch = self.observer.schedule(
             self.event_handler, path=path, recursive=self.recursive
         )
@@ -23,36 +48,42 @@ class Reloader(ABC):
             self.observer.unschedule(self.watch)
             self.watch = None
 
-    def reload(self, path) -> None:
+    def reload(self, path: str | bytes) -> None:
         pass
 
-    def unload(self, path) -> None:
+    def unload(self, path: str | bytes) -> None:
         pass
 
     @property
-    def observer(self):
+    def observer(self) -> BaseObserver:
         return self.bot.observer
 
 
 class PluginReloader(Reloader):
-    def __init__(self, bot) -> None:
+    def __init__(self, bot: CloudBot) -> None:
         super().__init__(bot, PluginEventHandler, "**/[!_]*.py", recursive=True)
-        self.reloading = set[Path]()
+        self.reloading: set[Path] = set()
 
-    def reload(self, path: str) -> None:
+    def reload(self, path: str | bytes) -> None:
         """
         Loads or reloads a module, given its file path. Thread safe.
         """
+        if isinstance(path, bytes):
+            path = path.decode()
+
         path_obj = Path(path).resolve()
         if path_obj.exists():
             asyncio.run_coroutine_threadsafe(
                 self._reload(path_obj), self.bot.loop
             ).result()
 
-    def unload(self, path: str) -> None:
+    def unload(self, path: str | bytes) -> None:
         """
         Unloads a module, given its file path. Thread safe.
         """
+        if isinstance(path, bytes):
+            path = path.decode()
+
         path_obj = Path(path).resolve()
         asyncio.run_coroutine_threadsafe(
             self._unload(path_obj), self.bot.loop
@@ -74,11 +105,11 @@ class PluginReloader(Reloader):
 
 
 class ConfigReloader(Reloader):
-    def __init__(self, bot) -> None:
+    def __init__(self, bot: CloudBot) -> None:
         super().__init__(bot, ConfigEventHandler, f"*{bot.config.filename}")
 
     @override
-    def reload(self, path: str) -> None:
+    def reload(self, path: str | bytes) -> None:
         if self.bot.running:
             self.bot.logger.info("Config changed, triggering reload.")
             asyncio.run_coroutine_threadsafe(
@@ -87,26 +118,41 @@ class ConfigReloader(Reloader):
 
 
 class ReloadHandler(PatternMatchingEventHandler):
-    def __init__(self, loader, *args, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
+    def __init__(
+        self,
+        loader: Reloader,
+        *,
+        patterns: list[str] | None = None,
+        ignore_patterns: list[str] | None = None,
+        ignore_directories: bool = False,
+        case_sensitive: bool = False,
+        ignore_policy: Literal["all", "any"] | IgnorePolicy = IgnorePolicy.ANY,
+    ) -> None:
+        super().__init__(
+            patterns=patterns,
+            ignore_patterns=ignore_patterns,
+            ignore_directories=ignore_directories,
+            case_sensitive=case_sensitive,
+            ignore_policy=ignore_policy,
+        )
         self.loader = loader
 
     @property
-    def bot(self):
+    def bot(self) -> CloudBot:
         return self.loader.bot
 
 
 class PluginEventHandler(ReloadHandler):
-    def on_created(self, event) -> None:
+    def on_created(self, event: DirCreatedEvent | FileCreatedEvent) -> None:
         self.loader.reload(event.src_path)
 
-    def on_deleted(self, event) -> None:
+    def on_deleted(self, event: DirDeletedEvent | FileDeletedEvent) -> None:
         self.loader.unload(event.src_path)
 
-    def on_modified(self, event) -> None:
+    def on_modified(self, event: DirModifiedEvent | FileModifiedEvent) -> None:
         self.loader.reload(event.src_path)
 
-    def on_moved(self, event) -> None:
+    def on_moved(self, event: DirMovedEvent | FileMovedEvent) -> None:
         self.loader.unload(event.src_path)
         # only load if it's moved to a .py file
         end = ".py" if isinstance(event.dest_path, str) else b".py"
@@ -115,14 +161,14 @@ class PluginEventHandler(ReloadHandler):
 
 
 class ConfigEventHandler(ReloadHandler):
-    def on_created(self, event) -> None:
+    def on_created(self, event: DirCreatedEvent | FileCreatedEvent) -> None:
         self.loader.reload(event.src_path)
 
-    def on_deleted(self, event) -> None:
+    def on_deleted(self, event: DirDeletedEvent | FileDeletedEvent) -> None:
         self.loader.reload(event.src_path)
 
-    def on_modified(self, event) -> None:
+    def on_modified(self, event: DirModifiedEvent | FileModifiedEvent) -> None:
         self.loader.reload(event.src_path)
 
-    def on_moved(self, event) -> None:
+    def on_moved(self, event: DirMovedEvent | FileMovedEvent) -> None:
         self.loader.reload(event.dest_path)

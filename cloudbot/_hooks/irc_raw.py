@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ParamSpec, TypeVar
+from typing import TYPE_CHECKING, ParamSpec, TypeAlias, TypeVar, overload
 
 from typing_extensions import Unpack, override
 
@@ -16,14 +16,18 @@ from cloudbot._hooks.base import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from cloudbot.typedefs import AsyncCallable
+
 __all__ = ["RawFuncHook", "irc_raw"]
 
 _P = ParamSpec("_P")
-_T = TypeVar("_T")
+
+Return: TypeAlias = None
+_ReturnT = TypeVar("_ReturnT", bound=Return)
 
 
-class RawFuncHook(FuncHook[HookKwargs]):
-    def __init__(self, function: HookFunc) -> None:
+class RawFuncHook(FuncHook[HookKwargs, Return]):
+    def __init__(self, function: HookFunc[Return]) -> None:
         super().__init__(function)
         self.triggers = set[str]()
 
@@ -45,11 +49,22 @@ class RawFuncHook(FuncHook[HookKwargs]):
 
 
 @dataclass
-class _RawDecorator(HookDecorator[HookKwargs]):
+class _RawDecorator(HookDecorator[HookKwargs, Return]):
     triggers_param: list[str] | str
 
+    @overload
+    def __call__(
+        self, func: AsyncCallable[_P, _ReturnT], /
+    ) -> AsyncCallable[_P, _ReturnT]: ...
+    @overload
+    def __call__(
+        self, func: Callable[_P, _ReturnT], /
+    ) -> Callable[_P, _ReturnT]: ...
+
     @override
-    def __call__(self, func: Callable[_P, _T], /) -> Callable[_P, _T]:
+    def __call__(
+        self, func: AsyncCallable[_P, _ReturnT] | Callable[_P, _ReturnT], /
+    ) -> AsyncCallable[_P, _ReturnT] | Callable[_P, _ReturnT]:
         hook = RawFuncHook.get_or_add_hook(func)
         hook.add_hook(self.triggers_param, self.kwargs)
         return func

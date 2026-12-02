@@ -6,7 +6,7 @@ from cloudbot.plugin_hooks import CommandHook, Hook
 
 
 @hook.sieve(priority=Priority.LOWEST)
-def cmd_autohelp(bot, event, _hook: Hook[Any]):  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+def cmd_autohelp(bot, event, _hook: Hook[Any, Any]):  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
     if (
         isinstance(_hook, CommandHook)
         and _hook.auto_help
@@ -21,10 +21,10 @@ def cmd_autohelp(bot, event, _hook: Hook[Any]):  # pyright: ignore[reportUnusedP
 
 @hook.post_hook(priority=Priority.LOWEST)
 def do_reply(result, error, launched_event, launched_hook) -> None:
-    if launched_hook.type in (
-        HookType.SIEVE,
-        HookType.ON_START,
-        HookType.ON_STOP,
+    if launched_hook.type not in (
+        HookType.COMMAND,
+        HookType.REGEX,
+        HookType.EVENT,
     ):
         return
 

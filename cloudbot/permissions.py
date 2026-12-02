@@ -11,6 +11,8 @@ from cloudbot.util import database
 from cloudbot.util.database import Session
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from cloudbot.client import Client
 
 logger = logging.getLogger("cloudbot")
@@ -225,17 +227,17 @@ class PermissionManager:
 
         return False
 
-    def get_perm_users(self, perm: str):
+    def get_perm_users(self, perm: str) -> list[str]:
         return [
             member.mask
             for group in self.get_perm_groups(perm)
             for member in group.members
         ]
 
-    def get_perm_groups(self, perm: str):
+    def get_perm_groups(self, perm: str) -> list[Group]:
         return [group for group in self.get_groups() if group.has_perm(perm)]
 
-    def get_groups(self):
+    def get_groups(self) -> Sequence[Group]:
         return (
             Session()
             .execute(select(Group).where(Group.connection == self.name.lower()))
@@ -278,7 +280,7 @@ class PermissionManager:
             ),
         )
 
-    def get_or_create_group(self, group_id: str):
+    def get_or_create_group(self, group_id: str) -> Group:
         return self.add_group(group_id, check_first=True)
 
     def add_group(self, group_id: str, *, check_first: bool = False) -> Group:
@@ -298,7 +300,7 @@ class PermissionManager:
         """
         return self.get_group(group) is not None
 
-    def user_in_group(self, user_mask: str, group_id: str):
+    def user_in_group(self, user_mask: str, group_id: str) -> bool:
         """
         Checks whether a user is matched by any masks in a given group
         """
@@ -308,7 +310,7 @@ class PermissionManager:
 
         return group.is_member(user_mask)
 
-    def remove_group_user(self, group_id: str, user_mask: str):
+    def remove_group_user(self, group_id: str, user_mask: str) -> list[str]:
         """
         Removes all users that match user_mask from group. Returns a list of user masks removed from the group.
         """
@@ -316,7 +318,7 @@ class PermissionManager:
         if not group:
             return []
 
-        masks_removed = []
+        masks_removed: list[str] = []
 
         session = Session()
         for member in group.members:

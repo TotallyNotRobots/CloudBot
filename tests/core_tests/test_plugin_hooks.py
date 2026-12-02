@@ -52,24 +52,39 @@ from cloudbot.event_functions import (
 from cloudbot.hook import (
     Action,
     CapAckFuncHook,
+    CapAckReturn,
     CapAvailableFuncHook,
+    CapAvailableReturn,
     CommandFuncHook,
+    CommandReturn,
     ConfigFuncHook,
+    ConfigReturn,
     ConnectFuncHook,
+    ConnectReturn,
     EventFuncHook,
+    EventReturn,
     FuncHook,
     HookKwargs,
     Hooks,
     HookType,
     IrcOutFuncHook,
+    IrcOutReturn,
     OnStartFuncHook,
+    OnStartReturn,
     OnStopFuncHook,
+    OnStopReturn,
     PeriodicFuncHook,
+    PeriodicReturn,
     PermissionFuncHook,
+    PermissionReturn,
     PostHookFuncHook,
+    PostHookReturn,
     RawFuncHook,
+    RawReturn,
     RegexFuncHook,
+    RegexReturn,
     SieveFuncHook,
+    SieveReturn,
     command,
     config,
     event,
@@ -129,9 +144,9 @@ def patch_hook(wrapped: Callable[P, T]) -> Callable[P, T]:
         _original_init = Hook.__init__
 
         def patch_hook_init(
-            self: Hook[Any],
+            self: Hook[Any, Any],
             plugin: Plugin,
-            func_hook: FuncHook[Any],
+            func_hook: FuncHook[Any, Any],
             kwargs: HookKwargs,
         ) -> None:
             _original_init(self, plugin, func_hook, kwargs)
@@ -215,7 +230,7 @@ def test_doc_re_no_match(text: str) -> None:
     assert not DOC_RE.match(text)
 
 
-def test_hook_kwargs(hook: Hook[Any]) -> None:
+def test_hook_kwargs(hook: Hook[Any, Any]) -> None:
     assert not hook.func_hook.kwargs, (
         f"Unknown arguments '{hook.func_hook.kwargs}' "
         f"passed during registration of hook '{hook.function_name}'"
@@ -233,7 +248,7 @@ def test_hook_kwargs(hook: Hook[Any]) -> None:
             )
 
 
-def test_hook_doc(hook: Hook[Any]) -> None:
+def test_hook_doc(hook: Hook[Any, Any]) -> None:
     if not isinstance(hook, CommandHook):
         return
 
@@ -250,7 +265,7 @@ def test_hook_doc(hook: Hook[Any]) -> None:
             found_blank = True
 
 
-def test_hook_args(hook: Hook[Any], mock_bot: MockBot) -> None:
+def test_hook_args(hook: Hook[Any, Any], mock_bot: MockBot) -> None:
     re_match = re.match(".", "a")
     assert re_match is not None
     bot = mock_bot
@@ -276,12 +291,13 @@ def test_hook_args(hook: Hook[Any], mock_bot: MockBot) -> None:
     elif hook.type == HookType.POST_HOOK:
         event = PostHookEvent(bot=bot)
     elif hook.type == HookType.IRC_OUT:
-        event = IrcOutEvent(bot=bot)
+        event = IrcOutEvent(bot=bot, line="foo")
     elif hook.type == HookType.SIEVE:
         return
     else:  # pragma: no cover
         assert False, f"Unhandled hook type '{hook.type}' in tests"  # noqa: PT015
 
+    assert isinstance(event, _hook_type_to_event_type(hook.type))
     for arg in hook.required_args:
         has = hasattr(event, arg)
         assert has, f"Undefined parameter '{arg}' for hook function"
@@ -311,6 +327,7 @@ EXPECTED_ANNOTATIONS: dict[str, TypeForm[Any]] = {
     "reply": EventReply,
     "triggered_prefix": str,
     "target": str,
+    "line": str | bytes,
 }
 
 
@@ -394,20 +411,48 @@ def _match_annotation(
     return False
 
 
-def _get_return_type(hook: Hook[Any]) -> TypeForm[Any] | UnionType | None:
-    if hook.type in (HookType.COMMAND, HookType.REGEX):
-        return str | list[str] | tuple[str] | None
+_hook_type_to_return_type = {
+    HookType.CAP_ACK: CapAckReturn,
+    HookType.CAP_AVAILABLE: CapAvailableReturn,
+    HookType.COMMAND: CommandReturn,
+    HookType.CONFIG: ConfigReturn,
+    HookType.CONNECT: ConnectReturn,
+    HookType.EVENT: EventReturn,
+    HookType.IRC_OUT: IrcOutReturn,
+    HookType.IRC_RAW: RawReturn,
+    HookType.ON_START: OnStartReturn,
+    HookType.ON_STOP: OnStopReturn,
+    HookType.PERIODIC: PeriodicReturn,
+    HookType.PERMISSION: PermissionReturn,
+    HookType.POST_HOOK: PostHookReturn,
+    HookType.REGEX: RegexReturn,
+    HookType.SIEVE: SieveReturn,
+}.__getitem__
 
-    if hook.type == HookType.IRC_OUT:
-        return str | Message | None
+_hook_type_to_event_type = {
+    HookType.CAP_ACK: CapEvent,
+    HookType.CAP_AVAILABLE: CapEvent,
+    HookType.COMMAND: CommandEvent,
+    HookType.CONFIG: Event,
+    HookType.CONNECT: Event,
+    HookType.EVENT: Event,
+    HookType.IRC_OUT: IrcOutEvent,
+    HookType.IRC_RAW: Event,
+    HookType.ON_START: Event,
+    HookType.ON_STOP: Event,
+    HookType.PERIODIC: Event,
+    HookType.PERMISSION: Event,
+    HookType.POST_HOOK: PostHookEvent,
+    HookType.REGEX: RegexEvent,
+    HookType.SIEVE: Event,
+}.__getitem__
 
-    if hook.type in (HookType.CAP_AVAILABLE, HookType.PERMISSION):
-        return bool | None
 
-    return None
+def _get_return_type(hook: Hook[Any, Any]) -> TypeForm[Any] | UnionType | None:
+    return _hook_type_to_return_type(hook.type)
 
 
-def _get_event_type(hook: Hook[Any]):
+def _get_event_type(hook: Hook[Any, Any]):
     if hook.type == HookType.COMMAND:
         return CommandEvent
 
@@ -417,7 +462,7 @@ def _get_event_type(hook: Hook[Any]):
     return Event
 
 
-def _get_client_type(hook: Hook[Any]):
+def _get_client_type(hook: Hook[Any, Any]):
     if hook.type in (
         HookType.IRC_RAW,
         HookType.IRC_OUT,
@@ -461,7 +506,7 @@ _forward_refs = build_resolution_map(
 )
 
 
-def test_hook_annotations(hook: Hook[Any]) -> None:
+def test_hook_annotations(hook: Hook[Any, Any]) -> None:
     if hook.type == HookType.SIEVE:
         return
 
@@ -497,7 +542,7 @@ def test_hook_annotations(hook: Hook[Any]) -> None:
         )
 
 
-def test_coroutine_hooks(hook: Hook[Any]) -> None:
+def test_coroutine_hooks(hook: Hook[Any, Any]) -> None:
     if inspect.isgeneratorfunction(hook.function):  # pragma: no cover
         assert inspect.iscoroutinefunction(hook.function), (
             "Non-coroutine generator function used for a hook. This is most likely due to incorrect ordering of the "
@@ -513,7 +558,7 @@ def make_plugin() -> Plugin:
 
 
 def get_and_wrap_hook(
-    func: Callable[..., Any], hook_cls: type[FuncHook[Any]]
+    func: Callable[..., Any], hook_cls: type[FuncHook[Any, Any]]
 ) -> (
     CommandHook
     | ConfigHook
@@ -653,8 +698,8 @@ def test_on_stop_hook_str() -> None:
 
 def test_cap_avail_hook_str() -> None:
     @on_cap_available("test-cap")
-    def hook_func() -> None:
-        pass  # pragma: no cover
+    def hook_func() -> bool:
+        raise NotImplementedError
 
     _hook = get_and_wrap_hook(hook_func, CapAvailableFuncHook)
 
@@ -703,8 +748,8 @@ def test_post_hook_hook_str() -> None:
 
 def test_perm_hook_str() -> None:
     @permission()
-    def hook_func() -> None:
-        pass  # pragma: no cover
+    def hook_func() -> bool:
+        raise NotImplementedError
 
     _hook = get_and_wrap_hook(hook_func, PermissionFuncHook)
 

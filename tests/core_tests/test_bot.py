@@ -202,7 +202,7 @@ class TestProcessing:
         run_hooks = []
 
         @hook.irc_raw("*")
-        async def coro(hook: Hook[Any]) -> None:
+        async def coro(hook: Hook[Any, Any]) -> None:
             run_hooks.append(hook)
 
         full_hook = RawHook(
@@ -230,14 +230,14 @@ class TestProcessing:
 
         plugin = MagicMock()
 
-        run_hooks: list[Hook[Any]] = []
+        run_hooks: list[Hook[Any, Any]] = []
 
         @hook.irc_raw("*", action=Action.HALTTYPE, priority=Priority.HIGH)
-        async def coro(hook: Hook[Any]) -> None:
+        async def coro(hook: Hook[Any, Any]) -> None:
             run_hooks.append(hook)
 
         @hook.irc_raw("*")
-        async def coro1(hook: Hook[Any]) -> None:  # pragma: no cover
+        async def coro1(hook: Hook[Any, Any]) -> None:  # pragma: no cover
             run_hooks.append(hook)
 
         full_hook = RawHook(
@@ -267,10 +267,10 @@ class TestProcessing:
 
         plugin = MagicMock()
 
-        run_hooks: list[Hook[Any]] = []
+        run_hooks: list[Hook[Any, Any]] = []
 
         @hook.command("foo")
-        async def coro(hook: Hook[Any]) -> None:
+        async def coro(hook: Hook[Any, Any]) -> None:
             run_hooks.append(hook)
 
         full_hook = CommandHook(
@@ -300,10 +300,10 @@ class TestProcessing:
 
         plugin = MagicMock()
 
-        run_hooks: list[Hook[Any]] = []
+        run_hooks: list[Hook[Any, Any]] = []
 
         @hook.command("foob", "fooc")
-        async def coro(hook: Hook[Any]) -> None:  # pragma: no cover
+        async def coro(hook: Hook[Any, Any]) -> None:  # pragma: no cover
             run_hooks.append(hook)
 
         full_hook = CommandHook(
@@ -338,7 +338,7 @@ class TestProcessing:
         run_hooks = []
 
         @hook.event(EventType.message)
-        async def coro(hook: Hook[Any]) -> None:
+        async def coro(hook: Hook[Any, Any]) -> None:
             run_hooks.append(hook)
 
         full_event_hook = EventHook(
@@ -374,11 +374,11 @@ class TestProcessing:
         @hook.event(
             EventType.message, action=Action.HALTTYPE, priority=Priority.HIGH
         )
-        async def coro(hook: Hook[Any]) -> None:
+        async def coro(hook: Hook[Any, Any]) -> None:
             run_hooks.append(hook)
 
         @hook.event(EventType.message)
-        async def coro1(hook: Hook[Any]) -> None:  # pragma: no cover
+        async def coro1(hook: Hook[Any, Any]) -> None:  # pragma: no cover
             run_hooks.append(hook)
 
         full_event_hook = EventHook(
@@ -418,7 +418,7 @@ class TestProcessing:
         run_hooks = []
 
         @hook.irc_raw("PRIVMSG")
-        async def coro(hook: Hook[Any]) -> None:
+        async def coro(hook: Hook[Any, Any]) -> None:
             run_hooks.append(hook)
 
         full_hook = RawHook(
@@ -448,11 +448,11 @@ class TestProcessing:
         run_hooks = []
 
         @hook.irc_raw("PRIVMSG", priority=Priority.HIGH, action=Action.HALTTYPE)
-        async def coro(hook: Hook[Any]) -> None:
+        async def coro(hook: Hook[Any, Any]) -> None:
             run_hooks.append(hook)
 
         @hook.irc_raw("PRIVMSG", priority=Priority.NORMAL)
-        async def coro1(hook: Hook[Any]) -> None:  # pragma: no cover
+        async def coro1(hook: Hook[Any, Any]) -> None:  # pragma: no cover
             run_hooks.append(hook)
 
         full_hook = RawHook(
@@ -478,7 +478,7 @@ async def test_reload_config(mock_bot_factory: MockBotFactory) -> None:
 
     @hook.config()
     @hook.config()
-    async def coro(hook: Hook[Any]) -> None:
+    async def coro(hook: Hook[Any, Any]) -> None:
         runs.append(hook)
 
     plugin = MagicMock()

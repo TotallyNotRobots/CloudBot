@@ -125,7 +125,11 @@ def change_status(db, event, status) -> None:
 
 
 @hook.sieve()
-def sieve_regex(bot: CloudBot, event: Event, _hook: Hook[Any]) -> Event | None:  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+def sieve_regex(
+    bot: CloudBot,  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+    event: Event,
+    _hook: Hook[Any, Any],
+) -> Event | None:
     if (
         _hook.type == HookType.REGEX
         and event.chan.startswith("#")

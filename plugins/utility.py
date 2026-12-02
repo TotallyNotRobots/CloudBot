@@ -143,8 +143,7 @@ def fullwidth(text):
 @hook.command("rot13")
 def rot13_encode(text):
     """<string> - Encode <string> with rot13."""
-    encoder = codecs.getencoder("rot-13")
-    return encoder(text)[0]
+    return codecs.encode(text, "rot13")
 
 
 @hook.command("base64")

@@ -7,6 +7,7 @@ from typing import (
     TYPE_CHECKING,
     NotRequired,
     ParamSpec,
+    TypeAlias,
     TypeVar,
     Unpack,
     overload,
@@ -26,6 +27,8 @@ from cloudbot._hooks.base import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
+    from cloudbot.typedefs import AsyncCallable
+
 __all__ = [
     "valid_command_re",
     "CommandHookKwargs",
@@ -35,7 +38,6 @@ __all__ = [
 
 valid_command_re = re.compile(r"^\w+$")
 
-_T = TypeVar("_T")
 _P = ParamSpec("_P")
 
 
@@ -43,8 +45,12 @@ class CommandHookKwargs(HookKwargs):
     autohelp: NotRequired[bool]
 
 
-class CommandFuncHook(FuncHook[CommandHookKwargs]):
-    def __init__(self, function: HookFunc) -> None:
+Return: TypeAlias = str | list[str] | tuple[str, ...] | None
+_ReturnT = TypeVar("_ReturnT", bound=Return)
+
+
+class CommandFuncHook(FuncHook[CommandHookKwargs, Return]):
+    def __init__(self, function: HookFunc[Return]) -> None:
         super().__init__(function)
         self.aliases = set[str]()
         self.main_alias: str | None = None
@@ -83,11 +89,22 @@ class CommandFuncHook(FuncHook[CommandHookKwargs]):
 
 
 @dataclass
-class _CommandDecorator(HookDecorator[CommandHookKwargs]):
+class _CommandDecorator(HookDecorator[CommandHookKwargs, Return]):
     alias_param: Sequence[str] | None
 
+    @overload
+    def __call__(
+        self, func: AsyncCallable[_P, _ReturnT], /
+    ) -> AsyncCallable[_P, _ReturnT]: ...
+    @overload
+    def __call__(
+        self, func: Callable[_P, _ReturnT], /
+    ) -> Callable[_P, _ReturnT]: ...
+
     @override
-    def __call__(self, func: Callable[_P, _T], /) -> Callable[_P, _T]:
+    def __call__(
+        self, func: AsyncCallable[_P, _ReturnT] | Callable[_P, _ReturnT], /
+    ) -> AsyncCallable[_P, _ReturnT] | Callable[_P, _ReturnT]:
         hook = CommandFuncHook.get_or_add_hook(func)
         hook.add_hook(self.alias_param, self.kwargs)
         return func
@@ -98,7 +115,17 @@ class _CommandDecorator(HookDecorator[CommandHookKwargs]):
     "Bare decorators are deprecated, use @command() instead of @command",
     category=DeprecationWarning,
 )
-def command(arg: Callable[_P, _T], /) -> Callable[_P, _T]: ...
+def command(
+    arg: AsyncCallable[_P, _ReturnT], /
+) -> AsyncCallable[_P, _ReturnT]: ...
+
+
+@overload
+@deprecated(
+    "Bare decorators are deprecated, use @command() instead of @command",
+    category=DeprecationWarning,
+)
+def command(arg: Callable[_P, _ReturnT], /) -> Callable[_P, _ReturnT]: ...
 
 
 @overload
@@ -111,11 +138,15 @@ def command(
 
 
 def command(
-    arg: Callable[_P, _T] | str | Sequence[str] | None = None,
+    arg: AsyncCallable[_P, _ReturnT]
+    | Callable[_P, _ReturnT]
+    | str
+    | Sequence[str]
+    | None = None,
     /,
     *args: str | Sequence[str],
     **kwargs: Unpack[CommandHookKwargs],
-) -> Callable[_P, _T] | _CommandDecorator:
+) -> AsyncCallable[_P, _ReturnT] | Callable[_P, _ReturnT] | _CommandDecorator:
     """External command decorator. Can be used directly as a decorator, or with args to return a decorator."""
 
     if callable(arg):

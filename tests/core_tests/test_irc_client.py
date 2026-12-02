@@ -10,15 +10,20 @@ import pytest
 from cloudbot.client import ClientConnectError
 from cloudbot.clients import irc
 from cloudbot.event import EventType
+from cloudbot.hook import IrcOutFuncHook, irc_out
+from cloudbot.plugin import Plugin
+from cloudbot.plugin_hooks import IrcOutHook
 from tests.util.async_mock import AsyncMock
 from tests.util.mock_db import with_mock_db
+from tests.util.mock_irc_client import MockIrcClient
+from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
     from asyncio import Future
 
     from cloudbot.clients.irc import _IrcProtocol  # pyright: ignore[reportPrivateUsage] # This is testing, importing the proto is fine
     from cloudbot.event import Event
-    from tests.util.mock_bot import CloudBotLogCaptureFixture
+    from tests.util.mock_bot import CloudBotLogCaptureFixture, MockBot
 
 
 def make_mock_conn(*, name: str = "testconn") -> MagicMock:
@@ -744,4 +749,87 @@ class TestSend:
             ),
             ("cloudbot", 10, "Line was: PRIVMSG #foo bar"),
             ("cloudbot", 10, "[testconn|out] >> b'PRIVMSG #foo bar\\r\\n'"),
+        ]
+
+    @pytest.mark.asyncio
+    async def test_empty_string_sieve_return_aborts_send(
+        self, mock_bot: MockBot
+    ) -> None:
+        conn = MockIrcClient(bot=mock_bot)
+        proto = irc._IrcProtocol(conn)
+        transport = MagicMock()
+        proto.connection_made(transport)
+
+        @irc_out()
+        def out() -> str:
+            return ""
+
+        sieve = IrcOutFuncHook.get_hook(out, raise_on_missing=True)
+        mock_bot.plugin_manager.out_sieves = [
+            IrcOutHook(Plugin("", "", "", MockModule()), sieve)
+        ]
+
+        await proto.send("PRIVMSG #foo bar")
+        assert transport.mock_calls == []
+
+    @pytest.mark.asyncio
+    async def test_none_sieve_return_aborts_send(
+        self, mock_bot: MockBot
+    ) -> None:
+        conn = MockIrcClient(bot=mock_bot)
+        proto = irc._IrcProtocol(conn)
+        transport = MagicMock()
+        proto.connection_made(transport)
+
+        @irc_out()
+        def out() -> None:
+            return None
+
+        sieve = IrcOutFuncHook.get_hook(out, raise_on_missing=True)
+        mock_bot.plugin_manager.out_sieves = [
+            IrcOutHook(Plugin("", "", "", MockModule()), sieve)
+        ]
+
+        await proto.send("PRIVMSG #foo bar")
+        assert transport.mock_calls == []
+
+    @pytest.mark.asyncio
+    async def test_sieve_returns_non_utf8(self, mock_bot: MockBot) -> None:
+        conn = MockIrcClient(bot=mock_bot)
+        proto = irc._IrcProtocol(conn)
+        transport = MagicMock()
+        proto.connection_made(transport)
+
+        @irc_out()
+        def out(line: str | bytes) -> bytes:
+            if isinstance(line, str):
+                return line.encode("latin-1")
+            return line
+
+        @irc_out()
+        def second_out(line: str | bytes) -> bytes:
+            assert isinstance(line, bytes)
+            return line + b"\r\n"
+
+        @irc_out()
+        def third_out(irc_raw: str) -> str:
+            assert isinstance(irc_raw, str)
+            assert irc_raw == "PRIVMSG #foo bar\r\n"
+            return irc_raw
+
+        sieve = IrcOutFuncHook.get_hook(out, raise_on_missing=True)
+        second_sieve = IrcOutFuncHook.get_hook(
+            second_out, raise_on_missing=True
+        )
+        third_sieve = IrcOutFuncHook.get_hook(third_out, raise_on_missing=True)
+
+        plugin = Plugin("", "", "", MockModule())
+
+        mock_bot.plugin_manager.out_sieves = [
+            IrcOutHook(plugin, s) for s in [sieve, second_sieve, third_sieve]
+        ]
+
+        await proto.send("PRIVMSG #foo bar\u2022")
+        assert transport.mock_calls == [
+            call.write(b"PRIVMSG #foo bar\xe2\x80\xa2\r\n")
         ]
