@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, call
 
 import pytest
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from plugins import factoids
 from tests.util import wrap_hook_response_async
 
@@ -24,11 +24,9 @@ async def test_add_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     conn = MagicMock()
     conn.configure_mock(name="net", config={})
     event = CommandEvent(
-        bot=mock_bot,
+        base_event=Event(channel="#chan", nick="nick", bot=mock_bot),
         conn=conn,
         hook=hook,
-        channel="#chan",
-        nick="nick",
         text="foo bar baz",
         triggered_command="remember",
         cmd_prefix=".",
@@ -65,11 +63,9 @@ async def test_update_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     conn = MagicMock()
     conn.configure_mock(name="net", config={})
     event = CommandEvent(
-        bot=mock_bot,
+        base_event=Event(channel="#chan", nick="nick", bot=mock_bot),
         conn=conn,
         hook=hook,
-        channel="#chan",
-        nick="nick",
         text="foo bar baz",
         triggered_command="remember",
         cmd_prefix=".",

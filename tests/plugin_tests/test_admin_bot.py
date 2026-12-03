@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, call
 
 import pytest
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from cloudbot.permissions import (
     Group,
     GroupMember,
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     import sqlalchemy.orm as sa_orm
     from sqlalchemy import Table
 
-    from tests.util.mock_bot import MockBotFactory
+    from tests.util.mock_bot import MockBot, MockBotFactory
     from tests.util.mock_db import MockDB
 
 
@@ -68,25 +68,30 @@ async def test_reload_config() -> None:
         ("channel", "#channel", None),
     ],
 )
-def test_join(input_text, chan, key) -> None:
-    conn = MagicMock()
-    conn.config = {}
-    conn.bot = None
+def test_join(input_text, chan, key, mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot)
 
     event = CommandEvent(
         text=input_text,
         cmd_prefix=".",
         triggered_command="join",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
 
     func_utils.call_with_args(admin_bot.join, event)
 
-    event.conn.join.assert_called_with(chan, key)
+    assert conn.mock_calls == [
+        (
+            "admin_log",
+            (f"foobaruser used JOIN to make me join {chan}.",),
+            {"console": True},
+        ),
+        ("notice", ("foobaruser", f"Attempting to join {chan}..."), {}),
+        ("join", (chan, key), {}),
+    ]
 
 
 def test_me() -> None:
@@ -329,25 +334,15 @@ async def test_remove_permission_user_too_few_args(
     ]
 
 
-def test_get_permission_groups(mock_db: MockDB) -> None:
-    conn = MagicMock(nick="testconn", config={})
-    conn_name = "testconn"
-    conn.name = conn_name
-
+def test_get_permission_groups(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot, nick="testconn", config={})
     session: sa_orm.Session = mock_db.session()
 
-    group_table = cast("Table", Group.__table__)
-    group_member_table = cast("Table", GroupMember.__table__)
-    permission_table = cast("Table", GroupPermission.__table__)
-
-    group_table.create(mock_db.engine)
-    group_member_table.create(mock_db.engine)
-    permission_table.create(mock_db.engine)
     session.add_all(
         [
-            Group(connection=conn_name, name="foo"),
-            Group(connection=conn_name, name="bar"),
-            Group(connection=conn_name, name="baz"),
+            Group(connection=conn.name, name="foo"),
+            Group(connection=conn.name, name="bar"),
+            Group(connection=conn.name, name="baz"),
         ]
     )
     session.commit()
@@ -359,10 +354,9 @@ def test_get_permission_groups(mock_db: MockDB) -> None:
         cmd_prefix=".",
         triggered_command="groups",
         hook=MagicMock(),
-        conn=conn,
-        bot=conn.bot,
-        channel="#foo",
-        nick="foobar",
+        base_event=Event(
+            conn=conn, bot=conn.bot, channel="#foo", nick="foobar"
+        ),
     )
     assert wrap_hook_response(admin_bot.get_permission_groups, cmd_event) == [
         ("return", "Valid groups: ['bar', 'baz', 'foo']")

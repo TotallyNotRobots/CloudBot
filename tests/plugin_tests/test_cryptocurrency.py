@@ -8,14 +8,15 @@ import pytest
 from responses import RequestsMock, Response
 
 from cloudbot.bot import bot_instance
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from plugins import cryptocurrency
 from tests.util import HookResult, wrap_hook_response
+from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
 
-    from tests.util.mock_bot import MockApiKeys
+    from tests.util.mock_bot import MockApiKeys, MockBot
 
 
 class MatchAPIKey(Response):
@@ -207,22 +208,18 @@ def test_format_price(price, out) -> None:
     assert cryptocurrency.format_price(price) == out
 
 
-def test_crypto_cmd(mock_requests: RequestsMock) -> None:
+def test_crypto_cmd(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
     init_response(mock_requests)
 
-    conn = MagicMock()
-    conn.config = {}
-    conn.bot = None
-
+    conn = MockClient(bot=mock_bot)
     event = CommandEvent(
         text="BTC USD",
         cmd_prefix=".",
         triggered_command="crypto",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
     res = wrap_hook_response(cryptocurrency.crypto_command, event)
 
@@ -234,28 +231,24 @@ def test_crypto_cmd(mock_requests: RequestsMock) -> None:
     ]
 
 
-def _run_alias():
-    conn = MagicMock()
-    conn.config = {}
-    conn.bot = None
-
+def _run_alias(mock_bot: MockBot):
+    conn = MockClient(bot=mock_bot)
     event = CommandEvent(
         text="",
         cmd_prefix=".",
         triggered_command="btc",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
     return wrap_hook_response(cryptocurrency.btc_alias, event)
 
 
-def test_btc_alias(mock_requests: RequestsMock) -> None:
+def test_btc_alias(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
     init_response(mock_requests)
 
-    res = _run_alias()
+    res = _run_alias(mock_bot=mock_bot)
 
     assert res == [
         HookResult(
@@ -265,10 +258,12 @@ def test_btc_alias(mock_requests: RequestsMock) -> None:
     ]
 
 
-def test_btc_alias_neg_change(mock_requests: RequestsMock) -> None:
+def test_btc_alias_neg_change(
+    mock_requests: RequestsMock, mock_bot: MockBot
+) -> None:
     init_response(mock_requests, pct_change=-14.5)
 
-    res = _run_alias()
+    res = _run_alias(mock_bot=mock_bot)
 
     assert res == [
         HookResult(
@@ -278,10 +273,12 @@ def test_btc_alias_neg_change(mock_requests: RequestsMock) -> None:
     ]
 
 
-def test_btc_alias_no_change(mock_requests: RequestsMock) -> None:
+def test_btc_alias_no_change(
+    mock_requests: RequestsMock, mock_bot: MockBot
+) -> None:
     init_response(mock_requests, pct_change=0)
 
-    res = _run_alias()
+    res = _run_alias(mock_bot=mock_bot)
 
     assert res == [
         (
@@ -291,11 +288,11 @@ def test_btc_alias_no_change(mock_requests: RequestsMock) -> None:
     ]
 
 
-def test_no_show_btc(mock_requests: RequestsMock) -> None:
+def test_no_show_btc(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
     show_btc = cryptocurrency.get_plugin_config({}, "show_btc", False)
     init_response(mock_requests, show_btc=show_btc)
 
-    res = _run_alias()
+    res = _run_alias(mock_bot=mock_bot)
 
     assert res == [
         (
@@ -305,65 +302,57 @@ def test_no_show_btc(mock_requests: RequestsMock) -> None:
     ]
 
 
-def test_crypto_cmd_bad_symbol(mock_requests: RequestsMock) -> None:
+def test_crypto_cmd_bad_symbol(
+    mock_requests: RequestsMock, mock_bot: MockBot
+) -> None:
     init_response(mock_requests, fiat_map=False, quote=False)
 
-    conn = MagicMock()
-    conn.config = {}
-    conn.bot = None
-
+    conn = MockClient(bot=mock_bot)
     event = CommandEvent(
         text="ABC USD",
         cmd_prefix=".",
         triggered_command="crypto",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
     res = wrap_hook_response(cryptocurrency.crypto_command, event)
 
     assert res == [HookResult("return", "Unknown cryptocurrency 'ABC'")]
 
 
-def test_crypto_cmd_bad_fiat(mock_requests: RequestsMock) -> None:
+def test_crypto_cmd_bad_fiat(
+    mock_requests: RequestsMock, mock_bot: MockBot
+) -> None:
     init_response(mock_requests, quote=False)
 
-    conn = MagicMock()
-    conn.config = {}
-    conn.bot = None
-
+    conn = MockClient(bot=mock_bot)
     event = CommandEvent(
         text="BTC ABC",
         cmd_prefix=".",
         triggered_command="crypto",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
     res = wrap_hook_response(cryptocurrency.crypto_command, event)
 
     assert res == [HookResult("return", "Unknown fiat currency 'ABC'")]
 
 
-def test_cmd_api_error(mock_requests: RequestsMock) -> None:
+def test_cmd_api_error(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
     init_response(mock_requests, error_msg="FooBar")
-    conn = MagicMock()
-    conn.config = {}
-    conn.bot = None
-
+    conn = MockClient(bot=mock_bot)
     event = CommandEvent(
         text="BTC USD",
         cmd_prefix=".",
         triggered_command="crypto",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
     res: list[HookResult] = []
     with pytest.raises(cryptocurrency.APIError, match="FooBar"):

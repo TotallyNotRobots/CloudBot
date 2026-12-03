@@ -8,8 +8,6 @@ from typing_extensions import override
 from cloudbot.client import Client
 
 if TYPE_CHECKING:
-    from unittest.mock import _CallList
-
     from cloudbot.bot import AbstractBot
     from cloudbot.config import ConfigChannelList
 
@@ -73,6 +71,10 @@ class MockClient(Client):
         self._client.notice(target, text)
 
     @override
+    def message(self, target: str, *text: str) -> None:
+        self._client.message(target, *text)
+
+    @override
     def admin_log(self, text: str, console: bool = True) -> None:
         self._client.admin_log(text, console=console)
 
@@ -80,5 +82,9 @@ class MockClient(Client):
     def is_nick_valid(self, nick: str) -> bool:
         return self.is_nick_valid_return
 
-    def mock_calls(self) -> _CallList:
-        return self._mock.mock_calls
+    @property
+    def mock_calls(self) -> list[tuple[str, tuple[Any, ...], dict[str, Any]]]:
+        return [tuple(c) for c in self._mock.mock_calls]
+
+    def reset_mock(self) -> None:
+        self._mock.reset_mock()

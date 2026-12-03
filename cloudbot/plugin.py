@@ -46,6 +46,7 @@ from cloudbot.plugin_hooks import (
     SieveHook,
     hook_name_to_plugin,
 )
+from cloudbot.typedefs import OptExcInfo
 from cloudbot.util import LOADED_ATTR, database
 from cloudbot.util.func_utils import call_with_args
 
@@ -87,10 +88,16 @@ class PluginHooks:
         self._hooks.setdefault(hook.type, []).append(hook)
 
 
-def find_hooks(parent: Plugin, module: ModuleType) -> PluginHooks:
+def find_hooks(
+    parent: Plugin, module: ModuleType, *, pop: bool = True
+) -> PluginHooks:
     hooks = PluginHooks()
     for func in module.__dict__.values():  # pyright: ignore[reportAny]
-        func_hooks = Hooks.pop_from_func(func)  # pyright: ignore[reportAny]
+        if pop:
+            func_hooks = Hooks.pop_from_func(func)  # pyright: ignore[reportAny]
+        else:
+            func_hooks = Hooks.get_from_func(func)  # pyright: ignore[reportAny]
+
         if func_hooks is None:
             continue
 
@@ -661,10 +668,9 @@ class PluginManager:
             PostHookEvent,
             launched_hook=hook,
             launched_event=event,
-            bot=event.bot,
-            conn=event.conn,
             result=result,
             error=error,
+            base_event=Event(bot=event.bot, conn=event.conn),
         )
         for post_hook in self.hook_hooks["post"]:
             success, res = await self.internal_launch(
@@ -703,8 +709,7 @@ class PluginManager:
             PostHookEvent,
             launched_hook=sieve,
             launched_event=event,
-            bot=event.bot,
-            conn=event.conn,
+            base_event=Event(bot=event.bot, conn=event.conn),
             result=result,
             error=error,
         )
@@ -776,14 +781,19 @@ class Plugin:
     """
 
     def __init__(
-        self, filepath: str, filename: str, title: str, code: ModuleType
+        self,
+        filepath: str,
+        filename: str,
+        title: str,
+        code: ModuleType,
+        *,
+        pop_hooks: bool = True,
     ) -> None:
-        """ """
         self.tasks: list[Task[Any]] = []
         self.file_path = filepath
         self.file_name = filename
         self.title = title
-        self.hooks: PluginHooks = find_hooks(self, code)
+        self.hooks: PluginHooks = find_hooks(self, code, pop=pop_hooks)
         # we need to find tables for each plugin so that they can be unloaded from the global metadata when the
         # plugin is reloaded
         self.tables = find_tables(code)

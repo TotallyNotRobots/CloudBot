@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from cloudbot.util.pager import CommandPager
 from plugins import profile
 from tests.util import wrap_hook_response
@@ -74,20 +74,17 @@ def test_page_commands(
     assert hook("a", "#testchannel", conn) == [no_number]
 
 
-def test_profile_pager() -> None:
+def test_profile_pager(mock_bot: MockBot) -> None:
     pages = profile.cat_pages
 
-    def call(text, chan, nick):
-        conn = MagicMock()
+    def call(text: str, chan: str, nick: str, mock_bot: MockBot):
+        conn = MockClient(bot=mock_bot)
         event = CommandEvent(
-            nick=nick,
-            channel=chan,
             text=text,
             triggered_command="moreprofile",
             cmd_prefix=".",
             hook=MagicMock(),
-            conn=conn,
-            bot=conn.bot,
+            base_event=Event(nick=nick, channel=chan, conn=conn, bot=conn.bot),
         )
         return wrap_hook_response(profile.moreprofile, event)
 
@@ -99,65 +96,65 @@ def test_profile_pager() -> None:
     out_of_range = "Please specify a valid page number between 1 and 2."
     no_number = "Please specify an integer value."
 
-    assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", no_grabs))
+    assert call("", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", no_grabs))
     ]
 
     pages["#testchannel1"]["testuser1"] = CommandPager(["a", "b", "c"])
 
-    assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", no_grabs))
+    assert call("", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", no_grabs))
     ]
 
     pages["#testchannel"]["testuser1"] = CommandPager(["a", "b", "c"])
 
-    assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", no_grabs))
+    assert call("", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", no_grabs))
     ]
 
     pages["#testchannel1"]["testuser"] = CommandPager(["a", "b", "c"])
 
-    assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", no_grabs))
+    assert call("", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", no_grabs))
     ]
 
     pages["#testchannel"]["testuser"] = CommandPager(["a", "b", "c"])
 
-    assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", "a")),
-        ("message", ("testuser", "b (page 1/2)")),
+    assert call("", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", "a")),
+        ("notice", ("testuser", "b (page 1/2)")),
     ]
-    assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", "c (page 2/2)"))
+    assert call("", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", "c (page 2/2)"))
     ]
-    assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", done))
-    ]
-
-    assert call("-3", "#testchannel", "testuser") == [
-        ("message", ("testuser", out_of_range))
-    ]
-    assert call("-2", "#testchannel", "testuser") == [
-        ("message", ("testuser", "a")),
-        ("message", ("testuser", "b (page 1/2)")),
-    ]
-    assert call("-1", "#testchannel", "testuser") == [
-        ("message", ("testuser", "c (page 2/2)"))
-    ]
-    assert call("0", "#testchannel", "testuser") == [
-        ("message", ("testuser", out_of_range))
-    ]
-    assert call("1", "#testchannel", "testuser") == [
-        ("message", ("testuser", "a")),
-        ("message", ("testuser", "b (page 1/2)")),
-    ]
-    assert call("2", "#testchannel", "testuser") == [
-        ("message", ("testuser", "c (page 2/2)"))
-    ]
-    assert call("3", "#testchannel", "testuser") == [
-        ("message", ("testuser", out_of_range))
+    assert call("", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", done))
     ]
 
-    assert call("a", "#testchannel", "testuser") == [
-        ("message", ("testuser", no_number))
+    assert call("-3", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", out_of_range))
+    ]
+    assert call("-2", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", "a")),
+        ("notice", ("testuser", "b (page 1/2)")),
+    ]
+    assert call("-1", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", "c (page 2/2)"))
+    ]
+    assert call("0", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", out_of_range))
+    ]
+    assert call("1", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", "a")),
+        ("notice", ("testuser", "b (page 1/2)")),
+    ]
+    assert call("2", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", "c (page 2/2)"))
+    ]
+    assert call("3", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", out_of_range))
+    ]
+
+    assert call("a", "#testchannel", "testuser", mock_bot=mock_bot) == [
+        ("notice", ("testuser", no_number))
     ]

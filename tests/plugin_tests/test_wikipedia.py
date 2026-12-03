@@ -6,30 +6,30 @@ from unittest.mock import MagicMock
 import pytest
 from requests import RequestException
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from plugins import wikipedia
 from tests.util import HookResult, wrap_hook_response
+from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
     from responses import RequestsMock
 
+    from tests.util.mock_bot import MockBot
+
 
 def do_search(
-    query: str, results: list[HookResult] | None = None
+    query: str, mock_bot: MockBot, results: list[HookResult] | None = None
 ) -> list[HookResult]:
-    conn = MagicMock()
-    conn.config = {}
-    conn.bot = None
+    conn = MockClient(bot=mock_bot)
 
     cmd_event = CommandEvent(
         text=query,
         cmd_prefix=".",
         triggered_command="wiki",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
 
     return wrap_hook_response(wikipedia.wiki, cmd_event, results=results)
@@ -40,10 +40,10 @@ def make_search_url(query) -> str:
     return f"http://en.wikipedia.org/w/api.php?action=query&format=json&list=search&redirect=1&srsearch={query}"
 
 
-def test_search(mock_requests: RequestsMock) -> None:
+def test_search(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
     err_results: list[HookResult] = []
     with pytest.raises(RequestException):
-        do_search("some failed query", err_results)
+        do_search("some failed query", mock_bot, err_results)
 
     assert err_results == [
         ("message", ("#foo", "(foobaruser) Could not get Wikipedia page"))
@@ -53,7 +53,7 @@ def test_search(mock_requests: RequestsMock) -> None:
         "GET", make_search_url("some search"), json={"query": {"search": []}}
     )
 
-    results = do_search("some search")
+    results = do_search("some search", mock_bot=mock_bot)
 
     assert results == [("return", "No results found.")]
 
@@ -83,7 +83,7 @@ def test_search(mock_requests: RequestsMock) -> None:
         },
     )
 
-    results = do_search("a search")
+    results = do_search("a search", mock_bot=mock_bot)
 
     assert results == [("return", "A title :: Some description :: Some url")]
 
@@ -97,6 +97,6 @@ def test_search(mock_requests: RequestsMock) -> None:
         },
     )
 
-    results = do_search("a search")
+    results = do_search("a search", mock_bot=mock_bot)
 
     assert results == [("return", "A title :: (No Summary) :: Some url")]

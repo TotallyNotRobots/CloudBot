@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
-from unittest.mock import call
 
 import pytest
 
@@ -110,4 +109,4 @@ async def test_joins(mock_db: MockDB, mock_bot_factory: MockBotFactory) -> None:
 
     autojoin.load_cache(db)
     await autojoin.do_joins(conn)
-    assert conn.mock_calls() == [call.join("#foo", None)]
+    assert conn.mock_calls == [("join", ("#foo", None), {})]

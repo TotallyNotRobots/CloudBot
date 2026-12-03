@@ -40,7 +40,7 @@ async def test_do_joins(
 
     await core_misc.do_joins(client)
 
-    assert client.mock_calls() == [
+    assert client.mock_calls == [
         call.join("#foo", None),
         call.join("#bar", "key"),
         call.join("#baz", "key1"),
@@ -62,7 +62,7 @@ async def test_invite_join(
     )
     core_misc.invite(ParamList("foo", "#bar"), conn)
 
-    assert conn.mock_calls() == [call.send("JOIN #bar", True)]
+    assert conn.mock_calls == [("send", ("JOIN #bar", True), {})]
 
 
 @pytest.mark.asyncio
@@ -78,7 +78,7 @@ async def test_invite_join_disabled(
     )
     core_misc.invite(ParamList("foo", "#bar"), conn)
 
-    assert conn.mock_calls() == []
+    assert conn.mock_calls == []
 
 
 @pytest.mark.asyncio
@@ -129,4 +129,4 @@ async def test_on_connect(config, calls) -> None:
 
     assert res is None
 
-    assert conn.mock_calls() == calls
+    assert conn.mock_calls == calls

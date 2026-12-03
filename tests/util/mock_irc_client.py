@@ -8,8 +8,6 @@ from typing_extensions import override
 from cloudbot.clients.irc import IrcClient
 
 if TYPE_CHECKING:
-    from unittest.mock import _CallList
-
     from cloudbot.bot import AbstractBot
 
 
@@ -57,5 +55,9 @@ class MockIrcClient(IrcClient):
     def send(self, line: str, log: bool = True) -> None:
         self._client.send(line, log)
 
-    def mock_calls(self) -> _CallList:
-        return self._mock.mock_calls
+    @property
+    def mock_calls(self) -> list[tuple[str, tuple[Any, ...], dict[str, Any]]]:
+        return [tuple(c) for c in self._mock.mock_calls]
+
+    def reset_mock(self) -> None:
+        self._mock.reset_mock()

@@ -103,6 +103,7 @@ from cloudbot.hook import (
 )
 from cloudbot.plugin import Plugin
 from cloudbot.plugin_hooks import (
+    CapHook,
     CommandHook,
     ConfigHook,
     EventHook,
@@ -176,7 +177,9 @@ def load_plugin(plugin_path: Path) -> Plugin:
 
     plugin_module = importlib.import_module(module_name)
 
-    return Plugin(str(file_path), file_name, title, plugin_module)
+    return Plugin(
+        str(file_path), file_name, title, plugin_module, pop_hooks=False
+    )
 
 
 def get_plugins() -> list[Plugin]:
@@ -268,7 +271,7 @@ def test_hook_doc(hook: Hook[Any, Any]) -> None:
 def test_hook_args(hook: Hook[Any, Any], mock_bot: MockBot) -> None:
     re_match = re.match(".", "a")
     assert re_match is not None
-    bot = mock_bot
+    base_event = Event(bot=mock_bot)
     if hook.type in (
         HookType.IRC_RAW,
         HookType.PERMISSION,
@@ -278,20 +281,28 @@ def test_hook_args(hook: Hook[Any, Any], mock_bot: MockBot) -> None:
         HookType.EVENT,
         HookType.CONNECT,
     ):
-        event = Event(bot=bot)
+        event = base_event
     elif hook.type == HookType.COMMAND:
         assert isinstance(hook, CommandHook)
         event = CommandEvent(
-            bot=bot, hook=hook, text="", triggered_command="", cmd_prefix="."
+            hook=hook,
+            text="",
+            triggered_command="",
+            cmd_prefix=".",
+            base_event=base_event,
         )
     elif hook.type == HookType.REGEX:
-        event = RegexEvent(bot=bot, hook=hook, match=re_match)
+        assert isinstance(hook, RegexHook)
+        event = RegexEvent(hook=hook, match=re_match, base_event=base_event)
     elif hook.type.startswith("on_cap"):
-        event = CapEvent(bot=bot, cap="")
+        assert isinstance(hook, CapHook)
+        event = CapEvent(cap="", base_event=base_event, hook=hook)
     elif hook.type == HookType.POST_HOOK:
-        event = PostHookEvent(bot=bot)
+        assert isinstance(hook, PostHookHook)
+        event = PostHookEvent(base_event=base_event, hook=hook)
     elif hook.type == HookType.IRC_OUT:
-        event = IrcOutEvent(bot=bot, line="foo")
+        assert isinstance(hook, IrcOutHook)
+        event = IrcOutEvent(base_event=base_event, hook=hook, line="foo")
     elif hook.type == HookType.SIEVE:
         return
     else:  # pragma: no cover
