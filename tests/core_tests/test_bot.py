@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from itertools import product
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 from sqlalchemy import Column, String, Table
@@ -37,7 +37,6 @@ from cloudbot.plugin_hooks import (
     RawHook,
 )
 from cloudbot.util import database
-from tests.util.async_mock import AsyncMock
 from tests.util.mock_bot import MockBot, MockBotFactory
 from tests.util.mock_conn import MockClient
 from tests.util.mock_db import MockDB

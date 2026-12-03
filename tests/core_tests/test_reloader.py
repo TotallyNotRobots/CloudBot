@@ -2,12 +2,11 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from unittest.mock import call, patch
+from unittest.mock import AsyncMock, call, patch
 
 import pytest
 
 from cloudbot.reloader import ConfigReloader, PluginReloader
-from tests.util.async_mock import AsyncMock
 
 if TYPE_CHECKING:
     from tests.util.mock_bot import MockBotFactory
