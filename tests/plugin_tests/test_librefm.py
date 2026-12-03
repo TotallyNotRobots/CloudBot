@@ -7,7 +7,7 @@ import pytest
 from responses import RequestsMock
 from responses.matchers import query_param_matcher
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from plugins import librefm
 from tests.util import with_frozen_time, wrap_hook_response
 from tests.util.mock_bot import MockBot
@@ -303,12 +303,11 @@ def test_now_playing_no_plays(
     librefm.load_cache(mock_db.session())
     hook = MagicMock()
     event = CommandEvent(
-        bot=mock_bot,
+        base_event=Event(nick="foo", bot=mock_bot),
         hook=hook,
         text="myaccount",
         triggered_command="np",
         cmd_prefix=".",
-        nick="foo",
         conn=MagicMock(),
     )
 
@@ -345,12 +344,11 @@ def test_save_account(
     librefm.load_cache(mock_db.session())
     hook = MagicMock()
     event = CommandEvent(
-        bot=mock_bot,
+        base_event=Event(nick="foo", bot=mock_bot),
         hook=hook,
         text="myaccount",
         triggered_command="np",
         cmd_prefix=".",
-        nick="foo",
         conn=MagicMock(),
     )
 
@@ -418,12 +416,11 @@ def test_update_account(
     librefm.load_cache(mock_db.session())
     hook = MagicMock()
     event = CommandEvent(
-        bot=mock_bot,
+        base_event=Event(nick="foo", bot=mock_bot),
         hook=hook,
         text="myaccount",
         triggered_command="np",
         cmd_prefix=".",
-        nick="foo",
         conn=MagicMock(),
     )
 
@@ -497,12 +494,11 @@ async def test_displaybandinfo_no_tags(
     librefm.load_cache(mock_db.session())
     hook = MagicMock()
     event = CommandEvent(
-        bot=mock_bot,
+        base_event=Event(nick="foo", bot=mock_bot),
         hook=hook,
         text="foobar",
         triggered_command="libreband",
         cmd_prefix=".",
-        nick="foo",
         conn=MagicMock(),
     )
 

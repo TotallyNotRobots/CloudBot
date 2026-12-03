@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from plugins.core import optout
 from tests.util import wrap_hook_response_async
 from tests.util.mock_db import MockDB
@@ -315,10 +315,9 @@ class TestSetOptOut:
             conn = MagicMock()
             conn.configure_mock(name="net")
             event = CommandEvent(
-                nick="nick",
-                channel="#chan",
-                conn=conn,
-                bot=mock_bot,
+                base_event=Event(
+                    nick="nick", channel="#chan", conn=conn, bot=mock_bot
+                ),
                 hook=MagicMock(),
                 text="foo.*",
                 triggered_command="optout",
@@ -415,10 +414,9 @@ class TestDelOptOut:
             conn = MagicMock()
             conn.configure_mock(name="net")
             event = CommandEvent(
-                nick="nick",
-                channel="#chan",
-                conn=conn,
-                bot=mock_bot,
+                base_event=Event(
+                    nick="nick", channel="#chan", conn=conn, bot=mock_bot
+                ),
                 hook=MagicMock(),
                 text="foo.*",
                 triggered_command="deloptout",
@@ -510,10 +508,9 @@ class TestClearOptOut:
             conn = MagicMock()
             conn.configure_mock(name="net")
             event = CommandEvent(
-                nick="nick",
-                channel="#chan",
-                conn=conn,
-                bot=mock_bot,
+                base_event=Event(
+                    nick="nick", channel="#chan", conn=conn, bot=mock_bot
+                ),
                 hook=MagicMock(),
                 text="",
                 triggered_command="clearoptout",

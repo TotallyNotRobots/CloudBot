@@ -132,7 +132,7 @@ class Client:
         """
         raise NotImplementedError
 
-    def message(self, target, *text) -> None:
+    def message(self, target: str, *text: str) -> None:
         """
         Sends a message to the given target
         """

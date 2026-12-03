@@ -10,9 +10,12 @@ from cloudbot.hook import HookType
 from cloudbot.util.tokenbucket import TokenBucket
 from plugins.core import core_sieve
 from tests.util import with_frozen_time
+from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+
+    from tests.util.mock_bot import MockBot
 
 
 @pytest.fixture(autouse=True)
@@ -39,10 +42,9 @@ def test_rate_limit_command() -> None:
         cmd_prefix=".",
         triggered_command="foo",
         hook=hook,
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
     for _ in range(3):
         res = core_sieve.rate_limit(event.bot, event, event.hook)
@@ -62,10 +64,9 @@ def test_rate_limit_regex() -> None:
     hook.type = HookType.REGEX
     event = RegexEvent(
         hook=hook,
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
         match=MagicMock(),
     )
     for _ in range(3):
@@ -86,10 +87,9 @@ def test_rate_limit_regex_strict() -> None:
     hook.type = HookType.REGEX
     event = RegexEvent(
         hook=hook,
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
         match=MagicMock(),
     )
     for _ in range(3):
@@ -198,12 +198,14 @@ def make_command_event(chan: str | None = "#foo") -> CommandEvent:
         cmd_prefix=".",
         triggered_command="foo",
         hook=hook,
-        bot=conn.bot,
-        conn=conn,
-        channel=chan,
-        nick="foobaruser",
-        user="user",
-        host="host",
+        base_event=Event(
+            bot=conn.bot,
+            conn=conn,
+            channel=chan,
+            nick="foobaruser",
+            user="user",
+            host="host",
+        ),
     )
 
 
@@ -217,6 +219,7 @@ def test_disabled() -> None:
     assert core_sieve.check_disabled(event.bot, event, event.hook) is event
 
 
-def test_disabled_non_command() -> None:
-    event = Event(hook=MagicMock(type="ievent"))
+def test_disabled_non_command(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot)
+    event = Event(hook=MagicMock(type="ievent"), conn=conn, bot=mock_bot)
     assert core_sieve.check_disabled(event.bot, event, event.hook) is event

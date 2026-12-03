@@ -88,7 +88,7 @@ async def test_core_connects(
     core_connect.conn_nick(client)
     core_connect.conn_user(client, bot)
 
-    assert client.mock_calls() == [
+    assert client.mock_calls == [
         call.connect(timeout=None),
         call.send("PASS foobar123", True),
         call.send("NICK FooBot", True),
