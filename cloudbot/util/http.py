@@ -17,11 +17,11 @@ from yarl import URL
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, MutableMapping, Sequence
+    from http.client import HTTPResponse
 
     from lxml.etree import _Element
     from lxml.html import HtmlElement
     from typing_extensions import Buffer
-    from urllib3 import HTTPResponse
 
 # security
 parser = etree.XMLParser(resolve_entities=False, no_network=True)
@@ -240,6 +240,8 @@ def get_xml(
     cookies: bool = False,
     timeout: float | None = None,
     headers: Mapping[str, str] | None = None,
+    *,
+    decode: bool = True,  # pyrefly: ignore[unused-parameter] # noqa: ARG001 # consume the arg but always set it to False
     **kwargs: str,
 ) -> _Element:
     return parse_xml(
