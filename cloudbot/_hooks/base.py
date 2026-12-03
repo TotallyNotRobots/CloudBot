@@ -3,7 +3,7 @@ from __future__ import annotations
 import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterable
-from copy import copy
+from copy import copy, deepcopy
 from dataclasses import dataclass, field
 from enum import Enum, IntEnum, StrEnum, unique
 from typing import (
@@ -152,6 +152,11 @@ class FuncHook(ABC, Generic[_KwargsT, _HookReturnT]):
     def __init__(self, function: HookFunc[_HookReturnT]) -> None:
         self.function: HookFunc[_HookReturnT] = function
         self.kwargs: _KwargsT | None = None
+
+    def copy(self) -> Self:
+        out = copy(self)
+        out.kwargs = deepcopy(self.kwargs)
+        return out
 
     @classmethod
     @abstractmethod

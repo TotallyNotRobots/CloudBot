@@ -102,6 +102,9 @@ def find_hooks(
             continue
 
         for _, func_hook in func_hooks.items():
+            if not pop:
+                func_hook = func_hook.copy()
+
             hooks.add(
                 hook_name_to_plugin(func_hook.type)(parent, func_hook)  # pyright: ignore[reportArgumentType] # Map is indexed by `type`, the constructors match
             )
