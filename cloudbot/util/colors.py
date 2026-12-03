@@ -88,7 +88,7 @@ COLOR_RE = re.compile(r"\$\(.*?\)", re.I)
 IRC_COLOR_RE = re.compile(r"(\x03(\d+,\d+|\d)|[\x0f\x02\x16\x1f])", re.I)
 
 
-def get_color(colour, return_formatted=True):
+def get_color(colour: str, return_formatted: bool = True) -> str:
     """
     Return numeric in string format of human readable colour formatting.
     Set return_formatted to False to get just the numeric.
@@ -116,7 +116,7 @@ def get_color(colour, return_formatted=True):
     return IRC_COLOUR_DICT[colour]
 
 
-def get_format(formatting):
+def get_format(formatting: str) -> str:
     """
     Return hex-character in string format of human readable formatting.
     Throws KeyError if formatting is not found.
@@ -130,13 +130,13 @@ def get_format(formatting):
     return IRC_FORMATTING_DICT[formatting.lower()]
 
 
-def get_available_formats():
+def get_available_formats() -> str:
     """List the formats you can use in self.getFormat in a comma separated list (string)"""
 
     return ", ".join(IRC_FORMATTING_DICT)
 
 
-def get_available_colours():
+def get_available_colours() -> str:
     """List the colours you can use in self.getColour in a comma separated list (string)"""
 
     return ", ".join(IRC_COLOUR_DICT)
@@ -161,21 +161,21 @@ def parse(string: str) -> str:
 # Formatting stripping.
 
 
-def strip(string):
+def strip(string: str) -> str:
     """
     Removes all $() syntax formatting codes from the input string and returns it.
     """
 
     stripped = ""
 
-    regex = COLOR_RE.split(string)
+    regex: list[str] = COLOR_RE.split(string)
     for match in regex:
         stripped += match
 
     return stripped.strip()
 
 
-def strip_irc(string):
+def strip_irc(string: str) -> str:
     """
     Removes all raw MIRC formatting codes from the input string and returns it.
     """
@@ -183,7 +183,7 @@ def strip_irc(string):
     return IRC_COLOR_RE.sub("", string)
 
 
-def strip_all(string):
+def strip_all(string: str) -> str:
     """
     Removes all $() syntax and MIRC formatting codes from the input string and returns it.
     """
@@ -195,7 +195,7 @@ def strip_all(string):
 # Internal use
 
 
-def _convert(string):
+def _convert(string: str) -> str:
     if not string.startswith("$(") and not string.endswith(")"):
         return string
     string = string[2:-1]

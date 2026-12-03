@@ -46,7 +46,11 @@ class TellMessage(database.Base):
     time_read: Mapped[datetime | None] = mapped_column(default=None)
 
     def format_for_message(self) -> str:
-        reltime = timeformat.time_since(self.time_sent)
+        if self.time_sent is None:
+            reltime = "an unknown time"
+        else:
+            reltime = timeformat.time_since(self.time_sent)
+
         return f"{self.sender} sent you a message {reltime} ago: {self.message}"
 
     def mark_read(self, now=None) -> None:

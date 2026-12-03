@@ -159,8 +159,8 @@ class NoPasteException(Exception):
 def paste(
     data: str | bytes,
     ext: str = "txt",
-    service=DEFAULT_PASTEBIN,
-    raise_on_no_paste=False,
+    service: str = DEFAULT_PASTEBIN,
+    raise_on_no_paste: bool = False,
 ) -> str:
     if service:
         impl = pastebins.get_item(service)

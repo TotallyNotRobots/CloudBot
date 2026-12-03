@@ -43,12 +43,19 @@ License:
 """
 
 import datetime as dt
+from typing import overload
 
 from cloudbot.util import formatting
 from cloudbot.util.formatting import pluralize_select
 
 
-def time_since(d, now=None, count=2, accuracy=6, simple=False):
+def time_since(
+    d: float | dt.datetime | dt.date,
+    now: float | dt.datetime | dt.date | None = None,
+    count: int = 2,
+    accuracy: int = 6,
+    simple: bool = False,
+) -> str:
     """
     Takes two datetime objects and returns the time between d and now
     as a nicely formatted string, e.g. "10 minutes". If d occurs after now,
@@ -104,7 +111,13 @@ def time_since(d, now=None, count=2, accuracy=6, simple=False):
 timesince = time_since
 
 
-def time_until(d, now=None, count=2, accuracy=6, simple=False):
+def time_until(
+    d: float | dt.datetime | dt.date,
+    now: float | dt.datetime | dt.date | None = None,
+    count: int = 2,
+    accuracy: int = 6,
+    simple: bool = False,
+) -> str:
     """
     Like timesince, but returns a string measuring the time until
     the given time.
@@ -128,7 +141,11 @@ class TimeUnit:
     """
 
     def __init__(
-        self, seconds, short_name, long_name, long_name_plural
+        self,
+        seconds: int,
+        short_name: str,
+        long_name: str,
+        long_name_plural: str,
     ) -> None:
         self.seconds = seconds
         self.short_name = short_name
@@ -139,13 +156,23 @@ class TimeUnit:
         fields = ("seconds", "short_name", "long_name", "long_name_plural")
         return f"TimeUnit({', '.join(f'{k}={getattr(self, k)!r}' for k in fields)})"
 
-    def __mul__(self, other):
+    @overload
+    def __mul__(self, other: int) -> int: ...
+    @overload
+    def __mul__(self, other: float) -> float: ...
+
+    def __mul__(self, other: float) -> float:
         return self.seconds * other
 
-    def __rmul__(self, other):
+    @overload
+    def __rmul__(self, other: int) -> int: ...
+    @overload
+    def __rmul__(self, other: float) -> float: ...
+
+    def __rmul__(self, other: float) -> float:
         return other * self.seconds
 
-    def format(self, count, simple=True):
+    def format(self, count: float, simple: bool = True) -> str:
         if simple:
             return f"{count:,}{self.short_name}"
 
@@ -153,12 +180,14 @@ class TimeUnit:
 
 
 class TimeInterval:
-    def __init__(self, parts) -> None:
+    def __init__(self, parts: list[tuple[float, TimeUnit]]) -> None:
         self.parts = parts
 
-    def format(self, simple=True, skip_empty=True, count=3):
+    def format(
+        self, simple: bool = True, skip_empty: bool = True, count: int = 3
+    ) -> str:
         i = 0
-        out = []
+        out: list[str] = []
         for num, unit in self.parts:
             if i >= count:
                 break
@@ -191,8 +220,8 @@ class TimeUnits:
     units = (CENTURY, DECADE, YEAR, MONTH, DAY, HOUR, MINUTE, SECOND)
 
     @classmethod
-    def split_time(cls, seconds, accuracy=6):
-        out = []
+    def split_time(cls, seconds: float, accuracy: int = 6) -> TimeInterval:
+        out: list[tuple[float, TimeUnit]] = []
         for unit in cls.units[-accuracy:]:
             if seconds > unit.seconds:
                 p_val, seconds = divmod(seconds, unit.seconds)
@@ -206,7 +235,9 @@ class TimeUnits:
         return TimeInterval(out)
 
 
-def format_time(seconds, count=3, accuracy=6, simple=False):
+def format_time(
+    seconds: float, count: int = 3, accuracy: int = 6, simple: bool = False
+) -> str:
     """
     Takes a length of time in seconds and returns a string describing that length of time.
     This function has a number of optional arguments that can be combined:
