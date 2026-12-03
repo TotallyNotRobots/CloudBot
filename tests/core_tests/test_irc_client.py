@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 from asyncio import CancelledError
 from typing import TYPE_CHECKING, Any
-from unittest.mock import MagicMock, call
+from unittest.mock import AsyncMock, MagicMock, call
 
 import pytest
 
@@ -13,7 +13,6 @@ from cloudbot.event import EventType
 from cloudbot.hook import IrcOutFuncHook, irc_out
 from cloudbot.plugin import Plugin
 from cloudbot.plugin_hooks import IrcOutHook
-from tests.util.async_mock import AsyncMock
 from tests.util.mock_db import with_mock_db
 from tests.util.mock_irc_client import MockIrcClient
 from tests.util.mock_module import MockModule
