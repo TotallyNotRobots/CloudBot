@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from sqlalchemy.engine.base import Engine
 
     from cloudbot.client import Client
+    from cloudbot.event import Event
     from tests.util.mock_db import MockDB
 
 
@@ -81,6 +82,10 @@ class MockBot(AbstractBot):
     @override
     def admin_log(self, text: str) -> None:
         CloudBot.admin_log(self.as_cloudbot(), text)
+
+    @override
+    async def process(self, event: Event) -> None:
+        raise NotImplementedError
 
 
 MockBotFactory = Callable[..., MockBot]

@@ -8,6 +8,7 @@ import logging
 import re
 import time
 import warnings
+from abc import ABC, abstractmethod
 from asyncio import AbstractEventLoop
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
@@ -38,7 +39,7 @@ __all__ = ["bot", "bot_instance", "AbstractBot", "CloudBot"]
 logger = logging.getLogger("cloudbot")
 
 
-class AbstractBot:
+class AbstractBot(ABC):
     def __init__(
         self, *, config: Config, loop: AbstractEventLoop | None = None
     ) -> None:
@@ -68,10 +69,12 @@ class AbstractBot:
 
         return out
 
+    @abstractmethod
     def get_plugin_manager(self) -> PluginManager:
         raise NotImplementedError
 
     @property
+    @abstractmethod
     def db_engine(self) -> Engine:
         raise NotImplementedError
 
@@ -79,9 +82,11 @@ class AbstractBot:
     def plugin_manager(self) -> PluginManager:
         return self.get_plugin_manager()
 
+    @abstractmethod
     def admin_log(self, text: str) -> None:
         raise NotImplementedError
 
+    @abstractmethod
     async def process(self, event: Event) -> None:
         raise NotImplementedError
 

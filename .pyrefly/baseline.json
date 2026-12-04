@@ -68756,13 +68756,6 @@
     },
     {
       "column": 9,
-      "path": "tests/util/mock_bot.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `MockBot.get_plugin_manager` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
       "path": "tests/util/mock_config.py",
       "name": "missing-override-decorator",
       "concise_description": "Class member `MockConfig.load_config` overrides a member in a parent class but is missing an `@override` decorator",
