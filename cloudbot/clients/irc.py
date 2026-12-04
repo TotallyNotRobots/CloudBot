@@ -10,7 +10,7 @@ import traceback
 from functools import partial
 from itertools import chain
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from irclib.parser import Message
 from typing_extensions import override
@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from cloudbot.bot import AbstractBot
+    from cloudbot.config import ConfigChannelList
 
 logger = logging.getLogger("cloudbot")
 
@@ -117,7 +118,14 @@ class IrcClient(Client):
     """
 
     def __init__(
-        self, bot, _type, name, nick, *, channels=None, config=None
+        self,
+        bot: AbstractBot,
+        _type: str,
+        name: str,
+        nick: str,
+        *,
+        channels: ConfigChannelList | None = None,
+        config: dict[str, Any] | None = None,
     ) -> None:
         """ """
         super().__init__(

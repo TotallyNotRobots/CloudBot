@@ -30,6 +30,7 @@ class MockIrcClient(IrcClient):
             name=name or "testconn",
             nick=nick or "TestBot",
             config=config,
+            channels=[],
         )
         self._mock = MagicMock(spec=IrcClient)
         self._client: IrcClient = cast("IrcClient", self._mock)

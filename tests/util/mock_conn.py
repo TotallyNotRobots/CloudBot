@@ -32,7 +32,7 @@ class MockClient(Client):
             name=name or "testconn",
             nick=nick or "TestBot",
             config=config or {},
-            channels=channels,
+            channels=channels or [],
         )
         self.is_nick_valid_return: bool = is_nick_valid_return
         self._mock = MagicMock(spec=Client)
