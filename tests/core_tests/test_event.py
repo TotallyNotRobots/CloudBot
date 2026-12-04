@@ -7,7 +7,7 @@ import pytest
 from irclib.parser import Message
 
 from cloudbot import hook
-from cloudbot.event import CommandEvent, Event, IrcOutEvent
+from cloudbot.event import CommandEvent, Event, EventType, IrcOutEvent
 from tests.util.mock_conn import MockClient
 from tests.util.mock_module import MockModule
 
@@ -18,14 +18,14 @@ if TYPE_CHECKING:
 
 def test_event_copy() -> None:
     event = Event(
-        bot=object(),
+        bot=MagicMock(),
         conn=MagicMock(),
-        hook=object(),
-        event_type=object(),
+        hook=MagicMock(),
+        event_type=EventType.join,
         channel="#foo",
         nick="foobar",
-        user=object(),
-        host=object(),
+        user="user",
+        host="host",
     )
 
     new_event = Event(base_event=event)
