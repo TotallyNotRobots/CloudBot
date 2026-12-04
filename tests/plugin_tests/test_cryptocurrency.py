@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from responses import RequestsMock, Response
+from typing_extensions import override
 
 from cloudbot.bot import bot_instance
 from cloudbot.event import CommandEvent
@@ -23,6 +24,7 @@ class MatchAPIKey(Response):
         super().__init__(method, url, **kwargs)
         self.api_key = api_key
 
+    @override
     def matches(self, request) -> tuple[bool, str]:
         if self.api_key:
             assert request.headers["X-CMC_PRO_API_KEY"] == self.api_key

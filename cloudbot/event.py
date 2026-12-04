@@ -539,6 +539,7 @@ class IrcOutEvent(Event):
             )
         )
 
+    @override
     async def prepare(self) -> None:
         await super().prepare()
 
@@ -551,6 +552,7 @@ class IrcOutEvent(Event):
                 )
                 self.parsed_line = None
 
+    @override
     def prepare_threaded(self) -> None:
         super().prepare_threaded()
 

@@ -1,5 +1,6 @@
 import requests
 from requests import HTTPError, RequestException
+from typing_extensions import override
 
 from cloudbot import hook
 from cloudbot.util.web import (
@@ -15,6 +16,7 @@ class Sprunge(Pastebin):
         super().__init__()
         self.url = base_url
 
+    @override
     def paste(self, data, ext) -> str:
         if isinstance(data, str):
             encoded = data.encode()

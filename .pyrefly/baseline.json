@@ -2101,13 +2101,6 @@
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "cloudbot/event.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `IrcOutEvent.prepare` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "cloudbot/event.py",
       "name": "partially-unknown-type",
@@ -2119,13 +2112,6 @@
       "path": "cloudbot/event.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `required_args`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/event.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `IrcOutEvent.prepare_threaded` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -2542,104 +2528,6 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `CommandHook.__repr__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `RegexHook.__repr__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `PeriodicHook.__repr__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `RawHook.__repr__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `SieveHook.__repr__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `EventHook.__repr__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `OnStartHook.__repr__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `OnStopHook.__repr__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `OnConnectHook.__repr__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `IrcOutHook.__repr__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `PostHookHook.__repr__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `ConfigHook.__repr__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/plugin_hooks.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `PermHook.__repr__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/reloader.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `PluginReloader.reload` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "cloudbot/reloader.py",
       "name": "partially-unknown-type",
@@ -2651,13 +2539,6 @@
       "path": "cloudbot/reloader.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `_reload` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/reloader.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `PluginReloader.unload` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -2710,34 +2591,6 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "cloudbot/reloader.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `PluginEventHandler.on_created` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/reloader.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `PluginEventHandler.on_deleted` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/reloader.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `PluginEventHandler.on_modified` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/reloader.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `PluginEventHandler.on_moved` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
       "column": 37,
       "path": "cloudbot/reloader.py",
       "name": "bad-argument-type",
@@ -2749,34 +2602,6 @@
       "path": "cloudbot/reloader.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Literal['.py', b'.py']` is not assignable to parameter `suffix` with type `str | tuple[str, ...]` in function `str.endswith`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/reloader.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `ConfigEventHandler.on_created` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/reloader.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `ConfigEventHandler.on_deleted` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/reloader.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `ConfigEventHandler.on_modified` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/reloader.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `ConfigEventHandler.on_moved` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -2805,13 +2630,6 @@
       "path": "cloudbot/util/formatting.py",
       "name": "bad-override-param-name",
       "concise_description": "Class member `HTMLTextExtractor.handle_data` overrides parent class `HTMLParser` in an inconsistent manner",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "cloudbot/util/formatting.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `HTMLTextExtractor.handle_data` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -9236,13 +9054,6 @@
     {
       "column": 9,
       "path": "plugins/core/chan_track.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `ChannelMembersDict.__getitem__` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/core/chan_track.py",
       "name": "unannotated-return",
       "concise_description": "`__getitem__` is missing a return annotation",
       "severity": "error"
@@ -9252,13 +9063,6 @@
       "path": "plugins/core/chan_track.py",
       "name": "implicit-any-parameter",
       "concise_description": "`__getitem__` is missing an annotation for parameter `item`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "plugins/core/chan_track.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
@@ -9294,13 +9098,6 @@
       "path": "plugins/core/chan_track.py",
       "name": "bad-override-param-name",
       "concise_description": "Class member `ChannelMembersDict.__delitem__` overrides parent class `KeyFoldDict` in an inconsistent manner",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/core/chan_track.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `ChannelMembersDict.__delitem__` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -9343,13 +9140,6 @@
       "path": "plugins/core/chan_track.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/core/chan_track.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `ChannelMembersDict.pop` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -35785,13 +35575,6 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "plugins/pastebins/sprunge.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `Sprunge.paste` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "plugins/pastebins/sprunge.py",
       "name": "implicit-any-parameter",
@@ -35806,20 +35589,6 @@
       "severity": "error"
     },
     {
-      "column": 23,
-      "path": "plugins/pastebins/sprunge.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `encoded` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/pastebins/sprunge.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `params` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "plugins/pastebins/sprunge.py",
       "name": "unknown-argument-type",
@@ -35831,13 +35600,6 @@
       "path": "plugins/pastebins/sprunge.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `url` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "plugins/pastebins/sprunge.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -47512,13 +47274,6 @@
     {
       "column": 9,
       "path": "plugins/wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `ExamplesLookupRequest.get_results` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/wordnik.py",
       "name": "unannotated-return",
       "concise_description": "`get_results` is missing a return annotation",
       "severity": "error"
@@ -47584,13 +47339,6 @@
       "path": "plugins/wordnik.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `RelatedLookupRequest.get_params` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -54895,13 +54643,6 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `MatchAPIKey.matches` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "tests/plugin_tests/test_cryptocurrency.py",
       "name": "implicit-any-parameter",
@@ -54916,24 +54657,10 @@
       "severity": "error"
     },
     {
-      "column": 28,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `headers` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 65,
       "path": "tests/plugin_tests/test_cryptocurrency.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `api_key` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
@@ -63624,45 +63351,10 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestEnable.get_command_hook` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
       "column": 28,
       "path": "tests/plugin_tests/test_regex_chans.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `enableregex` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestEnable.get_expected_results` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestEnable.get_cmd_arg` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestEnable.get_expected_db_data` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestDisable.get_command_hook` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -63673,108 +63365,10 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestDisable.get_expected_results` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestDisable.get_cmd_arg` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestDisable.get_expected_db_data` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestEnableWithArg.get_cmd_arg` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestEnableWithArg.get_expected_results` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestEnableWithArg.get_expected_db_data` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestDisableWithArg.get_cmd_arg` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestDisableWithArg.get_expected_db_data` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestDisableWithArg.get_expected_results` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestResetRegex.get_cmd_arg` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestResetRegex.get_command_hook` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
       "column": 28,
       "path": "tests/plugin_tests/test_regex_chans.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `resetregex` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestResetRegex.get_expected_results` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestResetRegex.get_expected_db_data` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestResetRegex.get_initial_db_data` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -67511,13 +67105,6 @@
     {
       "column": 9,
       "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestDefine.get_func` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
       "name": "unannotated-return",
       "concise_description": "`get_func` is missing a return annotation",
       "severity": "error"
@@ -67534,20 +67121,6 @@
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `define` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestDefine.get_op` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestDefine.get_not_found_msg` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -67569,13 +67142,6 @@
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `call` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestUsage.get_func` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -67600,27 +67166,6 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestUsage.get_op` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestUsage.get_result_limit` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestUsage.get_not_found_msg` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "implicit-any-parameter",
@@ -67644,13 +67189,6 @@
     {
       "column": 9,
       "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestPronounce.get_func` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
       "name": "unannotated-return",
       "concise_description": "`get_func` is missing a return annotation",
       "severity": "error"
@@ -67667,13 +67205,6 @@
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `pronounce` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestPronounce.get_op` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -67749,13 +67280,6 @@
     {
       "column": 9,
       "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestSynonym.get_func` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
       "name": "unannotated-return",
       "concise_description": "`get_func` is missing a return annotation",
       "severity": "error"
@@ -67777,13 +67301,6 @@
     {
       "column": 9,
       "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestSynonym.get_op` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
       "name": "bad-override",
       "concise_description": "Class member `TestSynonym.get_result_limit` overrides parent class `WordTestBase` in an inconsistent manner",
       "severity": "error"
@@ -67791,29 +67308,8 @@
     {
       "column": 9,
       "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestSynonym.get_result_limit` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
       "name": "unannotated-return",
       "concise_description": "`get_result_limit` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestSynonym.get_params` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestSynonym.get_not_found_msg` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -67835,13 +67331,6 @@
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `call` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestAntonym.get_func` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -67868,13 +67357,6 @@
     {
       "column": 9,
       "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestAntonym.get_op` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
       "name": "bad-override",
       "concise_description": "Class member `TestAntonym.get_result_limit` overrides parent class `WordTestBase` in an inconsistent manner",
       "severity": "error"
@@ -67882,29 +67364,8 @@
     {
       "column": 9,
       "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestAntonym.get_result_limit` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
       "name": "unannotated-return",
       "concise_description": "`get_result_limit` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestAntonym.get_params` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestAntonym.get_not_found_msg` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -67931,13 +67392,6 @@
     {
       "column": 9,
       "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `WordsTestBase.get_func` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
       "name": "unannotated-return",
       "concise_description": "`get_func` is missing a return annotation",
       "severity": "error"
@@ -67945,22 +67399,8 @@
     {
       "column": 9,
       "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `WordsTestBase.get_op` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
       "name": "unannotated-return",
       "concise_description": "`get_op` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `WordsTestBase.get_not_found_msg` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -67992,31 +67432,10 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestWOTD.get_result_limit` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_not_found_msg` is missing an annotation for parameter `word`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestWOTD.get_op` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestWOTD.get_func` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -68069,38 +67488,10 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestRandomWord.get_op` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestRandomWord.get_params` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestRandomWord.get_result_limit` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_not_found_msg` is missing an annotation for parameter `word`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestRandomWord.get_func` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -68171,13 +67562,6 @@
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `TestRandomWord.test_not_found` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {
@@ -68650,13 +68034,6 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "tests/util/mock_config.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `MockConfig.load_config` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
       "column": 28,
       "path": "tests/util/mock_conn.py",
       "name": "partially-unknown-type",
@@ -68685,27 +68062,6 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "tests/util/mock_irc_client.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `MockIrcClient.connected` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/util/mock_irc_client.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `MockIrcClient.reload` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "tests/util/mock_irc_client.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `MockIrcClient.try_connect` overrides a member in a parent class but is missing an `@override` decorator",
-      "severity": "error"
-    },
-    {
       "column": 28,
       "path": "tests/util/mock_irc_client.py",
       "name": "partially-unknown-type",
@@ -68717,13 +68073,6 @@
       "path": "tests/util/mock_irc_client.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `connect` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/util/mock_irc_client.py",
-      "name": "missing-override-decorator",
-      "concise_description": "Class member `MockIrcClient.send` overrides a member in a parent class but is missing an `@override` decorator",
       "severity": "error"
     },
     {

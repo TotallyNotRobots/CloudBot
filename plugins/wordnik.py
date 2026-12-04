@@ -8,6 +8,7 @@ from json import JSONDecodeError
 from typing import TYPE_CHECKING, Any, cast
 
 import requests
+from typing_extensions import override
 
 from cloudbot import hook
 from cloudbot.bot import bot_instance
@@ -206,6 +207,7 @@ class ExamplesLookupRequest(WordLookupRequest):
         super().__init__(word, "examples")
         self.result_limit = 10
 
+    @override
     def get_results(self):
         return api_request_single(self.endpoint, params=self.get_params())[
             "examples"
@@ -227,6 +229,7 @@ class RelatedLookupRequest(WordLookupRequest):
         super().__init__(word, "relatedWords", required_fields=("words",))
         self.extra_params["relationshipTypes"] = rel_type
 
+    @override
     def get_params(self):
         params = super().get_params()
         params.pop("limit", None)

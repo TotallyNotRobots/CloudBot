@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
 import pytest
+from typing_extensions import override
 
 from cloudbot.client import Client
 from cloudbot.event import CommandEvent, Event, RegexEvent
@@ -617,9 +618,11 @@ class SetStatusBase:
 
 
 class TestEnable(SetStatusBase):
+    @override
     def get_command_hook(self) -> Callable[..., None]:
         return regex_chans.enableregex
 
+    @override
     def get_expected_results(self) -> list[tuple[str, tuple[str, str]]]:
         return [
             (
@@ -638,17 +641,21 @@ class TestEnable(SetStatusBase):
             ),
         ]
 
+    @override
     def get_cmd_arg(self) -> str:
         return ""
 
+    @override
     def get_expected_db_data(self) -> list[tuple[str, str, str]]:
         return [("net", "#chan", "ENABLED")]
 
 
 class TestDisable(SetStatusBase):
+    @override
     def get_command_hook(self) -> Callable[..., None]:
         return regex_chans.disableregex
 
+    @override
     def get_expected_results(self) -> list[tuple[str, tuple[str, str]]]:
         return [
             (
@@ -667,17 +674,21 @@ class TestDisable(SetStatusBase):
             ),
         ]
 
+    @override
     def get_cmd_arg(self) -> str:
         return ""
 
+    @override
     def get_expected_db_data(self) -> list[tuple[str, str, str]]:
         return [("net", "#chan", "DISABLED")]
 
 
 class TestEnableWithArg(TestEnable):
+    @override
     def get_cmd_arg(self) -> str:
         return "#chan2"
 
+    @override
     def get_expected_results(self) -> list[tuple[str, tuple[str, str]]]:
         return [
             (
@@ -696,17 +707,21 @@ class TestEnableWithArg(TestEnable):
             ),
         ]
 
+    @override
     def get_expected_db_data(self) -> list[tuple[str, str, str]]:
         return [("net", "#chan2", "ENABLED")]
 
 
 class TestDisableWithArg(TestDisable):
+    @override
     def get_cmd_arg(self) -> str:
         return "#chan2"
 
+    @override
     def get_expected_db_data(self) -> list[tuple[str, str, str]]:
         return [("net", "#chan2", "DISABLED")]
 
+    @override
     def get_expected_results(self) -> list[tuple[str, tuple[str, str]]]:
         return [
             (
@@ -727,12 +742,15 @@ class TestDisableWithArg(TestDisable):
 
 
 class TestResetRegex(SetStatusBase):
+    @override
     def get_cmd_arg(self) -> str:
         return ""
 
+    @override
     def get_command_hook(self) -> Callable[..., None]:
         return regex_chans.resetregex
 
+    @override
     def get_expected_results(self) -> list[tuple[str, tuple[str, str]]]:
         return [
             (
@@ -751,9 +769,11 @@ class TestResetRegex(SetStatusBase):
             ),
         ]
 
+    @override
     def get_expected_db_data(self) -> list[tuple[str, str, str]]:
         return []
 
+    @override
     def get_initial_db_data(self) -> list[dict[str, str]]:
         return [{"connection": "net", "channel": "#chan", "status": "DISABLED"}]
 
