@@ -939,13 +939,6 @@
       "severity": "error"
     },
     {
-      "column": 24,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `quit` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
@@ -1471,34 +1464,6 @@
       "severity": "error"
     },
     {
-      "column": 24,
-      "path": "cloudbot/client.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `client_name`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "cloudbot/client.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `server`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/client.py",
-      "name": "unknown-attribute-type",
-      "concise_description": "This expression is implicitly inferred to be `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/client.py",
-      "name": "unknown-attribute-type",
-      "concise_description": "This expression is implicitly inferred to be `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "cloudbot/client.py",
       "name": "partially-unknown-type",
@@ -1517,55 +1482,6 @@
       "path": "cloudbot/client.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `sleep` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "cloudbot/client.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`quit` is missing an annotation for parameter `reason`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/client.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`quit` is missing an annotation for parameter `set_inactive`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/client.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`message` is missing an annotation for parameter `target`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "cloudbot/client.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`message` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "cloudbot/client.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`action` is missing an annotation for parameter `target`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "cloudbot/client.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`action` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/client.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`set_nick` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
@@ -4138,13 +4054,6 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "plugins/admin_bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `message` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 18,
       "path": "plugins/admin_bot.py",
       "name": "unknown-argument-type",
@@ -4205,13 +4114,6 @@
       "path": "plugins/admin_bot.py",
       "name": "unknown-variable-type",
       "concise_description": "The type of `text` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "plugins/admin_bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `message` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -12598,13 +12500,6 @@
       "path": "plugins/core/check_conn.py",
       "name": "implicit-any-parameter",
       "concise_description": "`do_reconnect` is missing an annotation for parameter `auto`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/core/check_conn.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `quit` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {

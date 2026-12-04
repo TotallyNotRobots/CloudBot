@@ -4,6 +4,7 @@ import asyncio
 import logging
 import random
 import warnings
+from abc import ABC, abstractmethod
 from collections import defaultdict, deque
 from typing import TYPE_CHECKING, Any, TypeVar
 
@@ -33,7 +34,7 @@ def client(_type: str) -> ClientDecorator:
 
 
 class ClientConnectError(Exception):
-    def __init__(self, client_name, server) -> None:
+    def __init__(self, client_name: str, server: str) -> None:
         super().__init__(
             f"Unable to connect to client {client_name} with server {server}"
         )
@@ -41,7 +42,7 @@ class ClientConnectError(Exception):
         self.server = server
 
 
-class Client:
+class Client(ABC):
     """
     A Client representing each connection the bot makes to a single server
     """
@@ -100,6 +101,7 @@ class Client:
 
         self.cancelled_future = self.loop.create_future()
 
+    @abstractmethod
     def describe_server(self) -> str:
         raise NotImplementedError
 
@@ -123,66 +125,79 @@ class Client:
 
             await asyncio.sleep(random.randrange(timeout))
 
+    @abstractmethod
     async def connect(self, timeout: float | None = None) -> None:  # noqa: ASYNC109 # TODO: Replace timeout logic with asyncio.timeout
         """
         Connects to the server, or reconnects if already connected.
         """
         raise NotImplementedError
 
-    def quit(self, reason=None, set_inactive=True) -> None:
+    @abstractmethod
+    def quit(
+        self, reason: str | None = None, set_inactive: bool = True
+    ) -> None:
         """
         Gracefully disconnects from the server with reason <reason>, close() should be called shortly after.
         """
         raise NotImplementedError
 
+    @abstractmethod
     def close(self) -> None:
         """
         Disconnects from the server, only for use when this Client object will *not* ever be connected again
         """
         raise NotImplementedError
 
-    def message(self, target, *text) -> None:
+    @abstractmethod
+    def message(self, target: str, *text: str) -> None:
         """
         Sends a message to the given target
         """
         raise NotImplementedError
 
+    @abstractmethod
     def admin_log(self, text: str, console: bool = True) -> None:
         """
         Log a message to the configured admin channel
         """
         raise NotImplementedError
 
-    def action(self, target, text) -> None:
+    @abstractmethod
+    def action(self, target: str, text: str) -> None:
         """
         Sends an action (or /me) to the given target channel
         """
         raise NotImplementedError
 
-    def notice(self, target: str, text: str) -> None:  # pyright: ignore[reportUnusedParameter] # TODO: Mark as abstract
+    @abstractmethod
+    def notice(self, target: str, text: str) -> None:
         """
         Sends a notice to the given target
         """
         raise NotImplementedError
 
-    def set_nick(self, nick) -> None:
+    @abstractmethod
+    def set_nick(self, nick: str) -> None:
         """
         Sets the bot's nickname
         """
         raise NotImplementedError
 
-    def join(self, channel: str, key: str | None = None) -> None:  # pyright: ignore[reportUnusedParameter] # TODO: Mark as abstract
+    @abstractmethod
+    def join(self, channel: str, key: str | None = None) -> None:
         """
         Joins a given channel
         """
         raise NotImplementedError
 
+    @abstractmethod
     def part(self, channel: str) -> None:
         """
         Parts a given channel
         """
         raise NotImplementedError
 
+    @abstractmethod
     def is_nick_valid(self, nick: str) -> bool:
         """
         Determines if a nick is valid for this connection
@@ -192,6 +207,7 @@ class Client:
         raise NotImplementedError
 
     @property
+    @abstractmethod
     def connected(self) -> bool:
         raise NotImplementedError
 

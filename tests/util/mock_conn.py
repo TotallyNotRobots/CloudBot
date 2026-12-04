@@ -82,3 +82,33 @@ class MockClient(Client):
 
     def mock_calls(self) -> _CallList:
         return self._mock.mock_calls
+
+    @override
+    def describe_server(self) -> str:
+        return "mock-server"
+
+    @override
+    def action(self, target: str, text: str) -> None:
+        raise NotImplementedError
+
+    @override
+    def close(self) -> None:
+        raise NotImplementedError
+
+    @override
+    def message(self, target: str, *text: str) -> None:
+        raise NotImplementedError
+
+    @override
+    def part(self, channel: str) -> None:
+        raise NotImplementedError
+
+    @override
+    def quit(
+        self, reason: str | None = None, set_inactive: bool = True
+    ) -> None:
+        raise NotImplementedError
+
+    @override
+    def set_nick(self, nick: str) -> None:
+        raise NotImplementedError
