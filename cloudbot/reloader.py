@@ -64,6 +64,7 @@ class PluginReloader(Reloader):
         super().__init__(bot, PluginEventHandler, "**/[!_]*.py", recursive=True)
         self.reloading: set[Path] = set()
 
+    @override
     def reload(self, path: str | bytes) -> None:
         """
         Loads or reloads a module, given its file path. Thread safe.
@@ -77,6 +78,7 @@ class PluginReloader(Reloader):
                 self._reload(path_obj), self.bot.loop
             ).result()
 
+    @override
     def unload(self, path: str | bytes) -> None:
         """
         Unloads a module, given its file path. Thread safe.
@@ -143,15 +145,19 @@ class ReloadHandler(PatternMatchingEventHandler):
 
 
 class PluginEventHandler(ReloadHandler):
+    @override
     def on_created(self, event: DirCreatedEvent | FileCreatedEvent) -> None:
         self.loader.reload(event.src_path)
 
+    @override
     def on_deleted(self, event: DirDeletedEvent | FileDeletedEvent) -> None:
         self.loader.unload(event.src_path)
 
+    @override
     def on_modified(self, event: DirModifiedEvent | FileModifiedEvent) -> None:
         self.loader.reload(event.src_path)
 
+    @override
     def on_moved(self, event: DirMovedEvent | FileMovedEvent) -> None:
         self.loader.unload(event.src_path)
         # only load if it's moved to a .py file
@@ -161,14 +167,18 @@ class PluginEventHandler(ReloadHandler):
 
 
 class ConfigEventHandler(ReloadHandler):
+    @override
     def on_created(self, event: DirCreatedEvent | FileCreatedEvent) -> None:
         self.loader.reload(event.src_path)
 
+    @override
     def on_deleted(self, event: DirDeletedEvent | FileDeletedEvent) -> None:
         self.loader.reload(event.src_path)
 
+    @override
     def on_modified(self, event: DirModifiedEvent | FileModifiedEvent) -> None:
         self.loader.reload(event.src_path)
 
+    @override
     def on_moved(self, event: DirMovedEvent | FileMovedEvent) -> None:
         self.loader.reload(event.dest_path)

@@ -53,6 +53,8 @@ import warnings
 from html.parser import HTMLParser
 from typing import TYPE_CHECKING, Any, AnyStr, Protocol
 
+from typing_extensions import override
+
 from cloudbot.util.colors import strip_irc
 
 if TYPE_CHECKING:
@@ -130,6 +132,7 @@ class HTMLTextExtractor(HTMLParser):
         super().__init__()
         self.result: list[str] = []
 
+    @override
     def handle_data(self, d: str) -> None:
         self.result.append(d)
 

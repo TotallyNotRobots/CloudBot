@@ -19,6 +19,7 @@ from operator import attrgetter
 from typing import TYPE_CHECKING, Any
 
 from irclib.parser import Prefix
+from typing_extensions import override
 
 from cloudbot import hook
 from cloudbot.client import Client
@@ -52,18 +53,21 @@ class ChannelMembersDict(KeyFoldDict["Channel.Member"]):
         super().__init__()
         self.chan = weakref.ref(chan)
 
+    @override
     def __getitem__(self, item):
         try:
             return super().__getitem__(item)
         except KeyError as e:
             raise MemberNotFoundException(item, self.chan()) from e
 
+    @override
     def __delitem__(self, item) -> None:
         try:
             super().__delitem__(item)
         except KeyError as e:
             raise MemberNotFoundException(item, self.chan()) from e
 
+    @override
     def pop(self, key, *args):
         try:
             return super().pop(key, *args)

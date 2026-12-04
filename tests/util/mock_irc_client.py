@@ -37,13 +37,16 @@ class MockIrcClient(IrcClient):
         self.ready = True
         self.active = True
 
+    @override
     @property
     def connected(self) -> bool:
         return True
 
+    @override
     def reload(self) -> None:
         self._client.reload()
 
+    @override
     async def try_connect(self) -> None:
         await self._client.try_connect()
 
@@ -55,6 +58,7 @@ class MockIrcClient(IrcClient):
     async def connect(self, timeout: float | None = None) -> None:
         await self._client.connect(timeout=timeout)
 
+    @override
     def send(self, line: str, log: bool = True) -> None:
         self._client.send(line, log)
 

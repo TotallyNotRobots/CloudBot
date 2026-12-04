@@ -169,14 +169,17 @@ class WordTestBase:
 
 
 class TestDefine(WordTestBase):
+    @override
     @classmethod
     def get_func(cls):
         return wordnik.define
 
+    @override
     @classmethod
     def get_op(cls) -> str:
         return "definitions"
 
+    @override
     @classmethod
     def get_not_found_msg(cls, word) -> str:
         return f"I could not find a definition for \x02{word}\x02."
@@ -230,18 +233,22 @@ class TestDefine(WordTestBase):
 
 
 class TestUsage(WordTestBase):
+    @override
     @classmethod
     def get_func(cls):
         return wordnik.word_usage
 
+    @override
     @classmethod
     def get_op(cls) -> str:
         return "examples"
 
+    @override
     @classmethod
     def get_result_limit(cls) -> int:
         return 10
 
+    @override
     @classmethod
     def get_not_found_msg(cls, word) -> str:
         return f"I could not find any usage examples for \x02{word}\x02."
@@ -288,10 +295,12 @@ class TestUsage(WordTestBase):
 
 
 class TestPronounce(WordTestBase):
+    @override
     @classmethod
     def get_func(cls):
         return wordnik.pronounce
 
+    @override
     @classmethod
     def get_op(cls) -> str:
         return "pronunciations"
@@ -409,22 +418,27 @@ class TestPronounce(WordTestBase):
 
 
 class TestSynonym(WordTestBase):
+    @override
     @classmethod
     def get_func(cls):
         return wordnik.synonym
 
+    @override
     @classmethod
     def get_op(cls) -> str:
         return "relatedWords"
 
+    @override
     @classmethod
     def get_result_limit(cls):
         return None
 
+    @override
     @classmethod
     def get_params(cls) -> dict[str, Any]:
         return {"relationshipTypes": "synonym", "limitPerRelationshipType": "5"}
 
+    @override
     @classmethod
     def get_not_found_msg(cls, word) -> str:
         return f"Sorry, I couldn't find any synonyms for \x02{word}\x02."
@@ -456,18 +470,22 @@ class TestSynonym(WordTestBase):
 
 
 class TestAntonym(WordTestBase):
+    @override
     @classmethod
     def get_func(cls):
         return wordnik.antonym
 
+    @override
     @classmethod
     def get_op(cls) -> str:
         return "relatedWords"
 
+    @override
     @classmethod
     def get_result_limit(cls):
         return None
 
+    @override
     @classmethod
     def get_params(cls) -> dict[str, Any]:
         return {
@@ -476,6 +494,7 @@ class TestAntonym(WordTestBase):
             "useCanonical": "false",
         }
 
+    @override
     @classmethod
     def get_not_found_msg(cls, word) -> str:
         return f"Sorry, I couldn't find any antonyms for \x02{word}\x02."
@@ -501,14 +520,17 @@ class TestAntonym(WordTestBase):
 
 
 class WordsTestBase(WordTestBase):
+    @override
     @classmethod
     def get_func(cls):
         raise NotImplementedError
 
+    @override
     @classmethod
     def get_op(cls):
         raise NotImplementedError
 
+    @override
     @classmethod
     def get_not_found_msg(cls, word):
         raise NotImplementedError
@@ -521,6 +543,7 @@ class WordsTestBase(WordTestBase):
 
 
 class TestWOTD(WordsTestBase):
+    @override
     @classmethod
     def get_result_limit(cls) -> int:
         return 0
@@ -530,10 +553,12 @@ class TestWOTD(WordsTestBase):
     def get_not_found_msg(cls, word) -> str:
         return "Sorry I couldn't find the word of the day"
 
+    @override
     @classmethod
     def get_op(cls) -> str:
         return "wordOfTheDay"
 
+    @override
     @classmethod
     def get_func(cls):
         return wordnik.wordoftheday
@@ -724,14 +749,17 @@ class TestWOTD(WordsTestBase):
 
 
 class TestRandomWord(WordsTestBase):
+    @override
     @classmethod
     def get_op(cls) -> str:
         return "randomWord"
 
+    @override
     @classmethod
     def get_params(cls) -> dict[str, Any]:
         return {"hasDictionarydef": "true", "vulgar": "true"}
 
+    @override
     @classmethod
     def get_result_limit(cls) -> int:
         return 0
@@ -741,6 +769,7 @@ class TestRandomWord(WordsTestBase):
     def get_not_found_msg(cls, word) -> str:
         return "There was a problem contacting the Wordnik API (Word not found)"
 
+    @override
     @classmethod
     def get_func(cls):
         return wordnik.random_word
@@ -753,6 +782,7 @@ class TestRandomWord(WordsTestBase):
 
         return cls.get_func()(event), event
 
+    @override
     @with_mock_api_keys()
     def test_not_found(self, mock_requests: RequestsMock) -> None:
         mock_requests.add(

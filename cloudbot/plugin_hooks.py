@@ -167,6 +167,7 @@ class CommandHook(Hook[CommandHookKwargs, CommandReturn]):
     def get_type(cls) -> HookType:
         return HookType.COMMAND
 
+    @override
     def __repr__(self) -> str:
         return f"Command[name: {self.name}, aliases: {self.aliases[1:]}, {super().__repr__()}]"
 
@@ -195,6 +196,7 @@ class RegexHook(Hook[RegexHookKwargs, RegexReturn]):
     def get_type(cls) -> HookType:
         return HookType.REGEX
 
+    @override
     def __repr__(self) -> str:
         return f"Regex[regexes: [{', '.join(regex.pattern for regex in self.regexes)}], {super().__repr__()}]"
 
@@ -221,6 +223,7 @@ class PeriodicHook(Hook[PeriodicHookKwargs, PeriodicReturn]):
     def get_type(cls) -> HookType:
         return HookType.PERIODIC
 
+    @override
     def __repr__(self) -> str:
         return f"Periodic[interval: [{self.interval}], {super().__repr__()}]"
 
@@ -246,6 +249,7 @@ class RawHook(Hook[HookKwargs, RawReturn]):
     def is_catch_all(self) -> bool:
         return "*" in self.triggers
 
+    @override
     def __repr__(self) -> str:
         return f"Raw[triggers: {list(self.triggers)}, {super().__repr__()}]"
 
@@ -266,6 +270,7 @@ class SieveHook(Hook[HookKwargs, SieveReturn]):
     def get_type(cls) -> HookType:
         return HookType.SIEVE
 
+    @override
     def __repr__(self) -> str:
         return f"Sieve[{super().__repr__()}]"
 
@@ -288,6 +293,7 @@ class EventHook(Hook[HookKwargs, EventReturn]):
     def get_type(cls) -> HookType:
         return HookType.EVENT
 
+    @override
     def __repr__(self) -> str:
         return f"Event[types: {list(self.types)}, {super().__repr__()}]"
 
@@ -309,6 +315,7 @@ class OnStartHook(Hook[HookKwargs, OnStartReturn]):
     def get_type(cls) -> HookType:
         return HookType.ON_START
 
+    @override
     def __repr__(self) -> str:
         return f"On_start[{super().__repr__()}]"
 
@@ -329,6 +336,7 @@ class OnStopHook(Hook[HookKwargs, OnStopReturn]):
     def get_type(cls) -> HookType:
         return HookType.ON_STOP
 
+    @override
     def __repr__(self) -> str:
         return f"On_stop[{super().__repr__()}]"
 
@@ -384,6 +392,7 @@ class OnConnectHook(Hook[HookKwargs, ConnectReturn]):
     def get_type(cls) -> HookType:
         return HookType.CONNECT
 
+    @override
     def __repr__(self) -> str:
         return f"{self.type}[{super()!r}]"
 
@@ -404,6 +413,7 @@ class IrcOutHook(Hook[HookKwargs, IrcOutReturn]):
     def get_type(cls) -> HookType:
         return HookType.IRC_OUT
 
+    @override
     def __repr__(self) -> str:
         return f"Irc_Out[{super().__repr__()}]"
 
@@ -424,6 +434,7 @@ class PostHookHook(Hook[HookKwargs, PostHookReturn]):
     def get_type(cls) -> HookType:
         return HookType.POST_HOOK
 
+    @override
     def __repr__(self) -> str:
         return f"Post_hook[{super().__repr__()}]"
 
@@ -444,6 +455,7 @@ class ConfigHook(Hook[HookKwargs, ConfigReturn]):
     def get_type(cls) -> HookType:
         return HookType.CONFIG
 
+    @override
     def __repr__(self) -> str:
         return f"ConfigHook[{super().__repr__()}]"
 
@@ -466,6 +478,7 @@ class PermHook(Hook[HookKwargs, PermissionReturn]):
     def get_type(cls) -> HookType:
         return HookType.PERMISSION
 
+    @override
     def __repr__(self) -> str:
         return f"PermHook[{super().__repr__()}]"
 
