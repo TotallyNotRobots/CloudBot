@@ -1569,87 +1569,10 @@
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `bot`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `name`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `channels`",
-      "severity": "error"
-    },
-    {
-      "column": 57,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `config`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
       "column": 37,
       "path": "cloudbot/clients/irc.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 56,
-      "path": "cloudbot/clients/irc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-attribute-type",
-      "concise_description": "This expression is implicitly inferred to be `Any`. Please provide an explicit type annotation.",
       "severity": "error"
     },
     {
@@ -13578,27 +13501,6 @@
       "path": "plugins/core/check_conn.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/core/core_connect.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `target_nick` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/core/core_connect.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/core/core_connect.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `nick` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -50723,13 +50625,6 @@
       "severity": "error"
     },
     {
-      "column": 35,
-      "path": "tests/core_tests/test_irc_client.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 36,
       "path": "tests/core_tests/test_irc_client.py",
       "name": "explicit-any-use",
@@ -50752,13 +50647,6 @@
     },
     {
       "column": 1,
-      "path": "tests/core_tests/test_irc_client.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
       "path": "tests/core_tests/test_irc_client.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
@@ -69333,13 +69221,6 @@
       "path": "tests/util/mock_db.py",
       "name": "bad-return",
       "concise_description": "Returned type `Table[ReadOnlyColumnCollection[str, KeyedColumnElement[Any]]]` is not assignable to declared return type `Table`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "tests/util/mock_irc_client.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `__init__` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {

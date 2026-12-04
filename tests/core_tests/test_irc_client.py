@@ -40,7 +40,12 @@ def make_mock_conn(*, name: str = "testconn") -> MagicMock:
 def test_send_not_connected() -> None:
     bot = MagicMock()
     client = irc.IrcClient(
-        bot, "irc", "foo", "bar", config={"connection": {"server": "server"}}
+        bot,
+        "irc",
+        "foo",
+        "bar",
+        config={"connection": {"server": "server"}},
+        channels=[],
     )
 
     with pytest.raises(ValueError, match="must be connected"):
@@ -54,7 +59,12 @@ def test_send_not_connected() -> None:
 async def test_send_closed() -> None:
     bot = MagicMock(loop=asyncio.get_running_loop())
     client = irc.IrcClient(
-        bot, "irc", "foo", "bar", config={"connection": {"server": "server"}}
+        bot,
+        "irc",
+        "foo",
+        "bar",
+        config={"connection": {"server": "server"}},
+        channels=[],
     )
     proto = irc._IrcProtocol(client)
     client._protocol = proto
@@ -503,7 +513,7 @@ class TestConnect:
             }
         }
         client = irc.IrcClient(
-            bot, "irc", "testconn", "foo", config=conn_config
+            bot, "irc", "testconn", "foo", config=conn_config, channels=[]
         )
         client.active = True
         return client, bot

@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
+import warnings
 from collections import defaultdict, deque
 from typing import TYPE_CHECKING, Any, TypeVar
 
@@ -64,11 +65,19 @@ class Client:
         self.channels = list[str]()
 
         if channels is None:
+            warnings.warn(
+                "Setting the channels parameter to None is deprecated",
+                DeprecationWarning,
+            )
             self.config_channels = []
         else:
             self.config_channels = channels
 
         if config is None:
+            warnings.warn(
+                "Setting the config parameter to None is deprecated",
+                DeprecationWarning,
+            )
             self.config = {}
         else:
             self.config = config
