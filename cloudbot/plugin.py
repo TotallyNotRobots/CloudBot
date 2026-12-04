@@ -50,19 +50,19 @@ from cloudbot.util import LOADED_ATTR, database
 from cloudbot.util.func_utils import call_with_args
 
 if TYPE_CHECKING:
-    import os
     from collections.abc import (
         Awaitable,
         Callable,
         Generator,
         Iterable,
+        Mapping,
         MutableMapping,
     )
     from re import Pattern
     from types import ModuleType
 
     from cloudbot.bot import CloudBot
-    from cloudbot.typedefs import AsyncCallable, OptExcInfo
+    from cloudbot.typedefs import AsyncCallable, OptExcInfo, StrPath
 
 logger = logging.getLogger("cloudbot")
 
@@ -102,7 +102,7 @@ def find_hooks(parent: Plugin, module: ModuleType) -> PluginHooks:
     return hooks
 
 
-def find_tables(code) -> list[Table]:
+def find_tables(code: ModuleType) -> list[Table]:
     tables = []
     for obj in code.__dict__.values():
         if isinstance(obj, Table) and obj.metadata == database.metadata:
@@ -201,7 +201,7 @@ class PluginManager:
         del self.plugins[plugin.file_path]
         del self._plugin_name_map[plugin.title]
 
-    def find_plugin(self, title) -> Plugin | None:
+    def find_plugin(self, title: str) -> Plugin | None:
         """
         Finds a loaded plugin and returns its Plugin object
         :param title: the title of the plugin to find
@@ -209,7 +209,7 @@ class PluginManager:
         """
         return self._plugin_name_map.get(title)
 
-    def file_path_to_import(self, file_path: str | os.PathLike[str]) -> str:
+    def file_path_to_import(self, file_path: StrPath) -> str:
         """
         Convert a path to a python file to the import path
 
@@ -222,7 +222,7 @@ class PluginManager:
         plugin_path = file_path.relative_to(self.bot.base_dir)
         return ".".join(plugin_path.parts).rsplit(".", 1)[0]
 
-    def get_plugin(self, path) -> Plugin | None:
+    def get_plugin(self, path: StrPath) -> Plugin | None:
         """
         Find a loaded plugin from its filename
 
@@ -233,7 +233,7 @@ class PluginManager:
 
         return self.plugins.get(str(safe_resolve(path_obj)))
 
-    def can_load(self, plugin_title, noisy=True) -> bool:
+    def can_load(self, plugin_title: str, noisy: bool = True) -> bool:
         pl = self.bot.config.get("plugin_loading")
         if not pl:
             return True
@@ -277,7 +277,7 @@ class PluginManager:
                 mark_loaded=False,
             )
 
-    async def load_all(self, plugin_dir) -> None:
+    async def load_all(self, plugin_dir: StrPath) -> None:
         """
         Load a plugin from each *.py file in the given directory.
 
@@ -297,7 +297,7 @@ class PluginManager:
 
     def _load_mod(
         self, name: str, *, reload: bool = True, mark_loaded: bool = True
-    ):
+    ) -> ModuleType:
         plugin_module = importlib.import_module(name)
         # if this plugin was loaded before, reload it
         if hasattr(plugin_module, LOADED_ATTR) and reload:
@@ -308,7 +308,7 @@ class PluginManager:
 
         return plugin_module
 
-    async def load_plugin(self, path: str | os.PathLike[str]) -> None:
+    async def load_plugin(self, path: StrPath) -> None:
         """
         Loads a plugin from the given path and plugin object,
         then registers all hooks from that plugin.
@@ -454,10 +454,10 @@ class PluginManager:
         plugin.hooks.get(OnStartHook).clear()
 
     def _sort_hooks(self) -> None:
-        def _sort_list(hooks) -> None:
+        def _sort_list(hooks: list[_HookT]) -> None:
             hooks.sort(key=attrgetter("priority"))
 
-        def _sort_dict(hooks) -> None:
+        def _sort_dict(hooks: Mapping[Any, list[_HookT]]) -> None:
             for items in hooks.values():
                 _sort_list(items)
 
@@ -466,16 +466,15 @@ class PluginManager:
         _sort_dict(self.event_type_hooks)
         self.regex_hooks.sort(key=lambda x: x[1].priority)
         _sort_list(self.sieves)
-        for d in self.cap_hooks.values():
-            _sort_dict(d)
-
+        _sort_dict(self.cap_hooks["on_available"])
+        _sort_dict(self.cap_hooks["on_ack"])
         _sort_list(self.connect_hooks)
         _sort_list(self.out_sieves)
-        _sort_dict(self.hook_hooks)
+        _sort_list(self.hook_hooks["post"])
         _sort_dict(self.perm_hooks)
         _sort_list(self.config_hooks)
 
-    async def unload_plugin(self, path) -> bool:
+    async def unload_plugin(self, path: StrPath) -> bool:
         """
         Unloads the plugin from the given path, unregistering all hooks from the plugin.
 
@@ -588,7 +587,7 @@ class PluginManager:
 
         return True
 
-    def _log_hook(self, hook) -> None:
+    def _log_hook(self, hook: Hook[Any, Any]) -> None:
         """
         Logs registering a given hook
         """
@@ -757,7 +756,7 @@ class PluginManager:
         return await self._launch(hook, event)
 
 
-def _create_table(table: Table, bot) -> None:
+def _create_table(table: Table, bot: CloudBot) -> None:
     table.create(bot.db_engine, checkfirst=True)
 
 
@@ -790,7 +789,7 @@ class Plugin:
         # Keep a reference to this in case another plugin needs to access it
         self.code = code
 
-    async def create_tables(self, bot) -> None:
+    async def create_tables(self, bot: CloudBot) -> None:
         """
         Creates all sqlalchemy Tables that are registered in this plugin
         """
@@ -802,7 +801,7 @@ class Plugin:
             for table in self.tables:
                 await bot.loop.run_in_executor(None, _create_table, table, bot)
 
-    def unregister_tables(self, bot) -> None:  # pyright: ignore[reportUnusedParameter]  # noqa: ARG002
+    def unregister_tables(self, bot: CloudBot) -> None:  # pyright: ignore[reportUnusedParameter]  # noqa: ARG002
         """
         Unregisters all sqlalchemy Tables registered to the global metadata by this plugin
         """
