@@ -660,8 +660,7 @@ class PluginManager:
             PostHookEvent,
             launched_hook=hook,
             launched_event=event,
-            bot=event.bot,
-            conn=event.conn,
+            base_event=Event(bot=event.bot, conn=event.conn),
             result=result,
             error=error,
         )
@@ -702,8 +701,7 @@ class PluginManager:
             PostHookEvent,
             launched_hook=sieve,
             launched_event=event,
-            bot=event.bot,
-            conn=event.conn,
+            base_event=Event(bot=event.bot, conn=event.conn),
             result=result,
             error=error,
         )

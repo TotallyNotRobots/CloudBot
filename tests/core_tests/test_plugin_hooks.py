@@ -103,6 +103,7 @@ from cloudbot.hook import (
 )
 from cloudbot.plugin import Plugin
 from cloudbot.plugin_hooks import (
+    CapHook,
     CommandHook,
     ConfigHook,
     EventHook,
@@ -269,6 +270,7 @@ def test_hook_args(hook: Hook[Any, Any], mock_bot: MockBot) -> None:
     re_match = re.match(".", "a")
     assert re_match is not None
     bot = mock_bot
+    base_event = Event(bot=bot)
     if hook.type in (
         HookType.IRC_RAW,
         HookType.PERMISSION,
@@ -278,20 +280,28 @@ def test_hook_args(hook: Hook[Any, Any], mock_bot: MockBot) -> None:
         HookType.EVENT,
         HookType.CONNECT,
     ):
-        event = Event(bot=bot)
+        event = base_event
     elif hook.type == HookType.COMMAND:
         assert isinstance(hook, CommandHook)
         event = CommandEvent(
-            bot=bot, hook=hook, text="", triggered_command="", cmd_prefix="."
+            base_event=base_event,
+            hook=hook,
+            text="",
+            triggered_command="",
+            cmd_prefix=".",
         )
     elif hook.type == HookType.REGEX:
-        event = RegexEvent(bot=bot, hook=hook, match=re_match)
+        assert isinstance(hook, RegexHook)
+        event = RegexEvent(base_event=base_event, hook=hook, match=re_match)
     elif hook.type.startswith("on_cap"):
-        event = CapEvent(bot=bot, cap="")
+        assert isinstance(hook, CapHook)
+        event = CapEvent(base_event=base_event, hook=hook, cap="")
     elif hook.type == HookType.POST_HOOK:
-        event = PostHookEvent(bot=bot)
+        assert isinstance(hook, PostHookHook)
+        event = PostHookEvent(base_event=base_event, hook=hook)
     elif hook.type == HookType.IRC_OUT:
-        event = IrcOutEvent(bot=bot, line="foo")
+        assert isinstance(hook, IrcOutHook)
+        event = IrcOutEvent(base_event=base_event, line="foo", hook=hook)
     elif hook.type == HookType.SIEVE:
         return
     else:  # pragma: no cover
@@ -452,12 +462,15 @@ def _get_return_type(hook: Hook[Any, Any]) -> TypeForm[Any] | UnionType | None:
     return _hook_type_to_return_type(hook.type)
 
 
-def _get_event_type(hook: Hook[Any, Any]):
+def _get_event_type(hook: Hook[Any, Any]) -> TypeForm[Event]:
     if hook.type == HookType.COMMAND:
         return CommandEvent
 
-    if hook.type in (HookType.CAP_AVAILABLE, HookType.CAP_ACK):
-        return CapEvent
+    if hook.type == HookType.CAP_ACK:
+        return CapEvent[CapAckReturn]
+
+    if hook.type == HookType.CAP_AVAILABLE:
+        return CapEvent[CapAvailableReturn]
 
     return Event
 

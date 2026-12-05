@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 import pytest
 from requests import RequestException
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from plugins import wikipedia
 from tests.util import HookResult, wrap_hook_response
 
@@ -28,10 +28,9 @@ def do_search(
         cmd_prefix=".",
         triggered_command="wiki",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
 
     return wrap_hook_response(wikipedia.wiki, cmd_event, results=results)

@@ -6,9 +6,13 @@ from unittest.mock import MagicMock, call
 
 import pytest
 
-from cloudbot.event import CapEvent
+from cloudbot.event import CapEvent, Event
+from cloudbot.hook import CapAckFuncHook, CapAvailableFuncHook
+from cloudbot.plugin import Plugin
+from cloudbot.plugin_hooks import OnCapAckHook, OnCapAvailableHook
 from plugins.core import sasl
 from tests.util.mock_conn import MockClient
+from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot
@@ -16,7 +20,13 @@ if TYPE_CHECKING:
 
 def test_sasl_available_enabled(mock_bot: MockBot) -> None:
     event = CapEvent(
-        cap="sasl", cap_param=None, conn=MockClient(bot=mock_bot), bot=mock_bot
+        cap="sasl",
+        cap_param=None,
+        hook=OnCapAvailableHook(
+            Plugin("", "", "", MockModule()),
+            CapAvailableFuncHook(sasl.sasl_available),
+        ),
+        base_event=Event(conn=MockClient(bot=mock_bot), bot=mock_bot),
     )
     event.conn.config = {"sasl": {"enabled": True}}
     assert sasl.sasl_available(event.conn) is True
@@ -24,7 +34,13 @@ def test_sasl_available_enabled(mock_bot: MockBot) -> None:
 
 def test_sasl_available_disabled(mock_bot: MockBot) -> None:
     event = CapEvent(
-        cap="sasl", cap_param=None, conn=MockClient(bot=mock_bot), bot=mock_bot
+        cap="sasl",
+        cap_param=None,
+        hook=OnCapAvailableHook(
+            Plugin("", "", "", MockModule()),
+            CapAvailableFuncHook(sasl.sasl_available),
+        ),
+        base_event=Event(conn=MockClient(bot=mock_bot), bot=mock_bot),
     )
     event.conn.config = {"sasl": {"enabled": False}}
     assert sasl.sasl_available(event.conn) is False
@@ -32,7 +48,13 @@ def test_sasl_available_disabled(mock_bot: MockBot) -> None:
 
 def test_sasl_available_no_config(mock_bot: MockBot) -> None:
     event = CapEvent(
-        cap="sasl", cap_param=None, conn=MockClient(bot=mock_bot), bot=mock_bot
+        cap="sasl",
+        cap_param=None,
+        hook=OnCapAvailableHook(
+            Plugin("", "", "", MockModule()),
+            CapAvailableFuncHook(sasl.sasl_available),
+        ),
+        base_event=Event(conn=MockClient(bot=mock_bot), bot=mock_bot),
     )
     event.conn.config = {}
     assert sasl.sasl_available(event.conn) is False
@@ -41,7 +63,12 @@ def test_sasl_available_no_config(mock_bot: MockBot) -> None:
 @pytest.mark.asyncio
 async def test_sasl_ack_plain(mock_bot: MockBot) -> None:
     event = CapEvent(
-        cap="sasl", cap_param=None, conn=MockClient(bot=mock_bot), bot=mock_bot
+        cap="sasl",
+        cap_param=None,
+        hook=OnCapAckHook(
+            Plugin("", "", "", MockModule()), CapAckFuncHook(sasl.sasl_ack)
+        ),
+        base_event=Event(conn=MockClient(bot=mock_bot), bot=mock_bot),
     )
     event.conn.memory = {}
     event.conn.config = {

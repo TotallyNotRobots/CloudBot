@@ -194,14 +194,16 @@ def test_event_message(mock_bot: MockBot) -> None:
 
 def test_irc_out_prepare_threaded(mock_bot: MockBot) -> None:
     _hook = MagicMock(required_args=["parsed_line"])
-    event = IrcOutEvent(hook=_hook, line="PING foo", bot=mock_bot)
+    event = IrcOutEvent(
+        hook=_hook, line="PING foo", base_event=Event(bot=mock_bot)
+    )
     event.prepare_threaded()
     assert event.parsed_line == Message(None, None, "PING", "foo")
 
 
 def test_irc_out_prepare_error_threaded(mock_bot: MockBot) -> None:
     _hook = MagicMock(required_args=["parsed_line"])
-    event = IrcOutEvent(hook=_hook, line="@", bot=mock_bot)
+    event = IrcOutEvent(hook=_hook, line="@", base_event=Event(bot=mock_bot))
     with patch("cloudbot.event.Message.parse") as mocked:
         mocked.side_effect = ValueError()
         event.prepare_threaded()
@@ -212,7 +214,9 @@ def test_irc_out_prepare_error_threaded(mock_bot: MockBot) -> None:
 @pytest.mark.asyncio
 async def test_irc_out_prepare(mock_bot: MockBot) -> None:
     _hook = MagicMock(required_args=["parsed_line"])
-    event = IrcOutEvent(hook=_hook, line="PING foo", bot=mock_bot)
+    event = IrcOutEvent(
+        hook=_hook, line="PING foo", base_event=Event(bot=mock_bot)
+    )
     await event.prepare()
     assert event.parsed_line == Message(None, None, "PING", "foo")
 
@@ -227,7 +231,7 @@ def test_get_irc_raw(mock_bot: MockBot) -> None:
 @pytest.mark.asyncio
 async def test_irc_out_prepare_error(mock_bot: MockBot) -> None:
     _hook = MagicMock(required_args=["parsed_line"])
-    event = IrcOutEvent(hook=_hook, line="@", bot=mock_bot)
+    event = IrcOutEvent(hook=_hook, line="@", base_event=Event(bot=mock_bot))
     with patch("cloudbot.event.Message.parse") as mocked:
         mocked.side_effect = ValueError()
         await event.prepare()
@@ -242,10 +246,7 @@ def test_notice_doc(mock_bot: MockBot) -> None:
         text="",
         triggered_command="foo",
         cmd_prefix=".",
-        conn=conn,
-        bot=conn.bot,
-        nick="bar",
-        channel="#foo",
+        base_event=Event(conn=conn, bot=conn.bot, nick="bar", channel="#foo"),
     )
 
     event.notice_doc()

@@ -122,11 +122,9 @@ def test_seen_bot(mock_db: MockDB, mock_bot: MockBot) -> None:
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = CommandEvent(
-        bot=mock_bot,
-        conn=conn,
-        channel="#foo",
-        content="foo",
-        nick="bar",
+        base_event=Event(
+            bot=mock_bot, conn=conn, channel="#foo", content="foo", nick="bar"
+        ),
         hook=MagicMock(),
         text=conn.nick,
         triggered_command="seen",
@@ -142,11 +140,9 @@ def test_seen_self(mock_db: MockDB, mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     nick = "bar"
     event = CommandEvent(
-        bot=mock_bot,
-        conn=conn,
-        channel="#foo",
-        content="foo",
-        nick=nick,
+        base_event=Event(
+            bot=mock_bot, conn=conn, channel="#foo", content="foo", nick=nick
+        ),
         hook=MagicMock(),
         text=nick,
         triggered_command="seen",
@@ -163,11 +159,9 @@ def test_seen_not_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     nick = "bar"
     event = CommandEvent(
-        bot=mock_bot,
-        conn=conn,
-        channel="#foo",
-        content="foo",
-        nick=nick,
+        base_event=Event(
+            bot=mock_bot, conn=conn, channel="#foo", content="foo", nick=nick
+        ),
         hook=MagicMock(),
         text="other",
         triggered_command="seen",
@@ -194,11 +188,9 @@ def test_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     nick = "bar"
     event = CommandEvent(
-        bot=mock_bot,
-        conn=conn,
-        channel=chan,
-        content="foo",
-        nick=nick,
+        base_event=Event(
+            bot=mock_bot, conn=conn, channel=chan, content="foo", nick=nick
+        ),
         hook=MagicMock(),
         text="other",
         triggered_command="seen",
@@ -225,11 +217,9 @@ def test_seen_bad_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot, is_nick_valid_return=False)
     nick = "bar"
     event = CommandEvent(
-        bot=mock_bot,
-        conn=conn,
-        channel=chan,
-        content="foo",
-        nick=nick,
+        base_event=Event(
+            bot=mock_bot, conn=conn, channel=chan, content="foo", nick=nick
+        ),
         hook=MagicMock(),
         text="other",
         triggered_command="seen",
@@ -257,11 +247,9 @@ def test_seen_action(mock_db: MockDB, mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     nick = "bar"
     event = CommandEvent(
-        bot=mock_bot,
-        conn=conn,
-        channel=chan,
-        content="foo",
-        nick=nick,
+        base_event=Event(
+            bot=mock_bot, conn=conn, channel=chan, content="foo", nick=nick
+        ),
         hook=MagicMock(),
         text="other",
         triggered_command="seen",

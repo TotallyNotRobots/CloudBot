@@ -9,7 +9,7 @@ from responses import RequestsMock, Response
 from typing_extensions import override
 
 from cloudbot.bot import bot_instance
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from plugins import cryptocurrency
 from tests.util import HookResult, wrap_hook_response
 
@@ -221,10 +221,9 @@ def test_crypto_cmd(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         cmd_prefix=".",
         triggered_command="crypto",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
     res = wrap_hook_response(cryptocurrency.crypto_command, event)
 
@@ -246,10 +245,9 @@ def _run_alias(mock_bot: MockBot):
         cmd_prefix=".",
         triggered_command="btc",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
     return wrap_hook_response(cryptocurrency.btc_alias, event)
 
@@ -325,10 +323,9 @@ def test_crypto_cmd_bad_symbol(
         cmd_prefix=".",
         triggered_command="crypto",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
     res = wrap_hook_response(cryptocurrency.crypto_command, event)
 
@@ -349,10 +346,9 @@ def test_crypto_cmd_bad_fiat(
         cmd_prefix=".",
         triggered_command="crypto",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
     res = wrap_hook_response(cryptocurrency.crypto_command, event)
 
@@ -370,10 +366,9 @@ def test_cmd_api_error(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         cmd_prefix=".",
         triggered_command="crypto",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
     res: list[HookResult] = []
     with pytest.raises(cryptocurrency.APIError, match="FooBar"):

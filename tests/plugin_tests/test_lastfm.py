@@ -10,7 +10,7 @@ from requests import HTTPError
 from responses import RequestsMock
 from responses.matchers import query_param_matcher
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from plugins import lastfm
 from tests.util import with_frozen_time, with_mock_api_keys, wrap_hook_response
 from tests.util.mock_db import MockDB, with_mock_db
@@ -336,13 +336,11 @@ async def test_save_account(
     mock_bot = mock_bot_factory(config={"api_keys": {"lastfm": "APIKEY"}})
     hook = MagicMock()
     event = CommandEvent(
-        bot=mock_bot,
         hook=hook,
         text="myaccount",
         triggered_command="np",
         cmd_prefix=".",
-        nick="foo",
-        conn=MagicMock(),
+        base_event=Event(nick="foo", conn=MagicMock(), bot=mock_bot),
     )
 
     event.db = mock_db.session()
@@ -437,13 +435,11 @@ async def test_update_account(
     mock_bot = mock_bot_factory(config={"api_keys": {"lastfm": "APIKEY"}})
     hook = MagicMock()
     event = CommandEvent(
-        bot=mock_bot,
         hook=hook,
         text="myaccount",
         triggered_command="np",
         cmd_prefix=".",
-        nick="foo",
-        conn=MagicMock(),
+        base_event=Event(nick="foo", conn=MagicMock(), bot=mock_bot),
     )
 
     event.db = mock_db.session()

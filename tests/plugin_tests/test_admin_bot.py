@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, call
 
 import pytest
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from cloudbot.permissions import (
     Group,
     GroupMember,
@@ -78,10 +78,9 @@ def test_join(input_text, chan, key, mock_bot: MockBot) -> None:
         cmd_prefix=".",
         triggered_command="join",
         hook=MagicMock(),
-        bot=conn.bot,
-        conn=conn,
-        channel="#foo",
-        nick="foobaruser",
+        base_event=Event(
+            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
     )
 
     func_utils.call_with_args(admin_bot.join, event)
@@ -359,10 +358,9 @@ def test_get_permission_groups(mock_db: MockDB) -> None:
         cmd_prefix=".",
         triggered_command="groups",
         hook=MagicMock(),
-        conn=conn,
-        bot=conn.bot,
-        channel="#foo",
-        nick="foobar",
+        base_event=Event(
+            conn=conn, bot=conn.bot, channel="#foo", nick="foobar"
+        ),
     )
     assert wrap_hook_response(admin_bot.get_permission_groups, cmd_event) == [
         ("return", "Valid groups: ['bar', 'baz', 'foo']")

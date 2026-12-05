@@ -2003,62 +2003,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "cloudbot/event.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 64,
-      "path": "cloudbot/event.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/event.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 52,
-      "path": "cloudbot/event.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "cloudbot/event.py",
       "name": "missing-attribute",
@@ -2091,34 +2035,6 @@
       "path": "cloudbot/event.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `required_args`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "cloudbot/event.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "cloudbot/event.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -49778,14 +49694,14 @@
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 37,
       "path": "tests/core_tests/test_event.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 46,
       "path": "tests/core_tests/test_event.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -50492,13 +50408,6 @@
       "severity": "error"
     },
     {
-      "column": 42,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any]` is not assignable to parameter `hook` with type `RegexHook` in function `cloudbot.event.RegexEvent.__init__`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "tests/core_tests/test_plugin_hooks.py",
       "name": "partially-unknown-type",
@@ -50580,13 +50489,6 @@
       "path": "tests/core_tests/test_plugin_hooks.py",
       "name": "explicit-any-use",
       "concise_description": "The type of `item` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "unannotated-return",
-      "concise_description": "`_get_event_type` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -51892,14 +51794,14 @@
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 24,
       "path": "tests/plugin_tests/test_admin_bot.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 33,
       "path": "tests/plugin_tests/test_admin_bot.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -62294,63 +62196,14 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "unannotated-return",
-      "concise_description": "`call` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`call` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`call` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`call` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
+      "column": 41,
       "path": "tests/plugin_tests/test_pager_commands.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 22,
+      "column": 50,
       "path": "tests/plugin_tests/test_pager_commands.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -65787,56 +65640,56 @@
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -65864,14 +65717,14 @@
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -65899,28 +65752,28 @@
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",

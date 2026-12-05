@@ -27,14 +27,11 @@ def test_autohelp(mock_bot: MockBot) -> None:
     cmd_hook.add_hook("foo", {})
     conn = MagicMock(config={})
     event = CommandEvent(
-        bot=mock_bot,
+        base_event=Event(bot=mock_bot, conn=conn, channel="#foo", nick="foo"),
         hook=CommandHook(Plugin("", "", "", MockModule()), cmd_hook),
         cmd_prefix=".",
         text="",
         triggered_command="foo",
-        conn=conn,
-        channel="#foo",
-        nick="foo",
     )
     res = core_hooks.cmd_autohelp(event.bot, event, event.hook)
     assert res is None

@@ -8,7 +8,7 @@ import pytest
 import requests
 from responses.matchers import query_param_matcher
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from plugins import tvdb
 from tests.util import HookResult, with_frozen_time, wrap_hook_response
 
@@ -197,14 +197,13 @@ class _Base(ABC):
         results: list[HookResult] | None = None,
     ) -> list[HookResult]:
         event = CommandEvent(
-            bot=mock_bot,
             cmd_prefix=".",
             hook=MagicMock(),
             text=text,
             triggered_command="tv",
-            conn=MagicMock(),
-            channel="#foo",
-            nick="nick",
+            base_event=Event(
+                conn=MagicMock(), channel="#foo", nick="nick", bot=mock_bot
+            ),
         )
         return wrap_hook_response(self.get_func(), event, results=results)
 
