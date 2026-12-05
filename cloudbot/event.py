@@ -95,13 +95,19 @@ class Event(Mapping[str, Any]):
         """
         self.db: sa_orm.Session | None = None
         self.db_executor: concurrent.futures.Executor | None = None
-        self.bot: AbstractBot | None = bot
+        if bot is None:
+            if base_event is None:
+                raise TypeError(
+                    "Bot can't be None, either pass it directly or via base_event"
+                )
+
+            bot = base_event.bot
+
+        self.bot: AbstractBot = bot
         self.conn: Client | None = conn
         self.hook: Hook[Any, Any] | None = hook
         if base_event is not None:
             # We're copying an event, so inherit values
-            if self.bot is None and base_event.bot is not None:
-                self.bot = base_event.bot
             if self.conn is None and base_event.conn is not None:
                 self.conn = base_event.conn
             if self.hook is None and base_event.hook is not None:

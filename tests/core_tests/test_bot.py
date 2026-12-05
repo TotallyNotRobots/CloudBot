@@ -188,6 +188,7 @@ class TestProcessing:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
         event = Event(
+            bot=bot,
             irc_command="PRIVMSG",
             event_type=EventType.message,
             channel="#foo",
@@ -219,6 +220,7 @@ class TestProcessing:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
         event = Event(
+            bot=bot,
             irc_command="PRIVMSG",
             event_type=EventType.message,
             channel="#foo",
@@ -256,6 +258,7 @@ class TestProcessing:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
         event = Event(
+            bot=bot,
             irc_command="PRIVMSG",
             event_type=EventType.message,
             channel="#foo",
@@ -289,6 +292,7 @@ class TestProcessing:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
         event = Event(
+            bot=bot,
             irc_command="PRIVMSG",
             event_type=EventType.message,
             channel="#foo",
@@ -324,6 +328,7 @@ class TestProcessing:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
         event = Event(
+            bot=bot,
             irc_command="PRIVMSG",
             event_type=EventType.message,
             channel="#foo",
@@ -358,6 +363,7 @@ class TestProcessing:
         bot = mock_bot_factory(db=mock_db)
         conn = MockClient(bot=bot, nick="bot")
         event = Event(
+            bot=bot,
             irc_command="PRIVMSG",
             event_type=EventType.message,
             channel="#foo",
@@ -404,6 +410,7 @@ class TestProcessing:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
         event = Event(
+            bot=bot,
             irc_command="PRIVMSG",
             event_type=EventType.message,
             channel="#foo",
@@ -434,6 +441,7 @@ class TestProcessing:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
         event = Event(
+            bot=bot,
             irc_command="PRIVMSG",
             event_type=EventType.message,
             channel="#foo",
@@ -508,6 +516,7 @@ def test_clean_name(text: str, result: str) -> None:
 
 def test_get_cmd_regex(mock_bot: MockBot) -> None:
     event = Event(
+        bot=mock_bot,
         channel="TestUser",
         nick="TestUser",
         conn=MockClient(bot=mock_bot, nick="Bot"),

@@ -38,36 +38,36 @@ def test_event_copy() -> None:
     assert len(new_event) == len(event)
 
 
-def test_event_message_no_rarget() -> None:
+def test_event_message_no_rarget(mock_bot: MockBot) -> None:
     conn = MagicMock()
-    event = Event(conn=conn)
+    event = Event(conn=conn, bot=mock_bot)
     with pytest.raises(ValueError, match="Target must be specified"):
         event.message("foobar")
 
     assert conn.mock_calls == []
 
 
-def test_event_reply_no_rarget() -> None:
+def test_event_reply_no_rarget(mock_bot: MockBot) -> None:
     conn = MagicMock(config={})
-    event = Event(conn=conn)
+    event = Event(conn=conn, bot=mock_bot)
     with pytest.raises(ValueError, match="Target must be specified"):
         event.reply("foobar")
 
     assert conn.mock_calls == []
 
 
-def test_event_action_no_rarget() -> None:
+def test_event_action_no_rarget(mock_bot: MockBot) -> None:
     conn = MagicMock(config={})
-    event = Event(conn=conn)
+    event = Event(conn=conn, bot=mock_bot)
     with pytest.raises(ValueError, match="Target must be specified"):
         event.action("foobar")
 
     assert conn.mock_calls == []
 
 
-def test_event_ctcp_no_rarget() -> None:
+def test_event_ctcp_no_rarget(mock_bot: MockBot) -> None:
     conn = MagicMock(config={})
-    event = Event(conn=conn)
+    event = Event(conn=conn, bot=mock_bot)
     with pytest.raises(ValueError, match="Target must be specified"):
         event.ctcp("foobar", "PING")
 
@@ -129,17 +129,17 @@ async def test_check_permission_hooks(
     ]
 
 
-def test_event_notice_with_rarget() -> None:
+def test_event_notice_with_rarget(mock_bot: MockBot) -> None:
     conn = MagicMock(config={})
-    event = Event(conn=conn)
+    event = Event(conn=conn, bot=mock_bot)
     event.notice("foobar", target="foo")
 
     assert conn.mock_calls == [call.notice("foo", "foobar")]
 
 
-def test_event_notice_no_rarget() -> None:
+def test_event_notice_no_rarget(mock_bot: MockBot) -> None:
     conn = MagicMock(config={})
-    event = Event(conn=conn)
+    event = Event(conn=conn, bot=mock_bot)
     with pytest.raises(ValueError, match="Target must be specified"):
         event.notice("foobar")
 
@@ -177,30 +177,31 @@ def test_reply(
     nick: str,
     target: str | None,
     calls: tuple[str, tuple[str, ...]],
+    mock_bot: MockBot,
 ) -> None:
     conn = MagicMock(config={"reply_ping": reply_ping})
-    event = Event(channel=chan, conn=conn, nick=nick)
+    event = Event(channel=chan, conn=conn, nick=nick, bot=mock_bot)
     event.reply(*messages, target=target)
     assert conn.mock_calls == calls
 
 
-def test_event_message() -> None:
+def test_event_message(mock_bot: MockBot) -> None:
     conn = MagicMock()
-    event = Event(channel="#foo", conn=conn)
+    event = Event(channel="#foo", conn=conn, bot=mock_bot)
     event.message("foobar")
     assert conn.mock_calls == [call.message("#foo", "foobar")]
 
 
-def test_irc_out_prepare_threaded() -> None:
+def test_irc_out_prepare_threaded(mock_bot: MockBot) -> None:
     _hook = MagicMock(required_args=["parsed_line"])
-    event = IrcOutEvent(hook=_hook, line="PING foo")
+    event = IrcOutEvent(hook=_hook, line="PING foo", bot=mock_bot)
     event.prepare_threaded()
     assert event.parsed_line == Message(None, None, "PING", "foo")
 
 
-def test_irc_out_prepare_error_threaded() -> None:
+def test_irc_out_prepare_error_threaded(mock_bot: MockBot) -> None:
     _hook = MagicMock(required_args=["parsed_line"])
-    event = IrcOutEvent(hook=_hook, line="@")
+    event = IrcOutEvent(hook=_hook, line="@", bot=mock_bot)
     with patch("cloudbot.event.Message.parse") as mocked:
         mocked.side_effect = ValueError()
         event.prepare_threaded()
@@ -209,9 +210,9 @@ def test_irc_out_prepare_error_threaded() -> None:
 
 
 @pytest.mark.asyncio
-async def test_irc_out_prepare() -> None:
+async def test_irc_out_prepare(mock_bot: MockBot) -> None:
     _hook = MagicMock(required_args=["parsed_line"])
-    event = IrcOutEvent(hook=_hook, line="PING foo")
+    event = IrcOutEvent(hook=_hook, line="PING foo", bot=mock_bot)
     await event.prepare()
     assert event.parsed_line == Message(None, None, "PING", "foo")
 
@@ -224,9 +225,9 @@ def test_get_irc_raw(mock_bot: MockBot) -> None:
 
 
 @pytest.mark.asyncio
-async def test_irc_out_prepare_error() -> None:
+async def test_irc_out_prepare_error(mock_bot: MockBot) -> None:
     _hook = MagicMock(required_args=["parsed_line"])
-    event = IrcOutEvent(hook=_hook, line="@")
+    event = IrcOutEvent(hook=_hook, line="@", bot=mock_bot)
     with patch("cloudbot.event.Message.parse") as mocked:
         mocked.side_effect = ValueError()
         await event.prepare()
@@ -234,8 +235,8 @@ async def test_irc_out_prepare_error() -> None:
     assert event.parsed_line is None
 
 
-def test_notice_doc() -> None:
-    conn = MagicMock(config={})
+def test_notice_doc(mock_bot: MockBot) -> None:
+    conn = MagicMock(config={}, bot=mock_bot)
     event = CommandEvent(
         hook=MagicMock(doc=None),
         text="",

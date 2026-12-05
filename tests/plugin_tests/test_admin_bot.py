@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     import sqlalchemy.orm as sa_orm
     from sqlalchemy import Table
 
-    from tests.util.mock_bot import MockBotFactory
+    from tests.util.mock_bot import MockBot, MockBotFactory
     from tests.util.mock_db import MockDB
 
 
@@ -68,10 +68,10 @@ async def test_reload_config() -> None:
         ("channel", "#channel", None),
     ],
 )
-def test_join(input_text, chan, key) -> None:
+def test_join(input_text, chan, key, mock_bot: MockBot) -> None:
     conn = MagicMock()
     conn.config = {}
-    conn.bot = None
+    conn.bot = mock_bot
 
     event = CommandEvent(
         text=input_text,

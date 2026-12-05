@@ -14,6 +14,8 @@ from tests.util import with_frozen_time
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+    from tests.util.mock_bot import MockBot
+
 
 @pytest.fixture(autouse=True)
 def reset_buckets() -> Iterator[None]:
@@ -217,6 +219,6 @@ def test_disabled() -> None:
     assert core_sieve.check_disabled(event.bot, event, event.hook) is event
 
 
-def test_disabled_non_command() -> None:
-    event = Event(hook=MagicMock(type="ievent"))
+def test_disabled_non_command(mock_bot: MockBot) -> None:
+    event = Event(hook=MagicMock(type="ievent"), bot=mock_bot)
     assert core_sieve.check_disabled(event.bot, event, event.hook) is event

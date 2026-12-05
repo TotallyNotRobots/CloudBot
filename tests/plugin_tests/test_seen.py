@@ -19,6 +19,7 @@ def test_seen_track_correction(mock_db: MockDB, mock_bot: MockBot) -> None:
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = Event(
+        bot=mock_bot,
         conn=conn,
         channel="#foo",
         content="s/a/b/",
@@ -36,6 +37,7 @@ def test_seen_track_pm(mock_db: MockDB, mock_bot: MockBot) -> None:
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = Event(
+        bot=mock_bot,
         conn=conn,
         channel="foo",
         content="foo",
@@ -53,6 +55,7 @@ def test_seen_track(mock_db: MockDB, mock_bot: MockBot) -> None:
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = Event(
+        bot=mock_bot,
         conn=conn,
         channel="#foo",
         content="foo",
@@ -80,6 +83,7 @@ def test_seen_track_update(mock_db: MockDB, mock_bot: MockBot) -> None:
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = Event(
+        bot=mock_bot,
         conn=conn,
         channel=chan,
         content="foo",
@@ -99,6 +103,7 @@ def test_seen_track_action(mock_db: MockDB, mock_bot: MockBot) -> None:
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = Event(
+        bot=mock_bot,
         conn=conn,
         channel="#foo",
         content="foo",
@@ -117,6 +122,7 @@ def test_seen_bot(mock_db: MockDB, mock_bot: MockBot) -> None:
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = CommandEvent(
+        bot=mock_bot,
         conn=conn,
         channel="#foo",
         content="foo",
@@ -136,6 +142,7 @@ def test_seen_self(mock_db: MockDB, mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     nick = "bar"
     event = CommandEvent(
+        bot=mock_bot,
         conn=conn,
         channel="#foo",
         content="foo",
@@ -156,6 +163,7 @@ def test_seen_not_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     nick = "bar"
     event = CommandEvent(
+        bot=mock_bot,
         conn=conn,
         channel="#foo",
         content="foo",
@@ -186,6 +194,7 @@ def test_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     nick = "bar"
     event = CommandEvent(
+        bot=mock_bot,
         conn=conn,
         channel=chan,
         content="foo",
@@ -216,6 +225,7 @@ def test_seen_bad_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot, is_nick_valid_return=False)
     nick = "bar"
     event = CommandEvent(
+        bot=mock_bot,
         conn=conn,
         channel=chan,
         content="foo",
@@ -247,6 +257,7 @@ def test_seen_action(mock_db: MockDB, mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     nick = "bar"
     event = CommandEvent(
+        bot=mock_bot,
         conn=conn,
         channel=chan,
         content="foo",
