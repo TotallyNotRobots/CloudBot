@@ -6,10 +6,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from cloudbot.util.pager import CommandPager
 from plugins import profile
-from tests.util import wrap_hook_response
+from tests.util import HookResult, wrap_hook_response
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
@@ -77,17 +77,14 @@ def test_page_commands(
 def test_profile_pager() -> None:
     pages = profile.cat_pages
 
-    def call(text, chan, nick):
+    def call(text: str, chan: str, nick: str) -> list[HookResult]:
         conn = MagicMock()
         event = CommandEvent(
-            nick=nick,
-            channel=chan,
             text=text,
             triggered_command="moreprofile",
             cmd_prefix=".",
             hook=MagicMock(),
-            conn=conn,
-            bot=conn.bot,
+            base_event=Event(conn=conn, bot=conn.bot, nick=nick, channel=chan),
         )
         return wrap_hook_response(profile.moreprofile, event)
 

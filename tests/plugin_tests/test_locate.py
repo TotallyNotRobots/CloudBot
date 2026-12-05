@@ -8,7 +8,7 @@ import responses
 from responses import RequestsMock
 from responses.matchers import query_param_matcher
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from plugins import locate
 from tests.util import wrap_hook_response
 
@@ -44,12 +44,14 @@ def test_locate_no_bias(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         cmd_prefix=".",
         hook=MagicMock(),
         text="nyc",
-        nick="User",
-        user="name",
-        host="hostname",
-        bot=mock_bot,
-        conn=conn,
-        channel="#foo",
+        base_event=Event(
+            nick="User",
+            user="name",
+            host="hostname",
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+        ),
     )
 
     mock_requests.add(
@@ -121,12 +123,14 @@ def test_locate_with_bias(
         cmd_prefix=".",
         hook=MagicMock(),
         text="nyc",
-        nick="User",
-        user="name",
-        host="hostname",
-        bot=mock_bot,
-        conn=conn,
-        channel="#foo",
+        base_event=Event(
+            nick="User",
+            user="name",
+            host="hostname",
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+        ),
     )
 
     mock_requests.add(

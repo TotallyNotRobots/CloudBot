@@ -9,7 +9,7 @@ import responses
 from responses import RequestsMock
 from responses.matchers import query_param_matcher
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from plugins import time_plugin
 from tests.util import with_frozen_time, wrap_hook_response
 
@@ -40,10 +40,7 @@ def test_time_command_no_key(setup_api: MockBot) -> None:
         triggered_command="time",
         cmd_prefix=".",
         hook=MagicMock(),
-        channel="#foo",
-        nick="bar",
-        conn=conn,
-        bot=conn.bot,
+        base_event=Event(channel="#foo", nick="bar", conn=conn, bot=conn.bot),
     )
 
     assert wrap_hook_response(time_plugin.time_command, event) == [
@@ -62,10 +59,7 @@ def test_time_command_api_disabled(
         triggered_command="time",
         cmd_prefix=".",
         hook=MagicMock(),
-        channel="#foo",
-        nick="bar",
-        conn=conn,
-        bot=conn.bot,
+        base_event=Event(channel="#foo", nick="bar", conn=conn, bot=conn.bot),
     )
 
     mock_requests.add(
@@ -91,10 +85,7 @@ def test_time_command_api_quota_limit(
         triggered_command="time",
         cmd_prefix=".",
         hook=MagicMock(),
-        channel="#foo",
-        nick="bar",
-        conn=conn,
-        bot=conn.bot,
+        base_event=Event(channel="#foo", nick="bar", conn=conn, bot=conn.bot),
     )
 
     mock_requests.add(
@@ -118,10 +109,7 @@ def test_time_command(mock_requests: RequestsMock, setup_api: MockBot) -> None:
         triggered_command="time",
         cmd_prefix=".",
         hook=MagicMock(),
-        channel="#foo",
-        nick="bar",
-        conn=conn,
-        bot=conn.bot,
+        base_event=Event(channel="#foo", nick="bar", conn=conn, bot=conn.bot),
     )
 
     mock_requests.add(
@@ -176,10 +164,7 @@ def test_time_command_utc(setup_api) -> None:
         triggered_command="time",
         cmd_prefix=".",
         hook=MagicMock(),
-        channel="#foo",
-        nick="bar",
-        conn=conn,
-        bot=conn.bot,
+        base_event=Event(channel="#foo", nick="bar", conn=conn, bot=conn.bot),
     )
 
     assert wrap_hook_response(time_plugin.time_command, event) == [
@@ -197,10 +182,7 @@ def test_time_command_utc_15m(setup_api) -> None:
         triggered_command="time",
         cmd_prefix=".",
         hook=MagicMock(),
-        channel="#foo",
-        nick="bar",
-        conn=conn,
-        bot=conn.bot,
+        base_event=Event(channel="#foo", nick="bar", conn=conn, bot=conn.bot),
     )
 
     assert wrap_hook_response(time_plugin.time_command, event) == [
@@ -218,10 +200,7 @@ def test_beats() -> None:
         triggered_command="beats",
         cmd_prefix=".",
         hook=MagicMock(),
-        channel="#foo",
-        nick="bar",
-        conn=conn,
-        bot=conn.bot,
+        base_event=Event(channel="#foo", nick="bar", conn=conn, bot=conn.bot),
     )
 
     assert wrap_hook_response(time_plugin.beats, event) == [

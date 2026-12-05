@@ -5,7 +5,7 @@ import enum
 import logging
 from collections.abc import Mapping
 from functools import cached_property, partial
-from typing import TYPE_CHECKING, Any, Generic, Self
+from typing import TYPE_CHECKING, Any, Generic, Self, overload
 
 from irclib.parser import Message, ParamList, TagList
 from typing_extensions import ParamSpec, TypeVar, deprecated, override
@@ -21,7 +21,14 @@ if TYPE_CHECKING:
 
     from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
-    from cloudbot.plugin_hooks import CommandHook, Hook, RegexHook
+    from cloudbot.plugin_hooks import (
+        CapHook,
+        CommandHook,
+        Hook,
+        IrcOutHook,
+        PostHookHook,
+        RegexHook,
+    )
     from cloudbot.typedefs import OptExcInfo
 
 logger = logging.getLogger("cloudbot")
@@ -41,9 +48,44 @@ class EventType(enum.Enum):
 
 P = ParamSpec("P")
 T = TypeVar("T")
+_T = TypeVar("_T")
 
 
 class Event(Mapping[str, Any]):
+    @overload
+    def __init__(
+        self,
+        *,
+        bot: AbstractBot,
+        hook: Hook[Any, Any] | None = None,
+        conn: Client | None = None,
+        base_event: None = None,
+        event_type: EventType | None = EventType.other,
+        content: str | None = None,
+        content_raw: str | None = None,
+        target: str | None = None,
+        channel: str | None = None,
+        nick: str | None = None,
+        user: str | None = None,
+        host: str | None = None,
+        mask: str | None = None,
+        irc_raw: str | None = None,
+        irc_prefix: str | None = None,
+        irc_command: str | None = None,
+        irc_paramlist: ParamList | None = None,
+        irc_ctcp_text: str | None = None,
+        irc_tags: TagList | None = None,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self,
+        *,
+        bot: AbstractBot | None = None,
+        hook: Hook[Any, Any] | None = None,
+        conn: Client | None = None,
+        base_event: Event,
+    ) -> None: ...
+
     def __init__(
         self,
         *,
@@ -95,13 +137,19 @@ class Event(Mapping[str, Any]):
         """
         self.db: sa_orm.Session | None = None
         self.db_executor: concurrent.futures.Executor | None = None
-        self.bot: AbstractBot | None = bot
+        if bot is None:
+            if base_event is None:
+                raise TypeError(
+                    "Bot can't be None, either pass it directly or via base_event"
+                )
+
+            bot = base_event.bot
+
+        self.bot: AbstractBot = bot
         self.conn: Client | None = conn
         self.hook: Hook[Any, Any] | None = hook
         if base_event is not None:
             # We're copying an event, so inherit values
-            if self.bot is None and base_event.bot is not None:
-                self.bot = base_event.bot
             if self.conn is None and base_event.conn is not None:
                 self.conn = base_event.conn
             if self.hook is None and base_event.hook is not None:
@@ -400,52 +448,21 @@ class CommandEvent(Event):
         self,
         *,
         bot: AbstractBot | None = None,
+        conn: Client | None = None,
         hook: CommandHook,
+        base_event: Event,
         text: str,
         triggered_command: str,
         cmd_prefix: str,
-        conn: Client | None = None,
-        base_event: Event | None = None,
-        event_type: EventType | None = None,
-        content: str | None = None,
-        content_raw: str | None = None,
-        target: str | None = None,
-        channel: str | None = None,
-        nick: str | None = None,
-        user: str | None = None,
-        host: str | None = None,
-        mask: str | None = None,
-        irc_raw: str | None = None,
-        irc_prefix: str | None = None,
-        irc_command: str | None = None,
-        irc_paramlist: ParamList | None = None,
     ) -> None:
         """
         :param text: The arguments for the command
         :param triggered_command: The command that was triggered
         """
-        super().__init__(
-            bot=bot,
-            hook=hook,
-            conn=conn,
-            base_event=base_event,
-            event_type=event_type,
-            content=content,
-            content_raw=content_raw,
-            target=target,
-            channel=channel,
-            nick=nick,
-            user=user,
-            host=host,
-            mask=mask,
-            irc_raw=irc_raw,
-            irc_prefix=irc_prefix,
-            irc_command=irc_command,
-            irc_paramlist=irc_paramlist,
-        )
+        super().__init__(bot=bot, conn=conn, hook=hook, base_event=base_event)
         self.hook = hook
         self.text = text
-        self.doc = self.hook.doc
+        self.doc = hook.doc
         self.triggered_command = triggered_command
         self.triggered_prefix = cmd_prefix
 
@@ -466,61 +483,45 @@ class RegexEvent(Event):
         self,
         *,
         bot: AbstractBot | None = None,
-        hook: RegexHook,
-        match: re.Match[str],
         conn: Client | None = None,
-        base_event: Event | None = None,
-        event_type: EventType | None = None,
-        content: str | None = None,
-        content_raw: str | None = None,
-        target: str | None = None,
-        channel: str | None = None,
-        nick: str | None = None,
-        user: str | None = None,
-        host: str | None = None,
-        mask: str | None = None,
-        irc_raw: str | None = None,
-        irc_prefix: str | None = None,
-        irc_command: str | None = None,
-        irc_paramlist: ParamList | None = None,
+        hook: RegexHook,
+        base_event: Event,
+        match: re.Match[str],
     ) -> None:
         """
         :param: match: The match objected returned by the regex search method
         """
-        super().__init__(
-            bot=bot,
-            conn=conn,
-            hook=hook,
-            base_event=base_event,
-            event_type=event_type,
-            content=content,
-            content_raw=content_raw,
-            target=target,
-            channel=channel,
-            nick=nick,
-            user=user,
-            host=host,
-            mask=mask,
-            irc_raw=irc_raw,
-            irc_prefix=irc_prefix,
-            irc_command=irc_command,
-            irc_paramlist=irc_paramlist,
-        )
+        super().__init__(bot=bot, conn=conn, hook=hook, base_event=base_event)
         self.match: re.Match[str] = match
 
 
-class CapEvent(Event):
+class CapEvent(Event, Generic[_T]):
     def __init__(
-        self, *args, cap: str, cap_param: str | None = None, **kwargs
+        self,
+        *,
+        cap: str,
+        cap_param: str | None = None,
+        bot: AbstractBot | None = None,
+        conn: Client | None = None,
+        hook: CapHook[_T],
+        base_event: Event,
     ) -> None:
-        super().__init__(*args, **kwargs)
+        super().__init__(bot=bot, conn=conn, hook=hook, base_event=base_event)
         self.cap = cap
         self.cap_param = cap_param
 
 
 class IrcOutEvent(Event):
-    def __init__(self, *args, line: str | bytes, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
+    def __init__(
+        self,
+        *,
+        line: str | bytes,
+        bot: AbstractBot | None = None,
+        conn: Client | None = None,
+        hook: IrcOutHook,
+        base_event: Event,
+    ) -> None:
+        super().__init__(bot=bot, conn=conn, hook=hook, base_event=base_event)
         self.line: str | bytes = line
         self.parsed_line: Message | None = None
 
@@ -566,20 +567,20 @@ class IrcOutEvent(Event):
                 self.parsed_line = None
 
 
-_T = TypeVar("_T")
-
-
 class PostHookEvent(Event, Generic[_T]):
     def __init__(
         self,
-        *args,
+        *,
         launched_hook: Hook[Any, _T] | None = None,
         launched_event: Event | None = None,
         result: _T | None = None,
         error: OptExcInfo | None = None,
-        **kwargs,
+        bot: AbstractBot | None = None,
+        conn: Client | None = None,
+        hook: PostHookHook,
+        base_event: Event,
     ) -> None:
-        super().__init__(*args, **kwargs)
+        super().__init__(bot=bot, conn=conn, hook=hook, base_event=base_event)
         self.launched_hook = launched_hook
         self.launched_event = launched_event
         self.result = result

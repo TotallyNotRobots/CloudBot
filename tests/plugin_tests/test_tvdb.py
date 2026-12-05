@@ -8,7 +8,7 @@ import pytest
 import requests
 from responses.matchers import query_param_matcher
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from plugins import tvdb
 from tests.util import HookResult, with_frozen_time, wrap_hook_response
 
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
     from responses import RequestsMock
 
-    from tests.util.mock_bot import MockApiKeys
+    from tests.util.mock_bot import MockApiKeys, MockBot
 
 
 @pytest.fixture(autouse=True)
@@ -191,25 +191,28 @@ class _Base(ABC):
         raise NotImplementedError
 
     def call(
-        self, text: str, results: list[HookResult] | None = None
+        self,
+        text: str,
+        mock_bot: MockBot,
+        results: list[HookResult] | None = None,
     ) -> list[HookResult]:
         event = CommandEvent(
             cmd_prefix=".",
             hook=MagicMock(),
             text=text,
             triggered_command="tv",
-            conn=MagicMock(),
-            channel="#foo",
-            nick="nick",
+            base_event=Event(
+                conn=MagicMock(), channel="#foo", nick="nick", bot=mock_bot
+            ),
         )
         return wrap_hook_response(self.get_func(), event, results=results)
 
-    def test_api_off(self) -> None:
-        res = self.call("Foo")
+    def test_api_off(self, mock_bot: MockBot) -> None:
+        res = self.call("Foo", mock_bot=mock_bot)
         assert res == [("return", "TVDB API not enabled.")]
 
     @pytest.mark.usefixtures("enable_api")
-    def test_404(self, mock_requests: RequestsMock) -> None:
+    def test_404(self, mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         mock_requests.add(
             "GET",
             "https://api.thetvdb.com/search/series",
@@ -217,11 +220,13 @@ class _Base(ABC):
             status=404,
         )
 
-        res = self.call("Foo")
+        res = self.call("Foo", mock_bot=mock_bot)
         assert res == [("return", "Unable to find series")]
 
     @pytest.mark.usefixtures("enable_api")
-    def test_other_errors(self, mock_requests: RequestsMock) -> None:
+    def test_other_errors(
+        self, mock_requests: RequestsMock, mock_bot: MockBot
+    ) -> None:
         mock_requests.add(
             "GET",
             "https://api.thetvdb.com/search/series",
@@ -231,7 +236,7 @@ class _Base(ABC):
 
         results: list[HookResult] = []
         with pytest.raises(requests.HTTPError):
-            self.call("Foo", results=results)
+            self.call("Foo", mock_bot=mock_bot, results=results)
 
         assert results == [
             ("message", ("#foo", "(nick) Failed to contact thetvdb.com"))
@@ -250,7 +255,9 @@ class _Base(ABC):
         raise NotImplementedError
 
     @pytest.mark.usefixtures("enable_api")
-    def test_no_episodes(self, mock_requests: RequestsMock) -> None:
+    def test_no_episodes(
+        self, mock_requests: RequestsMock, mock_bot: MockBot
+    ) -> None:
         mock_requests.add(
             "GET",
             "https://api.thetvdb.com/search/series",
@@ -274,11 +281,13 @@ class _Base(ABC):
             json={"data": []},
         )
 
-        res = self.call("Foo")
+        res = self.call("Foo", mock_bot=mock_bot)
         assert res == self.get_no_ep_msg()
 
     @pytest.mark.usefixtures("enable_api")
-    def test_no_episodes_404(self, mock_requests: RequestsMock) -> None:
+    def test_no_episodes_404(
+        self, mock_requests: RequestsMock, mock_bot: MockBot
+    ) -> None:
         mock_requests.add(
             "GET",
             "https://api.thetvdb.com/search/series",
@@ -303,12 +312,14 @@ class _Base(ABC):
             status=404,
         )
 
-        results = self.call("Foo")
+        results = self.call("Foo", mock_bot=mock_bot)
 
         assert results == self.get_no_ep_msg()
 
     @pytest.mark.usefixtures("enable_api")
-    def test_ep_other_error(self, mock_requests: RequestsMock) -> None:
+    def test_ep_other_error(
+        self, mock_requests: RequestsMock, mock_bot: MockBot
+    ) -> None:
         mock_requests.add(
             "GET",
             "https://api.thetvdb.com/search/series",
@@ -335,14 +346,16 @@ class _Base(ABC):
 
         results: list[HookResult] = []
         with pytest.raises(requests.HTTPError):
-            self.call("Foo", results=results)
+            self.call("Foo", mock_bot=mock_bot, results=results)
 
         assert results == [
             ("message", ("#foo", "(nick) Failed to contact thetvdb.com"))
         ]
 
     @pytest.mark.usefixtures("enable_api")
-    def test_only_old_eps(self, mock_requests: RequestsMock) -> None:
+    def test_only_old_eps(
+        self, mock_requests: RequestsMock, mock_bot: MockBot
+    ) -> None:
         mock_requests.add(
             "GET",
             "https://api.thetvdb.com/search/series",
@@ -374,7 +387,7 @@ class _Base(ABC):
             },
         )
 
-        res = self.call("Foo")
+        res = self.call("Foo", mock_bot=mock_bot)
         if self.shows_old_eps():
             assert res == [
                 (
@@ -388,7 +401,9 @@ class _Base(ABC):
             ]
 
     @pytest.mark.usefixtures("enable_api")
-    def test_only_new_eps(self, mock_requests: RequestsMock) -> None:
+    def test_only_new_eps(
+        self, mock_requests: RequestsMock, mock_bot: MockBot
+    ) -> None:
         mock_requests.add(
             "GET",
             "https://api.thetvdb.com/search/series",
@@ -420,7 +435,7 @@ class _Base(ABC):
             },
         )
 
-        res = self.call("Foo")
+        res = self.call("Foo", mock_bot=mock_bot)
         if self.shows_new_eps():
             assert res == [
                 (
@@ -437,7 +452,9 @@ class _Base(ABC):
             ]
 
     @pytest.mark.usefixtures("enable_api")
-    def test_only_new_eps_tba(self, mock_requests: RequestsMock) -> None:
+    def test_only_new_eps_tba(
+        self, mock_requests: RequestsMock, mock_bot: MockBot
+    ) -> None:
         mock_requests.add(
             "GET",
             "https://api.thetvdb.com/search/series",
@@ -487,7 +504,7 @@ class _Base(ABC):
             },
         )
 
-        res = self.call("Foo")
+        res = self.call("Foo", mock_bot=mock_bot)
         if self.shows_new_eps():
             assert res == [
                 (
@@ -504,7 +521,9 @@ class _Base(ABC):
             ]
 
     @pytest.mark.usefixtures("enable_api")
-    def test_series_ended(self, mock_requests: RequestsMock) -> None:
+    def test_series_ended(
+        self, mock_requests: RequestsMock, mock_bot: MockBot
+    ) -> None:
         mock_requests.add(
             "GET",
             "https://api.thetvdb.com/search/series",
@@ -537,7 +556,7 @@ class _Base(ABC):
                 },
             )
 
-        res = self.call("Foo")
+        res = self.call("Foo", mock_bot=mock_bot)
         if self.shows_new_eps():
             assert res == [("return", "Foo: Bar has ended.")]
         else:
@@ -550,7 +569,7 @@ class _Base(ABC):
 
     @pytest.mark.usefixtures("enable_api")
     def test_only_new_eps_tba_no_name(
-        self, mock_requests: RequestsMock
+        self, mock_requests: RequestsMock, mock_bot: MockBot
     ) -> None:
         mock_requests.add(
             "GET",
@@ -584,7 +603,7 @@ class _Base(ABC):
             },
         )
 
-        res = self.call("Foo")
+        res = self.call("Foo", mock_bot=mock_bot)
         if self.shows_new_eps():
             assert res == [
                 (

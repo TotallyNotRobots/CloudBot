@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from plugins import profile
 from tests.util import wrap_hook_response
 
@@ -17,11 +17,8 @@ def test_profile_add(mock_db: MockDB, mock_bot: MockBot) -> None:
     profile.load_cache(mock_db.session())
     conn = MagicMock()
     event = CommandEvent(
-        bot=mock_bot,
-        conn=conn,
+        base_event=Event(bot=mock_bot, conn=conn, nick="nick", channel="#chan"),
         hook=MagicMock(),
-        nick="nick",
-        channel="#chan",
         text="foo bar",
         triggered_command="profileadd",
         cmd_prefix=".",
@@ -41,11 +38,8 @@ def test_profile_update(mock_db: MockDB, mock_bot: MockBot) -> None:
     profile.load_cache(mock_db.session())
     conn = MagicMock()
     event = CommandEvent(
-        bot=mock_bot,
-        conn=conn,
+        base_event=Event(bot=mock_bot, conn=conn, nick="nick", channel="#chan"),
         hook=MagicMock(),
-        nick="nick",
-        channel="#chan",
         text="foo bar",
         triggered_command="profileadd",
         cmd_prefix=".",
@@ -66,11 +60,8 @@ def test_profile_category_delete(mock_db: MockDB, mock_bot: MockBot) -> None:
     profile.load_cache(mock_db.session())
     conn = MagicMock()
     event = CommandEvent(
-        bot=mock_bot,
-        conn=conn,
+        base_event=Event(bot=mock_bot, conn=conn, nick="nick", channel="#chan"),
         hook=MagicMock(),
-        nick="nick",
-        channel="#chan",
         text="foo",
         triggered_command="profiledel",
         cmd_prefix=".",
@@ -95,11 +86,8 @@ def test_profile_clear(mock_db: MockDB, mock_bot: MockBot) -> None:
     profile.confirm_keys["#chan"]["nick"] = "foo"
     conn = MagicMock()
     event = CommandEvent(
-        bot=mock_bot,
-        conn=conn,
+        base_event=Event(bot=mock_bot, conn=conn, nick="nick", channel="#chan"),
         hook=MagicMock(),
-        nick="nick",
-        channel="#chan",
         text="foo",
         triggered_command="profileclear",
         cmd_prefix=".",

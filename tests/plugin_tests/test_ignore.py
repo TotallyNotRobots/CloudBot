@@ -154,14 +154,16 @@ async def test_ignore_sieve_allows_non_user(
         CommandFuncHook.get_hook(foo, raise_on_missing=True),
     )
     event = CommandEvent(
-        bot=bot,
         hook=_hook,
         triggered_command="somecommand",
         text="",
         cmd_prefix=".",
-        conn=MockClient(bot=bot, name="testconn"),
-        channel="#chan",
-        mask=None,
+        base_event=Event(
+            conn=MockClient(bot=bot, name="testconn"),
+            channel="#chan",
+            mask=None,
+            bot=bot,
+        ),
     )
 
     assert (await ignore.ignore_sieve(bot, event, _hook)) is event
@@ -187,14 +189,16 @@ async def test_ignore_sieve_block(
         CommandFuncHook.get_hook(foo, raise_on_missing=True),
     )
     event = CommandEvent(
-        bot=bot,
         hook=_hook,
         triggered_command="somecommand",
         text="",
         cmd_prefix=".",
-        conn=MockClient(bot=bot, name="testconn"),
-        channel="#chan",
-        mask="nick!user@host",
+        base_event=Event(
+            conn=MockClient(bot=bot, name="testconn"),
+            channel="#chan",
+            mask="nick!user@host",
+            bot=bot,
+        ),
     )
 
     assert (await ignore.ignore_sieve(bot, event, _hook)) is None
@@ -220,14 +224,16 @@ async def test_ignore_sieve_allows_unignore(
         CommandFuncHook.get_hook(foo, raise_on_missing=True),
     )
     event = CommandEvent(
-        bot=bot,
         hook=_hook,
         triggered_command="unignore",
         text="",
         cmd_prefix=".",
-        conn=MockClient(bot=bot, name="testconn"),
-        channel="#chan",
-        mask="nick!user@host",
+        base_event=Event(
+            conn=MockClient(bot=bot, name="testconn"),
+            channel="#chan",
+            mask="nick!user@host",
+            bot=bot,
+        ),
     )
 
     assert (await ignore.ignore_sieve(bot, event, _hook)) is event
@@ -253,14 +259,16 @@ async def test_ignore_sieve_no_match(
         CommandFuncHook.get_hook(foo, raise_on_missing=True),
     )
     event = CommandEvent(
-        bot=bot,
         hook=_hook,
         triggered_command="somecommand",
         text="",
         cmd_prefix=".",
-        conn=MockClient(bot=bot, name="testconn1"),
-        channel="#chan",
-        mask="nick!user@host",
+        base_event=Event(
+            conn=MockClient(bot=bot, name="testconn1"),
+            channel="#chan",
+            mask="nick!user@host",
+            bot=bot,
+        ),
     )
 
     assert (await ignore.ignore_sieve(bot, event, _hook)) is event

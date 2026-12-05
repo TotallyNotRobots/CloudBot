@@ -317,11 +317,9 @@ class TestRegexSieve:
             re_match.mock_add_spec(spec=Match, spec_set=True)
 
             event = RegexEvent(
-                bot=mock_bot,
-                conn=conn,
+                base_event=Event(bot=mock_bot, conn=conn, channel="#chan"),
                 match=re_match,
                 hook=hook,
-                channel="#chan",
             )
 
             res = regex_chans.sieve_regex(mock_bot, event, hook)
@@ -395,11 +393,9 @@ class TestRegexSieve:
             re_match.mock_add_spec(spec=Match, spec_set=True)
 
             event = RegexEvent(
-                bot=mock_bot,
-                conn=conn,
+                base_event=Event(bot=mock_bot, channel="#chan", conn=conn),
                 match=re_match,
                 hook=hook,
-                channel="#chan",
             )
 
             res = regex_chans.sieve_regex(mock_bot, event, hook)
@@ -591,14 +587,13 @@ class SetStatusBase:
         hook.mock_add_spec(spec=CommandHook, spec_set=True)
 
         event = CommandEvent(
-            bot=mock_bot,
-            conn=conn,
+            base_event=Event(
+                bot=mock_bot, channel="#chan", nick="testnick", conn=conn
+            ),
             hook=hook,
-            channel="#chan",
             text=self.get_cmd_arg(),
             triggered_command="enableregex",
             cmd_prefix=".",
-            nick="testnick",
         )
 
         with mock_db.session() as session:

@@ -1905,24 +1905,10 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `loop`",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "cloudbot/event.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `message`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `admin_log`",
       "severity": "error"
     },
     {
@@ -1989,24 +1975,10 @@
       "severity": "error"
     },
     {
-      "column": 26,
+      "column": 53,
       "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `plugin_manager`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `plugin_manager`",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "cloudbot/event.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this argument is unknown because it comes from an error",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `internal_launch` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -2028,62 +2000,6 @@
       "path": "cloudbot/event.py",
       "name": "missing-attribute",
       "concise_description": "Object of type `Hook[Any, Any] | None` has no attribute `doc`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/event.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 64,
-      "path": "cloudbot/event.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/event.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 52,
-      "path": "cloudbot/event.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -2119,34 +2035,6 @@
       "path": "cloudbot/event.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `required_args`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "cloudbot/event.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "cloudbot/event.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -9066,13 +8954,6 @@
       "severity": "error"
     },
     {
-      "column": 43,
-      "path": "plugins/core/chan_track.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
       "column": 49,
       "path": "plugins/core/chan_track.py",
       "name": "partially-unknown-type",
@@ -9105,20 +8986,6 @@
       "path": "plugins/core/chan_track.py",
       "name": "implicit-any-parameter",
       "concise_description": "`__delitem__` is missing an annotation for parameter `item`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "plugins/core/chan_track.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "plugins/core/chan_track.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
@@ -49827,14 +49694,14 @@
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 37,
       "path": "tests/core_tests/test_event.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 46,
       "path": "tests/core_tests/test_event.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -50541,13 +50408,6 @@
       "severity": "error"
     },
     {
-      "column": 42,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any]` is not assignable to parameter `hook` with type `RegexHook` in function `cloudbot.event.RegexEvent.__init__`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "tests/core_tests/test_plugin_hooks.py",
       "name": "partially-unknown-type",
@@ -50629,13 +50489,6 @@
       "path": "tests/core_tests/test_plugin_hooks.py",
       "name": "explicit-any-use",
       "concise_description": "The type of `item` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_hooks.py",
-      "name": "unannotated-return",
-      "concise_description": "`_get_event_type` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -51941,14 +51794,14 @@
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 24,
       "path": "tests/plugin_tests/test_admin_bot.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 33,
       "path": "tests/plugin_tests/test_admin_bot.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -52643,22 +52496,8 @@
     {
       "column": 23,
       "path": "tests/plugin_tests/test_cap.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `loop`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "tests/plugin_tests/test_cap.py",
       "name": "read-only",
       "concise_description": "Attribute `loop` of class `AbstractBot` is a read-only property and cannot be set",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
       "severity": "error"
     },
     {
@@ -52692,20 +52531,6 @@
     {
       "column": 5,
       "path": "tests/plugin_tests/test_cap.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `base_dir`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `plugin_manager`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_cap.py",
       "name": "read-only",
       "concise_description": "Attribute `plugin_manager` of class `AbstractBot` is a read-only property and cannot be set",
       "severity": "error"
@@ -52714,7 +52539,7 @@
       "column": 56,
       "path": "tests/plugin_tests/test_cap.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `cloudbot.plugin.PluginManager.__init__`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `cloudbot.plugin.PluginManager.__init__`",
       "severity": "error"
     },
     {
@@ -54233,7 +54058,7 @@
       "column": 37,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
       "severity": "error"
     },
     {
@@ -54247,7 +54072,7 @@
       "column": 33,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
       "severity": "error"
     },
     {
@@ -54268,7 +54093,7 @@
       "column": 37,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
       "severity": "error"
     },
     {
@@ -54282,7 +54107,7 @@
       "column": 33,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
       "severity": "error"
     },
     {
@@ -54296,7 +54121,7 @@
       "column": 37,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
       "severity": "error"
     },
     {
@@ -54310,7 +54135,7 @@
       "column": 33,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
       "severity": "error"
     },
     {
@@ -54331,7 +54156,7 @@
       "column": 37,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
       "severity": "error"
     },
     {
@@ -54345,7 +54170,7 @@
       "column": 33,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
       "severity": "error"
     },
     {
@@ -54387,7 +54212,7 @@
       "column": 33,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_acls`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_acls`",
       "severity": "error"
     },
     {
@@ -54401,7 +54226,7 @@
       "column": 34,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_acls`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_acls`",
       "severity": "error"
     },
     {
@@ -54429,7 +54254,7 @@
       "column": 43,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
       "severity": "error"
     },
     {
@@ -54443,7 +54268,7 @@
       "column": 43,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
       "severity": "error"
     },
     {
@@ -54471,7 +54296,7 @@
       "column": 43,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
       "severity": "error"
     },
     {
@@ -54485,7 +54310,7 @@
       "column": 43,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
       "severity": "error"
     },
     {
@@ -54513,7 +54338,7 @@
       "column": 38,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_disabled`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_disabled`",
       "severity": "error"
     },
     {
@@ -54534,7 +54359,7 @@
       "column": 38,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_disabled`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_disabled`",
       "severity": "error"
     },
     {
@@ -54555,7 +54380,7 @@
       "column": 38,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_disabled`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_disabled`",
       "severity": "error"
     },
     {
@@ -54569,7 +54394,7 @@
       "column": 38,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot | None` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_disabled`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_disabled`",
       "severity": "error"
     },
     {
@@ -62371,63 +62196,14 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "unannotated-return",
-      "concise_description": "`call` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`call` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`call` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`call` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
+      "column": 41,
       "path": "tests/plugin_tests/test_pager_commands.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "tests/plugin_tests/test_pager_commands.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 22,
+      "column": 50,
       "path": "tests/plugin_tests/test_pager_commands.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -65864,56 +65640,56 @@
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -65941,14 +65717,14 @@
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -65976,28 +65752,28 @@
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 18,
+      "column": 74,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
