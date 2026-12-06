@@ -93,8 +93,6 @@ def test_find_tables(mock_manager: PluginManager) -> None:
 
 
 def test_can_load(mock_manager: PluginManager) -> None:
-    mock_manager.bot.config.clear()
-
     assert mock_manager.can_load("plugins.foo")
 
     mock_manager.bot.config.update(

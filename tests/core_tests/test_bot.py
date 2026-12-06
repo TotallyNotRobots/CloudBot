@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
 from contextlib import contextmanager
 from itertools import product
 from pathlib import Path
@@ -21,6 +20,7 @@ from cloudbot.bot import (
     clean_name,
     get_cmd_regex,
 )
+from cloudbot.config import ConnConfig
 from cloudbot.event import EventType, IncomingEvent
 from cloudbot.hook import (
     Action,
@@ -39,14 +39,13 @@ from cloudbot.plugin_hooks import (
 )
 from cloudbot.util import database
 from tests.util.mock_bot import MockBot, MockBotFactory
+from tests.util.mock_config import MockConfig
 from tests.util.mock_conn import MockClient
 from tests.util.mock_db import MockDB
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator
+    from collections.abc import Generator
     from pathlib import Path
-
-    from cloudbot.config import Config
 
 
 @pytest.mark.asyncio
@@ -63,8 +62,12 @@ def test_loop_not_set_out_of_loop(tmp_path: Path, mock_db: MockDB) -> None:
 
 @pytest.mark.asyncio
 async def test_get_connection_configs(mock_bot_factory: MockBotFactory) -> None:
-    mock_bot = mock_bot_factory(config={"connections": [{"name": "foo"}]})
-    assert mock_bot.get_connection_configs() == {"foo": {"name": "foo"}}
+    mock_bot = mock_bot_factory(
+        config={"connections": [{"name": "foo", "nick": "bar"}]}
+    )
+    assert mock_bot.get_connection_configs() == {
+        "foo": ConnConfig(name="foo", nick="bar")
+    }
 
 
 @pytest.mark.asyncio
@@ -72,7 +75,12 @@ async def test_get_connection_configs_with_dupes(
     mock_bot_factory: MockBotFactory,
 ) -> None:
     mock_bot = mock_bot_factory(
-        config={"connections": [{"name": "foo"}, {"name": "FOO"}]}
+        config={
+            "connections": [
+                {"name": "foo", "nick": "foo"},
+                {"name": "FOO", "nick": "foo"},
+            ]
+        }
     )
     with pytest.raises(
         ValueError,
@@ -633,18 +641,11 @@ def test_get_cmd_regex(mock_bot: MockBot) -> None:
 
 
 @contextmanager
-def patch_config(config: dict[str, Any]) -> Generator[Callable[..., None]]:
-    with patch(
-        "cloudbot.config.Config.load_config", new=config_mock(config)
-    ) as mocked:
-        yield mocked
-
-
-def config_mock(config: dict[str, Any]) -> Callable[..., None]:
-    def _load_config(self: Config) -> None:
-        self.update(config)
-
-    return _load_config
+def patch_config(config: dict[str, Any]) -> Generator[None]:
+    cfg = MockConfig(config)
+    with patch("cloudbot.bot.Config") as mocked:
+        mocked.return_value = cfg
+        yield
 
 
 @pytest.mark.asyncio

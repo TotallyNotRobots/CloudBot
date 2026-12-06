@@ -27,7 +27,7 @@ from cloudbot.util import colors, web
 from cloudbot.util.func_utils import call_with_args
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
     from contextlib import AbstractContextManager
     from typing import Self
 
@@ -309,7 +309,7 @@ class CoinMarketCapAPI:
 api = CoinMarketCapAPI()
 
 
-def get_plugin_config(conf: dict[str, Any], name: str, default: _T) -> _T:
+def get_plugin_config(conf: Mapping[str, Any], name: str, default: _T) -> _T:
     try:
         return cast("_T", conf["plugins"]["cryptocurrency"][name])
     except LookupError:
