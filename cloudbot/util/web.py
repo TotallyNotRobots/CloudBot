@@ -34,8 +34,6 @@ if TYPE_CHECKING:
 
 # Constants
 DEFAULT_SHORTENER = "is.gd"
-DEFAULT_PASTEBIN = "sharey"
-
 HASTEBIN_SERVER = "https://hastebin.com"
 
 logger = logging.getLogger("cloudbot")
@@ -168,7 +166,7 @@ class NoPasteException(Exception):
 def paste(
     data: str,
     syntax: Syntax = Syntax.TEXT,
-    service: str = DEFAULT_PASTEBIN,
+    service: str | None = None,
     raise_on_no_paste: bool = False,
 ) -> str:
     if service:
