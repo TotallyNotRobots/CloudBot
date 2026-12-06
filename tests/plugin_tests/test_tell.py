@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, call, patch
 import pytest
 from irclib.parser import Prefix
 
+from cloudbot.util.web import Syntax
 from plugins import tell
 from tests.util import with_frozen_time
 from tests.util.mock_conn import MockClient
@@ -812,7 +813,7 @@ async def test_tell_list_disabled(
             "| Connection | Target | Setter | Set At                   |\n"
             "| ---------- | ------ | ------ | ------------------------ |\n"
             "| testconn   | other  | foo    | Thu Aug 22 13:14:36 2019 |",
-            "md",
+            Syntax.MARKDOWN,
             "hastebin",
         )
     ]

@@ -10,7 +10,7 @@ from sqlalchemy import Column, PrimaryKeyConstraint, String, Table, and_
 from cloudbot import hook
 from cloudbot.util import colors, database, web
 from cloudbot.util.formatting import gen_markdown_table, get_text_list
-from cloudbot.util.web import NoPasteException
+from cloudbot.util.web import NoPasteException, Syntax
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -124,11 +124,13 @@ def remember(
     add_factoid(db, word, chan, data, nick)
 
 
-def paste_facts(facts, raise_on_no_paste=False):
+def paste_facts(facts, raise_on_no_paste: bool = False):
     headers = ("Command", "Output")
     data = [(FACTOID_CHAR + fact[0], fact[1]) for fact in sorted(facts.items())]
-    tbl = gen_markdown_table(headers, data).encode("UTF-8")
-    return web.paste(tbl, "md", "hastebin", raise_on_no_paste=raise_on_no_paste)
+    tbl = gen_markdown_table(headers, data)
+    return web.paste(
+        tbl, Syntax.MARKDOWN, "hastebin", raise_on_no_paste=raise_on_no_paste
+    )
 
 
 def remove_fact(chan, names, db, notice: EventNotice) -> None:

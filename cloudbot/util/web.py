@@ -18,6 +18,8 @@ from __future__ import annotations
 import json
 import logging
 import time
+from abc import ABC, abstractmethod
+from enum import Enum, auto, unique
 from operator import attrgetter
 from typing import TYPE_CHECKING, Generic, TypeVar
 
@@ -32,8 +34,6 @@ if TYPE_CHECKING:
 
 # Constants
 DEFAULT_SHORTENER = "is.gd"
-DEFAULT_PASTEBIN = ""
-
 HASTEBIN_SERVER = "https://hastebin.com"
 
 logger = logging.getLogger("cloudbot")
@@ -44,6 +44,13 @@ logger = logging.getLogger("cloudbot")
 # Public API
 
 _T = TypeVar("_T")
+
+
+@unique
+class Syntax(Enum):
+    PYTHON = auto()
+    TEXT = auto()
+    MARKDOWN = auto()
 
 
 class RegistryItem(Generic[_T]):
@@ -157,9 +164,9 @@ class NoPasteException(Exception):
 
 
 def paste(
-    data: str | bytes,
-    ext: str = "txt",
-    service: str = DEFAULT_PASTEBIN,
+    data: str,
+    syntax: Syntax = Syntax.TEXT,
+    service: str | None = None,
     raise_on_no_paste: bool = False,
 ) -> str:
     if service:
@@ -173,7 +180,7 @@ def paste(
 
     while impl:
         try:
-            out = impl.item.paste(data, ext)
+            out = impl.item.paste(data, syntax)
             impl.uses += 1
             return out
         except ServiceError:
@@ -241,11 +248,12 @@ class Shortener:
         raise ServiceHTTPError("That URL does not exist", r)
 
 
-class Pastebin:
+class Pastebin(ABC):
     def __init__(self) -> None:
         pass
 
-    def paste(self, data: str | bytes, ext: str) -> str:
+    @abstractmethod
+    def paste(self, data: str, syntax: Syntax) -> str:
         raise NotImplementedError
 
 
@@ -379,13 +387,20 @@ class Gitio(Shortener):
         raise ServiceHTTPError(r.text, r)
 
 
+_hastebin_syntax_to_ext: dict[Syntax, str] = {
+    Syntax.PYTHON: "py",
+    Syntax.TEXT: "txt",
+    Syntax.MARKDOWN: "md",
+}
+
+
 class Hastebin(Pastebin):
     def __init__(self, base_url: str) -> None:
         super().__init__()
         self.url = base_url
 
     @override
-    def paste(self, data: str | bytes, ext: str) -> str:
+    def paste(self, data: str | bytes, syntax: Syntax) -> str:
         if isinstance(data, str):
             encoded = data.encode()
         else:
@@ -403,6 +418,7 @@ class Hastebin(Pastebin):
             j = r.json()
 
             if r.status_code is requests.codes.ok:
+                ext = _hastebin_syntax_to_ext.get(syntax, "txt")
                 return f"{self.url}/{j['key']}.{ext}"
 
             raise ServiceHTTPError(j["message"], r)
