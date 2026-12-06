@@ -60,17 +60,17 @@ def test_get_plugin(mock_manager: PluginManager) -> None:
 
     obj = Plugin(str(file_path), file_name, "test", MockModule())
 
-    mock_manager._add_plugin(obj)  # pyright: ignore[reportPrivateUsage] # Testing requires access to internals
+    mock_manager._add_plugin(obj)  # pyrefly: ignore[protected-access] # Testing requires access to internals
 
     assert (
-        mock_manager.get_plugin(mock_manager.bot.plugin_dir / "test.py") is obj  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType] # TODO: type plugin manager
+        mock_manager.get_plugin(mock_manager.bot.plugin_dir / "test.py") is obj
     )
     assert mock_manager.find_plugin("test") is obj
 
-    mock_manager._rem_plugin(obj)  # pyright: ignore[reportPrivateUsage] # Testing requires access to internals
+    mock_manager._rem_plugin(obj)  # pyrefly: ignore[protected-access] # Testing requires access to internals
 
     assert (
-        mock_manager.get_plugin(mock_manager.bot.plugin_dir / "test.py") is None  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType] # TODO: type plugin manager
+        mock_manager.get_plugin(mock_manager.bot.plugin_dir / "test.py") is None
     )
     assert mock_manager.find_plugin("test") is None
 
@@ -147,11 +147,11 @@ def test_plugin_load(
 ) -> None:
     patch_import_module.return_value = mod = MockModule()
     mock_manager.bot.loop.run_until_complete(
-        mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType] # TODO: type plugin manager
+        mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")
     )
     patch_import_module.assert_called_once_with("plugins.test")
     patch_import_reload.assert_not_called()
-    plugin = mock_manager.get_plugin(mock_manager.bot.plugin_dir / "test.py")  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType] # TODO: type plugin manager
+    plugin = mock_manager.get_plugin(mock_manager.bot.plugin_dir / "test.py")
     assert plugin is not None
     assert plugin.code is mod
 
@@ -160,13 +160,13 @@ def test_plugin_load(
     patch_import_reload.return_value = newmod = MockModule()
 
     mock_manager.bot.loop.run_until_complete(
-        mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType] # TODO: type plugin manager
+        mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")
     )
 
     patch_import_module.assert_called_once_with("plugins.test")
     patch_import_reload.assert_called_once_with(mod)
 
-    plugin = mock_manager.get_plugin(mock_manager.bot.plugin_dir / "test.py")  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType] # TODO: type plugin manager
+    plugin = mock_manager.get_plugin(mock_manager.bot.plugin_dir / "test.py")
     assert plugin is not None
     assert plugin.code is newmod
 
@@ -205,7 +205,7 @@ def _test_weird_obj(
     patch_import_module.return_value = MockModule(some_import=weird_obj)
 
     mock_manager.bot.loop.run_until_complete(
-        mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType] # TODO: type plugin manager
+        mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")
     )
 
 
@@ -235,7 +235,7 @@ def test_plugin_with_objs_dict_attr(
     _test_weird_obj(
         patch_import_module,
         mock_manager,
-        WeirdObject[dict[Any, Any]](lambda *args: {}),  # pyright: ignore[reportUnknownArgumentType, reportUnknownLambdaType] # Untyped lambda, just testing so its fine  # noqa: ARG005
+        WeirdObject[dict[Any, Any]](lambda *args: {}),  # noqa: ARG005
     )
 
 

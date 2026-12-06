@@ -96,7 +96,7 @@ def test_bare_decorators_preserve_kwargs(
 def test_sieve_deprecated_bare() -> None:
     with pytest.deprecated_call():
 
-        @hook.sieve  # pyright: ignore[reportDeprecated]
+        @hook.sieve  # pyrefly: ignore[deprecated]
         def f(_bot: CloudBot, _event: Event, _hook: Hook[Any, Any]) -> None:
             raise NotImplementedError
 
@@ -157,16 +157,16 @@ def test_hook_decorate() -> None:
         hook.command("test 123")(f)
 
     with pytest.raises(TypeError):
-        hook.periodic(f)  # pyright: ignore[reportArgumentType]
+        hook.periodic(f)  # pyrefly: ignore[bad-argument-type]
 
     with pytest.raises(TypeError):
-        hook.regex(f)  # pyright: ignore[reportArgumentType]
+        hook.regex(f)  # pyrefly: ignore[bad-argument-type]
 
     with pytest.raises(TypeError):
-        hook.event(f)  # pyright: ignore[reportArgumentType]
+        hook.event(f)  # pyrefly: ignore[bad-argument-type]
 
     with pytest.raises(TypeError):
-        hook.irc_raw(f)  # pyright: ignore[reportArgumentType]
+        hook.irc_raw(f)  # pyrefly: ignore[bad-argument-type]
 
     @hook.sieve()
     def sieve_func(
@@ -291,10 +291,7 @@ def test_sieve_hook_args_validate() -> None:
             pass
 
 
-@pytest.mark.parametrize(
-    "name",
-    hook._deprecated_aliases,  # pyright: ignore[reportPrivateUsage]
-)
+@pytest.mark.parametrize("name", hook._deprecated_aliases)
 def test_deprecated_names_resolve(name: str) -> None:
     with pytest.deprecated_call():
         assert getattr(hook, name) is not None

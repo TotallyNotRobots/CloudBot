@@ -210,11 +210,11 @@ def check_and_parse(event: CommandEvent, db: Session):
     # Change this in the config to a ccTLD code (eg. uk, nz)
     # to make results more targeted towards that specific country.
     # <https://developers.google.com/maps/documentation/geocoding/#RegionCodes>
-    bot = event.bot  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType] # TODO: type events
+    bot = event.bot
     if bot is None:
         raise ValueError("Missing bot on event")
 
-    bias = bot.config.get("location_bias_cc")  # pyright: ignore[reportUnknownMemberType] # TODO: type events
+    bias = bot.config.get("location_bias_cc")  # pyrefly: ignore[partially-unknown-type] # TODO: type events
     # use find_location to get location data from the user input
     try:
         location_data = find_location(location, bias=bias)

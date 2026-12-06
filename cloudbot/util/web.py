@@ -219,8 +219,8 @@ class Shortener:
     def shorten(
         self,
         url: str,
-        custom: str | None = None,  # pyright: ignore[reportUnusedParameter]  # noqa: ARG002
-        key: str | None = None,  # pyright: ignore[reportUnusedParameter]  # noqa: ARG002
+        custom: str | None = None,  # pyrefly: ignore[unused-parameter]  # noqa: ARG002
+        key: str | None = None,  # pyrefly: ignore[unused-parameter]  # noqa: ARG002
     ) -> str:
         return url
 

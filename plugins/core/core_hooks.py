@@ -6,7 +6,7 @@ from cloudbot.plugin_hooks import CommandHook, Hook
 
 
 @hook.sieve(priority=Priority.LOWEST)
-def cmd_autohelp(bot, event, _hook: Hook[Any, Any]):  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+def cmd_autohelp(bot, event, _hook: Hook[Any, Any]):  # pyrefly: ignore[unused-parameter, implicit-any-parameter, unannotated-return]  # noqa: ARG001
     if (
         isinstance(_hook, CommandHook)
         and _hook.auto_help

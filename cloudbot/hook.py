@@ -138,10 +138,10 @@ _deprecated_aliases = {
     "onload": "on_start",
 }
 
-__all__.extend(_deprecated_aliases.keys())  # noqa: PYI056  # pyright: ignore[reportUnsupportedDunderAll]
+__all__.extend(_deprecated_aliases.keys())  # noqa: PYI056  # pyrefly: ignore[unresolvable-dunder-all]
 
 
-def __getattr__(name: str) -> Any:  # pyright: ignore[reportAny]
+def __getattr__(name: str) -> Any:
     if name in _deprecated_aliases:
         new_name = _deprecated_aliases[name]
         warnings.warn(
@@ -149,6 +149,6 @@ def __getattr__(name: str) -> Any:  # pyright: ignore[reportAny]
             DeprecationWarning,
             stacklevel=2,
         )
-        return globals()[new_name]  # pyright: ignore[reportAny]
+        return globals()[new_name]
 
     raise AttributeError(name)

@@ -103,7 +103,7 @@ async def test_invite_join_disabled(
                     "nickserv_user": "foo",
                 }
             },
-            [call.send("PRIVMSG nickserv :IDENTIFY foo foobar", True)],  # pyright: ignore[reportAny] # TODO: find a better way to match calls
+            [call.send("PRIVMSG nickserv :IDENTIFY foo foobar", True)],  # pyrefly: ignore[explicit-any-use] # TODO: find a better way to match calls
         ),
         (
             {

@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 __all__ = ("metadata", "base", "Base", "Session", "configure")
 
 
-class Base(MappedAsDataclass, DeclarativeBase):  # pyright: ignore[reportUnsafeMultipleInheritance]
+class Base(MappedAsDataclass, DeclarativeBase):
     pass
 
 

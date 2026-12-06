@@ -482,8 +482,7 @@ class MappingSerializer:
         self._seen_objects: list[int] = []
 
     def _serialize(
-        self,
-        obj: Any,  # pyright: ignore[reportAny] # Intentionally accept all objects
+        self, obj: Any
     ) -> (
         str
         | Number
@@ -519,7 +518,7 @@ class MappingSerializer:
 
             return [self._serialize(item) for item in obj]
 
-        return repr(obj)  # pyright: ignore[reportAny] # All objects have some sort of repr
+        return repr(obj)  # pyrefly: ignore[explicit-any-use] # All objects have some sort of repr
 
     def serialize(self, mapping, **kwargs):
         """

@@ -9,7 +9,7 @@ from plugins import vimeo
 
 @pytest.fixture
 def patch_get_json(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
-    mock = MagicMock(spec=http.get_json)  # pyright: ignore[reportUnknownMemberType] # TODO: type http util
+    mock = MagicMock(spec=http.get_json)
     monkeypatch.setattr(http, "get_json", mock)
     return mock
 

@@ -595,11 +595,11 @@ def get_and_wrap_hook(
     assert c
     plugin = make_plugin()
 
-    return hook_name_to_plugin(c.type)(plugin, c)  # pyright: ignore[reportArgumentType]
+    return hook_name_to_plugin(c.type)(plugin, c)  # pyrefly: ignore[bad-argument-type]
 
 
 def test_hook_kwargs_warning() -> None:
-    @irc_raw("*", a=1)  # pyright: ignore[reportCallIssue, reportUntypedFunctionDecorator] # Intentionally messed up call
+    @irc_raw("*", a=1)  # pyrefly: ignore[unexpected-keyword] # Intentionally messed up call
     def hook_func() -> None:
         pass  # pragma: no cover
 
@@ -661,7 +661,7 @@ def test_raw_hook_str() -> None:
 
 def test_sieve_hook_str() -> None:
     @sieve()
-    def hook_func(a: Any, b: Any, c: Any) -> None:  # pyright: ignore[reportAny, reportUnusedParameter] # Mock function, params are necessary to match usage
+    def hook_func(a: Any, b: Any, c: Any) -> None:
         pass  # pragma: no cover
 
     _hook = get_and_wrap_hook(hook_func, SieveFuncHook)
