@@ -1471,13 +1471,6 @@
       "severity": "error"
     },
     {
-      "column": 36,
-      "path": "cloudbot/bot.py",
-      "name": "no-matching-overload",
-      "concise_description": "No matching overload found for function `sqlalchemy.orm.session.Session.execute` called with arguments: (Insert, list[dict[_KeyType, Any]])",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "cloudbot/client.py",
       "name": "partially-unknown-type",

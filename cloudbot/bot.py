@@ -15,7 +15,7 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, insert, select
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import scoped_session, sessionmaker
 from typing_extensions import override
@@ -600,14 +600,15 @@ class CloudBot(AbstractBot):
                     continue
 
                 old_data = (
-                    old_session.execute(table.select()).mappings().fetchall()
+                    old_session.execute(select(table)).mappings().fetchall()
                 )
                 if not old_data:
                     continue
 
                 table.create(bind=self.db_engine, checkfirst=True)
                 new_session.execute(
-                    table.insert(), [dict(row) for row in old_data]
+                    insert(table),
+                    [{k: row[k] for k in iter(row)} for row in old_data],
                 )
                 new_session.commit()
                 old_session.execute(table.delete())
