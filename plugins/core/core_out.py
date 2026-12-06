@@ -29,7 +29,7 @@ def strip_newlines(line: str | bytes, conn: Client) -> bytes | str:
     :param conn: cloudbot.clients.irc.IrcClient
     :return: str
     """
-    do_strip = conn.config.get("strip_newlines", True)  # pyright: ignore[reportAny] # TODO: type configs
+    do_strip = conn.config.get("strip_newlines", True)  # pyrefly: ignore[unknown-variable-type, partially-unknown-type] # TODO: type configs
     if do_strip:
         if isinstance(line, bytes):
             return line.translate(BYTES_TRANS_TBL, delete=BYTES_NEWLINE_CHARS)
@@ -41,7 +41,7 @@ def strip_newlines(line: str | bytes, conn: Client) -> bytes | str:
 
 @hook.irc_out(priority=Priority.HIGH)
 def truncate_line(line: str | bytes, conn: Client) -> str | bytes:
-    line_len: int = conn.config.get("max_line_length", 510)  # pyright: ignore[reportAny] # TODO: type configs
+    line_len: int = conn.config.get("max_line_length", 510)  # pyrefly: ignore[partially-unknown-type] # TODO: type configs
     if isinstance(line, bytes):
         return line[:line_len] + b"\r\n"
 
@@ -53,16 +53,16 @@ def encode_line(line: str | bytes, conn: Client):
     if not isinstance(line, str):
         return line
 
-    encoding = conn.config.get("encoding", "utf-8")  # pyright: ignore[reportAny] # TODO: type configs
-    errors = conn.config.get("encoding_errors", "replace")  # pyright: ignore[reportAny] # TODO: type configs
-    return line.encode(encoding, errors)  # pyright: ignore[reportAny] # TODO: type configs
+    encoding = conn.config.get("encoding", "utf-8")  # pyrefly: ignore[unknown-variable-type, partially-unknown-type] # TODO: type configs
+    errors = conn.config.get("encoding_errors", "replace")  # pyrefly: ignore[unknown-variable-type, partially-unknown-type] # TODO: type configs
+    return line.encode(encoding, errors)  # pyrefly: ignore[unknown-argument-type] # TODO: type configs
 
 
 @hook.irc_out(priority=Priority.HIGH)
 def strip_command_chars(
     parsed_line: Message, conn: Client, line: str | bytes
 ) -> Message | bytes | str:
-    chars: str = conn.config.get("strip_cmd_chars", "!.@;$")  # pyright: ignore[reportAny] # TODO: type configs
+    chars: str = conn.config.get("strip_cmd_chars", "!.@;$")  # pyrefly: ignore[partially-unknown-type] # TODO: type configs
     if (
         chars
         and parsed_line

@@ -19671,6 +19671,34 @@
       "severity": "error"
     },
     {
+      "column": 21,
+      "path": "plugins/duckhunt.py",
+      "name": "implicit-any-parameter",
+      "concise_description": "`_get_conf_value` is missing an annotation for parameter `conf`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "plugins/duckhunt.py",
+      "name": "implicit-any-parameter",
+      "concise_description": "`_get_conf_value` is missing an annotation for parameter `field`",
+      "severity": "error"
+    },
+    {
+      "column": 30,
+      "path": "plugins/duckhunt.py",
+      "name": "implicit-any-parameter",
+      "concise_description": "`get_config` is missing an annotation for parameter `field`",
+      "severity": "error"
+    },
+    {
+      "column": 37,
+      "path": "plugins/duckhunt.py",
+      "name": "implicit-any-parameter",
+      "concise_description": "`get_config` is missing an annotation for parameter `default`",
+      "severity": "error"
+    },
+    {
       "column": 16,
       "path": "plugins/duckhunt.py",
       "name": "partially-unknown-type",
@@ -50618,10 +50646,52 @@
       "severity": "error"
     },
     {
+      "column": 9,
+      "path": "tests/core_tests/test_plugin_manager.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 22,
+      "path": "tests/core_tests/test_plugin_manager.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `load_plugin` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "tests/core_tests/test_plugin_manager.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 22,
+      "path": "tests/core_tests/test_plugin_manager.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `load_plugin` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
       "column": 1,
       "path": "tests/core_tests/test_plugin_manager.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "tests/core_tests/test_plugin_manager.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 22,
+      "path": "tests/core_tests/test_plugin_manager.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `load_plugin` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -67758,6 +67828,34 @@
       "path": "tests/plugin_tests/test_youtube.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `get_api_key` is unknown; it is inferred as an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "tests/util/__init__.py",
+      "name": "unknown-argument-type",
+      "concise_description": "The type of this argument is unknown",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "tests/util/__init__.py",
+      "name": "unknown-argument-type",
+      "concise_description": "The type of this argument is unknown",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "tests/util/__init__.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "tests/util/__init__.py",
+      "name": "unknown-argument-type",
+      "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {

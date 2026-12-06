@@ -89,14 +89,14 @@ class PluginHooks:
 
 def find_hooks(parent: Plugin, module: ModuleType) -> PluginHooks:
     hooks = PluginHooks()
-    for func in module.__dict__.values():  # pyright: ignore[reportAny]
-        func_hooks = Hooks.pop_from_func(func)  # pyright: ignore[reportAny]
+    for func in module.__dict__.values():  # pyrefly: ignore[explicit-any-use]
+        func_hooks = Hooks.pop_from_func(func)  # pyrefly: ignore[explicit-any-use]
         if func_hooks is None:
             continue
 
         for _, func_hook in func_hooks.items():
             hooks.add(
-                hook_name_to_plugin(func_hook.type)(parent, func_hook)  # pyright: ignore[reportArgumentType] # Map is indexed by `type`, the constructors match
+                hook_name_to_plugin(func_hook.type)(parent, func_hook)  # pyrefly: ignore[bad-argument-type] # Map is indexed by `type`, the constructors match
             )
 
     return hooks
@@ -799,7 +799,7 @@ class Plugin:
             for table in self.tables:
                 await bot.loop.run_in_executor(None, _create_table, table, bot)
 
-    def unregister_tables(self, bot: CloudBot) -> None:  # pyright: ignore[reportUnusedParameter]  # noqa: ARG002
+    def unregister_tables(self, bot: CloudBot) -> None:  # pyrefly: ignore[unused-parameter]  # noqa: ARG002
         """
         Unregisters all sqlalchemy Tables registered to the global metadata by this plugin
         """

@@ -72,7 +72,7 @@ class MockDB(AbstractContextManager):
     def get_data(self, table: Table | type[Base]) -> Sequence[Row[Any]]:
         return self.session().execute(select(self._get_table(table))).fetchall()
 
-    def add_row(self, table: Table | type[Base], /, **data: Any) -> None:  # pyright: ignore[reportAny]
+    def add_row(self, table: Table | type[Base], /, **data: Any) -> None:
         self.session().execute(insert(table).values(data))
         self.session().commit()
 

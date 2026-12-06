@@ -126,7 +126,7 @@ def change_status(db, event, status) -> None:
 
 @hook.sieve()
 def sieve_regex(
-    bot: CloudBot,  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+    bot: CloudBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
     event: Event,
     _hook: Hook[Any, Any],
 ) -> Event | None:

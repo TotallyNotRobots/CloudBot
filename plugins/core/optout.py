@@ -139,7 +139,7 @@ def del_optout(db: Session, conn: str, chan: str, pattern: str) -> bool:
     db.commit()
     load_cache(db)
 
-    return res.rowcount > 0  # pyright: ignore[reportUnknownVariableType, reportAttributeAccessIssue] # TODO: switch to more reliable upsert
+    return res.rowcount > 0  # pyrefly: ignore[missing-attribute] # TODO: switch to more reliable upsert
 
 
 def clear_optout(db: Session, conn: str, chan: str | None = None):
@@ -154,7 +154,7 @@ def clear_optout(db: Session, conn: str, chan: str | None = None):
     db.commit()
     load_cache(db)
 
-    return res.rowcount  # pyright: ignore[reportAttributeAccessIssue] # TODO: switch to more reliable upsert
+    return res.rowcount  # pyrefly: ignore[missing-attribute] # TODO: switch to more reliable upsert
 
 
 @hook.on_start()
@@ -172,7 +172,7 @@ def load_cache(db: Session) -> None:
 
 
 @hook.sieve(priority=Priority.HIGHEST)
-def optout_sieve(bot, event, _hook):  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+def optout_sieve(bot, event, _hook):  # pyrefly: ignore[unused-parameter, implicit-any-parameter, unannotated-return]  # noqa: ARG001
     if not event.chan or not event.conn:
         return event
 
@@ -270,7 +270,7 @@ async def check_global_perms(event: CommandEvent):
     if not allowed:
         event.notice("Sorry, you are not allowed to use this command.")
 
-    if chan.lower() == "global":  # pyright: ignore[reportOptionalMemberAccess] # TODO: type events
+    if chan.lower() == "global":  # pyrefly: ignore[missing-attribute] # TODO: type events
         if not can_global:
             event.notice("You do not have permission to access global opt outs")
             allowed = False

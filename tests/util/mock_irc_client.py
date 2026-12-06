@@ -23,7 +23,7 @@ class MockIrcClient(IrcClient):
         config: dict[str, Any] | None = None,
     ) -> None:
         config = config or {}
-        config.setdefault("connection", {}).setdefault("server", "foo.invalid")  # pyright: ignore[reportAny] # TODO: type config
+        config.setdefault("connection", {}).setdefault("server", "foo.invalid")  # pyrefly: ignore[explicit-any-use] # TODO: type config
         super().__init__(
             bot=bot,
             _type="irc",

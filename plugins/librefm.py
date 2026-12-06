@@ -146,7 +146,7 @@ def librefm(
         res = db.execute(
             table.update().values(acc=user).where(table.c.nick == nick.lower())
         )
-        if res.rowcount <= 0:  # pyright: ignore[reportAttributeAccessIssue] # TODO: replace with more reliable upsert
+        if res.rowcount <= 0:  # pyrefly: ignore[missing-attribute] # TODO: replace with more reliable upsert
             db.execute(table.insert().values(nick=nick.lower(), acc=user))
 
         db.commit()

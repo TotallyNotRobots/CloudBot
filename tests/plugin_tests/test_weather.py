@@ -71,10 +71,8 @@ def test_mph_to_kph(mph, kph) -> None:
     assert weather.mph_to_kph(mph) == kph
 
 
-def get_test_data() -> Any:  # pyright: ignore[reportAny]
-    return json.loads(  # pyright: ignore[reportAny]
-        get_data_file("owm.json").read_text(encoding="utf-8")
-    )
+def get_test_data() -> Any:
+    return json.loads(get_data_file("owm.json").read_text(encoding="utf-8"))
 
 
 def setup_api(
@@ -144,7 +142,7 @@ async def test_rounding(
 
     weather.location_cache[(conn_name, "foobar")] = "test location"
 
-    new_data = deepcopy(get_test_data())  # pyright: ignore[reportAny]
+    new_data = deepcopy(get_test_data())  # pyrefly: ignore[explicit-any-use]
 
     new_data["current"]["temp"] = 273.0944
 

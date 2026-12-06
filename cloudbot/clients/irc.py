@@ -345,7 +345,7 @@ class IrcClient(Client):
     @override
     def admin_log(self, text: str, console: bool = True) -> None:
         if log_chan := self.config.get("log_channel"):
-            self.message(log_chan, text)  # pyright: ignore[reportAny] # TODO: type configs
+            self.message(log_chan, text)  # pyrefly: ignore[unknown-argument-type] # TODO: type configs
 
         if console:
             logger.info("[%s|admin] %s", self.name, text)

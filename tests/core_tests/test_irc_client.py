@@ -20,7 +20,7 @@ from tests.util.mock_module import MockModule
 if TYPE_CHECKING:
     from asyncio import Future
 
-    from cloudbot.clients.irc import _IrcProtocol  # pyright: ignore[reportPrivateUsage] # This is testing, importing the proto is fine
+    from cloudbot.clients.irc import _IrcProtocol
     from cloudbot.event import Event
     from tests.util.mock_bot import CloudBotLogCaptureFixture, MockBot
 

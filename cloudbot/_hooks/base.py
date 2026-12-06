@@ -105,7 +105,7 @@ class Hooks:
     @classmethod
     def ensure_present(cls, func: HookFunc[Any]) -> Self:
         try:
-            out = getattr(func, HOOK_ATTR)  # pyright: ignore[reportAny]
+            out = getattr(func, HOOK_ATTR)  # pyrefly: ignore[explicit-any-use]
         except AttributeError:
             out = cls()
             setattr(func, HOOK_ATTR, out)
@@ -113,7 +113,7 @@ class Hooks:
         else:
             if not isinstance(out, cls):
                 raise TypeError(
-                    f"Found unexpected type in {HOOK_ATTR}: {type(out)}"  # pyright: ignore[reportAny]
+                    f"Found unexpected type in {HOOK_ATTR}: {type(out)}"
                 )
 
             return out
@@ -124,7 +124,7 @@ class Hooks:
     @classmethod
     def get_from_func(cls, func: HookFunc[Any]) -> Self | None:
         try:
-            out = getattr(func, HOOK_ATTR)  # pyright: ignore[reportAny]
+            out = getattr(func, HOOK_ATTR)  # pyrefly: ignore[explicit-any-use]
         except AttributeError:
             return None
 
@@ -134,7 +134,7 @@ class Hooks:
 
         if not isinstance(out, cls):
             raise TypeError(
-                f"Found unexpected type in {HOOK_ATTR}: {type(out)}"  # pyright: ignore[reportAny]
+                f"Found unexpected type in {HOOK_ATTR}: {type(out)}"
             )
 
         return out

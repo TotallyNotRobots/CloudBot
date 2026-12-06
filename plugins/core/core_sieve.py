@@ -27,7 +27,7 @@ def task_clear() -> None:
 
 @hook.sieve()
 def check_acls(
-    bot: CloudBot,  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+    bot: CloudBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
     event: Event,
     _hook: Hook[Any, Any],
 ) -> Event | None:
@@ -58,7 +58,7 @@ def check_acls(
 
 @hook.sieve()
 async def perm_sieve(
-    bot: CloudBot,  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+    bot: CloudBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
     event: Event,
     _hook: Hook[Any, Any],
 ) -> Event | None:
@@ -80,7 +80,7 @@ async def perm_sieve(
 
 @hook.sieve()
 def check_disabled(
-    bot: CloudBot,  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+    bot: CloudBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
     event: CommandEvent,
     _hook: Hook[Any, Any],
 ) -> Event | None:
@@ -98,7 +98,7 @@ def check_disabled(
 
 @hook.sieve()
 def rate_limit(
-    bot: CloudBot,  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+    bot: CloudBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
     event: Event,
     _hook: Hook[Any, Any],
 ) -> Event | None:

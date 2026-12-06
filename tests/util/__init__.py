@@ -42,16 +42,16 @@ class HookResult:
 
         if isinstance(other, (list, tuple)):
             return self == HookResult(
-                other[0],  # pyright: ignore[reportUnknownArgumentType] # If comparing against a list or tuple, these types should match
-                other[1],  # pyright: ignore[reportUnknownArgumentType] # If comparing against a list or tuple, these types should match
-                other[2] if len(other) > 2 else None,  # pyright: ignore[reportUnknownArgumentType] # If comparing against a list or tuple, these types should match
+                other[0],  # pyrefly: ignore[partially-unknown-type] # If comparing against a list or tuple, these types should match
+                other[1],  # pyrefly: ignore[partially-unknown-type] # If comparing against a list or tuple, these types should match
+                other[2] if len(other) > 2 else None,  # pyrefly: ignore[partially-unknown-type] # If comparing against a list or tuple, these types should match
             )
 
         if isinstance(other, Mapping):
             return self == HookResult(
-                other["return_type"],  # pyright: ignore[reportArgumentType] # If comparing against a mapping, these types should match
+                other["return_type"],
                 other["value"],
-                other.get("data"),  # pyright: ignore[reportArgumentType, reportUnknownMemberType] # If comparing against a mapping, these types should match
+                other.get("data"),  # pyrefly: ignore[partially-unknown-type] # If comparing against a mapping, these types should match
             )
 
         return False
@@ -82,13 +82,13 @@ def wrap_hook_response(
     ) -> None:
         results.append(HookResult(name, value, data))
 
-    def notice(*args: Any, **kwargs: Any) -> None:  # pragma: no cover  # pyright: ignore[reportAny] # Record all potential arguments
+    def notice(*args: Any, **kwargs: Any) -> None:  # pragma: no cover
         add_result("notice", args, kwargs)
 
-    def message(*args: Any, **kwargs: Any) -> None:  # pragma: no cover  # pyright: ignore[reportAny] # Record all potential arguments
+    def message(*args: Any, **kwargs: Any) -> None:  # pragma: no cover
         add_result("message", args, kwargs)
 
-    def action(*args: Any, **kwargs: Any) -> None:  # pragma: no cover  # pyright: ignore[reportAny] # Record all potential arguments
+    def action(*args: Any, **kwargs: Any) -> None:  # pragma: no cover
         add_result("action", args, kwargs)
 
     patch_notice = patch.object(event.conn, "notice", notice)
@@ -96,9 +96,9 @@ def wrap_hook_response(
     patch_action = patch.object(event.conn, "action", action)
 
     with patch_action, patch_message, patch_notice:
-        res = call_with_args(func, event)  # pyright: ignore[reportAny] # Hook functions can return anything
+        res = call_with_args(func, event)  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything
         if res is not None:
-            add_result("return", res)  # pyright: ignore[reportAny] # Hook functions can return anything
+            add_result("return", res)  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything
 
     return results
 
@@ -129,13 +129,13 @@ async def wrap_hook_response_async(
     ) -> None:
         results.append(HookResult(name, value, data))
 
-    def notice(*args: Any, **kwargs: Any) -> None:  # pragma: no cover  # pyright: ignore[reportAny] # Record all potential arguments
+    def notice(*args: Any, **kwargs: Any) -> None:  # pragma: no cover
         add_result("notice", args, kwargs)
 
-    def message(*args: Any, **kwargs: Any) -> None:  # pragma: no cover  # pyright: ignore[reportAny] # Record all potential arguments
+    def message(*args: Any, **kwargs: Any) -> None:  # pragma: no cover
         add_result("message", args, kwargs)
 
-    def action(*args: Any, **kwargs: Any) -> None:  # pragma: no cover  # pyright: ignore[reportAny] # Record all potential arguments
+    def action(*args: Any, **kwargs: Any) -> None:  # pragma: no cover
         add_result("action", args, kwargs)
 
     patch_notice = patch.object(event.conn, "notice", notice)
@@ -144,12 +144,12 @@ async def wrap_hook_response_async(
     patch_async_call = patch.object(event, "async_call", async_call)
 
     with patch_action, patch_message, patch_notice, patch_async_call:
-        res = call_with_args(func, event)  # pyright: ignore[reportAny] Hook functions can return anything
-        if inspect.isawaitable(res):  # pyright: ignore[reportAny] # Hook functions can return anything
+        res = call_with_args(func, event)  # pyrefly: ignore[explicit-any-use] Hook functions can return anything
+        if inspect.isawaitable(res):  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything
             res = await res
 
         if res is not None:
-            add_result("return", res)  # pyright: ignore[reportAny] # Hook functions can return anything
+            add_result("return", res)  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything
 
     return results
 

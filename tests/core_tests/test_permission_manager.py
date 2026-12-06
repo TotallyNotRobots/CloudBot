@@ -25,7 +25,7 @@ def model_to_dict(obj: Base) -> dict[str, Any]:
     cls = type(obj)
     out = {}
     for column in cls.__table__.c:
-        out[column.name] = getattr(obj, column.name)  # pyright: ignore[reportAny] # Columns can be anything
+        out[column.name] = getattr(obj, column.name)  # pyrefly: ignore[explicit-any-use, partially-unknown-type] # Columns can be anything
 
     return out
 
@@ -295,11 +295,11 @@ async def test_db_config_merge(
         (conn.name, "foo", "baz", True),
     ]
 
-    perm_config = conn.config["permissions"]  # pyright: ignore[reportAny] # TODO: type config
-    perm_config["foo"]["perms"].pop()  # pyright: ignore[reportAny] # TODO: type config
-    perm_config["foo"]["perms"].append("test")  # pyright: ignore[reportAny] # TODO: type config
-    perm_config["foo"]["users"].pop()  # pyright: ignore[reportAny] # TODO: type config
-    perm_config.pop("admins")  # pyright: ignore[reportAny] # TODO: type config
+    perm_config = conn.config["permissions"]  # pyrefly: ignore[unknown-variable-type, partially-unknown-type] # TODO: type config
+    perm_config["foo"]["perms"].pop()  # pyrefly: ignore[unknown-attribute-access] # TODO: type config
+    perm_config["foo"]["perms"].append("test")  # pyrefly: ignore[unknown-attribute-access] # TODO: type config
+    perm_config["foo"]["users"].pop()  # pyrefly: ignore[unknown-attribute-access] # TODO: type config
+    perm_config.pop("admins")  # pyrefly: ignore[unknown-attribute-access] # TODO: type config
 
     manager.reload()
 

@@ -25,7 +25,7 @@ def CAHblackcard(text):
     """<text> - Submit text with _ for the bot to fill in the rest. You can submit text with multiple _"""
     CardText = text.strip()
 
-    def blankfiller(matchobj):  # pyright: ignore[reportUnusedParameter]  # noqa: ARG001
+    def blankfiller(matchobj):  # pyrefly: ignore[unused-parameter, implicit-any-parameter, unannotated-return]  # noqa: ARG001
         return random.choice(gnomecards["white"])
 
     return re.sub(r"\b_\b", blankfiller, CardText)
