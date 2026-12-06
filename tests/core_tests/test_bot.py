@@ -21,7 +21,7 @@ from cloudbot.bot import (
     clean_name,
     get_cmd_regex,
 )
-from cloudbot.event import Event, EventType, IncomingEvent
+from cloudbot.event import EventType, IncomingEvent
 from cloudbot.hook import (
     Action,
     CommandFuncHook,
@@ -596,11 +596,24 @@ def test_clean_name(text: str, result: str) -> None:
 
 
 def test_get_cmd_regex(mock_bot: MockBot) -> None:
-    event = Event(
+    event = IncomingEvent(
         bot=mock_bot,
-        channel="TestUser",
+        chan="TestUser",
         nick="TestUser",
         conn=MockClient(bot=mock_bot, nick="Bot"),
+        type=EventType.message,
+        target="foo",
+        user="user",
+        host="host",
+        mask="mask",
+        irc_raw="raw",
+        irc_prefix="pfx",
+        irc_command="cmd",
+        irc_paramlist=ParamList(),
+        irc_tags=None,
+        irc_ctcp_text=None,
+        content="foobar",
+        content_raw="foobar",
     )
     regex = get_cmd_regex(event)
     expected = r"""

@@ -39,6 +39,7 @@ if TYPE_CHECKING:
     from sqlalchemy.engine import Engine
 
     from cloudbot.client import Client
+    from cloudbot.plugin_hooks import Hook
 
 __all__ = ["bot", "bot_instance", "AbstractBot", "CloudBot"]
 
@@ -134,7 +135,7 @@ bot_instance = BotInstanceHolder()
 bot: BotInstanceHolder
 
 
-def __getattr__(item: str):
+def __getattr__(item: str) -> Any:
     if item == "bot":
         warnings.warn(
             "'bot' module-level value is deprecated, use 'bot_instance' instead.",
@@ -150,11 +151,17 @@ def clean_name(n: str) -> str:
     return re.sub("[^A-Za-z0-9_]+", "", n.replace(" ", "_"))
 
 
-def get_cmd_regex(event):
+def get_cmd_regex(event: IncomingEvent) -> re.Pattern[str]:
     conn = event.conn
+    if event.chan is None:
+        raise ValueError("Chan not set on event")
+
+    if event.nick is None:
+        raise ValueError("Nick not set on event")
+
     is_pm = event.chan.lower() == event.nick.lower()
-    command_prefix = re.escape(conn.config.get("command_prefix", "."))
-    conn_nick = re.escape(event.conn.nick)
+    command_prefix: str = re.escape(conn.config.get("command_prefix", "."))
+    conn_nick = re.escape(conn.nick)
     return re.compile(
         r"""
         ^
@@ -447,12 +454,16 @@ class CloudBot(AbstractBot):
         tasks = []
         halted = False
 
-        def add_hook(hook, _event, _run_before=False) -> bool:
+        def add_hook(
+            hook: Hook[Any, Any], _event: Event, _run_before: bool = False
+        ) -> bool:
             nonlocal halted
             if halted:
                 return False
 
-            if hook.clients and _event.conn.type not in hook.clients:
+            if hook.clients and (
+                _event.conn is None or _event.conn.type not in hook.clients
+            ):
                 return True
 
             coro = self.plugin_manager.launch(hook, _event)
@@ -501,15 +512,17 @@ class CloudBot(AbstractBot):
 
         matched_command = False
 
-        if event.type is EventType.message:
+        if event.type is EventType.message and event.content is not None:
             # Commands
             cmd_match = get_cmd_regex(event).match(event.content)
 
             if cmd_match:
-                command_prefix = event.conn.config.get("command_prefix", ".")
-                prefix = cmd_match.group("prefix") or command_prefix[0]
-                command = cmd_match.group("command").lower()
-                text = cmd_match.group("text").strip()
+                command_prefix: str = event.conn.config.get(
+                    "command_prefix", "."
+                )
+                prefix: str = cmd_match.group("prefix") or command_prefix[0]
+                command: str = cmd_match.group("command").lower()
+                text: str = cmd_match.group("text").strip()
                 cmd_event = partial(
                     CommandEvent,
                     text=text,

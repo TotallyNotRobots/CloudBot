@@ -610,143 +610,31 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "cloudbot/bot.py",
-      "name": "unannotated-return",
-      "concise_description": "`__getattr__` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "cloudbot/bot.py",
-      "name": "unannotated-return",
-      "concise_description": "`get_cmd_regex` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_cmd_regex` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `conn` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `conn` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `is_pm` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `chan` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `lower` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `nick` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `lower` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `command_prefix` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
       "column": 37,
       "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `config` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `conn_nick` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "cloudbot/bot.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 33,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `conn` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `nick` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
+      "column": 42,
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
+      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 49,
       "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 52,
+      "path": "cloudbot/bot.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -1044,41 +932,6 @@
       "severity": "error"
     },
     {
-      "column": 22,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`add_hook` is missing an annotation for parameter `hook`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `clients` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `conn` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 45,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `type` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 62,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `clients` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
@@ -1090,20 +943,6 @@
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `launch` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 53,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
@@ -1149,178 +988,24 @@
       "severity": "error"
     },
     {
-      "column": 21,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `action` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `action` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `cmd_match` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `match` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `command_prefix` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 45,
+      "column": 50,
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 52,
+      "column": 57,
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 55,
+      "column": 60,
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `prefix` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `group` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `command` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `group` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 54,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `lower` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `text` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `group` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 48,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `strip` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 65,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
@@ -1328,13 +1013,6 @@
       "path": "cloudbot/bot.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 55,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
@@ -49194,27 +48872,6 @@
       "path": "tests/core_tests/test_bot.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `reload` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `regex` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `pattern` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
