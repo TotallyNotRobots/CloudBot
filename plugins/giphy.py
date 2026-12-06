@@ -1,14 +1,20 @@
+from __future__ import annotations
+
 import random
+from typing import TYPE_CHECKING
 
 import requests
 
 from cloudbot import hook
 
+if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
+
 api_url = "http://api.giphy.com/v1/gifs"
 
 
 @hook.command("gif", "giphy")
-def giphy(text, bot):
+def giphy(text, bot: AbstractBot):
     """<query> - Searches giphy.com for a gif using the provided search term."""
     api_key = bot.config.get_api_key("giphy")
     term = text.strip()

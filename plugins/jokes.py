@@ -8,6 +8,7 @@ from cloudbot import hook
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from cloudbot.bot import CloudBot
     from cloudbot.client import Client
     from cloudbot.event_functions import EventIsNickValid, EventMessage
 
@@ -25,7 +26,7 @@ def load_joke_file(path: Path) -> list[str]:
 
 
 @hook.on_start()
-def load_jokes(bot) -> None:
+def load_jokes(bot: CloudBot) -> None:
     """Load strings into memory from files in the data directory.
     Put 'NAME.txt' in `file_list` to make those strings available as `joke_lines['NAME']`.
     """

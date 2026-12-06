@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
     from cloudbot.clients.irc import IrcClient
 
 
@@ -20,7 +21,7 @@ def conn_nick(conn: IrcClient) -> None:
 
 
 @hook.on_connect(priority=20, clients="irc")
-def conn_user(conn: IrcClient, bot) -> None:
+def conn_user(conn: IrcClient, bot: CloudBot) -> None:
     conn.cmd(
         "USER",
         conn.config.get("user", "cloudbot"),  # pyrefly: ignore[unknown-argument-type, partially-unknown-type] # TODO: type configs

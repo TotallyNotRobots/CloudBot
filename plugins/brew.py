@@ -8,13 +8,14 @@ from requests import HTTPError
 from cloudbot import hook
 
 if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventReply
 
 api_url = "http://api.brewerydb.com/v2/search?format=json"
 
 
 @hook.command("brew")
-def brew(text, reply: EventReply, bot):
+def brew(text, reply: EventReply, bot: AbstractBot):
     """<query> - returns the first brewerydb search result for <query>"""
     api_key = bot.config.get_api_key("brewerydb")
     if not api_key:

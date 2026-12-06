@@ -231,7 +231,9 @@ class TestCheckReminders:
             remind_time=self.remind_time,
         )
         await remind.load_cache(async_call, mock_db.session())
-        await remind.check_reminders(bot, async_call, mock_db.session())
+        await remind.check_reminders(
+            bot.as_cloudbot(), async_call, mock_db.session()
+        )
 
     @pytest.mark.asyncio
     @with_frozen_time()

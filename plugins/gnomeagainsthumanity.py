@@ -1,14 +1,20 @@
+from __future__ import annotations
+
 import json
 import random
 import re
+from typing import TYPE_CHECKING
 
 from cloudbot import hook
+
+if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
 
 gnomecards: dict[str, list[str]] = {}
 
 
 @hook.on_start()
-def shuffle_deck(bot) -> None:
+def shuffle_deck(bot: CloudBot) -> None:
     gnomecards.clear()
     with open((bot.data_path / "gnomecards.json"), encoding="utf-8") as f:
         gnomecards.update(json.load(f))

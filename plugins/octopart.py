@@ -22,13 +22,14 @@ import requests
 from cloudbot import hook
 
 if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventReply
 
 API_URL = "http://octopart.com/api/v3/parts/search"
 
 
 @hook.command("octopart", "octo")
-def octopart(text, reply: EventReply, bot):
+def octopart(text, reply: EventReply, bot: AbstractBot):
     """<keyword> - Search for any part on the Octopart database."""
     api_key = bot.config.get_api_key("octopart")
     if not api_key:

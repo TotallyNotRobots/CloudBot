@@ -1,4 +1,8 @@
 # Plugin by Infinity - <https://github.com/infinitylabs/UguuBot>
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import requests
 from sqlalchemy import Column, String, Table, select
 from yarl import URL
@@ -6,6 +10,9 @@ from yarl import URL
 from cloudbot import hook
 from cloudbot.util import colors, database
 from cloudbot.util.http import parse_soup
+
+if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
 
 table = Table(
     "horoscope",
@@ -126,7 +133,7 @@ def parse_page(content):
 
 
 @hook.command(autohelp=False)
-def horoscope(text, db, bot, nick, event):
+def horoscope(text, db, bot: CloudBot, nick, event):
     """[sign] - get your horoscope"""
 
     headers = {"User-Agent": bot.user_agent}

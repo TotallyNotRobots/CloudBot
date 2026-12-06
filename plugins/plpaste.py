@@ -1,12 +1,18 @@
+from __future__ import annotations
+
 from os import listdir
+from typing import TYPE_CHECKING
 
 from cloudbot import hook
 from cloudbot.util import web
 from cloudbot.util.web import Syntax
 
+if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
+
 
 @hook.command(permissions=["botcontrol"])
-def plpaste(text, bot):
+def plpaste(text, bot: AbstractBot):
     """<command> - pastes the plugin file that contains <command>"""
     if text in bot.plugin_manager.commands:
         file_path = bot.plugin_manager.commands[text].plugin.file_path

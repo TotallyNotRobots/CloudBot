@@ -6,13 +6,14 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
     from cloudbot.event_functions import EventMessage
 
 topicchange_data: list[str] = []
 
 
 @hook.on_start()
-def load_topicchange(bot) -> None:
+def load_topicchange(bot: CloudBot) -> None:
     topicchange_data.clear()
     with open((bot.data_path / "topicchange.txt"), encoding="utf-8") as f:
         topicchange_data.extend(

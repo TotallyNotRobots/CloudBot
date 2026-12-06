@@ -13,6 +13,7 @@ from yarl import URL
 from cloudbot import hook
 
 if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventReply
 
 spotify_re = re.compile(
@@ -168,7 +169,7 @@ def _format_search(text, _type, reply: EventReply):
 
 
 @hook.on_start()
-def set_keys(bot) -> None:
+def set_keys(bot: AbstractBot) -> None:
     api.set_keys(
         bot.config.get_api_key("spotify_client_id"),
         bot.config.get_api_key("spotify_client_secret"),

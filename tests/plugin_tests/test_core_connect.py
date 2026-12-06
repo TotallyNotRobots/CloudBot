@@ -86,7 +86,7 @@ async def test_core_connects(
 
     core_connect.conn_pass(client)
     core_connect.conn_nick(client)
-    core_connect.conn_user(client, bot)
+    core_connect.conn_user(client, bot.as_cloudbot())
 
     assert client.mock_calls() == [
         call.connect(timeout=None),

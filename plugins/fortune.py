@@ -1,12 +1,18 @@
+from __future__ import annotations
+
 import random
+from typing import TYPE_CHECKING
 
 from cloudbot import hook
+
+if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
 
 fortunes: list[str] = []
 
 
 @hook.on_start()
-def load_fortunes(bot) -> None:
+def load_fortunes(bot: CloudBot) -> None:
     path = bot.data_path / "fortunes.txt"
     fortunes.clear()
     with open(path, encoding="utf-8") as f:

@@ -30,6 +30,7 @@ from cloudbot import hook
 from cloudbot.util import colors, formatting, web
 
 if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
     from cloudbot.event_functions import EventNotice
 
 COLORS = collections.OrderedDict(
@@ -69,7 +70,7 @@ def translate(text, dic):
 
 
 @hook.on_start()
-def load_text(bot) -> None:
+def load_text(bot: CloudBot) -> None:
     leet_text.clear()
     with open((bot.data_path / "leet.json"), encoding="utf-8") as f:
         leet_text.update(json.load(f))

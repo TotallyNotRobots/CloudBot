@@ -1,6 +1,13 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from cleverwrap import CleverWrap
 
 from cloudbot import hook
+
+if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
 
 
 class APIContainer:
@@ -11,7 +18,7 @@ container = APIContainer()
 
 
 @hook.on_start()
-def make_api(bot) -> None:
+def make_api(bot: AbstractBot) -> None:
     container.api = CleverWrap(bot.config.get_api_key("cleverbot"))
 
 

@@ -12,6 +12,7 @@ from cloudbot.util import formatting, web
 from cloudbot.util.http import parse_xml
 
 if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventReply
 
 api_url = "http://api.wolframalpha.com/v2/query"
@@ -19,7 +20,7 @@ query_url = "http://www.wolframalpha.com/input/?i={}"
 
 
 @hook.command("wolframalpha", "wa", "calc", "ca", "math", "convert")
-def wolframalpha(text, bot, reply: EventReply) -> str:
+def wolframalpha(text, bot: AbstractBot, reply: EventReply) -> str:
     """<query> - Computes <query> using Wolfram Alpha."""
     api_key = bot.config.get_api_key("wolframalpha")
     if not api_key:

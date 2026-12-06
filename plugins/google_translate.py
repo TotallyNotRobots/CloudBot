@@ -1,7 +1,7 @@
 import requests
 
 from cloudbot import hook
-from cloudbot.bot import bot_instance
+from cloudbot.bot import AbstractBot, bot_instance
 
 max_length = 100
 
@@ -48,7 +48,7 @@ def match_language(fragment):
 
 
 @hook.command("google_translate")
-def translate(text, bot) -> str:
+def translate(text, bot: AbstractBot) -> str:
     """[source language [target language]] <sentence> - translates <sentence> from source language (default autodetect)
     to target language (default English) using Google Translate"""
     api_key = bot.config.get_api_key("google_dev_key")

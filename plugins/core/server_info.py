@@ -13,13 +13,14 @@ from cloudbot.util.irc import ChannelMode, ModeType, StatusMode
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from cloudbot.bot import CloudBot
     from cloudbot.client import Client
 
 DEFAULT_STATUS = (StatusMode.make("@", "o", 2), StatusMode.make("+", "v", 1))
 
 
 @hook.on_start()
-def do_isupport(bot) -> None:
+def do_isupport(bot: CloudBot) -> None:
     for conn in bot.connections.values():
         if conn.connected:
             clear_isupport(conn)

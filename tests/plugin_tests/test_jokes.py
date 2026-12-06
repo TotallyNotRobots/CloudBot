@@ -20,7 +20,7 @@ async def test_load_jokes(mock_bot_factory: MockBotFactory) -> None:
     mock_bot = mock_bot_factory(
         base_dir=Path(__file__).parent.parent.parent.resolve()
     )
-    jokes.load_jokes(mock_bot)
+    jokes.load_jokes(mock_bot.as_cloudbot())
 
 
 def test_lawuerjoke() -> None:

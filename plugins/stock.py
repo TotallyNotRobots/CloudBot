@@ -5,13 +5,19 @@ Authors:
     - linuxdaemon <linuxdaemon@snoonet.org>
 """
 
+from __future__ import annotations
+
 import math
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 import requests
 
 from cloudbot import hook
 from cloudbot.util import colors
+
+if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
 
 
 class APIError(Exception):
@@ -100,7 +106,7 @@ def format_money(n) -> str:
 
 
 @hook.on_start()
-def setup_api(bot) -> None:
+def setup_api(bot: CloudBot) -> None:
     api.api_key = bot.config.get_api_key("alphavantage")
     api.user_agent = bot.user_agent
 

@@ -9,6 +9,7 @@ from cloudbot.util import formatting
 from cloudbot.util.http import parse_xml
 
 if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
     from cloudbot.event_functions import EventReply
 
 API_URL = "http://steamcommunity.com/id/{}/"
@@ -101,7 +102,7 @@ def get_data(user: str) -> dict[str, str | int]:
 
 
 @hook.on_start()
-def set_headers(bot) -> None:
+def set_headers(bot: CloudBot) -> None:
     """Runs on initial plugin load and sets the HTTP headers for this plugin."""
     headers["User-Agent"] = bot.user_agent
 
