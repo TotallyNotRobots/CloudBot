@@ -15,6 +15,7 @@ from cloudbot import hook
 from cloudbot.hook import Priority
 from cloudbot.util import web
 from cloudbot.util.formatting import gen_markdown_table
+from cloudbot.util.web import Syntax
 
 if TYPE_CHECKING:
     from cloudbot.event_functions import EventNoticeDoc
@@ -132,4 +133,4 @@ def hookstats(text, bot, notice_doc: EventNoticeDoc):
 
     table = gen_markdown_table(headers, data)
 
-    return web.paste(table, "md", "hastebin")
+    return web.paste(table, Syntax.MARKDOWN, "hastebin")

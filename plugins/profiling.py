@@ -77,7 +77,7 @@ def get_thread_dump() -> str:
             if line:
                 code.append(f"    {line.strip()}")
         code.append("")  # new line
-    return web.paste("\n".join(code), ext="txt")
+    return web.paste("\n".join(code))
 
 
 @hook.command("threaddump", autohelp=False, permissions=["botcontrol"])

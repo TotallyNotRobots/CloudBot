@@ -19,6 +19,7 @@ from cloudbot.util import database, web
 from cloudbot.util.formatting import gen_markdown_table
 from cloudbot.util.mapping import DefaultKeyFoldDict
 from cloudbot.util.text import parse_bool
+from cloudbot.util.web import Syntax
 
 if TYPE_CHECKING:
     from collections.abc import MutableMapping
@@ -295,7 +296,7 @@ async def list_optout(
     opts = await async_call(get_channel_optouts, conn.name, chan)
     table = await async_call(format_optout_list, opts)
 
-    return await async_call(web.paste, table, "md", "hastebin")
+    return await async_call(web.paste, table, Syntax.MARKDOWN, "hastebin")
 
 
 @hook.command("clearoptout", autohelp=False)

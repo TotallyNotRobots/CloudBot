@@ -1,6 +1,5 @@
-import json
-
 import requests
+from pydantic import BaseModel, ValidationError
 from requests import HTTPError, RequestException
 from typing_extensions import override
 
@@ -9,36 +8,78 @@ from cloudbot.util.web import (
     Pastebin,
     ServiceError,
     ServiceHTTPError,
+    Syntax,
     pastebins,
 )
 
 
+class ShareyPasteResponse(BaseModel, extra="forbid"):
+    error: str | None = None
+    url: str | None = None
+
+
+class ShareyPasteRequest(BaseModel, extra="forbid"):
+    content: str
+    expiry: str | None = None
+    burn_after_view: bool | None = None
+    password: str | None = None
+    syntax: str | None = None
+
+
+class ShareyApiError(ServiceError):
+    pass
+
+
+_sharey_syntax_map = {
+    Syntax.MARKDOWN: "markdown",
+    Syntax.PYTHON: "python",
+    Syntax.TEXT: None,
+}
+
+
 class Sharey(Pastebin):
-    def __init__(self, base_url) -> None:
+    def __init__(self, base_url: str) -> None:
         super().__init__()
         self.url = base_url
 
     @override
-    def paste(self, data: str | bytes, ext: str) -> str:
+    def paste(self, data: str | bytes, syntax: Syntax) -> str:
+        request_data = ShareyPasteRequest(
+            content=data, syntax=_sharey_syntax_map.get(syntax)
+        )
         try:
-            encoded = json.loads(data)
-        except json.JSONDecodeError:
-            encoded = {"content": data}
-
-        try:
-            with requests.post(self.url, json=encoded) as response:
+            with requests.post(
+                self.url,
+                json=request_data.model_dump(
+                    exclude_none=True, exclude_unset=True
+                ),
+            ) as response:
                 response.raise_for_status()
-                url = response.json()["url"]
+                resp_data = ShareyPasteResponse.model_validate_json(
+                    response.text
+                )
         except HTTPError as e:
             r = e.response
+            if r is None:
+                raise ServiceError(
+                    e.request, "HTTP error with no response"
+                ) from e
+
             raise ServiceHTTPError(r.reason, r) from e
         except RequestException as e:
             raise ServiceError(e.request, "Connection error occurred") from e
+        except ValidationError as e:
+            raise ServiceError(
+                None, "Failed to validate sharey response"
+            ) from e
 
-        if ext:
-            url += f"?{ext}"
+        if resp_data.error is not None:
+            raise ShareyApiError(None, resp_data.error)
 
-        return url
+        if resp_data.url is None:
+            raise ShareyApiError(None, "Sharey API returned no URL")
+
+        return resp_data.url
 
 
 @hook.on_start()

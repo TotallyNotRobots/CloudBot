@@ -23,6 +23,7 @@ from cloudbot import hook
 from cloudbot.event import EventType
 from cloudbot.util import database, timeformat, web
 from cloudbot.util.formatting import gen_markdown_table
+from cloudbot.util.web import Syntax
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -404,7 +405,7 @@ def list_tell_disabled(conn: Client, db):
     md = gen_markdown_table(
         ["Connection", "Target", "Setter", "Set At"], ignores
     )
-    return web.paste(md, "md", "hastebin")
+    return web.paste(md, Syntax.MARKDOWN, "hastebin")
 
 
 @hook.command("tellignore")
