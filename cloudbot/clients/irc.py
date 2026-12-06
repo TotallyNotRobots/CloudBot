@@ -16,7 +16,7 @@ from irclib.parser import Message
 from typing_extensions import override
 
 from cloudbot.client import Client, ClientConnectError, client
-from cloudbot.event import Event, EventType, IrcOutEvent
+from cloudbot.event import Event, EventType, IncomingEvent, IrcOutEvent
 from cloudbot.util import colors
 
 if TYPE_CHECKING:
@@ -569,7 +569,7 @@ class _IrcProtocol(asyncio.Protocol):
                 # handle the message, async
                 asyncio.ensure_future(self.bot.process(event), loop=self.loop)
 
-    def parse_line(self, line: str) -> Event:
+    def parse_line(self, line: str) -> IncomingEvent:
         message = Message.parse(line)
         command = message.command
         command_params = message.parameters
@@ -649,14 +649,14 @@ class _IrcProtocol(asyncio.Protocol):
 
         # Set up parsed message
         # TODO: Do we really want to send the raw `prefix` and `command_params` here?
-        return Event(
+        return IncomingEvent(
             bot=self.bot,
             conn=self.conn,
-            event_type=event_type,
+            type=event_type,
             content_raw=content_raw,
             content=content,
             target=target,
-            channel=channel,
+            chan=channel,
             nick=nick,
             user=user,
             host=host,

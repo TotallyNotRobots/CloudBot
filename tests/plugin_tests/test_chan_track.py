@@ -6,6 +6,7 @@ import pytest
 from irclib.parser import Prefix, TagList
 
 from cloudbot.clients.irc import _IrcProtocol
+from cloudbot.event import Event
 from cloudbot.util.func_utils import call_with_args
 from plugins.core import chan_track, server_info
 from tests.util.mock_conn import MockClient
@@ -190,7 +191,10 @@ async def test_names_handling(
 
     for line in NAMES_MOCK_TRAFFIC:
         event = _IrcProtocol(conn=conn).parse_line(line)
-        call_with_args(handlers[event.irc_command], event)
+        call_with_args(
+            handlers[event.irc_command],
+            Event.from_incoming_event(incoming_event=event),
+        )
 
 
 @pytest.mark.asyncio

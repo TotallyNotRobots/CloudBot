@@ -4,6 +4,7 @@ import concurrent.futures
 import enum
 import logging
 from collections.abc import Mapping
+from dataclasses import dataclass
 from functools import cached_property, partial
 from typing import TYPE_CHECKING, Any, Generic, Self, overload
 
@@ -49,6 +50,27 @@ class EventType(enum.Enum):
 P = ParamSpec("P")
 T = TypeVar("T")
 _T = TypeVar("_T")
+
+
+@dataclass
+class IncomingEvent:
+    bot: AbstractBot
+    conn: Client
+    type: EventType
+    content: str | None
+    content_raw: str | None
+    target: str | None
+    chan: str | None
+    nick: str | None
+    user: str | None
+    host: str | None
+    mask: str | None
+    irc_raw: str
+    irc_prefix: str | None
+    irc_command: str
+    irc_paramlist: ParamList
+    irc_ctcp_text: str | None
+    irc_tags: TagList | None
 
 
 class Event(Mapping[str, Any]):
@@ -190,6 +212,36 @@ class Event(Mapping[str, Any]):
             self.irc_command = irc_command
             self.irc_paramlist = irc_paramlist
             self.irc_ctcp_text = irc_ctcp_text
+
+    @classmethod
+    def from_incoming_event(
+        cls,
+        *,
+        incoming_event: IncomingEvent,
+        hook: Hook[Any, Any] | None = None,
+        bot: AbstractBot | None = None,
+        conn: Client | None = None,
+    ) -> Self:
+        return cls(
+            bot=bot or incoming_event.bot,
+            conn=conn or incoming_event.conn,
+            hook=hook,
+            event_type=incoming_event.type,
+            content=incoming_event.content,
+            content_raw=incoming_event.content_raw,
+            target=incoming_event.target,
+            channel=incoming_event.chan,
+            nick=incoming_event.nick,
+            user=incoming_event.user,
+            host=incoming_event.host,
+            mask=incoming_event.mask,
+            irc_raw=incoming_event.irc_raw,
+            irc_prefix=incoming_event.irc_prefix,
+            irc_command=incoming_event.irc_command,
+            irc_paramlist=incoming_event.irc_paramlist,
+            irc_ctcp_text=incoming_event.irc_ctcp_text,
+            irc_tags=incoming_event.irc_tags,
+        )
 
     @property
     def irc_raw(self) -> str | None:
