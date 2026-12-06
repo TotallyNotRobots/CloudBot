@@ -44,4 +44,14 @@ def test_loads(tmp_path: Path) -> None:
     config_file = tmp_path / "config.json"
     config_file.write_text('{"a":1}')
     conf = Config(filename=str(config_file))
-    assert dict(conf) == {"a": 1, "connections": []}
+    assert dict(conf) == {"a": 1}
+
+
+@pytest.mark.usefixtures("mock_sleep")
+def test_len_extra_fields(tmp_path: Path) -> None:
+    config_file = tmp_path / "config.json"
+    config_file.write_text('{"a":1}')
+    conf = Config(filename=str(config_file))
+    assert list(conf) == ["a"]
+
+    assert len(conf) == 1

@@ -33,18 +33,12 @@ class ConfigBase(BaseModel, Mapping[str, Any], extra="allow"):
             raise KeyError(key) from e
 
     def __len__(self) -> int:
-        out = len(type(self).model_fields)
-        if self.model_extra is not None:
-            out += len(self.model_extra)
-
-        return out
+        return len(self.model_fields_set)
 
     @override
     # pyrefly: ignore[bad-override]
     def __iter__(self) -> Generator[str]:
-        yield from type(self).model_fields
-        if self.model_extra is not None:
-            yield from self.model_extra
+        yield from self.model_fields_set
 
 
 class ConnConfig(ConfigBase):
@@ -56,6 +50,7 @@ class ConnConfig(ConfigBase):
 
 class CloudBotConfig(ConfigBase):
     connections: list[ConnConfig] = Field(default_factory=list)
+    api_keys: dict[str, str | None] = Field(default_factory=dict)
 
 
 class Config(Mapping[str, Any]):
@@ -67,7 +62,7 @@ class Config(Mapping[str, Any]):
         self._api_keys: dict[str, str | None] = {}
 
         # populate self with config data
-        self._config = self.load_config()
+        self._config: CloudBotConfig = self.load_config()
 
     @property
     def config(self) -> CloudBotConfig:
