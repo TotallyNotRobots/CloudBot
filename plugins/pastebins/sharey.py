@@ -16,6 +16,7 @@ from cloudbot.util.web import (
 class ShareyPasteResponse(BaseModel, extra="forbid"):
     error: str | None = None
     url: str | None = None
+    urls: list[str] | None = None
 
 
 class ShareyPasteRequest(BaseModel, extra="forbid"):
@@ -77,6 +78,9 @@ class Sharey(Pastebin):
             raise ShareyApiError(None, resp_data.error)
 
         if resp_data.url is None:
+            if resp_data.urls:
+                return resp_data.urls[0]
+
             raise ShareyApiError(None, "Sharey API returned no URL")
 
         return resp_data.url
