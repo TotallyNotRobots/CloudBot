@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, call
 import pytest
 
 from cloudbot.event import CommandEvent, Event
+from cloudbot.util.web import Syntax
 from plugins import factoids
 from tests.util import wrap_hook_response_async
 
@@ -160,8 +161,8 @@ def test_remove_fact(patch_paste, mock_db: MockDB) -> None:
     factoids.remove_fact("#example", ["foo"], mock_db.session(), event.notice)
     assert event.mock_calls == [call.notice("Removed Data: PASTEURL")]
     patch_paste.assert_called_with(
-        b"| Command | Output |\n| ------- | ------ |\n| ?foo    | things |",
-        "md",
+        "| Command | Output |\n| ------- | ------ |\n| ?foo    | things |",
+        Syntax.MARKDOWN,
         "hastebin",
         raise_on_no_paste=True,
     )

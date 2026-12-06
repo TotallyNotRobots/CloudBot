@@ -62,10 +62,7 @@ def test_paste(mock_requests: RequestsMock) -> None:
         "https://sharey.org/api/paste",
         json={"url": "https://sharey.org/foobar"},
     )
-    assert (
-        paster.paste("test data", Syntax.TEXT)
-        == "https://sharey.org/foobar?txt"
-    )
+    assert paster.paste("test data", Syntax.TEXT) == "https://sharey.org/foobar"
     sharey.unregister()
 
 
