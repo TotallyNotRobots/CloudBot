@@ -6014,216 +6014,6 @@
       "severity": "error"
     },
     {
-      "column": 21,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `plugin` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `title` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `function` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `__name__` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/chain.py",
-      "name": "unannotated-return",
-      "concise_description": "`get_hook_from_command` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_hook_from_command` is missing an annotation for parameter `bot`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_hook_from_command` is missing an annotation for parameter `hook_name`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `manager` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `plugin_manager` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `_hook` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `commands` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `values` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/chain.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `_hook` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `commands` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/chain.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `name` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `_hook` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `commands` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `items` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `startswith` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `append` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `chainallow_subcmds` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/chain.py",
       "name": "partially-unknown-type",
@@ -6231,661 +6021,10 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/chain.py",
-      "name": "unannotated-return",
-      "concise_description": "`chainallow` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`chainallow` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`chainallow` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 54,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`chainallow` is missing an annotation for parameter `bot`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `args` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `split` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `subcmd` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `pop` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `lower` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `name` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `pop` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `_hook` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 35,
       "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 68,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/chain.py",
-      "name": "unannotated-return",
-      "concise_description": "`parse_chain` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_chain` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_chain` is missing an annotation for parameter `bot`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `parts` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `split` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `part` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `cmd` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `_` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `args` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `strip` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `partition` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/chain.py",
       "name": "partially-unknown-type",
-      "concise_description": "The type of `_hook` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `append` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/chain.py",
-      "name": "unannotated-return",
-      "concise_description": "`is_hook_allowed` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/chain.py",
-      "name": "unannotated-return",
-      "concise_description": "`wrap_event` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`wrap_event` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`wrap_event` is missing an annotation for parameter `cmd`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`wrap_event` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `strip` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/chain.py",
-      "name": "unannotated-return",
-      "concise_description": "`chain` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`chain` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`chain` is missing an annotation for parameter `bot`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`chain` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `cmds` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `name` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `_hook` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `_` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `notice` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `permissions` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `allowed` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `check_permissions` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 59,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `permissions` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `notice` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 76,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`message` is missing an annotation for parameter `msg`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`message` is missing an annotation for parameter `target`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `out_func` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `message` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `_target` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`reply` is missing an annotation for parameter `messages`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`reply` is missing an annotation for parameter `target`",
-      "severity": "error"
-    },
-    {
-      "column": 54,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `out_func` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `reply` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `_target` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`action` is missing an annotation for parameter `msg`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`action` is missing an annotation for parameter `target`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `out_func` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `action` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `_target` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `cmd` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `_hook` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `args` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `pop` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
+      "concise_description": "The type of attribute `check_permissions` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -6893,13 +6032,6 @@
       "path": "plugins/chain.py",
       "name": "method-assign",
       "concise_description": "Cannot assign to method `message`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/chain.py",
-      "name": "bad-assignment",
-      "concise_description": "`(msg: Unknown, target: Unknown | None = None) -> None` is not assignable to attribute `message` with type `(message: str, target: str | None = None) -> None`",
       "severity": "error"
     },
     {
@@ -6917,66 +6049,10 @@
       "severity": "error"
     },
     {
-      "column": 28,
+      "column": 45,
       "path": "plugins/chain.py",
-      "name": "bad-assignment",
-      "concise_description": "`(msg: Unknown, target: Unknown | None = None) -> None` is not assignable to attribute `action` with type `(message: str, target: str | None = None) -> None`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `auto_help` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 61,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `doc` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `ok` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `res` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `plugin_manager` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `internal_launch` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `out_func` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `reply` is unknown; it is inferred as an implicit `Any`",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `internal_launch` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -6984,104 +6060,6 @@
       "path": "plugins/chain.py",
       "name": "redundant-condition",
       "concise_description": "String literal used as condition. It's equivalent to `False`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `out_func` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `reply` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`chainlist` is missing an annotation for parameter `bot`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/chain.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`chainlist` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `hooks` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/chain.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `s` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `aliases` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/chain.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/chain.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `notice` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -52424,24 +51402,10 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainlist` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/plugin_tests/test_chain.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainlist` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -52459,10 +51423,10 @@
       "severity": "error"
     },
     {
-      "column": 17,
+      "column": 1,
       "path": "tests/plugin_tests/test_chain.py",
       "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainallow` is partially unknown; it contains an implicit `Any`",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -52473,10 +51437,10 @@
       "severity": "error"
     },
     {
-      "column": 17,
+      "column": 1,
       "path": "tests/plugin_tests/test_chain.py",
       "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainallow` is partially unknown; it contains an implicit `Any`",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -52487,10 +51451,10 @@
       "severity": "error"
     },
     {
-      "column": 17,
+      "column": 1,
       "path": "tests/plugin_tests/test_chain.py",
       "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainallow` is partially unknown; it contains an implicit `Any`",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -52501,10 +51465,10 @@
       "severity": "error"
     },
     {
-      "column": 17,
+      "column": 1,
       "path": "tests/plugin_tests/test_chain.py",
       "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainallow` is partially unknown; it contains an implicit `Any`",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -52515,10 +51479,10 @@
       "severity": "error"
     },
     {
-      "column": 17,
+      "column": 1,
       "path": "tests/plugin_tests/test_chain.py",
       "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainallow` is partially unknown; it contains an implicit `Any`",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -52529,13 +51493,6 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainallow` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/plugin_tests/test_chain.py",
       "name": "partially-unknown-type",
@@ -52543,94 +51500,10 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainallow` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/plugin_tests/test_chain.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainallow` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainallow` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainallow` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainallow` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainallow` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "tests/plugin_tests/test_chain.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `chainallow` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
