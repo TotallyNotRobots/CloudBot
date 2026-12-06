@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
+from irclib.parser import ParamList
 from sqlalchemy import Column, String, Table
 
 import cloudbot.bot
@@ -20,7 +21,7 @@ from cloudbot.bot import (
     clean_name,
     get_cmd_regex,
 )
-from cloudbot.event import Event, EventType
+from cloudbot.event import Event, EventType, IncomingEvent
 from cloudbot.hook import (
     Action,
     CommandFuncHook,
@@ -187,14 +188,24 @@ class TestProcessing:
     ) -> None:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
-        event = Event(
+        event = IncomingEvent(
             bot=bot,
             irc_command="PRIVMSG",
-            event_type=EventType.message,
-            channel="#foo",
+            type=EventType.message,
+            chan="#foo",
             nick="bar",
             conn=conn,
             content=".foo bar",
+            content_raw=".foo bar",
+            user=None,
+            host=None,
+            mask=None,
+            irc_raw="PRIVMSG",
+            irc_prefix=None,
+            irc_paramlist=ParamList(),
+            irc_ctcp_text=None,
+            irc_tags=None,
+            target=None,
         )
 
         plugin = MagicMock()
@@ -219,14 +230,24 @@ class TestProcessing:
     ) -> None:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
-        event = Event(
+        event = IncomingEvent(
             bot=bot,
             irc_command="PRIVMSG",
-            event_type=EventType.message,
-            channel="#foo",
+            type=EventType.message,
+            chan="#foo",
             nick="bar",
             conn=conn,
             content=".foo bar",
+            content_raw=None,
+            user=None,
+            host=None,
+            mask=None,
+            irc_raw="PRIVMSG",
+            irc_prefix=None,
+            irc_paramlist=ParamList(),
+            irc_ctcp_text=None,
+            irc_tags=None,
+            target=None,
         )
 
         plugin = MagicMock()
@@ -257,14 +278,24 @@ class TestProcessing:
     async def test_command(self, mock_bot_factory: MockBotFactory) -> None:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
-        event = Event(
+        event = IncomingEvent(
             bot=bot,
             irc_command="PRIVMSG",
-            event_type=EventType.message,
-            channel="#foo",
+            type=EventType.message,
+            chan="#foo",
             nick="bar",
             conn=conn,
             content=".foo bar",
+            content_raw=None,
+            user=None,
+            host=None,
+            mask=None,
+            irc_raw="PRIVMSG",
+            irc_prefix=None,
+            irc_paramlist=ParamList(),
+            irc_ctcp_text=None,
+            irc_tags=None,
+            target=None,
         )
 
         plugin = MagicMock()
@@ -291,14 +322,24 @@ class TestProcessing:
     ) -> None:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
-        event = Event(
+        event = IncomingEvent(
             bot=bot,
             irc_command="PRIVMSG",
-            event_type=EventType.message,
-            channel="#foo",
+            type=EventType.message,
+            chan="#foo",
             nick="bar",
             conn=conn,
             content=".foo bar",
+            content_raw=None,
+            user=None,
+            host=None,
+            mask=None,
+            irc_raw="PRIVMSG",
+            irc_prefix=None,
+            irc_paramlist=ParamList(),
+            irc_ctcp_text=None,
+            irc_tags=None,
+            target=None,
         )
 
         plugin = MagicMock()
@@ -327,14 +368,24 @@ class TestProcessing:
     async def test_event(self, mock_bot_factory: MockBotFactory) -> None:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
-        event = Event(
+        event = IncomingEvent(
             bot=bot,
             irc_command="PRIVMSG",
-            event_type=EventType.message,
-            channel="#foo",
+            type=EventType.message,
+            chan="#foo",
             nick="bar",
             conn=conn,
             content=".foo bar",
+            content_raw=None,
+            user=None,
+            host=None,
+            mask=None,
+            irc_raw="PRIVMSG",
+            irc_prefix=None,
+            irc_paramlist=ParamList(),
+            irc_ctcp_text=None,
+            irc_tags=None,
+            target=None,
         )
 
         plugin = MagicMock()
@@ -362,14 +413,24 @@ class TestProcessing:
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
         conn = MockClient(bot=bot, nick="bot")
-        event = Event(
+        event = IncomingEvent(
             bot=bot,
             irc_command="PRIVMSG",
-            event_type=EventType.message,
-            channel="#foo",
+            type=EventType.message,
+            chan="#foo",
             nick="bar",
             conn=conn,
             content=".foo bar",
+            content_raw=None,
+            user=None,
+            host=None,
+            mask=None,
+            irc_raw="PRIVMSG",
+            irc_prefix=None,
+            irc_paramlist=ParamList(),
+            irc_ctcp_text=None,
+            irc_tags=None,
+            target=None,
         )
 
         plugin = MagicMock()
@@ -409,14 +470,24 @@ class TestProcessing:
     async def test_irc_raw(self, mock_bot_factory: MockBotFactory) -> None:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
-        event = Event(
+        event = IncomingEvent(
             bot=bot,
             irc_command="PRIVMSG",
-            event_type=EventType.message,
-            channel="#foo",
+            type=EventType.message,
+            chan="#foo",
             nick="bar",
             conn=conn,
             content=".foo bar",
+            content_raw=".foo bar",
+            user=None,
+            host=None,
+            mask=None,
+            irc_raw="PRIVMSG",
+            irc_prefix=None,
+            irc_paramlist=ParamList(),
+            irc_ctcp_text=None,
+            irc_tags=None,
+            target=None,
         )
 
         plugin = MagicMock()
@@ -440,14 +511,24 @@ class TestProcessing:
     ) -> None:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
-        event = Event(
+        event = IncomingEvent(
             bot=bot,
             irc_command="PRIVMSG",
-            event_type=EventType.message,
-            channel="#foo",
+            type=EventType.message,
+            chan="#foo",
             nick="bar",
             conn=conn,
             content=".foo bar",
+            content_raw=None,
+            user=None,
+            host=None,
+            mask=None,
+            irc_raw="PRIVMSG",
+            irc_prefix=None,
+            irc_paramlist=ParamList(),
+            irc_ctcp_text=None,
+            irc_tags=None,
+            target=None,
         )
 
         plugin = MagicMock()

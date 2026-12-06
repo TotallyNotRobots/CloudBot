@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from asyncio import CancelledError
+from dataclasses import fields
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock, call
 
@@ -9,7 +10,7 @@ import pytest
 
 from cloudbot.client import ClientConnectError
 from cloudbot.clients import irc
-from cloudbot.event import EventType
+from cloudbot.event import EventType, IncomingEvent
 from cloudbot.hook import IrcOutFuncHook, irc_out
 from cloudbot.plugin import Plugin
 from cloudbot.plugin_hooks import IrcOutHook
@@ -21,7 +22,6 @@ if TYPE_CHECKING:
     from asyncio import Future
 
     from cloudbot.clients.irc import _IrcProtocol
-    from cloudbot.event import Event
     from tests.util.mock_bot import CloudBotLogCaptureFixture, MockBot
 
 
@@ -94,8 +94,8 @@ class TestLineParsing:
                 raise  # pragma: no cover
 
     @staticmethod
-    def _filter_event(event: Event) -> dict[str, Any]:
-        return {k: v for k, v in dict(event).items() if not callable(v)}
+    def _filter_event(event: IncomingEvent) -> dict[str, Any]:
+        return {f.name: getattr(event, f.name) for f in fields(event)}
 
     def make_proto(
         self,
@@ -104,7 +104,7 @@ class TestLineParsing:
         conn.nick = "me"
         out: list[dict[str, Any]] = []
 
-        async def func(e: Event) -> None:
+        async def func(e: IncomingEvent) -> None:
             out.append(self._filter_event(e))
 
         conn.bot.process = func
@@ -125,13 +125,12 @@ class TestLineParsing:
 
         assert out == [
             {
+                "conn": conn,
+                "bot": conn.bot,
                 "irc_tags": None,
                 "chan": "server.host",
                 "content": None,
                 "content_raw": None,
-                "db": None,
-                "db_executor": None,
-                "hook": None,
                 "host": "",
                 "irc_command": "COMMAND",
                 "irc_ctcp_text": None,
@@ -145,13 +144,12 @@ class TestLineParsing:
                 "user": "",
             },
             {
+                "conn": conn,
+                "bot": conn.bot,
                 "irc_tags": None,
                 "chan": "server.host",
                 "content": "hi",
                 "content_raw": "hi",
-                "db": None,
-                "db_executor": None,
-                "hook": None,
                 "host": "",
                 "irc_command": "PRIVMSG",
                 "irc_ctcp_text": None,
@@ -182,12 +180,11 @@ class TestLineParsing:
 
         assert out == [
             {
+                "conn": conn,
+                "bot": conn.bot,
                 "chan": "server\x02.host",
                 "content": None,
                 "content_raw": None,
-                "db": None,
-                "db_executor": None,
-                "hook": None,
                 "host": "",
                 "irc_command": "CMD",
                 "irc_ctcp_text": None,
@@ -202,12 +199,11 @@ class TestLineParsing:
                 "user": "",
             },
             {
+                "conn": conn,
+                "bot": conn.bot,
                 "chan": "server.host",
                 "content": "hi",
                 "content_raw": "hi",
-                "db": None,
-                "db_executor": None,
-                "hook": None,
                 "host": "",
                 "irc_command": "PRIVMSG",
                 "irc_ctcp_text": None,
@@ -249,13 +245,12 @@ class TestLineParsing:
         event = proto.parse_line(":server.host COMMAND this is :a command")
 
         assert self._filter_event(event) == {
+            "conn": conn,
+            "bot": conn.bot,
             "irc_tags": None,
             "chan": "server.host",
             "content": None,
             "content_raw": None,
-            "db": None,
-            "db_executor": None,
-            "hook": None,
             "host": "",
             "irc_command": "COMMAND",
             "irc_ctcp_text": None,
@@ -281,13 +276,12 @@ class TestLineParsing:
         )
 
         assert self._filter_event(event) == {
+            "conn": conn,
+            "bot": conn.bot,
             "irc_tags": None,
             "chan": "#channel",
             "content": "this is a message",
             "content_raw": "this is a message",
-            "db": None,
-            "db_executor": None,
-            "hook": None,
             "host": "host",
             "irc_command": "PRIVMSG",
             "irc_ctcp_text": None,
@@ -313,13 +307,12 @@ class TestLineParsing:
         )
 
         assert self._filter_event(event) == {
+            "conn": conn,
+            "bot": conn.bot,
             "irc_tags": None,
             "chan": "#channel",
             "content": "this is an action",
             "content_raw": "\x01ACTION this is an action\x01",
-            "db": None,
-            "db_executor": None,
-            "hook": None,
             "host": "host",
             "irc_command": "PRIVMSG",
             "irc_ctcp_text": "ACTION this is an action",
@@ -346,13 +339,12 @@ class TestLineParsing:
         )
 
         assert self._filter_event(event) == {
+            "conn": conn,
+            "bot": conn.bot,
             "irc_tags": None,
             "chan": "#channel",
             "content": "\x01VERSION\x01",
             "content_raw": "\x01VERSION\x01",
-            "db": None,
-            "db_executor": None,
-            "hook": None,
             "host": "host",
             "irc_command": "PRIVMSG",
             "irc_ctcp_text": "VERSION",
@@ -378,12 +370,11 @@ class TestLineParsing:
         )
 
         assert self._filter_event(event) == {
+            "conn": conn,
+            "bot": conn.bot,
             "chan": "#channel",
             "content": "\x01VERSION\x01aa",
             "content_raw": "\x01VERSION\x01aa",
-            "db": None,
-            "db_executor": None,
-            "hook": None,
             "host": "host",
             "irc_command": "PRIVMSG",
             "irc_ctcp_text": None,
@@ -416,12 +407,11 @@ class TestLineParsing:
         )
 
         assert self._filter_event(event) == {
+            "conn": conn,
+            "bot": conn.bot,
             "chan": "#channel",
             "content": "\x02some text\x0faa",
             "content_raw": "\x02some text\x0faa",
-            "db": None,
-            "db_executor": None,
-            "hook": None,
             "host": "host",
             "irc_command": "PRIVMSG",
             "irc_ctcp_text": None,
@@ -446,13 +436,12 @@ class TestLineParsing:
         event = proto.parse_line("SOMECMD thing")
 
         assert self._filter_event(event) == {
+            "conn": conn,
+            "bot": conn.bot,
             "irc_tags": None,
             "chan": None,
             "content": None,
             "content_raw": None,
-            "db": None,
-            "db_executor": None,
-            "hook": None,
             "host": None,
             "irc_command": "SOMECMD",
             "irc_ctcp_text": None,
@@ -478,13 +467,12 @@ class TestLineParsing:
         )
 
         assert self._filter_event(event) == {
+            "conn": conn,
+            "bot": conn.bot,
             "irc_tags": None,
             "chan": "sender",
             "content": "this is a message",
             "content_raw": "this is a message",
-            "db": None,
-            "db_executor": None,
-            "hook": None,
             "host": "host",
             "irc_command": "PRIVMSG",
             "irc_ctcp_text": None,

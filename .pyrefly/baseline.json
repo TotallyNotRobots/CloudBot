@@ -1030,13 +1030,6 @@
       "severity": "error"
     },
     {
-      "column": 29,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`process` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
       "column": 28,
       "path": "cloudbot/bot.py",
       "name": "implicit-any-empty-container",
@@ -1193,15 +1186,36 @@
     {
       "column": 34,
       "path": "cloudbot/bot.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
+      "name": "unknown-variable-type",
+      "concise_description": "The type of `command_prefix` is unknown; it is inferred as an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 45,
+      "path": "cloudbot/bot.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 52,
+      "path": "cloudbot/bot.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 55,
+      "path": "cloudbot/bot.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
       "column": 26,
       "path": "cloudbot/bot.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of `prefix` is unknown because it comes from an error",
+      "name": "unknown-variable-type",
+      "concise_description": "The type of `prefix` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -1291,8 +1305,8 @@
     {
       "column": 21,
       "path": "cloudbot/bot.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this argument is unknown because it comes from an error",
+      "name": "unknown-argument-type",
+      "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
@@ -1415,7 +1429,7 @@
       "severity": "error"
     },
     {
-      "column": 42,
+      "column": 25,
       "path": "cloudbot/bot.py",
       "name": "unknown-from-error",
       "concise_description": "The type of this argument is unknown because it comes from an error",
@@ -1454,13 +1468,6 @@
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "cloudbot/bot.py",
-      "name": "no-matching-overload",
-      "concise_description": "No matching overload found for function `sqlalchemy.orm.session.Session.execute` called with arguments: (Insert, list[dict[_KeyType, Any]])",
       "severity": "error"
     },
     {
@@ -23413,13 +23420,6 @@
       "path": "plugins/factoids.py",
       "name": "implicit-any-parameter",
       "concise_description": "`paste_facts` is missing an annotation for parameter `facts`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/factoids.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`paste_facts` is missing an annotation for parameter `raise_on_no_paste`",
       "severity": "error"
     },
     {
@@ -49785,20 +49785,6 @@
       "severity": "error"
     },
     {
-      "column": 29,
-      "path": "tests/core_tests/test_irc_client.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of `v` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 70,
-      "path": "tests/core_tests/test_irc_client.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "tests/core_tests/test_irc_client.py",
       "name": "unknown-attribute-access",
@@ -49820,6 +49806,20 @@
       "severity": "error"
     },
     {
+      "column": 29,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 29,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
+      "severity": "error"
+    },
+    {
       "column": 5,
       "path": "tests/core_tests/test_irc_client.py",
       "name": "partially-unknown-type",
@@ -49831,6 +49831,20 @@
       "path": "tests/core_tests/test_irc_client.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `wait_tasks` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 29,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 29,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -49869,10 +49883,10 @@
       "severity": "error"
     },
     {
-      "column": 5,
+      "column": 25,
       "path": "tests/core_tests/test_irc_client.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -49883,10 +49897,10 @@
       "severity": "error"
     },
     {
-      "column": 5,
+      "column": 25,
       "path": "tests/core_tests/test_irc_client.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -49897,10 +49911,10 @@
       "severity": "error"
     },
     {
-      "column": 5,
+      "column": 25,
       "path": "tests/core_tests/test_irc_client.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -49911,10 +49925,66 @@
       "severity": "error"
     },
     {
+      "column": 25,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
+      "severity": "error"
+    },
+    {
       "column": 5,
       "path": "tests/core_tests/test_irc_client.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 25,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 25,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 25,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 25,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -53579,17 +53649,10 @@
       "severity": "error"
     },
     {
-      "column": 24,
+      "column": 13,
       "path": "tests/plugin_tests/test_chan_track.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "tests/plugin_tests/test_chan_track.py",
-      "name": "bad-index",
-      "concise_description": "Invalid key for dict, got `None`",
       "severity": "error"
     },
     {

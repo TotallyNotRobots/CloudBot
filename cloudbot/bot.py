@@ -15,14 +15,20 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, insert, select
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import scoped_session, sessionmaker
 from typing_extensions import override
 from watchdog.observers import Observer
 
 from cloudbot.config import Config, ConnConfig
-from cloudbot.event import CommandEvent, Event, EventType, RegexEvent
+from cloudbot.event import (
+    CommandEvent,
+    Event,
+    EventType,
+    IncomingEvent,
+    RegexEvent,
+)
 from cloudbot.hook import Action
 from cloudbot.plugin import PluginManager
 from cloudbot.reloader import ConfigReloader, PluginReloader
@@ -87,7 +93,7 @@ class AbstractBot(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def process(self, event: Event) -> None:
+    async def process(self, event: IncomingEvent) -> None:
         raise NotImplementedError
 
 
@@ -435,7 +441,8 @@ class CloudBot(AbstractBot):
                 conn.admin_log(text, console=False)
 
     @override
-    async def process(self, event) -> None:
+    async def process(self, event: IncomingEvent) -> None:
+        base_event = Event.from_incoming_event(incoming_event=event)
         run_before_tasks = []
         tasks = []
         halted = False
@@ -469,7 +476,7 @@ class CloudBot(AbstractBot):
             run_before = not raw_hook.threaded
             if not add_hook(
                 raw_hook,
-                Event(hook=raw_hook, base_event=event),
+                Event(hook=raw_hook, base_event=base_event),
                 _run_before=run_before,
             ):
                 # The hook has an action of Action.HALT* so stop adding new tasks
@@ -478,7 +485,7 @@ class CloudBot(AbstractBot):
         if event.irc_command in self.plugin_manager.raw_triggers:
             for raw_hook in self.plugin_manager.raw_triggers[event.irc_command]:
                 if not add_hook(
-                    raw_hook, Event(hook=raw_hook, base_event=event)
+                    raw_hook, Event(hook=raw_hook, base_event=base_event)
                 ):
                     # The hook has an action of Action.HALT* so stop adding new tasks
                     break
@@ -487,7 +494,7 @@ class CloudBot(AbstractBot):
         if event.type in self.plugin_manager.event_type_hooks:
             for event_hook in self.plugin_manager.event_type_hooks[event.type]:
                 if not add_hook(
-                    event_hook, Event(hook=event_hook, base_event=event)
+                    event_hook, Event(hook=event_hook, base_event=base_event)
                 ):
                     # The hook has an action of Action.HALT* so stop adding new tasks
                     break
@@ -507,7 +514,7 @@ class CloudBot(AbstractBot):
                     CommandEvent,
                     text=text,
                     triggered_command=command,
-                    base_event=event,
+                    base_event=base_event,
                     cmd_prefix=prefix,
                 )
                 if command in self.plugin_manager.commands:
@@ -535,7 +542,7 @@ class CloudBot(AbstractBot):
                                 command for command, plugin in potential_matches
                             )
                             txt_list = formatting.get_text_list(commands)
-                            event.notice(f"Possible matches: {txt_list}")
+                            base_event.notice(f"Possible matches: {txt_list}")
 
         if event.type in (EventType.message, EventType.action):
             # Regex hooks
@@ -551,7 +558,9 @@ class CloudBot(AbstractBot):
                 if regex_match:
                     regex_matched = True
                     regex_event = RegexEvent(
-                        hook=regex_hook, match=regex_match, base_event=event
+                        hook=regex_hook,
+                        match=regex_match,
+                        base_event=base_event,
                     )
                     if not add_hook(regex_hook, regex_event):
                         # The hook has an action of Action.HALT* so stop adding new tasks
@@ -591,14 +600,15 @@ class CloudBot(AbstractBot):
                     continue
 
                 old_data = (
-                    old_session.execute(table.select()).mappings().fetchall()
+                    old_session.execute(select(table)).mappings().fetchall()
                 )
                 if not old_data:
                     continue
 
                 table.create(bind=self.db_engine, checkfirst=True)
                 new_session.execute(
-                    table.insert(), [dict(row) for row in old_data]
+                    insert(table),
+                    [{k: row[k] for k in iter(row)} for row in old_data],
                 )
                 new_session.commit()
                 old_session.execute(table.delete())
