@@ -5,7 +5,7 @@ import time
 from collections import OrderedDict
 from collections.abc import Generator, Mapping
 from pathlib import Path
-from typing import Any, NotRequired, TypedDict, cast
+from typing import Any, NotRequired, TypedDict
 
 from pydantic import BaseModel, Field
 from typing_extensions import override
@@ -87,9 +87,7 @@ class Config(Mapping[str, Any]):
         try:
             return self._api_keys[name]
         except LookupError:
-            value = cast(
-                "str | None", self.get("api_keys", {}).get(name, default)
-            )
+            value = self.config.api_keys.get(name, default)
 
             self._api_keys[name] = value
             return value

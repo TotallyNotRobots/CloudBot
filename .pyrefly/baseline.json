@@ -1499,13 +1499,6 @@
       "severity": "error"
     },
     {
-      "column": 56,
-      "path": "cloudbot/config.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `get` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "cloudbot/config.py",
       "name": "explicit-any-use",
