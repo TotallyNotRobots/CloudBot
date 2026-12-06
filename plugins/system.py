@@ -11,6 +11,7 @@ from cloudbot import hook
 from cloudbot.util.filesize import size as format_bytes
 
 if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
     from cloudbot.client import Client
     from cloudbot.event_functions import EventMessage, EventReply
 
@@ -21,7 +22,7 @@ except ImportError:
 
 
 @hook.command(autohelp=False)
-def about(text, conn: Client, bot) -> str:
+def about(text, conn: Client, bot: CloudBot) -> str:
     """- Gives information about CloudBot. Use .about license for licensing information"""
     if text.lower() in ("license", "gpl", "source"):
         return f"CloudBot Refresh is released under the GPL v3 license, get the source code at {bot.repo_link}"
@@ -64,7 +65,7 @@ def system(reply: EventReply, message: EventMessage) -> None:
 
 
 @hook.command("sauce", "source", autohelp=False)
-def sauce(bot) -> str:
+def sauce(bot: CloudBot) -> str:
     """- Returns a link to the source"""
     return (
         "Check out my source code! I am a fork of cloudbot: "

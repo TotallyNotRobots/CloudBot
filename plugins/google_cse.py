@@ -11,16 +11,23 @@ License:
     GNU General Public License (Version 3)
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import requests
 
 from cloudbot import hook
 from cloudbot.util import filesize, formatting
 
+if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
+
 API_CS = "https://www.googleapis.com/customsearch/v1"
 
 
 @hook.command("gse")
-def gse(text, bot) -> str:
+def gse(text, bot: AbstractBot) -> str:
     """<query> - Returns first Google search result for <query>."""
     dev_key = bot.config.get_api_key("google_dev_key")
     cx = bot.config.get_api_key("google_cse_id")
@@ -50,7 +57,7 @@ def gse(text, bot) -> str:
 
 
 @hook.command("gseis", "image")
-def gse_gis(text, bot) -> str:
+def gse_gis(text, bot: AbstractBot) -> str:
     """<query> - Returns first Google Images result for <query>."""
     dev_key = bot.config.get_api_key("google_dev_key")
     cx = bot.config.get_api_key("google_cse_id")

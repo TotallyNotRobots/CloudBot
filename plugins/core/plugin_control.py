@@ -9,11 +9,12 @@ from cloudbot.util import web
 from cloudbot.util.formatting import gen_markdown_table
 
 if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot, CloudBot
     from cloudbot.event_functions import EventReply
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
-def pluginlist(bot):
+def pluginlist(bot: CloudBot):
     """- List all currently loaded plugins"""
     manager = bot.plugin_manager
     plugins = [
@@ -29,7 +30,7 @@ def pluginlist(bot):
 
 
 @hook.command(permissions=["botcontrol"])
-async def pluginload(bot, text, reply: EventReply) -> str:
+async def pluginload(bot: AbstractBot, text, reply: EventReply) -> str:
     """<plugin path> - (Re)load <plugin> manually"""
     manager = bot.plugin_manager
     path = str(Path(text.strip()).resolve())
@@ -46,7 +47,7 @@ async def pluginload(bot, text, reply: EventReply) -> str:
 
 
 @hook.command(permissions=["botcontrol"])
-async def pluginunload(bot, text) -> str:
+async def pluginunload(bot: AbstractBot, text) -> str:
     """<plugin path> - Unload <plugin> manually"""
     manager = bot.plugin_manager
     path = str(Path(text.strip()).resolve())

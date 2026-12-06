@@ -7,13 +7,14 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
     from cloudbot.event_functions import EventMessage
 
 lenny_data: dict[str, list[str]] = {}
 
 
 @hook.on_start()
-def load_faces(bot) -> None:
+def load_faces(bot: CloudBot) -> None:
     lenny_data.clear()
     data_file = bot.data_path / "lenny.json"
     with data_file.open(encoding="utf-8") as f:

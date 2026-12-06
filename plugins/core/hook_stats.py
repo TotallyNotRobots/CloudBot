@@ -18,6 +18,7 @@ from cloudbot.util.formatting import gen_markdown_table
 from cloudbot.util.web import Syntax
 
 if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
     from cloudbot.event_functions import EventNoticeDoc
 
 
@@ -32,7 +33,7 @@ def hook_sorter(n):
     return _sorter
 
 
-def get_stats(bot):
+def get_stats(bot: CloudBot):
     try:
         stats = bot.memory["hook_stats"]
     except LookupError:
@@ -48,7 +49,7 @@ def get_stats(bot):
 
 
 @hook.post_hook(priority=Priority.HIGHEST)
-def stats_sieve(launched_event, error, bot, launched_hook) -> None:
+def stats_sieve(launched_event, error, bot: CloudBot, launched_hook) -> None:
     chan = launched_event.chan
     status = "success" if error is None else "failure"
     stats = get_stats(bot)
@@ -109,7 +110,7 @@ stats_funcs: dict[str, tuple[Handler, int]] = {
 
 
 @hook.command(permissions=["snoonetstaff", "botcontrol"])
-def hookstats(text, bot, notice_doc: EventNoticeDoc):
+def hookstats(text, bot: CloudBot, notice_doc: EventNoticeDoc):
     """{global|network <name>|channel <network> <channel>|hook <hook>} - Get hook usage statistics"""
     args = text.split()
     stats_type = args.pop(0).lower()

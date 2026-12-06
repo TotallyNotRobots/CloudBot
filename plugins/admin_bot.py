@@ -199,7 +199,7 @@ def add_permissions_user(
 
 
 @hook.command("stopthebot", permissions=["botcontrol"])
-async def stop(text, bot) -> None:
+async def stop(text, bot: CloudBot) -> None:
     """[reason] - stops me with [reason] as its quit message."""
     if text:
         await bot.stop(reason=text)
@@ -208,7 +208,7 @@ async def stop(text, bot) -> None:
 
 
 @hook.command(permissions=["botcontrol"])
-async def restart(text, bot) -> None:
+async def restart(text, bot: CloudBot) -> None:
     """[reason] - restarts me with [reason] as its quit message."""
     if text:
         await bot.restart(reason=text)

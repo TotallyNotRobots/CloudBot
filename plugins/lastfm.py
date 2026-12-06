@@ -10,7 +10,7 @@ import requests
 from sqlalchemy import Column, PrimaryKeyConstraint, String, Table
 
 from cloudbot import hook
-from cloudbot.bot import CloudBot, bot_instance
+from cloudbot.bot import AbstractBot, CloudBot, bot_instance
 from cloudbot.util import database, timeformat, web
 
 if TYPE_CHECKING:
@@ -342,7 +342,7 @@ def lastfm(
 
 
 @hook.command("plays")
-def getuserartistplaycount(event, text, nick, bot):
+def getuserartistplaycount(event, text, nick, bot: AbstractBot):
     """[artist] - displays the current user's playcount for [artist]. You must have your username saved."""
     api_key = bot.config.get_api_key("lastfm")
     if not api_key:
@@ -367,7 +367,7 @@ def getuserartistplaycount(event, text, nick, bot):
 
 
 @hook.command("band", "la")
-def displaybandinfo(text, bot):
+def displaybandinfo(text, bot: AbstractBot):
     """[artist] - displays information about [artist]."""
     api_key = bot.config.get_api_key("lastfm")
     if not api_key:
@@ -389,7 +389,7 @@ def displaybandinfo(text, bot):
 
 
 @hook.command("lastfmcompare", "compare", "lc")
-def lastfmcompare(text, nick, bot):
+def lastfmcompare(text, nick, bot: AbstractBot):
     """<user1> [user2] - displays the now playing (or last played) track of LastFM user [user]"""
     api_key = bot.config.get_api_key("lastfm")
     if not api_key:

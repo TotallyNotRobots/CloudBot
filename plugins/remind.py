@@ -25,6 +25,7 @@ from cloudbot.util.timeformat import format_time, time_since
 from cloudbot.util.timeparse import time_parse
 
 if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
     from cloudbot.client import Client
     from cloudbot.event_functions import EventAsyncCall
 
@@ -118,7 +119,9 @@ def _load_cache_db(db):
 
 
 @hook.periodic(30, initial_interval=30)
-async def check_reminders(bot, async_call: EventAsyncCall, db) -> None:
+async def check_reminders(
+    bot: CloudBot, async_call: EventAsyncCall, db
+) -> None:
     current_time = datetime.now()
 
     for reminder in reminder_cache:

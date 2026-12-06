@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 @pytest.mark.usefixtures("patch_try_shorten")
 def test_github_invalid_repo(mock_bot: MockBot) -> None:
-    github.load_shortcuts(mock_bot)
+    github.load_shortcuts(mock_bot.as_cloudbot())
     event = MagicMock()
     res = github.issue_cmd("myinvalid-repo", event)
     assert res == "Invalid repo: myinvalid-repo"
@@ -41,7 +41,7 @@ def test_github(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         },
     )
 
-    github.load_shortcuts(mock_bot)
+    github.load_shortcuts(mock_bot.as_cloudbot())
     event = MagicMock()
     res = github.issue_cmd(f"{owner}/{repo} {num}", event)
     expected = "Issue #123 (\x033\x02Opened\x02\x0f by linuxdaemon): https://foo.bar.example | This is a test: Test issue"
@@ -61,7 +61,7 @@ def test_github_error(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         status=403,
     )
 
-    github.load_shortcuts(mock_bot)
+    github.load_shortcuts(mock_bot.as_cloudbot())
     event = MagicMock()
     with pytest.raises(HTTPError):
         github.issue_cmd(f"{owner}/{repo} {num}", event)
@@ -93,7 +93,7 @@ def test_github_closed(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         },
     )
 
-    github.load_shortcuts(mock_bot)
+    github.load_shortcuts(mock_bot.as_cloudbot())
     event = MagicMock()
     res = github.issue_cmd(f"{repo} {num}", event)
     expected = "Issue #123 (\x034\x02Closed\x02\x0f by A_D): https://foo.bar.example | This is a test: Test issue"
@@ -122,7 +122,7 @@ def test_github_shortcut(
         },
     )
 
-    github.load_shortcuts(mock_bot)
+    github.load_shortcuts(mock_bot.as_cloudbot())
     event = MagicMock()
     res = github.issue_cmd(f"{repo} {num}", event)
     expected = "Issue #123 (\x033\x02Opened\x02\x0f by linuxdaemon): https://foo.bar.example | This is a test: Test issue"
@@ -140,7 +140,7 @@ def test_github_no_num_no_issues(
         "GET", f"https://api.github.com/repos/{owner}/{repo}/issues", json=[]
     )
 
-    github.load_shortcuts(mock_bot)
+    github.load_shortcuts(mock_bot.as_cloudbot())
     event = MagicMock()
     res = github.issue_cmd(f"{owner}/{repo}", event)
     expected = "Repository has no open issues."
@@ -156,7 +156,7 @@ def test_github_no_num(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         "GET", f"https://api.github.com/repos/{owner}/{repo}/issues", json=[{}]
     )
 
-    github.load_shortcuts(mock_bot)
+    github.load_shortcuts(mock_bot.as_cloudbot())
     event = MagicMock()
     res = github.issue_cmd(f"{owner}/{repo}", event)
     expected = "Repository has 1 open issues."
@@ -178,7 +178,7 @@ def test_github_no_exist(
         status=404,
     )
 
-    github.load_shortcuts(mock_bot)
+    github.load_shortcuts(mock_bot.as_cloudbot())
     event = MagicMock()
     res = github.issue_cmd(f"{owner}/{repo} {num}", event)
     expected = "Issue #123 doesn't exist in foo/bar"

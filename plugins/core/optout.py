@@ -26,6 +26,7 @@ if TYPE_CHECKING:
 
     from sqlalchemy.orm import Session
 
+    from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.event import CommandEvent, Event
     from cloudbot.event_functions import EventAsyncCall
@@ -173,7 +174,7 @@ def load_cache(db: Session) -> None:
 
 
 @hook.sieve(priority=Priority.HIGHEST)
-def optout_sieve(bot, event, _hook):  # pyrefly: ignore[unused-parameter, implicit-any-parameter, unannotated-return]  # noqa: ARG001
+def optout_sieve(bot: AbstractBot, event, _hook):  # pyrefly: ignore[unused-parameter, implicit-any-parameter, unannotated-return]  # noqa: ARG001
     if not event.chan or not event.conn:
         return event
 

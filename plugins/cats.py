@@ -8,10 +8,11 @@ from requests import HTTPError
 from cloudbot import hook
 
 if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
     from cloudbot.event_functions import EventReply
 
 
-def get_data(url, reply: EventReply, bot, params=None):
+def get_data(url, reply: EventReply, bot: CloudBot, params=None):
     try:
         with requests.get(
             url, headers={"User-Agent": bot.user_agent}, params=params
@@ -25,7 +26,7 @@ def get_data(url, reply: EventReply, bot, params=None):
 
 
 @hook.command(autohelp=False)
-def cats(reply: EventReply, bot):
+def cats(reply: EventReply, bot: CloudBot):
     """- gets a fucking fact about cats."""
     r = get_data(
         "https://catfact.ninja/fact", reply, bot, params={"max_length": 100}

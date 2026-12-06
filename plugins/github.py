@@ -1,10 +1,16 @@
+from __future__ import annotations
+
 import re
+from typing import TYPE_CHECKING
 
 import requests
 from requests import HTTPError
 
 from cloudbot import hook
 from cloudbot.util import formatting, web
+
+if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
 
 shortcuts = {}
 url_re = re.compile(
@@ -29,7 +35,7 @@ def parse_url(url) -> tuple[str, str]:
 
 
 @hook.on_start()
-def load_shortcuts(bot) -> None:
+def load_shortcuts(bot: CloudBot) -> None:
     shortcuts["cloudbot"] = parse_url(bot.repo_link)
 
 

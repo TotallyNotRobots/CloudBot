@@ -8,6 +8,7 @@ from cloudbot import hook
 from cloudbot.util import colors
 
 if TYPE_CHECKING:
+    from cloudbot.bot import CloudBot
     from cloudbot.client import Client
     from cloudbot.event_functions import EventAdminLog
 
@@ -37,7 +38,7 @@ async def do_reconnect(conn: Client, auto=True) -> str:
 
 
 @hook.command(autohelp=False, permissions=["botcontrol"], singlethread=True)
-async def reconnect(conn: Client, text, bot):
+async def reconnect(conn: Client, text, bot: CloudBot):
     """[connection] - Reconnects to [connection] or the current connection if not specified"""
     if not text:
         to_reconnect = conn
@@ -51,7 +52,7 @@ async def reconnect(conn: Client, text, bot):
 
 
 @hook.periodic(120, singlethread=True)
-async def check_conns(bot) -> None:
+async def check_conns(bot: CloudBot) -> None:
     for conn in bot.connections.values():
         if conn.active and not conn.connected:
             await do_reconnect(conn)
@@ -80,7 +81,7 @@ def format_conn(conn: Client):
 @hook.command(
     "connlist", "listconns", autohelp=False, permissions=["botcontrol"]
 )
-def list_conns(bot) -> str:
+def list_conns(bot: CloudBot) -> str:
     """- Lists all current connections and their status"""
     conns = ", ".join(map(format_conn, bot.connections.values()))
     return f"Current connections: {conns}"
@@ -99,7 +100,7 @@ def on_connect(conn: Client) -> None:
 
 @hook.command("lagcheck", autohelp=False, permissions=["botcontrol"])
 @hook.periodic(5)
-def lag_check(bot, admin_log: EventAdminLog) -> None:
+def lag_check(bot: CloudBot, admin_log: EventAdminLog) -> None:
     """- Manually update lag times for all connections"""
     now = time.time()
     for conn in bot.connections.values():
@@ -130,7 +131,7 @@ def lag_check(bot, admin_log: EventAdminLog) -> None:
 
 
 @hook.periodic(30, singlethread=True)
-async def reconnect_loop(bot) -> None:
+async def reconnect_loop(bot: CloudBot) -> None:
     for conn in bot.connections.values():
         if conn.memory.get("needs_reconnect"):
             await do_reconnect(conn)

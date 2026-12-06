@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.clients.irc import IrcClient
     from cloudbot.event_functions import EventMessage
@@ -65,7 +66,7 @@ def on_mode_change(conn: Client, irc_paramlist, message: EventMessage) -> None:
 
 # Identify to NickServ (or other service)
 @hook.irc_raw("004")
-async def onjoin(conn: IrcClient, bot) -> None:
+async def onjoin(conn: IrcClient, bot: AbstractBot) -> None:
     logger.info(
         "[%s|misc] Bot is sending join commands for network.", conn.name
     )

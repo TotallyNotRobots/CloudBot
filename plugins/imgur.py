@@ -14,6 +14,7 @@ from cloudbot.util import web
 if TYPE_CHECKING:
     from re import Match
 
+    from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
 
 
@@ -33,7 +34,7 @@ class APIContainer:
 container = APIContainer()
 
 
-def make_api(bot):
+def make_api(bot: AbstractBot):
     client_id = bot.config.get_api_key("imgur_client_id")
     client_secret = bot.config.get_api_key("imgur_client_secret")
 
@@ -45,7 +46,7 @@ def make_api(bot):
 
 
 @hook.on_start()
-def set_api(bot) -> None:
+def set_api(bot: AbstractBot) -> None:
     container.api = make_api(bot)
 
 

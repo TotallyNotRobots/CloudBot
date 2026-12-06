@@ -366,7 +366,7 @@ def clean_conn_data(conn: Client) -> None:
         clean_chan_data(chan)
 
 
-def clean_data(bot) -> None:
+def clean_data(bot: CloudBot) -> None:
     for conn in bot.connections.values():
         clean_conn_data(conn)
 
@@ -565,14 +565,14 @@ def dumpusers(conn: Client):
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
-def updateusers(bot) -> str:
+def updateusers(bot: CloudBot) -> str:
     """- Forces an update of all /NAMES data for all channels"""
     get_chan_data(bot)
     return "Updating all channel data"
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
-def cleanusers(bot) -> str:
+def cleanusers(bot: CloudBot) -> str:
     """- Clean user data"""
     clean_data(bot)
     gc.collect()
@@ -580,7 +580,7 @@ def cleanusers(bot) -> str:
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
-def clearusers(bot) -> str:
+def clearusers(bot: CloudBot) -> str:
     """- Clear all user data"""
     for conn in bot.connections.values():
         init_chan_data(conn)
@@ -634,7 +634,7 @@ def on_msg(conn: IrcClient, nick, user, host, irc_paramlist) -> None:
 
 
 @hook.periodic(600)
-def clean_pms(bot) -> None:
+def clean_pms(bot: CloudBot) -> None:
     cutoff = time.time() - 600
     for conn in bot.connections.values():
         pms = get_chans(conn).getchan(conn.nick)

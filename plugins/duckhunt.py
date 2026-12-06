@@ -31,6 +31,7 @@ if TYPE_CHECKING:
 
     from sqlalchemy.orm import Session
 
+    from cloudbot.bot import CloudBot
     from cloudbot.client import Client
     from cloudbot.clients.irc import IrcClient
     from cloudbot.event_functions import EventMessage, EventNoticeDoc
@@ -338,7 +339,7 @@ def generate_duck():
 
 
 @hook.periodic(11, initial_interval=11)
-def deploy_duck(bot) -> None:
+def deploy_duck(bot: CloudBot) -> None:
     for network in game_status:
         if network not in bot.connections:
             continue

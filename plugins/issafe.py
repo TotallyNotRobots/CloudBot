@@ -10,6 +10,9 @@ License:
     GNU General Public License (Version 3)
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 import requests
@@ -17,11 +20,14 @@ import requests
 import cloudbot
 from cloudbot import hook
 
+if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
+
 API_SB = "https://sb-ssl.google.com/safebrowsing/api/lookup"
 
 
 @hook.command()
-def issafe(text, bot):
+def issafe(text, bot: AbstractBot):
     """<website> - Checks the website against Google's Safe Browsing List."""
     if urlparse(text).scheme not in ["https", "http"]:
         return "Check your URL (it should be a complete URI)."

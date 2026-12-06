@@ -7,7 +7,7 @@ from cloudbot import hook
 from cloudbot.util import formatting, web
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot, CloudBot
     from cloudbot.client import Client
     from cloudbot.event_functions import (
         EventHasPermission,
@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     )
 
 
-def get_potential_commands(bot, cmd_name):
+def get_potential_commands(bot: AbstractBot, cmd_name):
     cmd_name = cmd_name.lower().strip()
     try:
         yield cmd_name, bot.plugin_manager.commands[cmd_name]
@@ -129,7 +129,7 @@ async def cmdinfo(text: str, bot: CloudBot, notice: EventNotice) -> None:
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
-def generatehelp(conn: Client, bot):
+def generatehelp(conn: Client, bot: AbstractBot):
     """- Dumps a list of commands with their help text to the docs directory formatted using markdown."""
     message = f"{conn.nick} Command list\n"
     message += "------\n"

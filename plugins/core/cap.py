@@ -13,6 +13,7 @@ from cloudbot.event import CapEvent
 from cloudbot.util import async_util
 
 if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.clients.irc import IrcClient
 
@@ -27,7 +28,7 @@ def send_cap_ls(conn: IrcClient) -> None:
 
 
 async def handle_available_caps(
-    conn: IrcClient, caplist, event, irc_paramlist, bot
+    conn: IrcClient, caplist, event, irc_paramlist, bot: AbstractBot
 ) -> None:
     available_caps: CapList = conn.memory["available_caps"]
     available_caps.extend(caplist)
@@ -80,12 +81,16 @@ async def _launch_handler(subcmd, event, **kwargs) -> None:
 
 
 @_subcmd_handler("LS")
-async def cap_ls(conn: IrcClient, caplist, event, irc_paramlist, bot) -> None:
+async def cap_ls(
+    conn: IrcClient, caplist, event, irc_paramlist, bot: AbstractBot
+) -> None:
     logger.info("[%s|cap] Available capabilities: %s", conn.name, caplist)
     await handle_available_caps(conn, caplist, event, irc_paramlist, bot)
 
 
-async def handle_req_resp(enabled, conn: Client, caplist, event, bot) -> None:
+async def handle_req_resp(
+    enabled, conn: Client, caplist, event, bot: AbstractBot
+) -> None:
     server_caps = conn.memory.setdefault("server_caps", {})
     cap_queue = conn.memory.get("cap_queue", {})
     caps = (cap.name.casefold() for cap in caplist)
@@ -104,12 +109,12 @@ async def handle_req_resp(enabled, conn: Client, caplist, event, bot) -> None:
 
 
 @_subcmd_handler("ACK")
-async def cap_ack_nak(conn: Client, caplist, event, bot) -> None:
+async def cap_ack_nak(conn: Client, caplist, event, bot: AbstractBot) -> None:
     await handle_req_resp(True, conn, caplist, event, bot)
 
 
 @_subcmd_handler("NAK")
-async def cap_nak(conn: Client, caplist, event, bot) -> None:
+async def cap_nak(conn: Client, caplist, event, bot: AbstractBot) -> None:
     await handle_req_resp(False, conn, caplist, event, bot)
 
 
@@ -119,7 +124,9 @@ def cap_list(caplist, conn: Client) -> None:
 
 
 @_subcmd_handler("NEW")
-async def cap_new(caplist, conn: IrcClient, event, bot, irc_paramlist) -> None:
+async def cap_new(
+    caplist, conn: IrcClient, event, bot: AbstractBot, irc_paramlist
+) -> None:
     logger.info("[%s|cap] New capabilities advertised: %s", conn.name, caplist)
     await handle_available_caps(conn, caplist, event, irc_paramlist, bot)
 

@@ -9,6 +9,7 @@ from cloudbot import hook
 from cloudbot.util import formatting, web
 
 if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventReply
 
 base_url = "https://www.googleapis.com/books/v1/"
@@ -16,7 +17,7 @@ book_search_api = f"{base_url}volumes?"
 
 
 @hook.command("books", "gbooks")
-def books(text, reply: EventReply, bot) -> str:
+def books(text, reply: EventReply, bot: AbstractBot) -> str:
     """<query> - Searches Google Books for <query>."""
     dev_key = bot.config.get_api_key("google_dev_key")
     if not dev_key:
