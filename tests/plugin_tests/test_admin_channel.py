@@ -6,7 +6,7 @@ from plugins import admin_channel
 def test_ban_no_char() -> None:
     event = MagicMock(chan="#bar")
     event.conn.memory = {"server_info": {}}
-    admin_channel.ban("foo", event)
+    admin_channel.ban("foo", event, event.conn)
     assert event.mock_calls == [
         call.notice(
             "Mode character 'b' does not seem to exist on this network."
@@ -17,7 +17,7 @@ def test_ban_no_char() -> None:
 def test_ban() -> None:
     event = MagicMock(chan="#bar", nick="test")
     event.conn.memory = {"server_info": {"channel_modes": "b"}}
-    admin_channel.ban("foo", event)
+    admin_channel.ban("foo", event, event.conn)
     assert event.mock_calls == [
         call.notice("Attempting to ban foo in #bar..."),
         call.admin_log("test used ban to set +b on foo in #bar."),
@@ -28,7 +28,7 @@ def test_ban() -> None:
 def test_ban_other_chan() -> None:
     event = MagicMock(chan="#bar", nick="test")
     event.conn.memory = {"server_info": {"channel_modes": "b"}}
-    admin_channel.ban("#baz foo", event)
+    admin_channel.ban("#baz foo", event, event.conn)
     assert event.mock_calls == [
         call.notice("Attempting to ban foo in #baz..."),
         call.admin_log("test used ban to set +b on foo in #baz."),
@@ -39,7 +39,7 @@ def test_ban_other_chan() -> None:
 def test_lock() -> None:
     event = MagicMock(chan="#bar", nick="test")
     event.conn.memory = {"server_info": {"channel_modes": "i"}}
-    admin_channel.lock("", event)
+    admin_channel.lock("", event, event.conn)
     assert event.mock_calls == [
         call.notice("Attempting to lock #bar..."),
         call.admin_log("test used lock to set +i in #bar."),
@@ -56,7 +56,7 @@ def test_quiet() -> None:
             "extban_prefix": "",
         }
     }
-    admin_channel.quiet("foo", event)
+    admin_channel.quiet("foo", event, event.conn)
     assert event.mock_calls == [
         call.notice("Attempting to quiet m:foo in #bar..."),
         call.admin_log("test used quiet to set +b on m:foo in #bar."),
