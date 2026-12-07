@@ -3,18 +3,21 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from cloudbot import hook
+from cloudbot.event import CommandEvent
 from cloudbot.hook import HookType, Priority
 from cloudbot.plugin_hooks import CommandHook, Hook
 
 if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
+    from cloudbot.event import Event
 
 
 @hook.sieve(priority=Priority.LOWEST)
-def cmd_autohelp(bot: AbstractBot, event, _hook: Hook[Any, Any]):  # pyrefly: ignore[unused-parameter, implicit-any-parameter, unannotated-return]  # noqa: ARG001
+def cmd_autohelp(bot: AbstractBot, event: Event, _hook: Hook[Any, Any]):  # pyrefly: ignore[unused-parameter, unannotated-return]  # noqa: ARG001
     if (
         isinstance(_hook, CommandHook)
         and _hook.auto_help
+        and isinstance(event, CommandEvent)
         and not event.text
         and _hook.doc is not None
     ):

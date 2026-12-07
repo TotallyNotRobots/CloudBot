@@ -21,7 +21,7 @@ from sqlalchemy.sql import select
 
 from cloudbot import hook
 from cloudbot.client import Client
-from cloudbot.event import EventType
+from cloudbot.event import CommandEvent, Event, EventType
 from cloudbot.util import database
 from cloudbot.util.formatting import pluralize_auto, truncate
 from cloudbot.util.func_utils import call_with_args
@@ -117,7 +117,7 @@ class ChannelState:
             and len(self.masks) >= mask_req
         )
 
-    def handle_message(self, event) -> None:
+    def handle_message(self, event: Event) -> None:
         if self.game_on and self.duck_status == 0:
             self.messages += 1
             if event.host not in self.masks:
@@ -232,7 +232,7 @@ def set_game_state(db, conn: Client, chan, active=None, duck_kick=None) -> None:
 
 
 @hook.event([EventType.message, EventType.action], singlethread=True)
-def increment_msg_counter(event, conn: Client) -> None:
+def increment_msg_counter(event: Event, conn: Client) -> None:
     """Increment the number of messages said in an active game channel. Also keep track of the unique masks that are
     speaking.
     """
@@ -429,7 +429,7 @@ def update_score(nick, chan, db, conn: Client, shoot=0, friend=0):
     return {"shoot": shoot, "friend": friend}
 
 
-def attack(event, nick, chan, db, conn: IrcClient, attack_type):
+def attack(event: Event, nick, chan, db, conn: IrcClient, attack_type):
     if is_opt_out(conn.name, chan):
         return None
 
@@ -517,14 +517,14 @@ def attack(event, nick, chan, db, conn: IrcClient, attack_type):
 
 
 @hook.command("bang", autohelp=False, clients=["irc"])
-def bang(nick, chan, db, conn: IrcClient, event):
+def bang(nick, chan, db, conn: IrcClient, event: Event):
     """- when there is a duck on the loose use this command to shoot it."""
     with chan_locks[conn.name][chan.casefold()]:
         return attack(event, nick, chan, db, conn, "shoot")
 
 
 @hook.command("befriend", autohelp=False, clients=["irc"])
-def befriend(nick, chan, db, conn: IrcClient, event):
+def befriend(nick, chan, db, conn: IrcClient, event: Event):
     """- when there is a duck on the loose use this command to befriend it before someone else shoots it."""
     with chan_locks[conn.name][chan.casefold()]:
         return attack(event, nick, chan, db, conn, "befriend")
@@ -634,7 +634,12 @@ DISPLAY_FUNCS: dict[str | None, Callable[..., dict[str, int] | None]] = {
 
 
 def display_scores(
-    score_type: ScoreType, event, text: str, chan: str, conn: Client, db
+    score_type: ScoreType,
+    event: CommandEvent,
+    text: str,
+    chan: str,
+    conn: Client,
+    db,
 ):
     if is_opt_out(conn.name, chan):
         return None
@@ -662,7 +667,7 @@ def display_scores(
 
 
 @hook.command("friends", autohelp=False)
-def friends(text, event, chan, conn: Client, db):
+def friends(text, event: CommandEvent, chan, conn: Client, db):
     """[{global|average}] - Prints a list of the top duck friends in the
     channel, if 'global' is specified all channels in the database are
     included.
@@ -671,7 +676,7 @@ def friends(text, event, chan, conn: Client, db):
 
 
 @hook.command("killers", autohelp=False)
-def killers(text, event, chan, conn: Client, db):
+def killers(text, event: CommandEvent, chan, conn: Client, db):
     """[{global|average}] - Prints a list of the top duck killers in the
     channel, if 'global' is specified all channels in the database are
     included.

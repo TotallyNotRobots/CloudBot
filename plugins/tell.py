@@ -20,7 +20,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 from sqlalchemy.sql import select
 
 from cloudbot import hook
-from cloudbot.event import EventType
+from cloudbot.event import CommandEvent, Event, EventType
 from cloudbot.util import database, timeformat, web
 from cloudbot.util.formatting import gen_markdown_table
 from cloudbot.util.web import Syntax
@@ -315,7 +315,7 @@ def showtells(nick, notice: EventNotice, db, conn: Client) -> None:
 
 
 @hook.command("tell")
-def tell_cmd(text, nick, db, conn: Client, mask, event) -> None:
+def tell_cmd(text, nick, db, conn: Client, mask, event: CommandEvent) -> None:
     """<nick> <message> - Relay <message> to <nick> when <nick> is around."""
     query = text.split(" ", 1)
 
@@ -352,12 +352,12 @@ def tell_cmd(text, nick, db, conn: Client, mask, event) -> None:
     )
 
 
-def check_permissions(event, *perms):
+def check_permissions(event: Event, *perms):
     return any(event.has_permission(perm) for perm in perms)
 
 
 @hook.command("telldisable", autohelp=False)
-def tell_disable(conn: Client, db, text, nick, event):
+def tell_disable(conn: Client, db, text, nick, event: Event):
     """[nick] - Disable the sending of tells to [nick]"""
     is_self = False
     if not text or text.casefold() == nick.casefold():
@@ -378,7 +378,7 @@ def tell_disable(conn: Client, db, text, nick, event):
 
 
 @hook.command("tellenable", autohelp=False)
-def tell_enable(conn: Client, db, text, event, nick):
+def tell_enable(conn: Client, db, text, event: Event, nick):
     """[nick] - Enable the sending of tells to [nick]"""
     is_self = False
     if not text or text.casefold() == nick.casefold():

@@ -6,7 +6,7 @@ from typing import TextIO
 
 import cloudbot
 from cloudbot import hook
-from cloudbot.event import EventType
+from cloudbot.event import Event, EventType
 from cloudbot.util.formatting import strip_colors
 
 logger = logging.getLogger("cloudbot")
@@ -62,7 +62,7 @@ server_info_numerics = (
 # +------------+
 
 
-def format_event(event):
+def format_event(event: Event):
     """
     Format an event
     """
@@ -96,7 +96,7 @@ def format_event(event):
     return None
 
 
-def format_irc_event(event, args):
+def format_irc_event(event: Event, args):
     """
     Format an IRC event
     :param event: The event to format
@@ -236,7 +236,7 @@ def get_raw_log_stream(server):
 
 
 @hook.irc_raw("*", singlethread=True)
-def log_raw(event) -> None:
+def log_raw(event: Event) -> None:
     logging_config = event.bot.config.get("logging", {})
     if not logging_config.get("raw_file_log", False):
         return
@@ -247,7 +247,7 @@ def log_raw(event) -> None:
 
 
 @hook.irc_raw("*", singlethread=True)
-def log(event) -> None:
+def log(event: Event) -> None:
     logging_config = event.bot.config.get("logging", {})
     if not logging_config.get("file_log", False):
         return
@@ -265,7 +265,7 @@ def log(event) -> None:
 
 # Log console separately to prevent lag
 @hook.irc_raw("*")
-async def console_log(event) -> None:
+async def console_log(event: Event) -> None:
     text = format_event(event)
     if text is not None:
         logger.info(text)

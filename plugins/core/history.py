@@ -5,13 +5,13 @@ from collections import deque
 from typing import TYPE_CHECKING
 
 from cloudbot import hook
-from cloudbot.event import EventType
+from cloudbot.event import Event, EventType
 
 if TYPE_CHECKING:
     from cloudbot.client import Client
 
 
-def track_history(event, message_time, conn: Client) -> None:
+def track_history(event: Event, message_time, conn: Client) -> None:
     try:
         history = conn.history[event.chan]
     except KeyError:
@@ -25,7 +25,7 @@ def track_history(event, message_time, conn: Client) -> None:
 
 
 @hook.event([EventType.message, EventType.action], singlethread=True)
-def chat_tracker(event, conn: Client) -> None:
+def chat_tracker(event: Event, conn: Client) -> None:
     if event.type is EventType.action:
         event.content = f"\x01ACTION {event.content}\x01"
 
@@ -34,7 +34,7 @@ def chat_tracker(event, conn: Client) -> None:
 
 
 @hook.command(autohelp=False)
-async def resethistory(event, conn: Client) -> str:
+async def resethistory(event: Event, conn: Client) -> str:
     """- resets chat history for the current channel"""
     try:
         conn.history[event.chan].clear()

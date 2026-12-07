@@ -13,6 +13,7 @@ from cloudbot.util.http import parse_soup
 
 if TYPE_CHECKING:
     from cloudbot.bot import CloudBot
+    from cloudbot.event import CommandEvent
 
 table = Table(
     "horoscope",
@@ -82,7 +83,7 @@ def parse_input(text):
     return sign, dontsave
 
 
-def parse_or_lookup(text, db, nick, event):
+def parse_or_lookup(text, db, nick, event: CommandEvent):
     sign, dontsave = parse_input(text)
 
     if not sign:
@@ -133,7 +134,7 @@ def parse_page(content):
 
 
 @hook.command(autohelp=False)
-def horoscope(text, db, bot: CloudBot, nick, event):
+def horoscope(text, db, bot: CloudBot, nick, event: CommandEvent):
     """[sign] - get your horoscope"""
 
     headers = {"User-Agent": bot.user_agent}

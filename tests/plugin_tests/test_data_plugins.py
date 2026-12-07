@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBotFactory
 
 
-async def _call(func, event):
+async def _call(func, event: Event):
     return await async_util.run_func_with_args(
         asyncio.get_running_loop(), func, event
     )

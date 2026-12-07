@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast, overload
 import requests
 
 from cloudbot import hook
+from cloudbot.event import Event
 from cloudbot.util import func_utils
 
 if TYPE_CHECKING:
@@ -452,7 +453,7 @@ def handle_error(event: Event, error):
 def _error_handler(exc_type, handler):
     def decorator(f):
         @wraps(f)
-        def func(event):
+        def func(event: Event):
             try:
                 return func_utils.call_with_args(f, event)
             except exc_type as e:

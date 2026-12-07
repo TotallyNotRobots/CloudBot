@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Generator
 
     from cloudbot.client import Client
-    from cloudbot.event import Event
+    from cloudbot.event import CommandEvent
     from tests.util.mock_bot import MockBot, MockBotFactory
     from tests.util.mock_db import MockDB
 
@@ -42,7 +42,12 @@ async def async_call(
 
 
 async def make_reminder(
-    text: str, nick: str, chan: str, mock_db: MockDB, conn: Client, event: Event
+    text: str,
+    nick: str,
+    chan: str,
+    mock_db: MockDB,
+    conn: Client,
+    event: CommandEvent,
 ) -> str | None:
     return await remind.remind(
         text, nick, chan, mock_db.session(), conn, event, async_call

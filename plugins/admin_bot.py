@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from cloudbot.bot import CloudBot
     from cloudbot.client import Client
     from cloudbot.clients.irc import IrcClient
-    from cloudbot.event import CommandEvent
+    from cloudbot.event import CommandEvent, Event
     from cloudbot.event_functions import (
         EventAdminLog,
         EventIsNickValid,
@@ -62,7 +62,7 @@ def get_group_users(text, conn: Client, notice: EventNotice):
     return f"Group {group} exists, but has no members"
 
 
-def parse_self(event):
+def parse_self(event: CommandEvent):
     if event.text:
         if not event.has_permission("permissions_users"):
             event.notice(
@@ -76,7 +76,7 @@ def parse_self(event):
 
 
 @hook.command("uperms", autohelp=False)
-def get_user_permissions(event):
+def get_user_permissions(event: CommandEvent):
     """[user] - lists all permissions given to [user], or the caller if no user is specified"""
     user = parse_self(event)
     if not user:
@@ -91,7 +91,7 @@ def get_user_permissions(event):
 
 
 @hook.command("ugroups", autohelp=False)
-def get_user_groups(event):
+def get_user_groups(event: CommandEvent):
     """[user] - lists all permissions given to [user], or the caller if no user is specified"""
     user = parse_self(event)
     if not user:
@@ -107,7 +107,7 @@ def get_user_groups(event):
     return f"User {user} is in no permission groups"
 
 
-def remove_user_from_group(user, group: str, event):
+def remove_user_from_group(user, group: str, event: Event):
     permission_manager = event.conn.permissions
     changed_masks = permission_manager.remove_group_user(group, user)
 
@@ -121,7 +121,7 @@ def remove_user_from_group(user, group: str, event):
 
 
 @hook.command("deluser", permissions=["permissions_users"])
-def remove_permission_user(text: str, event, conn: Client) -> None:
+def remove_permission_user(text: str, event: Event, conn: Client) -> None:
     """<user> [group] - removes <user> from [group], or from all groups if no group is specified"""
     split = text.split()
     if len(split) > 2:

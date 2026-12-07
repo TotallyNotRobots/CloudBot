@@ -27,6 +27,7 @@ from cloudbot.util.timeparse import time_parse
 if TYPE_CHECKING:
     from cloudbot.bot import CloudBot
     from cloudbot.client import Client
+    from cloudbot.event import CommandEvent
     from cloudbot.event_functions import EventAsyncCall
 
 table = Table(
@@ -159,7 +160,13 @@ async def check_reminders(
 
 @hook.command("remind", "reminder", "in")
 async def remind(
-    text, nick, chan, db, conn: Client, event, async_call: EventAsyncCall
+    text,
+    nick,
+    chan,
+    db,
+    conn: Client,
+    event: CommandEvent,
+    async_call: EventAsyncCall,
 ):
     """<1 minute, 30 seconds>: <do task> - reminds you to <do task> in <1 minute, 30 seconds>"""
 
