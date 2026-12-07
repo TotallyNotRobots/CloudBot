@@ -10,6 +10,7 @@ repos:
     - --annotate-named-param
     - conn:cloudbot.client.Client
     - bot:cloudbot.bot.AbstractBot
+    - event:cloudbot.event.Event
     - mock_db:tests.util.mock_db.MockDB
     - mock_bot_factory:tests.util.mock_bot.MockBotFactory
     - mock_bot:tests.util.mock_bot.MockBot

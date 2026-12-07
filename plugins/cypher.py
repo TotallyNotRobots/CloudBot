@@ -15,9 +15,15 @@ License:
     GPL v3
 """
 
+from __future__ import annotations
+
 import base64
+from typing import TYPE_CHECKING
 
 from cloudbot import hook
+
+if TYPE_CHECKING:
+    from cloudbot.event import CommandEvent, Event
 
 
 def encode(password, text):
@@ -30,7 +36,7 @@ def encode(password, text):
     return base64.urlsafe_b64encode("".join(enc).encode()).decode()
 
 
-def decode(password, encoded, event):
+def decode(password, encoded, event: Event):
     dec = []
     try:
         encoded_bytes = base64.urlsafe_b64decode(encoded.encode()).decode()
@@ -47,7 +53,7 @@ def decode(password, encoded, event):
 
 
 @hook.command("cypher", "cipher")
-def cypher(text, event):
+def cypher(text, event: CommandEvent):
     """<pass> <string> - cyphers <string> with <password>"""
     split = text.split(None, 1)
     if len(split) < 2:
@@ -60,7 +66,7 @@ def cypher(text, event):
 
 
 @hook.command("decypher", "decipher")
-def decypher(text, event):
+def decypher(text, event: CommandEvent):
     """<pass> <string> - decyphers <string> with <password>"""
     split = text.split(None, 1)
     if len(split) < 2:

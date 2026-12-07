@@ -8,13 +8,14 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
 from cloudbot.client import Client
+from cloudbot.event import Event
 from cloudbot.hook import HookType
 from cloudbot.util import database
 
 if TYPE_CHECKING:
     from cloudbot.bot import CloudBot
     from cloudbot.client import Client
-    from cloudbot.event import Event
+    from cloudbot.event import CommandEvent, Event
     from cloudbot.event_functions import EventMessage, EventNotice
     from cloudbot.plugin_hooks import Hook
 
@@ -112,7 +113,7 @@ def parse_args(text: str, chan: str) -> str:
     return channel
 
 
-def change_status(db, event, status) -> None:
+def change_status(db, event: CommandEvent, status) -> None:
     channel = parse_args(event.text, event.chan)
     action = "Enabling" if status else "Disabling"
     event.message(
@@ -155,13 +156,13 @@ def sieve_regex(
 
 
 @hook.command(autohelp=False, permissions=["botcontrol"])
-def enableregex(db, event):
+def enableregex(db, event: CommandEvent):
     """[chan] - Enable regex hooks in [chan] (default: current channel)"""
     return change_status(db, event, True)
 
 
 @hook.command(autohelp=False, permissions=["botcontrol"])
-def disableregex(db, event):
+def disableregex(db, event: CommandEvent):
     """[chan] - Disable regex hooks in [chan] (default: current channel)"""
     return change_status(db, event, False)
 

@@ -342,7 +342,7 @@ def lastfm(
 
 
 @hook.command("plays")
-def getuserartistplaycount(event, text, nick, bot: AbstractBot):
+def getuserartistplaycount(event: CommandEvent, text, nick, bot: AbstractBot):
     """[artist] - displays the current user's playcount for [artist]. You must have your username saved."""
     api_key = bot.config.get_api_key("lastfm")
     if not api_key:

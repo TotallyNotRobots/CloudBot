@@ -14,6 +14,7 @@ from sqlalchemy import and_, delete
 from sqlalchemy.orm import Mapped, mapped_column
 
 from cloudbot import hook
+from cloudbot.event import Event
 from cloudbot.hook import HookType, Priority
 from cloudbot.util import database, web
 from cloudbot.util.formatting import gen_markdown_table
@@ -71,7 +72,7 @@ class OptOut(database.Base):
         return match_mask(channel.casefold(), self.chan)
 
 
-async def check_channel_permissions(event, chan, *perms):
+async def check_channel_permissions(event: Event, chan, *perms):
     old_chan = event.chan
     event.chan = chan
 
@@ -174,7 +175,7 @@ def load_cache(db: Session) -> None:
 
 
 @hook.sieve(priority=Priority.HIGHEST)
-def optout_sieve(bot: AbstractBot, event, _hook):  # pyrefly: ignore[unused-parameter, implicit-any-parameter, unannotated-return]  # noqa: ARG001
+def optout_sieve(bot: AbstractBot, event: Event, _hook):  # pyrefly: ignore[unused-parameter, unannotated-return]  # noqa: ARG001
     if not event.chan or not event.conn:
         return event
 

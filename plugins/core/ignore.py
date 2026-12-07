@@ -8,7 +8,7 @@ from sqlalchemy import and_, delete, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from cloudbot.hook import HookType
 from cloudbot.util import database, web
 
@@ -107,7 +107,7 @@ def is_ignored(conn: str, chan, mask) -> bool:
 
 
 @hook.sieve(priority=50)
-async def ignore_sieve(bot: AbstractBot, event, _hook):  # pyrefly: ignore[unused-parameter, implicit-any-parameter, unannotated-return]  # noqa: ARG001
+async def ignore_sieve(bot: AbstractBot, event: Event, _hook):  # pyrefly: ignore[unused-parameter, unannotated-return]  # noqa: ARG001
     # don't block event hooks
     if _hook.type in (HookType.IRC_RAW, HookType.EVENT):
         return event

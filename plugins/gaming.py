@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
+    from cloudbot.event import CommandEvent, Event
     from cloudbot.event_functions import EventAction, EventNotice
 
 whitespace_re = re.compile(r"\s+")
@@ -63,7 +64,7 @@ def approximate(count, n):
 
 
 @hook.command("roll", "dice")
-def dice(text, event):
+def dice(text, event: Event):
     """<dice roll> - simulates dice rolls. Example: 'dice 2d20-d5+4 roll 2': D20s, subtract 1D5, add 4"""
     match = valid_diceroll.match(text)
     if not match:
@@ -122,7 +123,7 @@ def dice(text, event):
 
 
 @hook.command()
-def choose(text, event):
+def choose(text, event: CommandEvent):
     """<choice1>, [choice2], [choice3], etc. - randomly picks one of the given choices"""
     choices = re.findall(r"([^,]+)", text.strip())
     if len(choices) == 1:

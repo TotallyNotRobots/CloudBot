@@ -1,6 +1,9 @@
+from __future__ import annotations
+
 import random
 import re
 import time
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
@@ -17,6 +20,9 @@ from sqlalchemy.types import REAL
 
 from cloudbot import hook
 from cloudbot.util import database
+
+if TYPE_CHECKING:
+    from cloudbot.event import CommandEvent
 
 qtable = Table(
     "new_quote",
@@ -155,7 +161,7 @@ def get_quote_by_chan(db, chan, num=False) -> str:
 
 
 @hook.command("q", "quote")
-def quote(text, nick, chan, db, event) -> str | None:
+def quote(text, nick, chan, db, event: CommandEvent) -> str | None:
     """[#chan] [nick] [#n] OR add <nick> <message> - gets the [#n]th quote by <nick> (defaulting to random)
     OR adds <message> as a quote for <nick> in the caller's channel"""
     add = re.match(r"add[^\w@]+(\S+?)>?\s+(.*)", text, re.I)

@@ -2,7 +2,10 @@
 Notes/todo list
 """
 
+from __future__ import annotations
+
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
@@ -20,6 +23,9 @@ from sqlalchemy.sql import select
 
 from cloudbot import hook
 from cloudbot.util import database
+
+if TYPE_CHECKING:
+    from cloudbot.event import Event
 
 table = Table(
     "notes",
@@ -114,7 +120,7 @@ def format_note(data) -> str:
 
 
 @hook.command("note", "notes", "todo")
-def note(text, db, event):
+def note(text, db, event: Event):
     """<add|list|get|del|clear> args - manipulates your list of notes"""
     notice = event.notice
     args, cmd = parse_args(text)
@@ -156,13 +162,13 @@ def parse_args(text):
     return args, cmd
 
 
-def cmd_clear(db, event) -> None:
+def cmd_clear(db, event: Event) -> None:
     # user is deleting all notes
     delete_all_notes(db, event.conn.name, event.nick)
     event.notice("All notes deleted!")
 
 
-def cmd_listall(db, event) -> None:
+def cmd_listall(db, event: Event) -> None:
     # user is getting all notes including deleted ones
     notes = read_all_notes(db, event.conn.name, event.nick, show_deleted=True)
     if not notes:
@@ -178,7 +184,7 @@ def cmd_listall(db, event) -> None:
     return
 
 
-def cmd_list(db, event) -> None:
+def cmd_list(db, event: Event) -> None:
     # user is getting all notes
     notes = read_all_notes(db, event.conn.name, event.nick)
     if not notes:
@@ -194,7 +200,7 @@ def cmd_list(db, event) -> None:
     return
 
 
-def cmd_show(args, db, event):
+def cmd_show(args, db, event: Event):
     # user is sharing a single note
     if not args:
         event.notice("No note ID provided!")
@@ -210,14 +216,14 @@ def cmd_show(args, db, event):
     return format_note(n)
 
 
-def cmd_get(args, db, event) -> None:
+def cmd_get(args, db, event: Event) -> None:
     # user is getting a single note
     # show the note
     if (text := cmd_show(args, db, event)) is not None:
         event.notice(text)
 
 
-def cmd_del(args, db, event):
+def cmd_del(args, db, event: Event):
     # user is deleting a note
     if not args:
         return "No note ID provided!"
@@ -235,7 +241,7 @@ def cmd_del(args, db, event):
     return None
 
 
-def cmd_add(args, db, event):
+def cmd_add(args, db, event: Event):
     """user is adding a note"""
     if not args:
         return "No text provided!"

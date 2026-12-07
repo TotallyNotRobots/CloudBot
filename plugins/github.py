@@ -11,6 +11,7 @@ from cloudbot.util import formatting, web
 
 if TYPE_CHECKING:
     from cloudbot.bot import CloudBot
+    from cloudbot.event import Event
 
 shortcuts = {}
 url_re = re.compile(
@@ -40,7 +41,7 @@ def load_shortcuts(bot: CloudBot) -> None:
 
 
 @hook.command("ghissue", "issue")
-def issue_cmd(text, event) -> str:
+def issue_cmd(text, event: Event) -> str:
     """<username|repo> [number] - gets issue [number]'s summary, or the open issue count if no issue is specified"""
     args = text.split()
     first = args[0]
