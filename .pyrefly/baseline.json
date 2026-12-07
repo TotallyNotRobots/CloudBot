@@ -3557,1417 +3557,59 @@
       "severity": "error"
     },
     {
-      "column": 25,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`check_for_chan_mode` is missing an annotation for parameter `char`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`check_for_chan_mode` is missing an annotation for parameter `mode_warn`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`check_for_chan_mode` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `serv_info` is unknown; it is inferred as an implicit `Any`",
+      "name": "explicit-any-use",
+      "concise_description": "The type of `serv_info` is an explicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 13,
+      "path": "plugins/admin_channel.py",
+      "name": "explicit-any-use",
+      "concise_description": "The type of `modes` is an explicit `Any`",
       "severity": "error"
     },
     {
       "column": 23,
       "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `conn` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `memory` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `modes` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
+      "name": "explicit-any-use",
+      "concise_description": "The type of attribute `get` is an explicit `Any`",
       "severity": "error"
     },
     {
       "column": 14,
       "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `status` is unknown; it is inferred as an implicit `Any`",
+      "name": "explicit-any-use",
+      "concise_description": "The type of `status` is an explicit `Any`",
       "severity": "error"
     },
     {
       "column": 24,
       "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `notice` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mode_cmd` is missing an annotation for parameter `mode`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mode_cmd` is missing an annotation for parameter `action`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mode_cmd` is missing an annotation for parameter `param`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mode_cmd` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mode_cmd` is missing an annotation for parameter `mode_warn`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `chan` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `chan` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `nick` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `nick` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 52,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `split` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `split` is unknown; it is inferred as an implicit `Any`",
+      "name": "explicit-any-use",
+      "concise_description": "The type of attribute `get` is an explicit `Any`",
       "severity": "error"
     },
     {
       "column": 17,
       "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `startswith` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `channel` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `target` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `channel` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `target` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `notice` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `admin_log` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 62,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `conn` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `send` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mode_cmd_no_target` is missing an annotation for parameter `mode`",
+      "name": "explicit-any-use",
+      "concise_description": "The type of `serv_info` is an explicit `Any`",
       "severity": "error"
     },
     {
       "column": 30,
       "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mode_cmd_no_target` is missing an annotation for parameter `action`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mode_cmd_no_target` is missing an annotation for parameter `param`",
-      "severity": "error"
-    },
-    {
-      "column": 45,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mode_cmd_no_target` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 52,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mode_cmd_no_target` is missing an annotation for parameter `mode_warn`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `chan` is unknown; it is inferred as an implicit `Any`",
+      "name": "explicit-any-use",
+      "concise_description": "The type of attribute `get` is an explicit `Any`",
       "severity": "error"
     },
     {
       "column": 18,
       "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `chan` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 52,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `split` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `split` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `startswith` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `channel` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `channel` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `notice` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `admin_log` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `nick` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 53,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `conn` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `send` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`do_extban` is missing an annotation for parameter `char`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`do_extban` is missing an annotation for parameter `action`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`do_extban` is missing an annotation for parameter `param`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`do_extban` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`do_extban` is missing an annotation for parameter `adding`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `serv_info` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `conn` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `memory` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `extban_pfx` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `split` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `split` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `startswith` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `channel` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `target` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `target` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 55,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`ban` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`ban` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`unban` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`unban` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`quiet` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`quiet` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `notice` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`unquiet` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`unquiet` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `notice` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`voice` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`voice` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`devoice` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`devoice` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 8,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`op` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`op` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`deop` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`deop` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`topic` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`topic` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`topic` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`topic` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `split` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `split` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `startswith` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `msg` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `chan` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `msg` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `admin_log` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 52,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 66,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`kick` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`kick` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`kick` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 45,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`kick` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `split` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `split` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `startswith` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `channel` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `target` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `reason` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `channel` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `target` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `reason` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `notice` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `admin_log` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 48,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 63,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`remove` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`remove` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`remove` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`remove` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `split` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `split` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `user` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `admin_log` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mute` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mute` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`unmute` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`unmute` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`lock` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`lock` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`unlock` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/admin_channel.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`unlock` is missing an annotation for parameter `event`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "plugins/admin_channel.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
+      "name": "explicit-any-use",
+      "concise_description": "The type of `extban_pfx` is an explicit `Any`",
       "severity": "error"
     },
     {
@@ -47909,10 +46551,17 @@
       "severity": "error"
     },
     {
-      "column": 19,
+      "column": 37,
       "path": "tests/plugin_tests/test_admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `ban` is partially unknown; it contains an implicit `Any`",
+      "name": "unknown-argument-type",
+      "concise_description": "The type of this argument is unknown",
+      "severity": "error"
+    },
+    {
+      "column": 43,
+      "path": "tests/plugin_tests/test_admin_channel.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `conn` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -47930,52 +46579,17 @@
       "severity": "error"
     },
     {
-      "column": 19,
+      "column": 37,
       "path": "tests/plugin_tests/test_admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `ban` is partially unknown; it contains an implicit `Any`",
+      "name": "unknown-argument-type",
+      "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "tests/plugin_tests/test_admin_channel.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `notice` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "tests/plugin_tests/test_admin_channel.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `admin_log` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "tests/plugin_tests/test_admin_channel.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `conn` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_admin_channel.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `send` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
+      "column": 43,
       "path": "tests/plugin_tests/test_admin_channel.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `conn` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `ban` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -48014,10 +46628,17 @@
       "severity": "error"
     },
     {
-      "column": 19,
+      "column": 42,
       "path": "tests/plugin_tests/test_admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `lock` is partially unknown; it contains an implicit `Any`",
+      "name": "unknown-argument-type",
+      "concise_description": "The type of this argument is unknown",
+      "severity": "error"
+    },
+    {
+      "column": 48,
+      "path": "tests/plugin_tests/test_admin_channel.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `conn` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -48056,10 +46677,66 @@
       "severity": "error"
     },
     {
+      "column": 35,
+      "path": "tests/plugin_tests/test_admin_channel.py",
+      "name": "unknown-argument-type",
+      "concise_description": "The type of this argument is unknown",
+      "severity": "error"
+    },
+    {
+      "column": 41,
+      "path": "tests/plugin_tests/test_admin_channel.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `conn` is unknown; it is inferred as an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "tests/plugin_tests/test_admin_channel.py",
+      "name": "explicit-any-use",
+      "concise_description": "The type of attribute `notice` is an explicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "tests/plugin_tests/test_admin_channel.py",
+      "name": "explicit-any-use",
+      "concise_description": "The type of attribute `admin_log` is an explicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "tests/plugin_tests/test_admin_channel.py",
+      "name": "explicit-any-use",
+      "concise_description": "The type of attribute `conn` is an explicit `Any`",
+      "severity": "error"
+    },
+    {
       "column": 19,
       "path": "tests/plugin_tests/test_admin_channel.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `quiet` is partially unknown; it contains an implicit `Any`",
+      "name": "explicit-any-use",
+      "concise_description": "The type of attribute `send` is an explicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 11,
+      "path": "tests/plugin_tests/test_admin_channel.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `conn` is unknown; it is inferred as an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 39,
+      "path": "tests/plugin_tests/test_admin_channel.py",
+      "name": "unknown-argument-type",
+      "concise_description": "The type of this argument is unknown",
+      "severity": "error"
+    },
+    {
+      "column": 45,
+      "path": "tests/plugin_tests/test_admin_channel.py",
+      "name": "unknown-attribute-access",
+      "concise_description": "The type of attribute `conn` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {

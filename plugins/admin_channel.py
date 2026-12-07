@@ -5,7 +5,9 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
+    from cloudbot.client import Client
     from cloudbot.clients.irc import IrcClient
+    from cloudbot.event import Event
 
 # Messages
 NO_MODE = "Mode character {char!r} does not seem to exist on this network."
@@ -16,8 +18,10 @@ KICK_LOG = "{nick} used KICK to kick {target} in {channel}."
 REMOVE_LOG = "{nick} used REMOVE on {target} in {channel} because {reason!r}."
 
 
-def check_for_chan_mode(char, mode_warn, event) -> bool:
-    serv_info = event.conn.memory["server_info"]
+def check_for_chan_mode(
+    char: str, mode_warn: bool, event: Event, conn: Client
+) -> bool:
+    serv_info = conn.memory["server_info"]
     modes = serv_info.get("channel_modes", "")
     status = serv_info.get("statuses", [])
     if char in modes or char in status:
@@ -29,11 +33,18 @@ def check_for_chan_mode(char, mode_warn, event) -> bool:
     return False
 
 
-def mode_cmd(mode, action, param, event, mode_warn=True) -> bool:
+def mode_cmd(
+    mode: str,
+    action: str,
+    param: str,
+    event: Event,
+    conn: IrcClient,
+    mode_warn: bool = True,
+) -> bool:
     """generic mode setting function"""
     chan = event.chan
     nick = event.nick
-    if not check_for_chan_mode(mode[1], mode_warn, event):
+    if not check_for_chan_mode(mode[1], mode_warn, event, conn):
         return False
 
     split = param.split(" ")
@@ -50,15 +61,22 @@ def mode_cmd(mode, action, param, event, mode_warn=True) -> bool:
             nick=nick, cmd=action, mode=mode, target=target, channel=channel
         )
     )
-    event.conn.send(f"MODE {channel} {mode} {target}")
+    conn.send(f"MODE {channel} {mode} {target}")
 
     return True
 
 
-def mode_cmd_no_target(mode, action, param, event, mode_warn=True) -> bool:
+def mode_cmd_no_target(
+    mode: str,
+    action: str,
+    param: str,
+    event: Event,
+    conn: IrcClient,
+    mode_warn: bool = True,
+) -> bool:
     """generic mode setting function without a target"""
     chan = event.chan
-    if not check_for_chan_mode(mode[1], mode_warn, event):
+    if not check_for_chan_mode(mode[1], mode_warn, event, conn):
         return False
 
     split = param.split(" ")
@@ -73,12 +91,19 @@ def mode_cmd_no_target(mode, action, param, event, mode_warn=True) -> bool:
             nick=event.nick, cmd=action, mode=mode, channel=channel
         )
     )
-    event.conn.send(f"MODE {channel} {mode}")
+    conn.send(f"MODE {channel} {mode}")
     return True
 
 
-def do_extban(char, action, param, event, adding=True) -> bool:
-    serv_info = event.conn.memory["server_info"]
+def do_extban(
+    char: str,
+    action: str,
+    param: str,
+    event: Event,
+    conn: IrcClient,
+    adding: bool = True,
+) -> bool:
+    serv_info = conn.memory["server_info"]
     if char not in serv_info.get("extbans", ""):
         return False
 
@@ -93,68 +118,70 @@ def do_extban(char, action, param, event, adding=True) -> bool:
         target = split[0]
         param = f"{extban_pfx}{char}:{target}"
 
-    mode_cmd("+b" if adding else "-b", action, param, event)
+    mode_cmd("+b" if adding else "-b", action, param, event, conn)
     return True
 
 
-@hook.command(permissions=["op_ban", "op", "chanop"])
-def ban(text, event) -> None:
+@hook.command(permissions=["op_ban", "op", "chanop"], clients=["irc"])
+def ban(text: str, event: Event, conn: IrcClient) -> None:
     """[channel] <user> - bans <user> in [channel], or in the caller's channel if no channel is specified"""
-    mode_cmd("+b", "ban", text, event)
+    mode_cmd("+b", "ban", text, event, conn)
 
 
-@hook.command(permissions=["op_ban", "op", "chanop"])
-def unban(text, event) -> None:
+@hook.command(permissions=["op_ban", "op", "chanop"], clients=["irc"])
+def unban(text: str, event: Event, conn: IrcClient) -> None:
     """[channel] <user> - unbans <user> in [channel], or in the caller's channel if no channel is specified"""
-    mode_cmd("-b", "unban", text, event)
+    mode_cmd("-b", "unban", text, event, conn)
 
 
-@hook.command(permissions=["op_quiet", "op", "chanop"])
-def quiet(text, event) -> None:
+@hook.command(permissions=["op_quiet", "op", "chanop"], clients=["irc"])
+def quiet(text: str, event: Event, conn: IrcClient) -> None:
     """[channel] <user> - quiets <user> in [channel], or in the caller's channel if no channel is specified"""
-    if mode_cmd("+q", "quiet", text, event, False):
+    if mode_cmd("+q", "quiet", text, event, conn, False):
         return
 
-    if not do_extban("m", "quiet", text, event, True):
+    if not do_extban("m", "quiet", text, event, conn, True):
         event.notice("Unable to set +q or a mute extban on this network.")
 
 
-@hook.command(permissions=["op_quiet", "op", "chanop"])
-def unquiet(text, event) -> None:
+@hook.command(permissions=["op_quiet", "op", "chanop"], clients=["irc"])
+def unquiet(text: str, event: Event, conn: IrcClient) -> None:
     """[channel] <user> - unquiets <user> in [channel], or in the caller's channel if no channel is specified"""
-    if mode_cmd("-q", "unquiet", text, event, False):
+    if mode_cmd("-q", "unquiet", text, event, conn, False):
         return
 
-    if not do_extban("m", "unquiet", text, event, False):
+    if not do_extban("m", "unquiet", text, event, conn, False):
         event.notice("Unable to unset +q or a mute extban on this network.")
 
 
-@hook.command(permissions=["op_voice", "op", "chanop"])
-def voice(text, event) -> None:
+@hook.command(permissions=["op_voice", "op", "chanop"], clients=["irc"])
+def voice(text: str, event: Event, conn: IrcClient) -> None:
     """[channel] <user> - voices <user> in [channel], or in the caller's channel if no channel is specified"""
-    mode_cmd("+v", "voice", text, event)
+    mode_cmd("+v", "voice", text, event, conn)
 
 
-@hook.command(permissions=["op_voice", "op", "chanop"])
-def devoice(text, event) -> None:
+@hook.command(permissions=["op_voice", "op", "chanop"], clients=["irc"])
+def devoice(text: str, event: Event, conn: IrcClient) -> None:
     """[channel] <user> - devoices <user> in [channel], or in the caller's channel if no channel is specified"""
-    mode_cmd("-v", "devoice", text, event)
+    mode_cmd("-v", "devoice", text, event, conn)
 
 
-@hook.command(permissions=["op_op", "op", "chanop"])
-def op(text, event) -> None:
+@hook.command(permissions=["op_op", "op", "chanop"], clients=["irc"])
+def op(text: str, event: Event, conn: IrcClient) -> None:
     """[channel] <user> - ops <user> in [channel], or in the caller's channel if no channel is specified"""
-    mode_cmd("+o", "op", text, event)
+    mode_cmd("+o", "op", text, event, conn)
 
 
-@hook.command(permissions=["op_op", "op", "chanop"])
-def deop(text, event) -> None:
+@hook.command(permissions=["op_op", "op", "chanop"], clients=["irc"])
+def deop(text: str, event: Event, conn: IrcClient) -> None:
     """[channel] <user> - deops <user> in [channel], or in the caller's channel if no channel is specified"""
-    mode_cmd("-o", "deop", text, event)
+    mode_cmd("-o", "deop", text, event, conn)
 
 
 @hook.command(permissions=["op_topic", "op", "chanop"], clients=["irc"])
-def topic(text, conn: IrcClient, chan, nick, event) -> None:
+def topic(
+    text: str, conn: IrcClient, chan: str, nick: str, event: Event
+) -> None:
     """[channel] <topic> - changes the topic to <topic> in [channel], or in the caller's channel
     if no channel is specified"""
     split = text.split(" ")
@@ -169,7 +196,9 @@ def topic(text, conn: IrcClient, chan, nick, event) -> None:
 
 
 @hook.command(permissions=["op_kick", "op", "chanop"], clients=["irc"])
-def kick(text, chan, conn: IrcClient, nick, event) -> None:
+def kick(
+    text: str, chan: str, conn: IrcClient, nick: str, event: Event
+) -> None:
     """[channel] <user> - kicks <user> from [channel], or from the caller's channel if no channel is specified"""
     split = text.split(" ")
 
@@ -196,7 +225,9 @@ def kick(text, chan, conn: IrcClient, nick, event) -> None:
 
 
 @hook.command(permissions=["op_rem", "op", "chanop"], clients=["irc"])
-def remove(text, chan, conn: IrcClient, nick, event) -> None:
+def remove(
+    text: str, chan: str, conn: IrcClient, nick: str, event: Event
+) -> None:
     """<user> - force removes <user> from the caller's channel."""
     split = text.split(" ")
     user = split[0]
@@ -211,25 +242,33 @@ def remove(text, chan, conn: IrcClient, nick, event) -> None:
     conn.send(out)
 
 
-@hook.command(permissions=["op_mute", "op", "chanop"], autohelp=False)
-def mute(text, event) -> None:
+@hook.command(
+    permissions=["op_mute", "op", "chanop"], clients=["irc"], autohelp=False
+)
+def mute(text: str, event: Event, conn: IrcClient) -> None:
     """[channel] - mutes [channel], or in the caller's channel if no channel is specified"""
-    mode_cmd_no_target("+m", "mute", text, event)
+    mode_cmd_no_target("+m", "mute", text, event, conn)
 
 
-@hook.command(permissions=["op_mute", "op", "chanop"], autohelp=False)
-def unmute(text, event) -> None:
+@hook.command(
+    permissions=["op_mute", "op", "chanop"], clients=["irc"], autohelp=False
+)
+def unmute(text: str, event: Event, conn: IrcClient) -> None:
     """[channel] - unmutes [channel], or in the caller's channel if no channel is specified"""
-    mode_cmd_no_target("-m", "unmute", text, event)
+    mode_cmd_no_target("-m", "unmute", text, event, conn)
 
 
-@hook.command(permissions=["op_lock", "op", "chanop"], autohelp=False)
-def lock(text, event) -> None:
+@hook.command(
+    permissions=["op_lock", "op", "chanop"], clients=["irc"], autohelp=False
+)
+def lock(text: str, event: Event, conn: IrcClient) -> None:
     """[channel] - locks [channel], or in the caller's channel if no channel is specified"""
-    mode_cmd_no_target("+i", "lock", text, event)
+    mode_cmd_no_target("+i", "lock", text, event, conn)
 
 
-@hook.command(permissions=["op_lock", "op", "chanop"], autohelp=False)
-def unlock(text, event) -> None:
+@hook.command(
+    permissions=["op_lock", "op", "chanop"], clients=["irc"], autohelp=False
+)
+def unlock(text: str, event: Event, conn: IrcClient) -> None:
     """[channel] - unlocks [channel], or in the caller's channel if no channel is specified"""
-    mode_cmd_no_target("-i", "unlock", text, event)
+    mode_cmd_no_target("-i", "unlock", text, event, conn)
