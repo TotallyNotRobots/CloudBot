@@ -32,7 +32,7 @@ def issafe(text, bot: AbstractBot):
     if urlparse(text).scheme not in ["https", "http"]:
         return "Check your URL (it should be a complete URI)."
 
-    dev_key = bot.config.get_api_key("google_dev_key")
+    dev_key = bot.config_manager.get_api_key("google_dev_key")
     parsed = requests.get(
         API_SB,
         params={

@@ -24,7 +24,7 @@ def test_no_key(mock_bot: MockBot) -> None:
 def test_books_no_results(
     mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
-    mock_bot.config.update({"api_keys": {"google_dev_key": "foo"}})
+    mock_bot.config_manager.update({"api_keys": {"google_dev_key": "foo"}})
     event = MagicMock()
     mock_requests.add(
         "GET",
@@ -39,7 +39,7 @@ def test_books_no_results(
 def test_books_error_code(
     mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
-    mock_bot.config.update({"api_keys": {"google_dev_key": "foo"}})
+    mock_bot.config_manager.update({"api_keys": {"google_dev_key": "foo"}})
     event = MagicMock()
     mock_requests.add(
         "GET",
@@ -53,7 +53,7 @@ def test_books_error_code(
 
 
 def test_books_error(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
-    mock_bot.config.update({"api_keys": {"google_dev_key": "foo"}})
+    mock_bot.config_manager.update({"api_keys": {"google_dev_key": "foo"}})
     event = MagicMock()
     mock_requests.add(
         "GET",
@@ -68,7 +68,7 @@ def test_books_error(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
 def test_books_error_api_off(
     mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
-    mock_bot.config.update({"api_keys": {"google_dev_key": "foo"}})
+    mock_bot.config_manager.update({"api_keys": {"google_dev_key": "foo"}})
     event = MagicMock()
     mock_requests.add(
         "GET",
@@ -85,7 +85,7 @@ def test_books_error_api_off(
 
 @pytest.mark.usefixtures("patch_try_shorten")
 def test_books(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
-    mock_bot.config.update({"api_keys": {"google_dev_key": "foo"}})
+    mock_bot.config_manager.update({"api_keys": {"google_dev_key": "foo"}})
     event = MagicMock()
     mock_requests.add(
         "GET",
@@ -118,7 +118,7 @@ def test_books(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
 def test_books_no_authors(
     mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
-    mock_bot.config.update({"api_keys": {"google_dev_key": "foo"}})
+    mock_bot.config_manager.update({"api_keys": {"google_dev_key": "foo"}})
     event = MagicMock()
     mock_requests.add(
         "GET",
@@ -148,7 +148,7 @@ def test_books_no_authors(
 
 @pytest.mark.usefixtures("patch_try_shorten")
 def test_books_no_desc(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
-    mock_bot.config.update({"api_keys": {"google_dev_key": "foo"}})
+    mock_bot.config_manager.update({"api_keys": {"google_dev_key": "foo"}})
     event = MagicMock()
     mock_requests.add(
         "GET",
@@ -181,7 +181,7 @@ def test_books_no_desc(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
 def test_books_no_pagecount(
     mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
-    mock_bot.config.update({"api_keys": {"google_dev_key": "foo"}})
+    mock_bot.config_manager.update({"api_keys": {"google_dev_key": "foo"}})
     event = MagicMock()
     mock_requests.add(
         "GET",
@@ -211,7 +211,7 @@ def test_books_no_pagecount(
 def test_books_no_author_or_publisher(
     mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
-    mock_bot.config.update({"api_keys": {"google_dev_key": "foo"}})
+    mock_bot.config_manager.update({"api_keys": {"google_dev_key": "foo"}})
     event = MagicMock()
     mock_requests.add(
         "GET",
@@ -240,7 +240,7 @@ def test_books_no_author_or_publisher(
 
 @pytest.mark.usefixtures("patch_try_shorten")
 def test_books_no_date(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
-    mock_bot.config.update({"api_keys": {"google_dev_key": "foo"}})
+    mock_bot.config_manager.update({"api_keys": {"google_dev_key": "foo"}})
     event = MagicMock()
     mock_requests.add(
         "GET",

@@ -19,7 +19,7 @@ api_url = "http://api.lyricsnmusic.com/songs"
 @hook.command("lyrics")
 def lyricsnmusic(text, reply: EventReply, bot: AbstractBot):
     """<artist and/or song> - will fetch the first 150 characters of a song and a link to the full lyrics."""
-    api_key = bot.config.get_api_key("lyricsnmusic")
+    api_key = bot.config_manager.get_api_key("lyricsnmusic")
     params = {"api_key": api_key, "q": text}
     r = requests.get(api_url, params=params)
     try:

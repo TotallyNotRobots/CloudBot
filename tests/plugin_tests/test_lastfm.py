@@ -236,7 +236,8 @@ class TestCheckKeyAndUser:
 
     @with_mock_db()
     def test_no_key(self, mock_api_keys: MockApiKeys) -> None:
-        mock_api_keys.config.get_api_key.return_value = None
+        # pyrefly: ignore[missing-attribute]
+        mock_api_keys.config_manager.get_api_key.return_value = None
         res, err = lastfm.check_key_and_user("foo", "baz")
         assert res is None
         assert err == "Error: No API key set."

@@ -136,7 +136,7 @@ def format_irc_event(event: Event, args):
 
     # Check if the command is blacklisted for raw output
 
-    logging_config = event.bot.config.get("logging", {})
+    logging_config = event.bot.settings.get("logging", {})
 
     if not logging_config.get("show_motd", True) and event.irc_command in (
         "375",
@@ -237,7 +237,7 @@ def get_raw_log_stream(server):
 
 @hook.irc_raw("*", singlethread=True)
 def log_raw(event: Event) -> None:
-    logging_config = event.bot.config.get("logging", {})
+    logging_config = event.bot.settings.get("logging", {})
     if not logging_config.get("raw_file_log", False):
         return
 
@@ -248,7 +248,7 @@ def log_raw(event: Event) -> None:
 
 @hook.irc_raw("*", singlethread=True)
 def log(event: Event) -> None:
-    logging_config = event.bot.config.get("logging", {})
+    logging_config = event.bot.settings.get("logging", {})
     if not logging_config.get("file_log", False):
         return
 

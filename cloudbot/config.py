@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, NotRequired, TypedDict
 
 from pydantic import BaseModel, Field
-from typing_extensions import override
+from typing_extensions import deprecated, override
 
 logger = logging.getLogger("cloudbot")
 
@@ -22,7 +22,7 @@ ConfigChannelList = list[str | list[str] | ChannelConfig]
 
 
 class ConfigBase(BaseModel, Mapping[str, Any], extra="allow"):
-    # @deprecated("Accessing config values as a dictionary is deprecated, use attribute access instead", DeprecationWarning)
+    # @deprecated("Accessing config values as a dictionary is deprecated, use attribute access instead", category=DeprecationWarning)
     def __getitem__(self, key: str) -> Any:
         try:
             return getattr(self, key)
@@ -73,7 +73,7 @@ class Config(Mapping[str, Any]):
         data.update(other)
         self._config = CloudBotConfig.model_validate(data)
 
-    # @deprecated("Use .config to access the config", category=DeprecationWarning)
+    @deprecated("Use .config to access the config", category=DeprecationWarning)
     def __getitem__(self, key: str) -> Any:
         return self.config[key]
 

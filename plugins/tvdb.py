@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
     from typing import Self
 
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event import Event
     from cloudbot.util.http import GetParams
 
@@ -51,8 +51,8 @@ class TvdbApi:
     def authed(self) -> bool:
         return self.jwt_token is not None
 
-    def set_api_key(self, bot: CloudBot) -> None:
-        if key := bot.config.get_api_key("tvdb"):
+    def set_api_key(self, bot: AbstractBot) -> None:
+        if key := bot.config_manager.get_api_key("tvdb"):
             try:
                 res = cast(
                     "dict[str, str]", self._post("/login", json={"apikey": key})
@@ -64,7 +64,7 @@ class TvdbApi:
         else:
             self.set_token(None)
 
-    def refresh_token(self, bot: CloudBot) -> None:
+    def refresh_token(self, bot: AbstractBot) -> None:
         if self.jwt_token is None:
             self.set_api_key(bot)
             return
@@ -466,7 +466,7 @@ def _error_handler(exc_type, handler):
 
 @hook.on_start()
 @hook.periodic(token_lifetime.total_seconds())
-def refresh(bot: CloudBot) -> None:
+def refresh(bot: AbstractBot) -> None:
     api.refresh_token(bot)
 
 

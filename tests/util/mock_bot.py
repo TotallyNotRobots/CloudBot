@@ -3,7 +3,6 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, cast
-from unittest.mock import MagicMock
 
 import pytest
 from typing_extensions import override
@@ -52,7 +51,7 @@ class MockBot(AbstractBot):
         super().__init__(config=MockConfig(), loop=loop)
 
         if config is not None:
-            self.config.update(config)
+            self.config_manager.update(config)
 
         self._plugin_manager = PluginManager(self.as_cloudbot())
         self.plugin_reloading_enabled = False
@@ -89,5 +88,5 @@ class MockBot(AbstractBot):
 
 
 MockBotFactory = Callable[..., MockBot]
-MockApiKeys = MagicMock
+MockApiKeys = MockBot
 CloudBotLogCaptureFixture = pytest.LogCaptureFixture

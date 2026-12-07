@@ -1,25 +1,28 @@
 from __future__ import annotations
 
 import asyncio
-from pathlib import Path
 from typing import TYPE_CHECKING
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 from irclib.parser import ParamList
 
 from cloudbot import hook
 from cloudbot.event import Event
-from cloudbot.plugin import PluginManager
 from plugins.core import cap
+from tests.util.mock_irc_client import MockIrcClient
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
     from tests.util import PatchImportModule
+    from tests.util.mock_bot import MockBot
 
 
 @pytest.mark.asyncio
-async def test_cap_req(patch_import_module: PatchImportModule) -> None:
+async def test_cap_req(
+    patch_import_module: PatchImportModule, mock_bot: MockBot
+) -> None:
+    conn = MockIrcClient(bot=mock_bot)
     caps = [
         "some-cap",
         "another-cap",
@@ -30,12 +33,8 @@ async def test_cap_req(patch_import_module: PatchImportModule) -> None:
     cap_names = [s.split("=")[0] for s in caps]
 
     params = ParamList.parse(f"* LS :{' '.join(caps)}")
-    event = Event(irc_paramlist=params, bot=MagicMock(), conn=MagicMock())
-    event.conn.loop = event.bot.loop = asyncio.get_running_loop()
-    event.bot.config = {}
-    event.conn.type = "irc"
-    event.bot.base_dir = Path(".").resolve()
-    event.bot.plugin_manager = manager = PluginManager(event.bot)
+    event = Event(irc_paramlist=params, bot=mock_bot, conn=conn)
+    manager = mock_bot.plugin_manager
 
     called = False
 
@@ -48,14 +47,12 @@ async def test_cap_req(patch_import_module: PatchImportModule) -> None:
         func = hook.on_cap_available(c)(func)
 
     patch_import_module.return_value = MockModule(func=func)
-    await manager.load_plugin("plugins/test.py")
-
-    event.conn.memory = {}
+    await manager.load_plugin(mock_bot.plugin_dir / "test.py")
 
     cap.send_cap_ls(event.conn)
-    event.conn.cmd.assert_called_with("CAP", "LS", "302")
+    assert conn.mock_calls() == [("send", ("CAP LS 302", True))]
 
-    event.conn.cmd.reset_mock()
+    conn.reset_mock()
 
     calls = []
 

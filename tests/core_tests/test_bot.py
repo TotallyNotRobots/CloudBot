@@ -92,7 +92,7 @@ async def test_get_connection_configs_with_dupes(
 def test_no_instance_config() -> None:
     cloudbot.bot.bot_instance.set(None)
     with pytest.raises(GlobalBotNotSet):
-        _ = cloudbot.bot.bot_instance.config
+        _ = cloudbot.bot.bot_instance.config_manager
 
 
 def test_deprecated_bot_var() -> None:
@@ -569,7 +569,7 @@ async def test_reload_config(mock_bot_factory: MockBotFactory) -> None:
     bot = mock_bot_factory()
     conn = MockClient(bot=bot)
     bot.connections = {"foo": conn}
-    bot.config.load_config = MagicMock()
+    bot.config_manager.load_config = MagicMock()
     runs = []
 
     @hook.config()
@@ -584,10 +584,10 @@ async def test_reload_config(mock_bot_factory: MockBotFactory) -> None:
 
     bot.plugin_manager.config_hooks.append(config_hook)
 
-    bot.config.load_config.assert_not_called()
+    bot.config_manager.load_config.assert_not_called()
     await CloudBot.reload_config(bot)
     assert conn.mock_calls() == [call.reload()]
-    bot.config.load_config.assert_called()
+    bot.config_manager.load_config.assert_called()
     assert runs == [config_hook]
 
 

@@ -64,3 +64,6 @@ class MockIrcClient(IrcClient):
 
     def mock_calls(self) -> _CallList:
         return self._mock.mock_calls
+
+    def reset_mock(self) -> None:
+        self._mock.reset_mock()

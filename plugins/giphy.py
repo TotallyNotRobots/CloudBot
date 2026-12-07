@@ -16,7 +16,7 @@ api_url = "http://api.giphy.com/v1/gifs"
 @hook.command("gif", "giphy")
 def giphy(text, bot: AbstractBot):
     """<query> - Searches giphy.com for a gif using the provided search term."""
-    api_key = bot.config.get_api_key("giphy")
+    api_key = bot.config_manager.get_api_key("giphy")
     term = text.strip()
     search_url = f"{api_url}/search"
     params = {"q": term, "limit": 10, "fmt": "json", "api_key": api_key}

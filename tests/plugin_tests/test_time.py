@@ -33,7 +33,7 @@ async def setup_api(
 
 @with_frozen_time()
 def test_time_command_no_key(setup_api: MockBot) -> None:
-    setup_api.config.update({"api_keys": {}})
+    setup_api.config_manager.update({"api_keys": {}})
     conn = MagicMock(bot=setup_api)
     event = CommandEvent(
         text="New York",

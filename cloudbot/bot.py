@@ -18,10 +18,10 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import create_engine, insert, select
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import scoped_session, sessionmaker
-from typing_extensions import override
+from typing_extensions import deprecated, override
 from watchdog.observers import Observer
 
-from cloudbot.config import Config, ConnConfig
+from cloudbot.config import CloudBotConfig, Config, ConnConfig
 from cloudbot.event import (
     CommandEvent,
     Event,
@@ -50,8 +50,23 @@ class AbstractBot(ABC):
     def __init__(
         self, *, config: Config, loop: AbstractEventLoop | None = None
     ) -> None:
-        self.config: Config = config
+        self._config: Config = config
         self._loop: AbstractEventLoop | None = loop
+
+    @property
+    @deprecated(
+        ".config is deprecated, access settings via .settings or the config manager via .config_manager"
+    )
+    def config(self) -> Config:
+        return self.config_manager
+
+    @property
+    def config_manager(self) -> Config:
+        return self._config
+
+    @property
+    def settings(self) -> CloudBotConfig:
+        return self._config.config
 
     @property
     def loop(self) -> AbstractEventLoop:
@@ -62,7 +77,7 @@ class AbstractBot(ABC):
 
     def get_connection_configs(self) -> KeyFoldDict[ConnConfig]:
         out = KeyFoldDict[ConnConfig]()
-        for config in self.config["connections"]:
+        for config in self.settings["connections"]:
             # strip all spaces and capitalization from the connection name
             original_name = config["name"]
             name = clean_name(original_name)
@@ -126,8 +141,19 @@ class BotInstanceHolder:
         self._instance = value
 
     @property
+    @deprecated(
+        ".config is deprecated, access settings via .settings or the config manager via .config_manager"
+    )
     def config(self) -> Config:
-        return self.get_or_raise().config
+        return self.config_manager
+
+    @property
+    def config_manager(self) -> Config:
+        return self.get_or_raise().config_manager
+
+    @property
+    def settings(self) -> CloudBotConfig:
+        return self.get_or_raise().settings
 
 
 # Store a global instance of the bot to allow easier access to global data
@@ -227,14 +253,14 @@ class CloudBot(AbstractBot):
         logger.debug("Config system initialised.")
 
         self.executor = ThreadPoolExecutor(
-            max_workers=self.config.get("thread_count")
+            max_workers=self.settings.get("thread_count")
         )
 
-        self.old_db: str | None = self.config.get("old_database")
-        self.do_db_migrate: bool = self.config.get("migrate_db", False)
+        self.old_db: str | None = self.settings.get("old_database")
+        self.do_db_migrate: bool = self.settings.get("migrate_db", False)
 
         # set values for reloading
-        reloading_conf = self.config.get("reloading", {})
+        reloading_conf = self.settings.get("reloading", {})
         self.plugin_reloading_enabled = reloading_conf.get(
             "plugin_reloading", False
         )
@@ -243,15 +269,15 @@ class CloudBot(AbstractBot):
         )
 
         # this doesn't REALLY need to be here but it's nice
-        self.repo_link = self.config.get(
+        self.repo_link = self.settings.get(
             "repo_link", "https://github.com/TotallyNotRobots/CloudBot/"
         )
-        self.user_agent = self.config.get(
+        self.user_agent = self.settings.get(
             "user_agent", "CloudBot/3.0 - CloudBot Refresh <{repo_link}>"
         ).format(repo_link=self.repo_link)
 
         # setup db
-        db_path = self.config.get("database", "sqlite:///cloudbot.db")
+        db_path = self.settings.get("database", "sqlite:///cloudbot.db")
         self._db_engine: Engine = create_engine(db_path, future=True)
         database.configure(self.db_engine)
 
@@ -584,7 +610,7 @@ class CloudBot(AbstractBot):
         await asyncio.gather(*tasks)
 
     async def reload_config(self) -> None:
-        self.config.load_config()
+        self.config_manager.load_config()
 
         # reload permissions
         for connection in self.connections.values():

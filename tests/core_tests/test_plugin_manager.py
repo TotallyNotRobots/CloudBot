@@ -95,7 +95,7 @@ def test_find_tables(mock_manager: PluginManager) -> None:
 def test_can_load(mock_manager: PluginManager) -> None:
     assert mock_manager.can_load("plugins.foo")
 
-    mock_manager.bot.config.update(
+    mock_manager.bot.config_manager.update(
         {
             "plugin_loading": {
                 "use_whitelist": True,
@@ -105,7 +105,7 @@ def test_can_load(mock_manager: PluginManager) -> None:
     )
     assert not mock_manager.can_load("plugins.foo")
 
-    mock_manager.bot.config.update(
+    mock_manager.bot.config_manager.update(
         {
             "plugin_loading": {
                 "use_whitelist": True,
@@ -115,7 +115,7 @@ def test_can_load(mock_manager: PluginManager) -> None:
     )
     assert mock_manager.can_load("plugins.foo")
 
-    mock_manager.bot.config.update(
+    mock_manager.bot.config_manager.update(
         {
             "plugin_loading": {
                 "use_whitelist": False,
@@ -126,7 +126,7 @@ def test_can_load(mock_manager: PluginManager) -> None:
     )
     assert not mock_manager.can_load("plugins.foo")
 
-    mock_manager.bot.config.update(
+    mock_manager.bot.config_manager.update(
         {
             "plugin_loading": {
                 "use_whitelist": False,
@@ -255,7 +255,7 @@ def test_plugin_load_disabled(
     patch_import_module.reset_mock()
     patch_import_reload.reset_mock()
     patch_import_module.return_value = MockModule()
-    mock_manager.bot.config.update(
+    mock_manager.bot.config_manager.update(
         {
             "plugin_loading": {
                 "use_whitelist": True,

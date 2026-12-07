@@ -16,7 +16,7 @@ from tests.util import HookResult, wrap_hook_response
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
 
-    from tests.util.mock_bot import MockApiKeys, MockBot
+    from tests.util.mock_bot import MockBot
 
 
 class MatchAPIKey(Response):
@@ -166,8 +166,8 @@ def init_response(
         )
 
 
-def test_api(mock_requests: RequestsMock, mock_api_keys: MockApiKeys) -> None:
-    mock_api_keys.config["plugins"] = {}
+@pytest.mark.usefixtures("mock_api_keys")
+def test_api(mock_requests: RequestsMock) -> None:
     init_response(mock_requests, check_api_key=True)
 
     result = cryptocurrency.api.get_quote("BTC", "USD")

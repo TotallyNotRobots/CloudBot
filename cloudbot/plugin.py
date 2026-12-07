@@ -234,7 +234,7 @@ class PluginManager:
         return self.plugins.get(str(safe_resolve(path_obj)))
 
     def can_load(self, plugin_title: str, noisy: bool = True) -> bool:
-        pl = self.bot.config.get("plugin_loading")
+        pl = self.bot.settings.get("plugin_loading")
         if not pl:
             return True
 
@@ -582,7 +582,9 @@ class PluginManager:
         # remove last reference to plugin
         self._rem_plugin(plugin)
 
-        if self.bot.config.get("logging", {}).get("show_plugin_loading", True):
+        if self.bot.settings.get("logging", {}).get(
+            "show_plugin_loading", True
+        ):
             logger.info("Unloaded all plugins from %s", plugin.title)
 
         return True
@@ -591,7 +593,9 @@ class PluginManager:
         """
         Logs registering a given hook
         """
-        if self.bot.config.get("logging", {}).get("show_plugin_loading", True):
+        if self.bot.settings.get("logging", {}).get(
+            "show_plugin_loading", True
+        ):
             logger.info("Loaded %s", hook)
             logger.debug("Loaded %r", hook)
 
