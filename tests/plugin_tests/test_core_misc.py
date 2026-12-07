@@ -125,7 +125,7 @@ async def test_on_connect(config, calls) -> None:
     config.setdefault("connection", {}).setdefault("server", "host.invalid")
     conn = MockIrcClient(bot=bot, name="fooconn", nick="foobot", config=config)
 
-    res = await core_misc.onjoin(conn, bot)
+    res = await core_misc.onjoin(conn)
 
     assert res is None
 

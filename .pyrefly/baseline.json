@@ -9255,20 +9255,6 @@
       "severity": "error"
     },
     {
-      "column": 48,
-      "path": "plugins/core/core_misc.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `remove` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 48,
-      "path": "plugins/core/core_misc.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `append` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "plugins/core/core_misc.py",
       "name": "partially-unknown-type",

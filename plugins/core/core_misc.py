@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
-    from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.clients.irc import IrcClient
     from cloudbot.event_functions import EventMessage
@@ -66,7 +65,7 @@ def on_mode_change(conn: Client, irc_paramlist, message: EventMessage) -> None:
 
 # Identify to NickServ (or other service)
 @hook.irc_raw("004")
-async def onjoin(conn: IrcClient, bot: AbstractBot) -> None:
+async def onjoin(conn: IrcClient) -> None:
     logger.info(
         "[%s|misc] Bot is sending join commands for network.", conn.name
     )
@@ -78,11 +77,6 @@ async def onjoin(conn: IrcClient, bot: AbstractBot) -> None:
         nickserv_account_name = nickserv.get("nickserv_user", "")  # pyrefly: ignore[unknown-variable-type, unknown-attribute-access] # TODO: type configs
         nickserv_command = nickserv.get("nickserv_command", "IDENTIFY")  # pyrefly: ignore[unknown-variable-type, unknown-attribute-access] # TODO: type configs
         if nickserv_password:
-            if (
-                "censored_strings" in bot.config
-                and nickserv_password in bot.config["censored_strings"]
-            ):
-                bot.config["censored_strings"].remove(nickserv_password)
             if nickserv_account_name:
                 conn.message(
                     nickserv_name,  # pyrefly: ignore[unknown-argument-type] # TODO: type configs
@@ -93,8 +87,6 @@ async def onjoin(conn: IrcClient, bot: AbstractBot) -> None:
                     nickserv_name,  # pyrefly: ignore[unknown-argument-type] # TODO: type configs
                     f"{nickserv_command} {nickserv_password}",
                 )
-            if "censored_strings" in bot.config:
-                bot.config["censored_strings"].append(nickserv_password)
             await asyncio.sleep(1)
 
     # Should we oper up?
