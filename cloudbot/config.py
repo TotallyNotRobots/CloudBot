@@ -117,6 +117,20 @@ class RatelimitConfig(ConfigBase):
     strict: bool = True
 
 
+class DuckhuntBotConfig(ConfigBase):
+    minimum_messages: int = 10
+    minimum_users: int = 5
+
+
+class DuckhuntConnConfig(ConfigBase):
+    minimum_messages: int | None = None
+    minimum_users: int | None = None
+
+
+class PluginConnConfig(ConfigBase):
+    duckhunt: DuckhuntConnConfig = Field(default_factory=DuckhuntConnConfig)
+
+
 class ConnConfig(ConfigBase):
     name: str
     nick: str
@@ -149,6 +163,7 @@ class ConnConfig(ConfigBase):
     acls: dict[str, AclConfig] = Field(default_factory=dict)
     disabled_commands: list[str] = Field(default_factory=list)
     ratelimit: RatelimitConfig = Field(default_factory=RatelimitConfig)
+    plugins: PluginConnConfig = Field(default_factory=PluginConnConfig)
 
 
 class ReloadingConfig(ConfigBase):
@@ -181,6 +196,7 @@ class PluginConfig(ConfigBase):
     cryptocurrency: CryptocurrencyPluginConfig = Field(
         default_factory=CryptocurrencyPluginConfig
     )
+    duckhunt: DuckhuntBotConfig = Field(default_factory=DuckhuntBotConfig)
 
 
 class CloudBotConfig(ConfigBase):

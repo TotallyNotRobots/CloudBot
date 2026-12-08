@@ -13098,13 +13098,6 @@
       "severity": "error"
     },
     {
-      "column": 27,
-      "path": "plugins/duckhunt.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_get_conf_value` is missing an annotation for parameter `field`",
-      "severity": "error"
-    },
-    {
       "column": 30,
       "path": "plugins/duckhunt.py",
       "name": "implicit-any-parameter",

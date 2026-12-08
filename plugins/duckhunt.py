@@ -5,7 +5,7 @@ import random
 from collections import defaultdict
 from threading import Lock
 from time import sleep, time
-from typing import TYPE_CHECKING, Any, NamedTuple, TypeVar
+from typing import TYPE_CHECKING, NamedTuple, TypeVar
 
 from sqlalchemy import (
     Boolean,
@@ -107,8 +107,16 @@ class ChannelState:
 
     def should_deploy(self, conn: Client):
         """Should we deploy a duck?"""
-        msg_delay = get_config(conn, "minimum_messages", 10)  # pyrefly: ignore[explicit-any-use] # TODO: type config
-        mask_req = get_config(conn, "minimum_users", 5)  # pyrefly: ignore[explicit-any-use] # TODO: type config
+        conn_config = conn.config.plugins.duckhunt
+        bot_config = conn.bot.settings.plugins.duckhunt
+        msg_delay = conn_config.minimum_messages
+        if msg_delay is None:
+            msg_delay = bot_config.minimum_messages
+
+        mask_req = conn_config.minimum_users
+        if mask_req is None:
+            mask_req = bot_config.minimum_users
+
         return (
             self.game_on
             and self.duck_status == 0
@@ -132,20 +140,6 @@ game_status: ConnMap[ChannelState] = defaultdict(
     lambda: defaultdict(ChannelState)
 )
 opt_out: dict[str, list[str]] = defaultdict(list)
-
-
-def _get_conf_value(conf, field) -> Any:
-    return conf["plugins"]["duckhunt"][field]
-
-
-def get_config(conn: Client, field, default) -> Any:
-    try:
-        return _get_conf_value(conn.config, field)  # pyrefly: ignore[unknown-argument-type] # TODO: type config
-    except LookupError:
-        try:
-            return _get_conf_value(conn.bot.settings, field)  # pyrefly: ignore[unknown-argument-type] # TODO: type config
-        except LookupError:
-            return default
 
 
 @hook.on_start()
