@@ -5,9 +5,10 @@ import logging
 from collections.abc import Container, Iterable, Sized
 from enum import Enum
 from functools import wraps
-from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast, overload
+from typing import TYPE_CHECKING, Any, Generic, cast, overload
 
 import requests
+from typing_extensions import TypeVar
 
 from cloudbot import hook
 from cloudbot.event import Event

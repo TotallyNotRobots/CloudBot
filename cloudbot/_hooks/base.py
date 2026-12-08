@@ -13,12 +13,11 @@ from typing import (
     Literal,
     NotRequired,
     Self,
-    TypedDict,
     cast,
     overload,
 )
 
-from typing_extensions import ParamSpec, TypeVar
+from typing_extensions import ParamSpec, TypedDict, TypeVar
 
 from cloudbot.typedefs import AsyncCallable
 from cloudbot.util import HOOK_ATTR

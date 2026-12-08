@@ -5,7 +5,7 @@ import random
 from collections import defaultdict
 from threading import Lock
 from time import sleep, time
-from typing import TYPE_CHECKING, NamedTuple, TypeVar
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
@@ -18,6 +18,7 @@ from sqlalchemy import (
     desc,
 )
 from sqlalchemy.sql import select
+from typing_extensions import NamedTuple, TypeVar
 
 from cloudbot import hook
 from cloudbot.client import Client

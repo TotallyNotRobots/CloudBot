@@ -6,7 +6,9 @@ import random
 import warnings
 from abc import ABC, abstractmethod
 from collections import defaultdict, deque
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any
+
+from typing_extensions import TypeVar
 
 from cloudbot.permissions import PermissionManager
 from cloudbot.util import CLIENT_ATTR

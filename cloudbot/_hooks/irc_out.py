@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ParamSpec, TypeAlias, TypeVar, overload
+from typing import TYPE_CHECKING, TypeAlias, overload
 
 from irclib.parser import Message
-from typing_extensions import Unpack, deprecated, override
+from typing_extensions import ParamSpec, TypeVar, Unpack, deprecated, override
 
 from cloudbot._hooks.base import (
     FuncHook,

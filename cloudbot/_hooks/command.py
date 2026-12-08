@@ -3,17 +3,9 @@ from __future__ import annotations
 import inspect
 import re
 from dataclasses import dataclass
-from typing import (
-    TYPE_CHECKING,
-    NotRequired,
-    ParamSpec,
-    TypeAlias,
-    TypeVar,
-    Unpack,
-    overload,
-)
+from typing import TYPE_CHECKING, NotRequired, TypeAlias, overload
 
-from typing_extensions import deprecated, override
+from typing_extensions import ParamSpec, TypeVar, Unpack, deprecated, override
 
 from cloudbot._hooks.base import (
     FuncHook,

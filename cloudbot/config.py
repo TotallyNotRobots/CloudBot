@@ -5,11 +5,11 @@ import time
 from collections import OrderedDict
 from collections.abc import Generator, Mapping
 from pathlib import Path
-from typing import Annotated, Any, NotRequired, TypeAlias, TypedDict
+from typing import Annotated, Any, NotRequired, TypeAlias
 
 from annotated_types import Gt, Lt
 from pydantic import AliasChoices, BaseModel, Field
-from typing_extensions import deprecated, override
+from typing_extensions import TypedDict, deprecated, override
 
 logger = logging.getLogger("cloudbot")
 

@@ -6,13 +6,14 @@ import logging
 import re
 from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Generic, TypeVar
+from typing import TYPE_CHECKING, Any, Generic
 from unittest.mock import MagicMock
 
 import pytest
 import pytest_asyncio
 from sqlalchemy import Column, String, Table, inspect
 from sqlalchemy.orm import Mapped, Session, mapped_column
+from typing_extensions import TypeVar
 
 from cloudbot import hook, plugin
 from cloudbot.event import CommandEvent, Event, EventType

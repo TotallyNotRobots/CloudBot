@@ -4,10 +4,11 @@ import datetime as dt
 import time
 from contextlib import contextmanager
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, ParamSpec, TypeVar
+from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, call
 
 import pytest
+from typing_extensions import ParamSpec, TypeVar
 
 from plugins import remind
 from tests.util import with_frozen_time

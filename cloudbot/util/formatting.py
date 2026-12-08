@@ -51,9 +51,9 @@ import copy
 import re
 import warnings
 from html.parser import HTMLParser
-from typing import TYPE_CHECKING, Any, AnyStr, Protocol
+from typing import TYPE_CHECKING, Any, AnyStr
 
-from typing_extensions import override
+from typing_extensions import Protocol, override
 
 from cloudbot.util.colors import strip_irc
 

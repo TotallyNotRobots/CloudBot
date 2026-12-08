@@ -21,11 +21,11 @@ import time
 from abc import ABC, abstractmethod
 from enum import Enum, auto, unique
 from operator import attrgetter
-from typing import TYPE_CHECKING, Generic, TypeVar
+from typing import TYPE_CHECKING, Generic
 
 import requests
 from requests import HTTPError, RequestException
-from typing_extensions import override
+from typing_extensions import TypeVar, override
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator

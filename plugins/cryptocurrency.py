@@ -16,10 +16,11 @@ import time
 from decimal import Decimal
 from operator import itemgetter
 from threading import RLock
-from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Generic, cast
 
 import requests
 from pydantic import BaseModel, Field, computed_field
+from typing_extensions import TypeVar
 from yarl import URL
 
 from cloudbot import hook

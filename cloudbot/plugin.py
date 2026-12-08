@@ -12,18 +12,11 @@ from dataclasses import dataclass, field
 from functools import partial
 from operator import attrgetter
 from pathlib import Path
-from typing import (
-    TYPE_CHECKING,
-    Any,
-    Literal,
-    ParamSpec,
-    TypedDict,
-    TypeVar,
-    cast,
-)
+from typing import TYPE_CHECKING, Any, Literal, cast
 from weakref import WeakValueDictionary
 
 from sqlalchemy import Table
+from typing_extensions import ParamSpec, TypedDict, TypeVar
 
 from cloudbot.event import Event, EventType, PostHookEvent
 from cloudbot.hook import Hooks, HookType
