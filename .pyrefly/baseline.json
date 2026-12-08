@@ -1590,38 +1590,31 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `message`",
-      "severity": "error"
-    },
-    {
       "column": 22,
       "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
+      "name": "unknown-variable-type",
+      "concise_description": "The type of `reply_ping` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 13,
+      "column": 32,
       "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `message`",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 13,
+      "column": 39,
       "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `message`",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 9,
+      "column": 42,
       "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `action`",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -1634,29 +1627,29 @@
     {
       "column": 25,
       "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
+      "name": "unknown-variable-type",
+      "concise_description": "The type of `avoid_notices` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 13,
+      "column": 35,
       "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `message`",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 13,
+      "column": 42,
       "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `notice`",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 16,
+      "column": 45,
       "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `permissions`",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -1671,13 +1664,6 @@
       "path": "cloudbot/event.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `check_permission` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `is_nick_valid`",
       "severity": "error"
     },
     {

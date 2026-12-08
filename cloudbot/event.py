@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Generic, Self, overload
 from irclib.parser import Message, ParamList, TagList
 from typing_extensions import ParamSpec, TypeVar, deprecated, override
 
+from cloudbot.errors import EventNoConnError
 from cloudbot.util.database import Session
 
 if TYPE_CHECKING:
@@ -352,6 +353,9 @@ class Event(Mapping[str, Any]):
 
     def message(self, message: str, target: str | None = None) -> None:
         """sends a message to a specific or current channel/user"""
+        if self.conn is None:
+            raise EventNoConnError
+
         if target is None:
             if self.chan is None:
                 raise ValueError(
@@ -375,6 +379,9 @@ class Event(Mapping[str, Any]):
 
     def reply(self, *messages: str, target: str | None = None) -> None:
         """sends a message to the current channel/user with a prefix"""
+        if self.conn is None:
+            raise EventNoConnError
+
         reply_ping = self.conn.config.get("reply_ping", True)
         if target is None:
             if self.chan is None:
@@ -399,6 +406,9 @@ class Event(Mapping[str, Any]):
         """sends an action to the current channel/user
         or a specific channel/user
         """
+        if self.conn is None:
+            raise EventNoConnError
+
         if target is None:
             if self.chan is None:
                 raise ValueError(
@@ -413,6 +423,9 @@ class Event(Mapping[str, Any]):
         self, message: str, ctcp_type: str, target: str | None = None
     ) -> None:
         """sends an ctcp to the current channel/user or a specific channel/user"""
+        if self.conn is None:
+            raise EventNoConnError
+
         if target is None:
             if self.chan is None:
                 raise ValueError(
@@ -428,6 +441,9 @@ class Event(Mapping[str, Any]):
 
     def notice(self, message: str, target: str | None = None) -> None:
         """sends a notice to the current channel/user or a specific channel/user"""
+        if self.conn is None:
+            raise EventNoConnError
+
         avoid_notices = self.conn.config.get("avoid_notices", False)
         if target is None:
             if self.nick is None:
@@ -445,6 +461,9 @@ class Event(Mapping[str, Any]):
 
     def has_permission(self, permission: str, notice: bool = True) -> bool:
         """returns whether or not the current user has a given permission"""
+        if self.conn is None:
+            raise EventNoConnError
+
         if not self.mask:
             raise ValueError("has_permission requires mask is not assigned")
 
@@ -456,6 +475,9 @@ class Event(Mapping[str, Any]):
         self, permission: str, notice: bool = True
     ) -> bool:
         """returns whether or not the current user has a given permission"""
+        if self.conn is None:
+            raise EventNoConnError
+
         if self.has_permission(permission, notice=notice):
             return True
 
@@ -469,6 +491,9 @@ class Event(Mapping[str, Any]):
         return False
 
     async def check_permissions(self, *perms: str, notice: bool = True) -> bool:
+        if self.conn is None:
+            raise EventNoConnError
+
         for perm in perms:
             if await self.check_permission(perm, notice=notice):
                 return True
@@ -492,6 +517,9 @@ class Event(Mapping[str, Any]):
         :param nick: The nick to check
         :return: Whether or not it is valid
         """
+        if self.conn is None:
+            raise EventNoConnError
+
         return self.conn.is_nick_valid(nick)
 
 
@@ -522,6 +550,9 @@ class CommandEvent(Event):
         """sends a notice containing this command's docstring to
         the current channel/user or a specific channel/user
         """
+        if self.conn is None:
+            raise EventNoConnError
+
         if self.hook.doc is None:
             message = f"{self.triggered_prefix}{self.triggered_command} requires additional arguments."
         else:
