@@ -29667,20 +29667,6 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "plugins/profiling.py",
-      "name": "missing-import",
-      "concise_description": "Cannot find module `pympler.tracker`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/profiling.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `SummaryTracker` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "plugins/profiling.py",
       "name": "implicit-any-parameter",
@@ -29807,38 +29793,38 @@
       "severity": "error"
     },
     {
-      "column": 14,
+      "column": 12,
       "path": "plugins/profiling.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `show_most_common_types` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/profiling.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `show_growth` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "plugins/profiling.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `get_objects` is unknown because it comes from an error",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of `summ` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
       "column": 28,
       "path": "plugins/profiling.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `summarize` is unknown because it comes from an error",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `summarize` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
       "column": 21,
       "path": "plugins/profiling.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `print_` is unknown because it comes from an error",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `print_` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 28,
+      "path": "plugins/profiling.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 8,
+      "path": "plugins/profiling.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `print_diff` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -34487,13 +34473,6 @@
       "path": "plugins/suggest.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/system.py",
-      "name": "untyped-import",
-      "concise_description": "Cannot find type stubs for module `psutil`",
       "severity": "error"
     },
     {
