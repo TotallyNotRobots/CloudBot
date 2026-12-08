@@ -13,7 +13,7 @@ from cloudbot.util import CLIENT_ATTR
 
 if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
-    from cloudbot.config import ConfigChannelList
+    from cloudbot.config import ConfigChannelList, ConnConfig
 
 logger = logging.getLogger("cloudbot")
 
@@ -55,7 +55,7 @@ class Client(ABC):
         nick: str,
         *,
         channels: ConfigChannelList | None = None,
-        config: dict[str, Any] | None = None,
+        config: ConnConfig,
     ) -> None:
         self.bot = bot
         self.loop = bot.loop
@@ -74,14 +74,7 @@ class Client(ABC):
         else:
             self.config_channels = channels
 
-        if config is None:
-            warnings.warn(
-                "Setting the config parameter to None is deprecated",
-                DeprecationWarning,
-            )
-            self.config = {}
-        else:
-            self.config = config
+        self.config = config
 
         self.vars = dict[str, Any]()
         self.history = defaultdict[str, deque[tuple[str, float, str]]](

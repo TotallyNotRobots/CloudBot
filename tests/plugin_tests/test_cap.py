@@ -50,7 +50,7 @@ async def test_cap_req(
     await manager.load_plugin(mock_bot.plugin_dir / "test.py")
 
     cap.send_cap_ls(event.conn)
-    assert conn.mock_calls() == [("send", ("CAP LS 302", True))]
+    assert conn.mock_calls == [("send", ("CAP LS 302", True), {})]
 
     conn.reset_mock()
 

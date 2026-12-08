@@ -171,12 +171,7 @@ async def test_names_handling(
 
     bot = mock_bot_factory(db=mock_db)
 
-    conn = MockIrcClient(
-        bot=bot,
-        name="testconn",
-        nick="BotFoo",
-        config={"connection": {"server": "foo.invalid"}},
-    )
+    conn = MockIrcClient(bot=bot, name="testconn", nick="BotFoo")
     conn.memory.update(
         {
             "server_info": {"statuses": {}},

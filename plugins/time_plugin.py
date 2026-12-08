@@ -81,7 +81,7 @@ def time_command(text: str, reply: EventReply, bot: CloudBot) -> str:
 
     # Use the Geocoding API to get coordinates from the input
     params = {"address": text, "key": dev_key}
-    if (bias := bot.settings.get("location_bias_cc")) is not None:
+    if (bias := bot.settings.location_bias_cc) is not None:
         params["region"] = bias
 
     json = requests.get(geocode_api, params=params).json()

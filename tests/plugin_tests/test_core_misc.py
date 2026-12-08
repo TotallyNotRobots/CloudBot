@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, call
 
 import pytest
 from irclib.parser import ParamList
 
-from cloudbot.config import ChannelConfig
+from cloudbot.config import ChannelConfig, ConnConfig
 from plugins.core import core_misc
 from tests.util.mock_bot import MockBotFactory
 from tests.util.mock_conn import MockClient
@@ -36,11 +36,11 @@ async def test_do_joins(
     )
 
     client.ready = True
-    client.config["join_throttle"] = 0
+    client.config.join_throttle = 0
 
     await core_misc.do_joins(client)
 
-    assert client.mock_calls() == [
+    assert client.mock_calls == [
         call.join("#foo", None),
         call.join("#bar", "key"),
         call.join("#baz", "key1"),
@@ -54,15 +54,10 @@ async def test_invite_join(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    conn = MockIrcClient(
-        bot=bot,
-        name="fooconn",
-        nick="foo",
-        config={"connection": {"server": "host.invalid"}},
-    )
+    conn = MockIrcClient(bot=bot, name="fooconn", nick="foo")
     core_misc.invite(ParamList("foo", "#bar"), conn)
 
-    assert conn.mock_calls() == [call.send("JOIN #bar", True)]
+    assert conn.mock_calls == [("send", ("JOIN #bar", True), {})]
 
 
 @pytest.mark.asyncio
@@ -70,15 +65,11 @@ async def test_invite_join_disabled(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    conn = MockIrcClient(
-        bot=bot,
-        name="fooconn",
-        nick="foo",
-        config={"connection": {"server": "host.invalid"}, "invite_join": False},
-    )
+    conn = MockIrcClient(bot=bot, name="fooconn", nick="foo")
+    conn.config.invite_join = False
     core_misc.invite(ParamList("foo", "#bar"), conn)
 
-    assert conn.mock_calls() == []
+    assert conn.mock_calls == []
 
 
 @pytest.mark.asyncio
@@ -119,14 +110,22 @@ async def test_invite_join_disabled(
     ],
 )
 @with_mock_db()
-async def test_on_connect(config, calls) -> None:
+async def test_on_connect(config: dict[str, Any], calls) -> None:
     bot = MagicMock()
-    config = config.copy()
-    config.setdefault("connection", {}).setdefault("server", "host.invalid")
-    conn = MockIrcClient(bot=bot, name="fooconn", nick="foobot", config=config)
+    config = {
+        "name": "fooconn",
+        "nick": "foobot",
+        "connection": {"server": "host.invalid"},
+    } | config.copy()
+    conn = MockIrcClient(
+        bot=bot,
+        name="fooconn",
+        nick="foobot",
+        config=ConnConfig.model_validate(config),
+    )
 
     res = await core_misc.onjoin(conn)
 
     assert res is None
 
-    assert conn.mock_calls() == calls
+    assert conn.mock_calls == calls

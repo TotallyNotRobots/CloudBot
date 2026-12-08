@@ -6,10 +6,9 @@ from unittest.mock import MagicMock
 from typing_extensions import override
 
 from cloudbot.clients.irc import IrcClient
+from cloudbot.config import ConnConfig, ConnectionConfig
 
 if TYPE_CHECKING:
-    from unittest.mock import _CallList
-
     from cloudbot.bot import AbstractBot
 
 
@@ -20,15 +19,20 @@ class MockIrcClient(IrcClient):
         bot: AbstractBot,
         nick: str | None = None,
         name: str | None = None,
-        config: dict[str, Any] | None = None,
+        config: ConnConfig | None = None,
     ) -> None:
-        config = config or {}
-        config.setdefault("connection", {}).setdefault("server", "foo.invalid")  # pyrefly: ignore[explicit-any-use] # TODO: type config
+        name = name or "testconn"
+        nick = nick or "TestBot"
+        config = config or ConnConfig(
+            connection=ConnectionConfig(server="foo.invalid"),
+            name=name,
+            nick=nick,
+        )
         super().__init__(
             bot=bot,
             _type="irc",
-            name=name or "testconn",
-            nick=nick or "TestBot",
+            name=name,
+            nick=nick,
             config=config,
             channels=[],
         )
@@ -62,8 +66,9 @@ class MockIrcClient(IrcClient):
     def send(self, line: str, log: bool = True) -> None:
         self._client.send(line, log)
 
-    def mock_calls(self) -> _CallList:
-        return self._mock.mock_calls
+    @property
+    def mock_calls(self) -> list[tuple[str, tuple[Any, ...], dict[str, Any]]]:
+        return [tuple(c) for c in self._mock.mock_calls]
 
     def reset_mock(self) -> None:
         self._mock.reset_mock()

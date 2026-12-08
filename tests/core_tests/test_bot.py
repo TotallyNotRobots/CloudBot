@@ -167,7 +167,7 @@ async def test_connect_clients(mock_bot_factory: MockBotFactory) -> None:
     load_mock.return_value = future
     await CloudBot._init_routine(bot)
     assert load_mock.mock_calls == [call(bot.base_dir / "plugins")]
-    assert conn.mock_calls() == [call.try_connect()]
+    assert conn.mock_calls == [("try_connect", (), {})]
 
 
 @pytest.mark.asyncio
@@ -368,7 +368,7 @@ class TestProcessing:
         await CloudBot.process(bot, event)
         assert sorted(run_hooks, key=id) == sorted([], key=id)
 
-        assert conn.mock_calls() == [
+        assert conn.mock_calls == [
             call.notice("bar", "Possible matches: foob or fooc")
         ]
 
@@ -586,7 +586,7 @@ async def test_reload_config(mock_bot_factory: MockBotFactory) -> None:
 
     bot.config_manager.load_config.assert_not_called()
     await CloudBot.reload_config(bot)
-    assert conn.mock_calls() == [call.reload()]
+    assert conn.mock_calls == [("reload", (), {})]
     bot.config_manager.load_config.assert_called()
     assert runs == [config_hook]
 
@@ -720,8 +720,14 @@ async def test_admin_log(mock_bot: MockBot) -> None:
     mock_bot.connections.update({conn.name: conn for conn in conns})
 
     mock_bot.admin_log("foobar")
-    assert conns[0].mock_calls() == [call.admin_log("foobar", console=False)]
-    assert conns[1].mock_calls() == []
-    assert conns[2].mock_calls() == [call.admin_log("foobar", console=False)]
-    assert conns[3].mock_calls() == []
-    assert conns[4].mock_calls() == [call.admin_log("foobar", console=False)]
+    assert conns[0].mock_calls == [
+        ("admin_log", ("foobar",), {"console": False})
+    ]
+    assert conns[1].mock_calls == []
+    assert conns[2].mock_calls == [
+        ("admin_log", ("foobar",), {"console": False})
+    ]
+    assert conns[3].mock_calls == []
+    assert conns[4].mock_calls == [
+        ("admin_log", ("foobar",), {"console": False})
+    ]

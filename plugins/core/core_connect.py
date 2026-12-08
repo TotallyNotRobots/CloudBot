@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 @hook.on_connect(priority=0, clients="irc")
 def conn_pass(conn: IrcClient) -> None:
-    conn.set_pass(conn.config["connection"].get("password"))  # pyrefly: ignore[unknown-argument-type, partially-unknown-type, unknown-attribute-access] # TODO: type configs
+    conn.set_pass(conn.config.connection.password)
 
 
 @hook.on_connect(priority=10, clients=["irc"])
@@ -24,10 +24,8 @@ def conn_nick(conn: IrcClient) -> None:
 def conn_user(conn: IrcClient, bot: CloudBot) -> None:
     conn.cmd(
         "USER",
-        conn.config.get("user", "cloudbot"),  # pyrefly: ignore[unknown-argument-type, partially-unknown-type] # TODO: type configs
+        conn.config.user,
         "3",
         "*",
-        conn.config.get("realname", "CloudBot - {repo_link}").format(  # pyrefly: ignore[unknown-argument-type, partially-unknown-type, unknown-attribute-access] # TODO: type configs
-            repo_link=bot.repo_link
-        ),
+        conn.config.realname.format(repo_link=bot.repo_link),
     )

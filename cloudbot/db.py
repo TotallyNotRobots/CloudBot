@@ -36,7 +36,7 @@ def db_init(bot: AbstractBot | None = None) -> bool:
 
 def upgrade_db_schema(bot: AbstractBot) -> bool:
     logger = logging.getLogger("cloudbot")
-    upgrade_enabled = bot.settings.get("upgrade_schema", False)
+    upgrade_enabled = bot.settings.upgrade_schema
     cfg = alembic.config.Config(
         "alembic.ini", "pyproject.toml", attributes={"bot": bot}
     )

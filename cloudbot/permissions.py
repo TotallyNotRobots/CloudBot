@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from cloudbot.client import Client
+    from cloudbot.config import ConnConfig
 
 logger = logging.getLogger("cloudbot")
 
@@ -117,7 +118,7 @@ class PermissionManager:
         )
 
         self.name = conn.name
-        self.config = conn.config
+        self.config: ConnConfig = conn.config
 
         engine = Session.bind
         if engine is None:
@@ -132,49 +133,44 @@ class PermissionManager:
     def reload(self) -> None:
         with Session() as session:
             updated = list[Group | GroupMember | GroupPermission]()
-            for group_id, data in self.config.get("permissions", {}).items():  # pyrefly: ignore[unknown-variable-type, partially-unknown-type, unknown-attribute-access] # TODO: type configs
-                group = self.get_group(group_id)  # pyrefly: ignore[unknown-argument-type] # TODO: type configs
+            for group_id, data in self.config.permissions.items():
+                group = self.get_group(group_id)
                 if not group:
                     group = Group(
-                        connection=self.name.lower(),
-                        name=group_id.lower(),  # pyrefly: ignore[unknown-argument-type, unknown-attribute-access] # TODO: type configs
+                        connection=self.name.lower(), name=group_id.lower()
                     )
                     session.add(group)
 
                 group.config = True
                 updated.append(group)
 
-                for user in data["users"]:  # pyrefly: ignore[unknown-variable-type] # TODO: type configs
+                for user in data.users:
                     member = session.get(
                         GroupMember,
                         {
                             "group_id": group.name,
-                            "mask": user.lower(),  # pyrefly: ignore[unknown-attribute-access] # TODO: type configs
+                            "mask": user.lower(),
                             "connection": group.connection,
                         },
                     )
                     if not member:
-                        member = GroupMember(
-                            mask=user.lower()  # pyrefly: ignore[unknown-argument-type, unknown-attribute-access] # TODO: type configs
-                        )
+                        member = GroupMember(mask=user.lower())
                         group.members.append(member)
 
                     member.config = True
                     updated.append(member)
 
-                for perm in data["perms"]:  # pyrefly: ignore[unknown-variable-type] # TODO: type configs
+                for perm in data.perms:
                     binding = session.get(
                         GroupPermission,
                         {
                             "group_id": group.name,
-                            "name": perm.lower(),  # pyrefly: ignore[unknown-attribute-access] # TODO: type configs
+                            "name": perm.lower(),
                             "connection": group.connection,
                         },
                     )
                     if not binding:
-                        binding = GroupPermission(
-                            name=perm.lower()  # pyrefly: ignore[unknown-argument-type, unknown-attribute-access] # TODO: type configs
-                        )
+                        binding = GroupPermission(name=perm.lower())
                         group.perms.append(binding)
 
                     binding.config = True

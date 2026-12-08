@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, call
 
 import pytest
 
+from cloudbot.config import SaslConfig
 from cloudbot.event import CapEvent, Event
 from cloudbot.hook import CapAckFuncHook, CapAvailableFuncHook
 from cloudbot.plugin import Plugin
@@ -19,6 +20,7 @@ if TYPE_CHECKING:
 
 
 def test_sasl_available_enabled(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot)
     event = CapEvent(
         cap="sasl",
         cap_param=None,
@@ -26,13 +28,14 @@ def test_sasl_available_enabled(mock_bot: MockBot) -> None:
             Plugin("", "", "", MockModule()),
             CapAvailableFuncHook(sasl.sasl_available),
         ),
-        base_event=Event(conn=MockClient(bot=mock_bot), bot=mock_bot),
+        base_event=Event(conn=conn, bot=mock_bot),
     )
-    event.conn.config = {"sasl": {"enabled": True}}
+    conn.config.sasl = SaslConfig(enabled=True)
     assert sasl.sasl_available(event.conn) is True
 
 
 def test_sasl_available_disabled(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot)
     event = CapEvent(
         cap="sasl",
         cap_param=None,
@@ -40,9 +43,9 @@ def test_sasl_available_disabled(mock_bot: MockBot) -> None:
             Plugin("", "", "", MockModule()),
             CapAvailableFuncHook(sasl.sasl_available),
         ),
-        base_event=Event(conn=MockClient(bot=mock_bot), bot=mock_bot),
+        base_event=Event(conn=conn, bot=mock_bot),
     )
-    event.conn.config = {"sasl": {"enabled": False}}
+    conn.config.sasl = SaslConfig(enabled=False)
     assert sasl.sasl_available(event.conn) is False
 
 
@@ -56,33 +59,31 @@ def test_sasl_available_no_config(mock_bot: MockBot) -> None:
         ),
         base_event=Event(conn=MockClient(bot=mock_bot), bot=mock_bot),
     )
-    event.conn.config = {}
     assert sasl.sasl_available(event.conn) is False
 
 
 @pytest.mark.asyncio
 async def test_sasl_ack_plain(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot)
     event = CapEvent(
         cap="sasl",
         cap_param=None,
         hook=OnCapAckHook(
             Plugin("", "", "", MockModule()), CapAckFuncHook(sasl.sasl_ack)
         ),
-        base_event=Event(conn=MockClient(bot=mock_bot), bot=mock_bot),
+        base_event=Event(conn=conn, bot=mock_bot),
     )
-    event.conn.memory = {}
-    event.conn.config = {
-        "sasl": {
-            "enabled": True,
-            "mechanism": "PLAIN",
-            "user": "test_user",
-            "pass": "test_pass",
-        }
-    }
+    conn.memory.clear()
+    conn.config.sasl = SaslConfig(
+        enabled=True,
+        mechanism="PLAIN",
+        user="test_user",
+        password="test_pass",  # noqa: S106 # Not an actual password
+    )
 
     auth_string = "dGVzdF91c2VyAHRlc3RfdXNlcgB0ZXN0X3Bhc3M="
 
-    def cmd_handler(command, *args):
+    def cmd_handler(command: str, *args: str) -> None:
         if command == "AUTHENTICATE" and args == ("PLAIN",):
             asyncio.ensure_future(sasl.auth("AUTHENTICATE", event.conn, ["+"]))
         elif command == "AUTHENTICATE" and args == (auth_string,):
@@ -90,9 +91,9 @@ async def test_sasl_ack_plain(mock_bot: MockBot) -> None:
         else:  # pragma: no cover
             raise ValueError(f"Unexpected command {command} with args {args}")
 
-    event.conn.cmd = MagicMock(side_effect=cmd_handler)
+    conn.cmd = MagicMock(side_effect=cmd_handler)
     await sasl.sasl_ack(event.conn)
-    assert event.conn.cmd.mock_calls == [
+    assert conn.cmd.mock_calls == [
         call("AUTHENTICATE", "PLAIN"),
         call("AUTHENTICATE", auth_string),
     ]

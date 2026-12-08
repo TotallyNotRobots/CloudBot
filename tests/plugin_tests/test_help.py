@@ -70,7 +70,7 @@ async def test_help_command(
         ),
     ]
 
-    assert conn.mock_calls() == []
+    assert conn.mock_calls == []
 
 
 @pytest.mark.asyncio
@@ -109,7 +109,7 @@ async def test_help_command_single(
         ("notice", ("testnick", ".foo - foo bar"))
     ]
 
-    assert conn.mock_calls() == []
+    assert conn.mock_calls == []
 
 
 @pytest.mark.asyncio
@@ -149,7 +149,7 @@ async def test_help_command_single_no_doc(
         ("notice", ("testnick", "Command foo has no additional documentation."))
     ]
 
-    assert conn.mock_calls() == []
+    assert conn.mock_calls == []
 
 
 @pytest.mark.asyncio
@@ -195,7 +195,7 @@ async def test_cmdinfo(
         )
     ]
 
-    assert conn.mock_calls() == []
+    assert conn.mock_calls == []
 
 
 @pytest.mark.asyncio
@@ -241,4 +241,4 @@ async def test_cmdinfo_perms(
         )
     ]
 
-    assert conn.mock_calls() == []
+    assert conn.mock_calls == []

@@ -382,7 +382,7 @@ class Event(Mapping[str, Any]):
         if self.conn is None:
             raise EventNoConnError
 
-        reply_ping = self.conn.config.get("reply_ping", True)
+        reply_ping = self.conn.config.reply_ping
         if target is None:
             if self.chan is None:
                 raise ValueError(
@@ -444,7 +444,7 @@ class Event(Mapping[str, Any]):
         if self.conn is None:
             raise EventNoConnError
 
-        avoid_notices = self.conn.config.get("avoid_notices", False)
+        avoid_notices = self.conn.config.avoid_notices
         if target is None:
             if self.nick is None:
                 raise ValueError(
@@ -614,12 +614,14 @@ class IrcOutEvent(Event):
         "irc_raw is deprecated, use line directly", category=DeprecationWarning
     )
     def irc_raw(self) -> str | None:
+        if self.conn is None:
+            raise EventNoConnError
+
         return (
             self.line
             if isinstance(self.line, str)
             else self.line.decode(
-                self.conn.config.get("encoding", "utf-8"),
-                self.conn.config.get("encoding_errors", "replace"),
+                self.conn.config.encoding, self.conn.config.encoding_errors
             )
         )
 

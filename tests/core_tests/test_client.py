@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -11,7 +11,7 @@ from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
-    from cloudbot.config import ConfigChannelList
+    from cloudbot.config import ConfigChannelList, ConnConfig
     from tests.util.mock_bot import MockBotFactory
     from tests.util.mock_db import MockDB
 
@@ -24,7 +24,7 @@ class FailingMockClient(MockClient):
         nick: str | None = None,
         name: str | None = None,
         channels: ConfigChannelList | None = None,
-        config: dict[str, Any] | None = None,
+        config: ConnConfig | None = None,
         fail_count: int | None = None,
     ) -> None:
         super().__init__(
@@ -64,7 +64,9 @@ async def test_client_no_config(
         nick="foobot",
         channels=["#foo"],
     )
-    assert client.config.get("a") is None
+    with pytest.deprecated_call():
+        # pyrefly: ignore[deprecated]
+        assert client.config.get("a") is None
 
 
 @pytest.mark.asyncio
@@ -76,11 +78,10 @@ async def test_client(
         name="foo",
         nick="foobot",
         channels=["#foo"],
-        config={"name": "foo"},
     )
 
     assert client.config_channels == ["#foo"]
-    assert client.config["name"] == "foo"
+    assert client.config.name == "foo"
     assert client.type == "mock"
 
     assert client.active is True
@@ -101,7 +102,6 @@ async def test_client_connect_exc(
             name="foo",
             nick="foobot",
             channels=["#foo"],
-            config={"name": "foo"},
             fail_count=1,
         )
         await client.try_connect()
@@ -116,7 +116,6 @@ async def test_try_connect(
         name="foo",
         nick="foobot",
         channels=["#foo"],
-        config={"name": "foo"},
     )
 
     client.active = True
@@ -132,7 +131,6 @@ async def test_auto_reconnect(
         name="foo",
         nick="foobot",
         channels=["#foo"],
-        config={"name": "foo"},
         connected=False,
     )
 

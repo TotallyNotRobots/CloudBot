@@ -126,11 +126,8 @@ async def test_rounding(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MagicMock()
-    conn.config = {}
-    conn_name = "foo"
-    conn.name = conn_name
-    conn.bot = bot
+    conn = MockClient(bot=bot, name="foo")
+    conn_name = conn.name
 
     cmd_event = CommandEvent(
         text="",
@@ -194,11 +191,7 @@ async def test_weather_no_args(
         "address": "123 Test St, Example City, CA",
     }
 
-    conn = MagicMock()
-    conn.config = {}
-
-    conn.bot = bot
-
+    conn = MockClient(bot=bot)
     cmd_event = CommandEvent(
         text="",
         cmd_prefix=".",
@@ -233,12 +226,7 @@ async def test_find_location(
         "address": "123 Test St, Example City, CA",
     }
 
-    conn = MagicMock()
-    conn.config = {}
-    conn_name = "foo"
-    conn.name = conn_name
-    conn.bot = bot
-
+    conn = MockClient(bot=bot, name="foo")
     cmd_event = CommandEvent(
         text="",
         cmd_prefix=".",
@@ -252,7 +240,7 @@ async def test_find_location(
 
     cmd_event.prepare_threaded()
 
-    weather.location_cache[(conn_name, "foobar")] = "test location"
+    weather.location_cache[(conn.name, "foobar")] = "test location"
 
     mock_requests.add(
         "GET",
@@ -300,11 +288,8 @@ async def test_api_error(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MagicMock()
-    conn.config = {}
-    conn_name = "foo"
-    conn.name = conn_name
-    conn.bot = bot
+    conn = MockClient(bot=bot, name="foo")
+    conn_name = conn.name
 
     cmd_event = CommandEvent(
         text="",
@@ -347,11 +332,8 @@ async def test_no_owm_key(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MagicMock()
-    conn.config = {}
-    conn_name = "foo"
-    conn.name = conn_name
-    conn.bot = bot
+    conn = MockClient(bot=bot, name="foo")
+    conn_name = conn.name
 
     cmd_event = CommandEvent(
         text="",
@@ -368,7 +350,7 @@ async def test_no_owm_key(
 
     weather.location_cache[(conn_name, "foobar")] = "test location"
 
-    bot.settings["api_keys"]["openweathermap"] = None
+    bot.settings.api_keys["openweathermap"] = None
     bot.config_manager.load_config()
     weather.create_maps_api(bot)
     weather.create_owm_api(bot)
@@ -390,11 +372,8 @@ async def test_no_google_key(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MagicMock()
-    conn.config = {}
-    conn_name = "foo"
-    conn.name = conn_name
-    conn.bot = bot
+    conn = MockClient(bot=bot, name="foo")
+    conn_name = conn.name
 
     cmd_event = CommandEvent(
         text="",
@@ -411,7 +390,7 @@ async def test_no_google_key(
 
     weather.location_cache[(conn_name, "foobar")] = "test location"
 
-    bot.settings["api_keys"]["google_dev_key"] = None
+    bot.settings.api_keys["google_dev_key"] = None
     bot.config_manager.load_config()
     weather.create_maps_api(bot)
     weather.create_owm_api(bot)
@@ -434,11 +413,8 @@ async def test_db_save(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MagicMock()
-    conn.config = {}
-    conn_name = "foo"
-    conn.name = conn_name
-    conn.bot = bot
+    conn = MockClient(bot=bot, name="foo")
+    conn_name = conn.name
 
     cmd_event = CommandEvent(
         text="my location",
@@ -525,11 +501,7 @@ async def test_parse_no_results(
     weather.create_maps_api(bot)
     weather.create_owm_api(bot)
 
-    conn = MagicMock()
-    conn.config = {}
-    conn_name = "foo"
-    conn.name = conn_name
-    conn.bot = bot
+    conn = MockClient(bot=bot)
 
     cmd_event = CommandEvent(
         text="myloc",

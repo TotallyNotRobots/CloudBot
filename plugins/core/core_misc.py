@@ -20,7 +20,7 @@ logger = logging.getLogger("cloudbot")
 # Auto-join on Invite (Configurable, defaults to True)
 @hook.irc_raw("INVITE")
 def invite(irc_paramlist, conn: Client) -> None:
-    invite_join = conn.config.get("invite_join", True)  # pyrefly: ignore[unknown-variable-type, partially-unknown-type] # TODO: type configs
+    invite_join = conn.config.invite_join
     chan = irc_paramlist[-1]
 
     if invite_join:
@@ -37,7 +37,7 @@ def on_join(chan, conn: IrcClient, nick) -> None:
 def check_mode(irc_paramlist, conn: Client, message: EventMessage) -> None:
     # message(", ".join(irc_paramlist), "bloodygonzo")
     mode = irc_paramlist[2]
-    require_reg = conn.config.get("require_registered_channels", False)  # pyrefly: ignore[unknown-variable-type, partially-unknown-type] # TODO: type configs
+    require_reg = conn.config.require_registered_channels
     if "r" not in mode and require_reg:
         message("I do not stay in unregistered channels", irc_paramlist[1])
         conn.part(irc_paramlist[1])
@@ -45,7 +45,7 @@ def check_mode(irc_paramlist, conn: Client, message: EventMessage) -> None:
 
 @hook.irc_raw("MODE")
 def on_mode_change(conn: Client, irc_paramlist, message: EventMessage) -> None:
-    require_reg = conn.config.get("require_registered_channels", False)  # pyrefly: ignore[unknown-variable-type, partially-unknown-type] # TODO: type configs
+    require_reg = conn.config.require_registered_channels
     chan = irc_paramlist[0]
     modes = irc_paramlist[1]
     new_modes = {}
@@ -69,29 +69,28 @@ async def onjoin(conn: IrcClient) -> None:
     logger.info(
         "[%s|misc] Bot is sending join commands for network.", conn.name
     )
-    nickserv = conn.config.get("nickserv")
-    if nickserv and nickserv.get("enabled", True):  # pyrefly: ignore[unknown-attribute-access] # TODO: type configs
+    nickserv = conn.config.nickserv
+    if nickserv and nickserv.enabled:
         logger.info("[%s|misc] Bot is authenticating with NickServ.", conn.name)
-        nickserv_password = nickserv.get("nickserv_password", "")  # pyrefly: ignore[unknown-variable-type, unknown-attribute-access] # TODO: type configs
-        nickserv_name = nickserv.get("nickserv_name", "nickserv")  # pyrefly: ignore[unknown-variable-type, unknown-attribute-access] # TODO: type configs
-        nickserv_account_name = nickserv.get("nickserv_user", "")  # pyrefly: ignore[unknown-variable-type, unknown-attribute-access] # TODO: type configs
-        nickserv_command = nickserv.get("nickserv_command", "IDENTIFY")  # pyrefly: ignore[unknown-variable-type, unknown-attribute-access] # TODO: type configs
+        nickserv_password = nickserv.nickserv_password
+        nickserv_name = nickserv.nickserv_name
+        nickserv_account_name = nickserv.nickserv_user
+        nickserv_command = nickserv.nickserv_command
         if nickserv_password:
             if nickserv_account_name:
                 conn.message(
-                    nickserv_name,  # pyrefly: ignore[unknown-argument-type] # TODO: type configs
+                    nickserv_name,
                     f"{nickserv_command} {nickserv_account_name} {nickserv_password}",
                 )
             else:
                 conn.message(
-                    nickserv_name,  # pyrefly: ignore[unknown-argument-type] # TODO: type configs
-                    f"{nickserv_command} {nickserv_password}",
+                    nickserv_name, f"{nickserv_command} {nickserv_password}"
                 )
             await asyncio.sleep(1)
 
     # Should we oper up?
-    oper_pw = conn.config.get("oper_pw", False)  # pyrefly: ignore[unknown-variable-type, partially-unknown-type] # TODO: type configs
-    oper_user = conn.config.get("oper_user", False)  # pyrefly: ignore[unknown-variable-type, partially-unknown-type] # TODO: type configs
+    oper_pw = conn.config.oper_pw
+    oper_user = conn.config.oper_user
     if oper_pw and oper_user:
         out = f"OPER {oper_user} {oper_pw}"
         conn.send(out)
@@ -99,23 +98,21 @@ async def onjoin(conn: IrcClient) -> None:
         await asyncio.sleep(1)
 
     # Set bot modes
-    mode = conn.config.get("mode")
+    mode = conn.config.mode
     if mode:
         logger.info(
-            "[%s|misc] Bot is setting mode on itself: %s",
-            conn.name,
-            mode,  # pyrefly: ignore[unknown-argument-type] # TODO: type configs
+            "[%s|misc] Bot is setting mode on itself: %s", conn.name, mode
         )
-        conn.cmd("MODE", conn.nick, mode)  # pyrefly: ignore[unknown-argument-type] # TODO: type configs
+        conn.cmd("MODE", conn.nick, mode)
 
-    log_chan = conn.config.get("log_channel")
+    log_chan = conn.config.log_channel
     if log_chan:
         if " " in log_chan:
-            log_chan, key = log_chan.split(None, 1)  # pyrefly: ignore[unknown-variable-type, unknown-attribute-access] # TODO: type configs
+            log_chan, key = log_chan.split(None, 1)
         else:
             key = None
 
-        conn.join(log_chan, key)  # pyrefly: ignore[unknown-argument-type, partially-unknown-type] # TODO: type configs
+        conn.join(log_chan, key)
 
     conn.ready = True
     logger.info(
@@ -137,7 +134,7 @@ async def do_joins(conn: IrcClient) -> None:
     chans = copy(conn.config_channels)
 
     # Join config-defined channels
-    join_throttle = conn.config.get("join_throttle", 0.4)  # pyrefly: ignore[unknown-variable-type, partially-unknown-type] # TODO: type configs
+    join_throttle = conn.config.join_throttle
     logger.info("[%s|misc] Bot is joining channels for network.", conn.name)
     for channel in chans:
         if isinstance(channel, dict):
@@ -156,7 +153,7 @@ async def do_joins(conn: IrcClient) -> None:
             key = None
 
         conn.join(chan, key)
-        await asyncio.sleep(join_throttle)  # pyrefly: ignore[unknown-argument-type, partially-unknown-type] # TODO: type configs
+        await asyncio.sleep(join_throttle)
 
 
 @hook.irc_raw("433")
@@ -167,8 +164,8 @@ def on_nick_in_use(conn: IrcClient, irc_paramlist) -> None:
 
 @hook.irc_raw("432", singlethread=True)
 async def on_invalid_nick(conn: IrcClient) -> None:
-    nick = conn.config["nick"]  # pyrefly: ignore[unknown-variable-type, partially-unknown-type] # TODO: type configs
+    nick = conn.config.nick
     conn.nick = nick
-    conn.cmd("NICK", conn.nick)  # pyrefly: ignore[unknown-argument-type, unknown-attribute-access] # TODO: type configs
+    conn.cmd("NICK", conn.nick)
     # Just in case, we make sure to wait at least 30 seconds between sending this
     await asyncio.sleep(30)

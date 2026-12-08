@@ -27,7 +27,7 @@ from cloudbot.util import colors, web
 from cloudbot.util.func_utils import call_with_args
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable
     from contextlib import AbstractContextManager
     from typing import Self
 
@@ -309,19 +309,12 @@ class CoinMarketCapAPI:
 api = CoinMarketCapAPI()
 
 
-def get_plugin_config(conf: Mapping[str, Any], name: str, default: _T) -> _T:
-    try:
-        return cast("_T", conf["plugins"]["cryptocurrency"][name])
-    except LookupError:
-        return default
-
-
 @hook.on_start()
 def init_api(bot: AbstractBot) -> None:
     api.api_key = bot.config_manager.get_api_key("coinmarketcap")
 
     # Enabling this requires a paid CoinMarketCap API plan
-    api.show_btc = get_plugin_config(bot.settings, "show_btc", False)
+    api.show_btc = bot.settings.plugins.cryptocurrency.show_btc
 
 
 class Alias:

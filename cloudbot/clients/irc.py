@@ -10,7 +10,7 @@ import traceback
 from functools import partial
 from itertools import chain
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Literal
 
 from irclib.parser import Message
 from typing_extensions import override
@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from cloudbot.bot import AbstractBot
-    from cloudbot.config import ConfigChannelList
+    from cloudbot.config import ConfigChannelList, ConnConfig, ConnectionConfig
 
 logger = logging.getLogger("cloudbot")
 
@@ -125,7 +125,7 @@ class IrcClient(Client):
         nick: str,
         *,
         channels: ConfigChannelList | None = None,
-        config: dict[str, Any] | None = None,
+        config: ConnConfig,
     ) -> None:
         """ """
         super().__init__(
@@ -133,19 +133,16 @@ class IrcClient(Client):
         )
 
         self.target_nick = nick
-        conn_config = config["connection"]
-        self.use_ssl = conn_config.get("ssl", False)
-        self._ignore_cert_errors = conn_config.get("ignore_cert", False)
-        self._timeout = conn_config.get("timeout", 300)
-        self.server = conn_config["server"]
-        self.port = conn_config.get("port", 6667)
+        conn_config = config.connection
+        self.use_ssl = conn_config.ssl
+        self._ignore_cert_errors = conn_config.ignore_cert
+        self._timeout = conn_config.timeout
+        self.server = conn_config.server
+        self.port = conn_config.port
 
-        local_bind = (
-            conn_config.get("bind_addr"),
-            conn_config.get("bind_port"),
-        )
+        local_bind = (conn_config.bind_addr, conn_config.bind_port)
 
-        self.local_bind: Literal[False] | tuple[str, str]
+        self.local_bind: Literal[False] | tuple[str, str | int]
         if not (local_bind[0] or local_bind[1]):
             self.local_bind = False
         else:
@@ -191,10 +188,12 @@ class IrcClient(Client):
 
         return default
 
-    def make_ssl_context(self, conn_config) -> ssl.SSLContext | None:
+    def make_ssl_context(
+        self, conn_config: ConnectionConfig
+    ) -> ssl.SSLContext | None:
         if self.use_ssl:
             ssl_context = ssl.create_default_context()
-            client_cert = conn_config.get("client_cert")
+            client_cert = conn_config.client_cert
             if client_cert:
                 path = Path(client_cert)
                 if path.exists():
@@ -344,8 +343,8 @@ class IrcClient(Client):
 
     @override
     def admin_log(self, text: str, console: bool = True) -> None:
-        if log_chan := self.config.get("log_channel"):
-            self.message(log_chan, text)  # pyrefly: ignore[unknown-argument-type] # TODO: type configs
+        if log_chan := self.config.log_channel:
+            self.message(log_chan, text)
 
         if console:
             logger.info("[%s|admin] %s", self.name, text)
@@ -379,7 +378,7 @@ class IrcClient(Client):
         if channel in self.channels:
             self.channels.remove(channel)
 
-    def set_pass(self, password: str) -> None:
+    def set_pass(self, password: str | None) -> None:
         if not password:
             return
         self.cmd("PASS", password)

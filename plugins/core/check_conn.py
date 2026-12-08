@@ -60,10 +60,7 @@ async def check_conns(bot: CloudBot) -> None:
 
 def format_conn(conn: Client):
     lag = conn.memory["lag"]
-    try:
-        warning = conn.config["ping_settings"]["warn"]  # pyrefly: ignore[unknown-variable-type, partially-unknown-type] # TODO: type configs
-    except LookupError:
-        warning = 120
+    warning = conn.config.ping_settings.warn
 
     if conn.connected:
         if lag >= warning:
@@ -105,10 +102,10 @@ def lag_check(bot: CloudBot, admin_log: EventAdminLog) -> None:
     now = time.time()
     for conn in bot.connections.values():
         if conn.connected:
-            ping_conf = conn.config.get("ping_settings", {})
-            interval = ping_conf.get("interval", 60)
-            warning = ping_conf.get("warn", 120)
-            timeout = ping_conf.get("timeout", 300)
+            ping_conf = conn.config.ping_settings
+            interval = ping_conf.interval
+            warning = ping_conf.warn
+            timeout = ping_conf.timeout
 
             last_ping = conn.memory.get("last_ping_rpl", 0)
             if conn.memory["lag_sent"]:

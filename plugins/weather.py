@@ -215,7 +215,7 @@ def check_and_parse(event: CommandEvent, db: Session):
     if bot is None:
         raise ValueError("Missing bot on event")
 
-    bias = bot.settings.get("location_bias_cc")
+    bias = bot.settings.location_bias_cc
     # use find_location to get location data from the user input
     try:
         location_data = find_location(location, bias=bias)

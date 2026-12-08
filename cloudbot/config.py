@@ -5,9 +5,10 @@ import time
 from collections import OrderedDict
 from collections.abc import Generator, Mapping
 from pathlib import Path
-from typing import Any, NotRequired, TypedDict
+from typing import Annotated, Any, NotRequired, TypeAlias, TypedDict
 
-from pydantic import BaseModel, Field
+from annotated_types import Gt, Lt
+from pydantic import AliasChoices, BaseModel, Field
 from typing_extensions import deprecated, override
 
 logger = logging.getLogger("cloudbot")
@@ -22,7 +23,18 @@ ConfigChannelList = list[str | list[str] | ChannelConfig]
 
 
 class ConfigBase(BaseModel, Mapping[str, Any], extra="allow"):
-    # @deprecated("Accessing config values as a dictionary is deprecated, use attribute access instead", category=DeprecationWarning)
+    @override
+    @deprecated(
+        "Accessing config values as a dictionary is deprecated, use attribute access instead",
+        category=DeprecationWarning,
+    )
+    def get(self, key: str, default: Any | None = None, /) -> Any:
+        return super().get(key, default)
+
+    @deprecated(
+        "Accessing config values as a dictionary is deprecated, use attribute access instead",
+        category=DeprecationWarning,
+    )
     def __getitem__(self, key: str) -> Any:
         try:
             return getattr(self, key)
@@ -41,16 +53,151 @@ class ConfigBase(BaseModel, Mapping[str, Any], extra="allow"):
         yield from self.model_fields_set
 
 
+Port: TypeAlias = Annotated[int, Gt(0), Lt(65536)]
+
+
+class ConnectionConfig(ConfigBase):
+    ssl: bool = False
+    ignore_cert: bool = False
+    timeout: int = 300
+    server: str = ""
+    port: Port = 6667
+    bind_addr: str = ""
+    bind_port: int | str = 0
+    password: str | None = None
+    client_cert: str | None = None
+
+
+class GroupConfig(ConfigBase):
+    users: list[str] = Field(default_factory=list)
+    perms: list[str] = Field(default_factory=list)
+
+
+PermissionsConfig: TypeAlias = dict[str, GroupConfig]
+
+
+class PingSettings(ConfigBase):
+    warn: int = 120
+    interval: int = 60
+    timeout: int = 300
+
+
+class NickServConfig(ConfigBase):
+    enabled: bool = True
+    nickserv_password: str = ""
+    nickserv_name: str = "nickserv"
+    nickserv_user: str = ""
+    nickserv_command: str = "IDENTIFY"
+
+
+class SaslConfig(ConfigBase):
+    enabled: bool = True
+    mechanism: str = "PLAIN"
+    user: str | None = None
+    password: str | None = Field(
+        default=None, validation_alias=AliasChoices("password", "pass")
+    )
+
+
+class AclConfig(ConfigBase):
+    deny_except: list[str] | None = Field(
+        default=None,
+        validation_alias=AliasChoices("deny_except", "deny-except"),
+    )
+    allow_except: list[str] | None = Field(
+        default=None,
+        validation_alias=AliasChoices("allow_except", "allow-except"),
+    )
+
+
+class RatelimitConfig(ConfigBase):
+    tokens: float = 17.5
+    restore_rate: float = 2.5
+    message_cost: float = 5
+    strict: bool = True
+
+
 class ConnConfig(ConfigBase):
     name: str
     nick: str
     type: str = "irc"
     channels: ConfigChannelList = Field(default_factory=list)
+    command_prefix: str = "."
+    enabled: bool = True
+    connection: ConnectionConfig = Field(default_factory=ConnectionConfig)
+    log_channel: str | None = None
+    permissions: PermissionsConfig = Field(default_factory=dict)
+    join_throttle: float = 0.4
+    ping_settings: PingSettings = Field(default_factory=PingSettings)
+    user: str = "cloudbot"
+    realname: str = "CloudBot - {repo_link}"
+    invite_join: bool = True
+    require_registered_channels: bool = False
+    nickserv: NickServConfig | None = None
+    oper_pw: str | bool | None = False
+    oper_user: str | bool | None = False
+    mode: str | None = None
+    strip_newlines: bool = True
+    max_line_length: int = 510
+    encoding: str = "utf-8"
+    encoding_errors: str = "replace"
+    strip_cmd_chars: str = "!.@;$"
+    auto_rejoin: bool = False
+    sasl: SaslConfig | None = None
+    reply_ping: bool = True
+    avoid_notices: bool = False
+    acls: dict[str, AclConfig] = Field(default_factory=dict)
+    disabled_commands: list[str] = Field(default_factory=list)
+    ratelimit: RatelimitConfig = Field(default_factory=RatelimitConfig)
+
+
+class ReloadingConfig(ConfigBase):
+    plugin_reloading: bool = False
+    config_reloading: bool = True
+
+
+class PluginLoadingConfig(ConfigBase):
+    use_whitelist: bool = False
+    whitelist: list[str] = Field(default_factory=list)
+    blacklist: list[str] = Field(default_factory=list)
+
+
+class LoggingConfig(ConfigBase):
+    show_plugin_loading: bool = True
+    show_motd: bool = True
+    show_server_info: bool = True
+    raw_file_log: bool = False
+    file_log: bool = False
+    file_debug: bool = False
+    console_debug: bool = False
+    console_log_info: bool = True
+
+
+class CryptocurrencyPluginConfig(ConfigBase):
+    show_btc: bool = False
+
+
+class PluginConfig(ConfigBase):
+    cryptocurrency: CryptocurrencyPluginConfig = Field(
+        default_factory=CryptocurrencyPluginConfig
+    )
 
 
 class CloudBotConfig(ConfigBase):
+    thread_count: int | None = None
     connections: list[ConnConfig] = Field(default_factory=list)
     api_keys: dict[str, str | None] = Field(default_factory=dict)
+    old_database: str | None = None
+    migrate_db: bool = False
+    reloading: ReloadingConfig = Field(default_factory=ReloadingConfig)
+    repo_link: str = "https://github.com/TotallyNotRobots/CloudBot/"
+    user_agent: str = "CloudBot/3.0 - CloudBot Refresh <{repo_link}>"
+    database: str = "sqlite:///cloudbot.db"
+    upgrade_schema: bool = False
+    plugin_loading: PluginLoadingConfig | None = None
+    logging: LoggingConfig = Field(default_factory=LoggingConfig)
+    location_bias_cc: str | None = None
+    plugins: PluginConfig = Field(default_factory=PluginConfig)
 
 
 class Config(Mapping[str, Any]):
@@ -75,6 +222,7 @@ class Config(Mapping[str, Any]):
 
     @deprecated("Use .config to access the config", category=DeprecationWarning)
     def __getitem__(self, key: str) -> Any:
+        # pyrefly: ignore[deprecated]
         return self.config[key]
 
     def __iter__(self) -> Generator[str]:

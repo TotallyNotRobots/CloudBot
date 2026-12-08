@@ -140,7 +140,7 @@ def _get_conf_value(conf, field) -> Any:
 
 def get_config(conn: Client, field, default) -> Any:
     try:
-        return _get_conf_value(conn.config, field)  # pyrefly: ignore[unknown-argument-type, partially-unknown-type] # TODO: type config
+        return _get_conf_value(conn.config, field)  # pyrefly: ignore[unknown-argument-type] # TODO: type config
     except LookupError:
         try:
             return _get_conf_value(conn.bot.settings, field)  # pyrefly: ignore[unknown-argument-type] # TODO: type config

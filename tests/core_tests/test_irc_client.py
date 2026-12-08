@@ -10,6 +10,7 @@ import pytest
 
 from cloudbot.client import ClientConnectError
 from cloudbot.clients import irc
+from cloudbot.config import ConnConfig, ConnectionConfig
 from cloudbot.event import EventType, IncomingEvent
 from cloudbot.hook import IrcOutFuncHook, irc_out
 from cloudbot.plugin import Plugin
@@ -44,7 +45,9 @@ def test_send_not_connected() -> None:
         "irc",
         "foo",
         "bar",
-        config={"connection": {"server": "server"}},
+        config=ConnConfig(
+            connection=ConnectionConfig(server="server"), name="foo", nick="bar"
+        ),
         channels=[],
     )
 
@@ -63,7 +66,9 @@ async def test_send_closed() -> None:
         "irc",
         "foo",
         "bar",
-        config={"connection": {"server": "server"}},
+        config=ConnConfig(
+            name="foo", nick="bar", connection=ConnectionConfig(server="server")
+        ),
         channels=[],
     )
     proto = irc._IrcProtocol(client)
@@ -492,14 +497,16 @@ class TestLineParsing:
 class TestConnect:
     async def make_client(self) -> tuple[irc.IrcClient, MagicMock]:
         bot = MagicMock(loop=asyncio.get_running_loop(), config={})
-        conn_config = {
-            "connection": {
-                "server": "host.invalid",
-                "timeout": 1,
-                "bind_addr": "127.0.0.1",
-                "bind_port": 0,
-            }
-        }
+        conn_config = ConnConfig(
+            name="testconn",
+            nick="foo",
+            connection=ConnectionConfig(
+                server="host.invalid",
+                timeout=1,
+                bind_addr="127.0.0.1",
+                bind_port=0,
+            ),
+        )
         client = irc.IrcClient(
             bot, "irc", "testconn", "foo", config=conn_config, channels=[]
         )

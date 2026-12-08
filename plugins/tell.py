@@ -289,7 +289,7 @@ def tellinput(conn: Client, db, nick, notice: EventNotice, content) -> None:
     reply = first_tell.format_for_message()
 
     if len(tells) > 1:
-        reply += f" (+{len(tells) - 1} more, {conn.config['command_prefix'][0]}showtells to view)"
+        reply += f" (+{len(tells) - 1} more, {conn.config.command_prefix[0]}showtells to view)"
 
     notice(reply)
 
