@@ -1,0 +1,3 @@
+pympler==1.1
+objgraph==3.7.0
+-r requirements.txt
