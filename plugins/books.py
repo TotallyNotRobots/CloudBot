@@ -19,7 +19,7 @@ book_search_api = f"{base_url}volumes?"
 @hook.command("books", "gbooks")
 def books(text, reply: EventReply, bot: AbstractBot) -> str:
     """<query> - Searches Google Books for <query>."""
-    dev_key = bot.config.get_api_key("google_dev_key")
+    dev_key = bot.config_manager.get_api_key("google_dev_key")
     if not dev_key:
         return "This command requires a Google Developers Console API key."
 

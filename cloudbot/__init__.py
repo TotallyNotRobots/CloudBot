@@ -1,8 +1,9 @@
-import json
 import logging
 import logging.config
 from pathlib import Path
 from typing import cast
+
+from cloudbot.config import CloudBotConfig, LoggingConfig
 
 __version__ = "1.5.0"
 version = tuple(__version__.split("."))
@@ -45,17 +46,17 @@ def _setup(base_path: Path | None = None) -> None:
     base_path = base_path or Path().resolve()
     cfg_file = base_path / "config.json"
     if cfg_file.exists():
-        with open(cfg_file, encoding="utf-8") as config_file:
-            json_conf = json.load(config_file)
-        logging_config = json_conf.get("logging", {})
+        logging_config: LoggingConfig = CloudBotConfig.model_validate_json(
+            cfg_file.read_text(encoding="utf-8")
+        ).logging
     else:
-        logging_config = {}
+        logging_config = LoggingConfig()
 
     logger_names = ["cloudbot", "plugins"]
-    if logging_config.get("console_debug", False):
+    if logging_config.console_debug:
         console_level = logging.DEBUG
         logger_names.append("asyncio")
-    elif logging_config.get("console_log_info", True):
+    elif logging_config.console_log_info:
         console_level = logging.INFO
     else:
         console_level = logging.WARNING
@@ -76,7 +77,7 @@ def _setup(base_path: Path | None = None) -> None:
         }
     }
 
-    file_log = logging_config.get("file_log", False)
+    file_log = logging_config.file_log
     if file_log:
         handler_configs["file"] = {
             "class": "logging.handlers.RotatingFileHandler",
@@ -90,7 +91,7 @@ def _setup(base_path: Path | None = None) -> None:
 
         default_handlers.append("file")
 
-    if logging_config.get("file_debug", False):
+    if logging_config.file_debug:
         handler_configs["debug_file"] = {
             "class": "logging.handlers.RotatingFileHandler",
             "maxBytes": 1000000,

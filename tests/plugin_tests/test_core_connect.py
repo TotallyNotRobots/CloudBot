@@ -6,6 +6,7 @@ from unittest.mock import call
 
 import pytest
 
+from cloudbot.config import ConnConfig, ConnectionConfig
 from plugins.core import core_connect
 from tests.util.mock_irc_client import MockIrcClient
 
@@ -23,14 +24,16 @@ async def test_ssl_client(
         bot=bot,
         name="foo",
         nick="FooBot",
-        config={
-            "connection": {
-                "server": "example.com",
-                "password": "foobar123",
-                "ssl": True,
-                "client_cert": "tests/data/cloudbot.pem",
-            }
-        },
+        config=ConnConfig(
+            name="foo",
+            nick="FooBot",
+            connection=ConnectionConfig(
+                server="example.com",
+                password="foobar123",  # noqa: S106 # Not an actual password
+                ssl=True,
+                client_cert="tests/data/cloudbot.pem",
+            ),
+        ),
     )
 
     assert client.use_ssl
@@ -49,15 +52,17 @@ async def test_ssl_client_no_verify(
         bot=bot,
         name="foo",
         nick="FooBot",
-        config={
-            "connection": {
-                "server": "example.com",
-                "password": "foobar123",
-                "ssl": True,
-                "ignore_cert": True,
-                "client_cert": "tests/data/cloudbot1.pem",
-            }
-        },
+        config=ConnConfig(
+            name="foo",
+            nick="FooBot",
+            connection=ConnectionConfig(
+                server="example.com",
+                password="foobar123",  # noqa: S106 # not an actual password
+                ssl=True,
+                ignore_cert=True,
+                client_cert="tests/data/cloudbot1.pem",
+            ),
+        ),
     )
 
     assert client.use_ssl
@@ -72,14 +77,8 @@ async def test_core_connects(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    client = MockIrcClient(
-        bot=bot,
-        name="foo",
-        nick="FooBot",
-        config={
-            "connection": {"server": "example.com", "password": "foobar123"}
-        },
-    )
+    client = MockIrcClient(bot=bot, name="foo", nick="FooBot")
+    client.config.connection.password = "foobar123"
     assert client.type == "irc"
 
     await client.connect()
@@ -88,7 +87,7 @@ async def test_core_connects(
     core_connect.conn_nick(client)
     core_connect.conn_user(client, bot.as_cloudbot())
 
-    assert client.mock_calls() == [
+    assert client.mock_calls == [
         call.connect(timeout=None),
         call.send("PASS foobar123", True),
         call.send("NICK FooBot", True),

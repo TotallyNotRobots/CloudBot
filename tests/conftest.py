@@ -133,14 +133,12 @@ def freeze_time() -> Generator[FrozenDateTimeFactory]:
 
 
 @pytest.fixture
-def mock_api_keys() -> Generator[MockApiKeys]:
-    mock_bot = MagicMock()
-    try:
-        bot_instance.set(mock_bot)
-        mock_bot.config.get_api_key.return_value = "APIKEY"
-        yield mock_bot
-    finally:
-        bot_instance.set(None)
+def mock_api_keys(mock_bot: MockBot) -> MockApiKeys:
+    get_api_key = MagicMock()
+    get_api_key.return_value = "APIKEY"
+    # pyrefly: ignore[method-assign]
+    mock_bot.config_manager.get_api_key = get_api_key
+    return mock_bot
 
 
 @pytest.fixture(autouse=True)

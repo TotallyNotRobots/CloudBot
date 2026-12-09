@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, Protocol, TypeVar, runtime_checkable
+from typing import TYPE_CHECKING
 
 import pytest
+from typing_extensions import Protocol, TypeVar, runtime_checkable
 
 from cloudbot.util import web
 from cloudbot.util.web import Syntax

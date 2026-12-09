@@ -69,9 +69,7 @@ async def test_reload_config() -> None:
     ],
 )
 def test_join(input_text, chan, key, mock_bot: MockBot) -> None:
-    conn = MagicMock()
-    conn.config = {}
-    conn.bot = mock_bot
+    conn = MockClient(bot=mock_bot)
 
     event = CommandEvent(
         text=input_text,
@@ -85,7 +83,15 @@ def test_join(input_text, chan, key, mock_bot: MockBot) -> None:
 
     func_utils.call_with_args(admin_bot.join, event)
 
-    event.conn.join.assert_called_with(chan, key)
+    assert conn.mock_calls == [
+        (
+            "admin_log",
+            (f"foobaruser used JOIN to make me join {chan}.",),
+            {"console": True},
+        ),
+        ("notice", ("foobaruser", f"Attempting to join {chan}..."), {}),
+        ("join", (chan, key), {}),
+    ]
 
 
 def test_me() -> None:
@@ -328,20 +334,12 @@ async def test_remove_permission_user_too_few_args(
     ]
 
 
-def test_get_permission_groups(mock_db: MockDB) -> None:
-    conn = MagicMock(nick="testconn", config={})
-    conn_name = "testconn"
-    conn.name = conn_name
+def test_get_permission_groups(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot, name="testconn", nick="testconn")
+    conn_name = conn.name
 
     session: sa_orm.Session = mock_db.session()
 
-    group_table = cast("Table", Group.__table__)
-    group_member_table = cast("Table", GroupMember.__table__)
-    permission_table = cast("Table", GroupPermission.__table__)
-
-    group_table.create(mock_db.engine)
-    group_member_table.create(mock_db.engine)
-    permission_table.create(mock_db.engine)
     session.add_all(
         [
             Group(connection=conn_name, name="foo"),

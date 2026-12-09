@@ -73,7 +73,8 @@ class TestGetVideoDescription:
         }
 
     def test_no_key(self, mock_api_keys: MockApiKeys) -> None:
-        mock_api_keys.config.get_api_key.return_value = None
+        # pyrefly: ignore[missing-attribute]
+        mock_api_keys.config_manager.get_api_key.return_value = None
 
         with pytest.raises(youtube.NoApiKeyError):
             youtube.get_video_description("foobar")

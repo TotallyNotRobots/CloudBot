@@ -88,7 +88,7 @@ def do_request(
     params: ParamMap | None = None,
     **kwargs: ParamValues,
 ) -> requests.Response:
-    api_key = bot_instance.config.get_api_key("google_dev_key")
+    api_key = bot_instance.config_manager.get_api_key("google_dev_key")
     if not api_key:
         raise NoApiKeyError()
 

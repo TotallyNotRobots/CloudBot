@@ -5,7 +5,9 @@ Tracks various server info like ISUPPORT tokens
 from __future__ import annotations
 
 from collections.abc import MutableMapping
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING
+
+from typing_extensions import TypeVar
 
 from cloudbot import hook
 from cloudbot.util.irc import ChannelMode, ModeType, StatusMode

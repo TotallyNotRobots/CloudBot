@@ -620,12 +620,7 @@ class TestAttack:
         state.duck_status = 1
         state.duck_time = dt.datetime.now().timestamp() - 3600.0
 
-        conn = MockIrcClient(
-            bot=bot,
-            name="net",
-            nick="bot",
-            config={"connection": {"server": "foo.invalid"}},
-        )
+        conn = MockIrcClient(bot=bot, name="net", nick="bot")
         event = MagicMock()
         with patch.object(duckhunt, "hit_or_miss") as p:
             p.return_value = 0
@@ -662,7 +657,7 @@ class TestAttack:
         state.duck_status = 1
         state.duck_time = dt.datetime.now().timestamp() - 3600.0
 
-        conn = MockIrcClient(bot=bot, name="net", nick="bot", config={})
+        conn = MockIrcClient(bot=bot, name="net", nick="bot")
         event = MagicMock()
         with patch.object(duckhunt, "hit_or_miss") as p:
             p.return_value = 1
@@ -702,7 +697,7 @@ class TestAttack:
         state.duck_status = 1
         state.duck_time = dt.datetime.now().timestamp() - 3600.0
 
-        conn = MockIrcClient(bot=bot, name="net", nick="bot", config={})
+        conn = MockIrcClient(bot=bot, name="net", nick="bot")
         event = MagicMock()
         with patch.object(duckhunt, "hit_or_miss") as p:
             p.return_value = 0.06
@@ -740,7 +735,7 @@ class TestAttack:
         state.duck_status = 1
         state.duck_time = dt.datetime.now().timestamp() - 0.5
 
-        conn = MockIrcClient(bot=bot, name="net", nick="bot", config={})
+        conn = MockIrcClient(bot=bot, name="net", nick="bot")
         event = MagicMock()
         res = duckhunt.befriend("nick", "#chan", mock_db.session(), conn, event)
 

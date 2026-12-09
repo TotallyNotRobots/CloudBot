@@ -16,10 +16,11 @@ import time
 from decimal import Decimal
 from operator import itemgetter
 from threading import RLock
-from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Generic, cast
 
 import requests
 from pydantic import BaseModel, Field, computed_field
+from typing_extensions import TypeVar
 from yarl import URL
 
 from cloudbot import hook
@@ -309,19 +310,12 @@ class CoinMarketCapAPI:
 api = CoinMarketCapAPI()
 
 
-def get_plugin_config(conf: dict[str, Any], name: str, default: _T) -> _T:
-    try:
-        return cast("_T", conf["plugins"]["cryptocurrency"][name])
-    except LookupError:
-        return default
-
-
 @hook.on_start()
 def init_api(bot: AbstractBot) -> None:
-    api.api_key = bot.config.get_api_key("coinmarketcap")
+    api.api_key = bot.config_manager.get_api_key("coinmarketcap")
 
     # Enabling this requires a paid CoinMarketCap API plan
-    api.show_btc = get_plugin_config(bot.config, "show_btc", False)
+    api.show_btc = bot.settings.plugins.cryptocurrency.show_btc
 
 
 class Alias:

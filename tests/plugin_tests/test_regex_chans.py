@@ -569,9 +569,7 @@ class SetStatusBase:
         mock_db.create_table(regex_chans.RegexChans)
         mock_db.load_data(regex_chans.RegexChans, self.get_initial_db_data())
 
-        conn = MagicMock()
-        conn.configure_mock(name="net", config={})
-        conn.mock_add_spec(spec=Client, spec_set=True)
+        conn = MockClient(bot=mock_bot, name="net")
 
         plugin = MagicMock()
         plugin.configure_mock(title="foo")

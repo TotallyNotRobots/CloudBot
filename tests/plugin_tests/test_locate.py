@@ -36,7 +36,7 @@ def test_check_status(status, out) -> None:
 
 
 def test_locate_no_bias(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
-    mock_bot.config.update({"api_keys": {"google_dev_key": "FOOBAR"}})
+    mock_bot.config_manager.update({"api_keys": {"google_dev_key": "FOOBAR"}})
 
     conn = MagicMock(bot=mock_bot)
     event = CommandEvent(
@@ -113,7 +113,7 @@ def test_locate_no_bias(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
 def test_locate_with_bias(
     mock_requests: RequestsMock, mock_bot: MockBot
 ) -> None:
-    mock_bot.config.update(
+    mock_bot.config_manager.update(
         {"api_keys": {"google_dev_key": "FOOBAR"}, "location_bias_cc": "us"}
     )
 

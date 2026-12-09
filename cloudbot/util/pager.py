@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from threading import RLock
-from typing import TYPE_CHECKING, TypeVar, overload
+from typing import TYPE_CHECKING, overload
+
+from typing_extensions import TypeVar
 
 from cloudbot.util.formatting import chunk_str
 from cloudbot.util.sequence import chunk_iter

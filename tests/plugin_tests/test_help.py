@@ -7,7 +7,6 @@ import pytest
 
 from cloudbot import hook
 from cloudbot.event import CommandEvent, Event
-from cloudbot.plugin import PluginManager
 from plugins.core import help as help_plugin
 from tests.util import (
     PatchImportModule,
@@ -15,10 +14,13 @@ from tests.util import (
     wrap_hook_response,
     wrap_hook_response_async,
 )
+from tests.util.mock_conn import MockClient
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from tests.util.mock_bot import MockBot
 
 
 @pytest.mark.asyncio
@@ -26,11 +28,10 @@ async def test_help_command(
     patch_import_module: PatchImportModule,
     patch_import_reload: PatchImportReload,
     tmp_path: Path,
+    mock_bot: MockBot,
 ) -> None:
-    conn = MagicMock(config={})
-    conn.bot.plugin_manager = manager = PluginManager(conn.bot)
-    conn.bot.base_dir = tmp_path
-    conn.bot.config = {}
+    conn = MockClient(bot=mock_bot)
+    manager = conn.bot.plugin_manager
 
     @hook.command("foo")
     def cmd_foo() -> None:
@@ -76,12 +77,10 @@ async def test_help_command(
 async def test_help_command_single(
     patch_import_module: PatchImportModule,
     patch_import_reload: PatchImportReload,
-    tmp_path: Path,
+    mock_bot: MockBot,
 ) -> None:
-    conn = MagicMock(config={})
-    conn.bot.plugin_manager = manager = PluginManager(conn.bot)
-    conn.bot.base_dir = tmp_path
-    conn.bot.config = {}
+    conn = MockClient(bot=mock_bot)
+    manager = conn.bot.plugin_manager
 
     @hook.command("foo")
     def cmd_foo() -> None:
@@ -95,7 +94,7 @@ async def test_help_command_single(
 
     patch_import_module.return_value = plugin_code
     patch_import_reload.return_value = plugin_code
-    await manager.load_plugin(tmp_path / "plugins" / "file.py")
+    await manager.load_plugin(mock_bot.plugin_dir / "file.py")
     event = CommandEvent(
         hook=MagicMock(),
         text="foo",
@@ -118,11 +117,10 @@ async def test_help_command_single_no_doc(
     patch_import_module: PatchImportModule,
     patch_import_reload: PatchImportReload,
     tmp_path: Path,
+    mock_bot: MockBot,
 ) -> None:
-    conn = MagicMock(config={})
-    conn.bot.plugin_manager = manager = PluginManager(conn.bot)
-    conn.bot.base_dir = tmp_path
-    conn.bot.config = {}
+    conn = MockClient(bot=mock_bot)
+    manager = conn.bot.plugin_manager
 
     @hook.command("foo")
     def cmd_foo() -> None:
@@ -159,11 +157,10 @@ async def test_cmdinfo(
     patch_import_module: PatchImportModule,
     patch_import_reload: PatchImportReload,
     tmp_path: Path,
+    mock_bot: MockBot,
 ) -> None:
-    conn = MagicMock(config={})
-    conn.bot.plugin_manager = manager = PluginManager(conn.bot)
-    conn.bot.base_dir = tmp_path
-    conn.bot.config = {}
+    conn = MockClient(bot=mock_bot)
+    manager = conn.bot.plugin_manager
 
     @hook.command("foo")
     def cmd_foo() -> None:
@@ -206,11 +203,10 @@ async def test_cmdinfo_perms(
     patch_import_module: PatchImportModule,
     patch_import_reload: PatchImportReload,
     tmp_path: Path,
+    mock_bot: MockBot,
 ) -> None:
-    conn = MagicMock(config={})
-    conn.bot.plugin_manager = manager = PluginManager(conn.bot)
-    conn.bot.base_dir = tmp_path
-    conn.bot.config = {}
+    conn = MockClient(bot=mock_bot)
+    manager = conn.bot.plugin_manager
 
     @hook.command("foo", permissions=["foo"])
     def cmd_foo() -> None:

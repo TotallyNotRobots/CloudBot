@@ -11,6 +11,7 @@ from cloudbot.event import CommandEvent, Event
 from cloudbot.util.web import Syntax
 from plugins import factoids
 from tests.util import wrap_hook_response_async
+from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot
@@ -22,8 +23,7 @@ async def test_add_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     factoids.table.create(mock_db.engine)
     factoids.load_cache(mock_db.session())
     hook = MagicMock()
-    conn = MagicMock()
-    conn.configure_mock(name="net", config={})
+    conn = MockClient(bot=mock_bot, name="net")
     event = CommandEvent(
         base_event=Event(bot=mock_bot, conn=conn, channel="#chan", nick="nick"),
         hook=hook,
@@ -60,8 +60,7 @@ async def test_update_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     )
     factoids.load_cache(mock_db.session())
     hook = MagicMock()
-    conn = MagicMock()
-    conn.configure_mock(name="net", config={})
+    conn = MockClient(bot=mock_bot, name="net")
     event = CommandEvent(
         base_event=Event(bot=mock_bot, conn=conn, channel="#chan", nick="nick"),
         hook=hook,

@@ -18,10 +18,10 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import create_engine, insert, select
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import scoped_session, sessionmaker
-from typing_extensions import override
+from typing_extensions import deprecated, override
 from watchdog.observers import Observer
 
-from cloudbot.config import Config, ConnConfig
+from cloudbot.config import CloudBotConfig, Config, ConnConfig
 from cloudbot.event import (
     CommandEvent,
     Event,
@@ -50,8 +50,23 @@ class AbstractBot(ABC):
     def __init__(
         self, *, config: Config, loop: AbstractEventLoop | None = None
     ) -> None:
-        self.config: Config = config
+        self._config: Config = config
         self._loop: AbstractEventLoop | None = loop
+
+    @property
+    @deprecated(
+        ".config is deprecated, access settings via .settings or the config manager via .config_manager"
+    )
+    def config(self) -> Config:
+        return self.config_manager
+
+    @property
+    def config_manager(self) -> Config:
+        return self._config
+
+    @property
+    def settings(self) -> CloudBotConfig:
+        return self._config.config
 
     @property
     def loop(self) -> AbstractEventLoop:
@@ -62,12 +77,12 @@ class AbstractBot(ABC):
 
     def get_connection_configs(self) -> KeyFoldDict[ConnConfig]:
         out = KeyFoldDict[ConnConfig]()
-        for config in self.config["connections"]:
+        for config in self.settings.connections:
             # strip all spaces and capitalization from the connection name
-            original_name = config["name"]
+            original_name = config.name
             name = clean_name(original_name)
             if name in out:
-                other_name = out[name]["name"]
+                other_name = out[name].name
                 raise ValueError(
                     f"Duplicate connection names found after sanitize: {original_name!r} and {other_name!r}"
                 )
@@ -126,8 +141,19 @@ class BotInstanceHolder:
         self._instance = value
 
     @property
+    @deprecated(
+        ".config is deprecated, access settings via .settings or the config manager via .config_manager"
+    )
     def config(self) -> Config:
-        return self.get_or_raise().config
+        return self.config_manager
+
+    @property
+    def config_manager(self) -> Config:
+        return self.get_or_raise().config_manager
+
+    @property
+    def settings(self) -> CloudBotConfig:
+        return self.get_or_raise().settings
 
 
 # Store a global instance of the bot to allow easier access to global data
@@ -160,7 +186,7 @@ def get_cmd_regex(event: IncomingEvent) -> re.Pattern[str]:
         raise ValueError("Nick not set on event")
 
     is_pm = event.chan.lower() == event.nick.lower()
-    command_prefix: str = re.escape(conn.config.get("command_prefix", "."))
+    command_prefix: str = re.escape(conn.config.command_prefix)
     conn_nick = re.escape(conn.nick)
     return re.compile(
         r"""
@@ -227,31 +253,25 @@ class CloudBot(AbstractBot):
         logger.debug("Config system initialised.")
 
         self.executor = ThreadPoolExecutor(
-            max_workers=self.config.get("thread_count")
+            max_workers=self.settings.thread_count
         )
 
-        self.old_db: str | None = self.config.get("old_database")
-        self.do_db_migrate: bool = self.config.get("migrate_db", False)
+        self.old_db: str | None = self.settings.old_database
+        self.do_db_migrate: bool = self.settings.migrate_db
 
         # set values for reloading
-        reloading_conf = self.config.get("reloading", {})
-        self.plugin_reloading_enabled = reloading_conf.get(
-            "plugin_reloading", False
-        )
-        self.config_reloading_enabled = reloading_conf.get(
-            "config_reloading", True
-        )
+        reloading_conf = self.settings.reloading
+        self.plugin_reloading_enabled = reloading_conf.plugin_reloading
+        self.config_reloading_enabled = reloading_conf.config_reloading
 
         # this doesn't REALLY need to be here but it's nice
-        self.repo_link = self.config.get(
-            "repo_link", "https://github.com/TotallyNotRobots/CloudBot/"
+        self.repo_link = self.settings.repo_link
+        self.user_agent = self.settings.user_agent.format(
+            repo_link=self.repo_link
         )
-        self.user_agent = self.config.get(
-            "user_agent", "CloudBot/3.0 - CloudBot Refresh <{repo_link}>"
-        ).format(repo_link=self.repo_link)
 
         # setup db
-        db_path = self.config.get("database", "sqlite:///cloudbot.db")
+        db_path = self.settings.database
         self._db_engine: Engine = create_engine(db_path, future=True)
         database.configure(self.db_engine)
 
@@ -319,16 +339,11 @@ class CloudBot(AbstractBot):
     def create_connections(self) -> None:
         """Create a BotConnection for all the networks defined in the config"""
         for name, config in self.get_connection_configs().items():
-            nick = config["nick"]
-            _type = config.get("type", "irc")
+            nick = config.nick
+            _type = config.type
 
             self.connections[name] = self.get_client(_type)(
-                self,
-                _type,
-                name,
-                nick,
-                config=dict(config),
-                channels=config["channels"],
+                self, _type, name, nick, config=config, channels=config.channels
             )
             logger.debug("[%s] Created connection.", name)
 
@@ -409,7 +424,7 @@ class CloudBot(AbstractBot):
         self.observer.start()
 
         for conn in self.connections.values():
-            if conn.config.get("enabled", True):
+            if conn.config.enabled:
                 conn.active = True
 
         # Connect to servers
@@ -517,9 +532,7 @@ class CloudBot(AbstractBot):
             cmd_match = get_cmd_regex(event).match(event.content)
 
             if cmd_match:
-                command_prefix: str = event.conn.config.get(
-                    "command_prefix", "."
-                )
+                command_prefix = event.conn.config.command_prefix
                 prefix: str = cmd_match.group("prefix") or command_prefix[0]
                 command: str = cmd_match.group("command").lower()
                 text: str = cmd_match.group("text").strip()
@@ -584,7 +597,7 @@ class CloudBot(AbstractBot):
         await asyncio.gather(*tasks)
 
     async def reload_config(self) -> None:
-        self.config.load_config()
+        self.config_manager.load_config()
 
         # reload permissions
         for connection in self.connections.values():

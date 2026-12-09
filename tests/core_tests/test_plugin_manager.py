@@ -6,13 +6,14 @@ import logging
 import re
 from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Generic, TypeVar
+from typing import TYPE_CHECKING, Any, Generic
 from unittest.mock import MagicMock
 
 import pytest
 import pytest_asyncio
 from sqlalchemy import Column, String, Table, inspect
 from sqlalchemy.orm import Mapped, Session, mapped_column
+from typing_extensions import TypeVar
 
 from cloudbot import hook, plugin
 from cloudbot.event import CommandEvent, Event, EventType
@@ -93,11 +94,9 @@ def test_find_tables(mock_manager: PluginManager) -> None:
 
 
 def test_can_load(mock_manager: PluginManager) -> None:
-    mock_manager.bot.config.clear()
-
     assert mock_manager.can_load("plugins.foo")
 
-    mock_manager.bot.config.update(
+    mock_manager.bot.config_manager.update(
         {
             "plugin_loading": {
                 "use_whitelist": True,
@@ -107,7 +106,7 @@ def test_can_load(mock_manager: PluginManager) -> None:
     )
     assert not mock_manager.can_load("plugins.foo")
 
-    mock_manager.bot.config.update(
+    mock_manager.bot.config_manager.update(
         {
             "plugin_loading": {
                 "use_whitelist": True,
@@ -117,7 +116,7 @@ def test_can_load(mock_manager: PluginManager) -> None:
     )
     assert mock_manager.can_load("plugins.foo")
 
-    mock_manager.bot.config.update(
+    mock_manager.bot.config_manager.update(
         {
             "plugin_loading": {
                 "use_whitelist": False,
@@ -128,7 +127,7 @@ def test_can_load(mock_manager: PluginManager) -> None:
     )
     assert not mock_manager.can_load("plugins.foo")
 
-    mock_manager.bot.config.update(
+    mock_manager.bot.config_manager.update(
         {
             "plugin_loading": {
                 "use_whitelist": False,
@@ -257,7 +256,7 @@ def test_plugin_load_disabled(
     patch_import_module.reset_mock()
     patch_import_reload.reset_mock()
     patch_import_module.return_value = MockModule()
-    mock_manager.bot.config.update(
+    mock_manager.bot.config_manager.update(
         {
             "plugin_loading": {
                 "use_whitelist": True,

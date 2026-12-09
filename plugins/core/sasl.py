@@ -15,18 +15,18 @@ logger = logging.getLogger("cloudbot")
 
 @hook.on_cap_available("sasl")
 def sasl_available(conn: Client):
-    sasl_conf = conn.config.get("sasl")
-    return bool(sasl_conf and sasl_conf.get("enabled", True))  # pyrefly: ignore[partially-unknown-type, unknown-attribute-access] # TODO: type config
+    sasl_conf = conn.config.sasl
+    return bool(sasl_conf and sasl_conf.enabled)
 
 
 @hook.on_cap_ack("sasl")
 async def sasl_ack(conn: IrcClient) -> None:
-    sasl_auth = conn.config.get("sasl")
-    if sasl_auth and sasl_auth.get("enabled", True):  # pyrefly: ignore[unknown-attribute-access] # TODO: type config
-        sasl_mech = sasl_auth.get("mechanism", "PLAIN").upper()  # pyrefly: ignore[unknown-variable-type, unknown-attribute-access] # TODO: type config
+    sasl_auth = conn.config.sasl
+    if sasl_auth and sasl_auth.enabled:
+        sasl_mech = sasl_auth.mechanism.upper()
         auth_fut = conn.loop.create_future()
         conn.memory["sasl_auth_future"] = auth_fut
-        conn.cmd("AUTHENTICATE", sasl_mech)  # pyrefly: ignore[unknown-argument-type] # TODO: type config
+        conn.cmd("AUTHENTICATE", sasl_mech)
         cmd, arg = await auth_fut
         if cmd == "908":
             logger.warning("[%s|sasl] SASL mechanism not supported", conn.name)
@@ -34,7 +34,7 @@ async def sasl_ack(conn: IrcClient) -> None:
             num_fut = conn.loop.create_future()
             conn.memory["sasl_numeric_future"] = num_fut
             if sasl_mech == "PLAIN":
-                auth_str = f"{sasl_auth['user']}\x00{sasl_auth['user']}\x00{sasl_auth['pass']}".encode()
+                auth_str = f"{sasl_auth.user}\x00{sasl_auth.user}\x00{sasl_auth.password}".encode()
                 conn.cmd("AUTHENTICATE", base64.b64encode(auth_str).decode())
             else:
                 conn.cmd("AUTHENTICATE", "+")

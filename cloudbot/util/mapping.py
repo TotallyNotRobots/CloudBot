@@ -3,9 +3,9 @@ from __future__ import annotations
 import weakref
 from collections import defaultdict
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, Protocol, TypeVar, cast, overload
+from typing import TYPE_CHECKING, cast, overload
 
-from typing_extensions import override, runtime_checkable
+from typing_extensions import Protocol, TypeVar, override, runtime_checkable
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

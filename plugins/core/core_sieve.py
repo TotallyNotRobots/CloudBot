@@ -34,24 +34,24 @@ def check_acls(
     """
     Handle config ACLs
     """
-    if event.chan is None:
+    if event.chan is None or event.conn is None:
         return event
 
     conn = event.conn
 
     # check acls
-    acl = conn.config.get("acls", {}).get(_hook.function_name, {})
 
-    chan = event.chan.lower()
-    if (allowlist := acl.get("deny-except")) is not None:
-        allowed_channels = list(map(str.lower, allowlist))
-        if chan not in allowed_channels:
-            return None
+    if (acl := conn.config.acls.get(_hook.function_name)) is not None:
+        chan = event.chan.lower()
+        if (allowlist := acl.deny_except) is not None:
+            allowed_channels = list(map(str.lower, allowlist))
+            if chan not in allowed_channels:
+                return None
 
-    if (denylist := acl.get("allow-except")) is not None:
-        denied_channels = list(map(str.lower, denylist))
-        if chan in denied_channels:
-            return None
+        if (denylist := acl.allow_except) is not None:
+            denied_channels = list(map(str.lower, denylist))
+            if chan in denied_channels:
+                return None
 
     return event
 
@@ -88,8 +88,8 @@ def check_disabled(
     check disabled_commands
     """
     conn = event.conn
-    if _hook.type == HookType.COMMAND:
-        disabled_commands = conn.config.get("disabled_commands", [])
+    if _hook.type == HookType.COMMAND and conn is not None:
+        disabled_commands = conn.config.disabled_commands
         if event.triggered_command in disabled_commands:
             return None
 
@@ -107,14 +107,14 @@ def rate_limit(
     """
     conn = event.conn
     # check command spam tokens
-    if _hook.type in (HookType.COMMAND, HookType.REGEX):
+    if _hook.type in (HookType.COMMAND, HookType.REGEX) and conn is not None:
         uid = f"{conn.name}!{event.chan}!{event.nick}".lower()
 
-        config = conn.config.get("ratelimit", {})
-        tokens = config.get("tokens", 17.5)
-        restore_rate = config.get("restore_rate", 2.5)
-        message_cost = config.get("message_cost", 5)
-        strict = config.get("strict", True)
+        config = conn.config.ratelimit
+        tokens = config.tokens
+        restore_rate = config.restore_rate
+        message_cost = config.message_cost
+        strict = config.strict
 
         try:
             bucket = buckets[uid]

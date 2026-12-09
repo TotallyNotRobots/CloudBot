@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, cast
 import pytest
 
 from cloudbot import permissions
+from cloudbot.config import ConnConfig, GroupConfig
 from cloudbot.permissions import (
     Group,
     GroupMember,
@@ -35,7 +36,7 @@ async def test_manager_load(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    manager = PermissionManager(MockClient(bot=bot, name="testconn", config={}))
+    manager = PermissionManager(MockClient(bot=bot, name="testconn"))
 
     assert not manager.get_groups()
     assert not manager.get_group_permissions("foobar")
@@ -60,9 +61,13 @@ async def test_manager_load(
     conn = MockClient(
         bot=bot,
         name="testconn",
-        config={
-            "permissions": {"admins": {"users": [user_mask], "perms": [perm]}}
-        },
+        config=ConnConfig(
+            name="testconn",
+            nick="TestBot",
+            permissions={
+                "admins": GroupConfig(users=[user_mask], perms=[perm])
+            },
+        ),
     )
     manager = PermissionManager(conn)
     assert manager.group_exists("admins")
@@ -105,7 +110,7 @@ async def test_add_user_to_group(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    manager = PermissionManager(MockClient(bot=bot, name="testconn", config={}))
+    manager = PermissionManager(MockClient(bot=bot, name="testconn"))
     manager.add_user_to_group("*!*@host", "admins")
     manager.add_user_to_group("*!*@mask", "admins")
     assert manager.user_in_group("user!name@host", "admins")
@@ -176,12 +181,16 @@ async def test_db(mock_db: MockDB, mock_bot_factory: MockBotFactory) -> None:
 
     conn = MockClient(
         bot=bot,
-        config={
-            "permissions": {
-                "admins": {"users": ["a", "d"], "perms": ["foo"]},
-                "foo": {"users": ["b", "c", "thing"], "perms": ["bar", "baz"]},
-            }
-        },
+        config=ConnConfig(
+            name="testconn",
+            nick="TestBot",
+            permissions={
+                "admins": GroupConfig(users=["a", "d"], perms=["foo"]),
+                "foo": GroupConfig(
+                    users=["b", "c", "thing"], perms=["bar", "baz"]
+                ),
+            },
+        ),
     )
     manager = PermissionManager(conn)
 
@@ -263,12 +272,16 @@ async def test_db_config_merge(
     conn = MockClient(
         bot=bot,
         name="testconn",
-        config={
-            "permissions": {
-                "admins": {"users": ["a", "d"], "perms": ["foo"]},
-                "foo": {"users": ["b", "c", "thing"], "perms": ["bar", "baz"]},
-            }
-        },
+        config=ConnConfig(
+            name="testconn",
+            nick="TestBot",
+            permissions={
+                "admins": GroupConfig(users=["a", "d"], perms=["foo"]),
+                "foo": GroupConfig(
+                    users=["b", "c", "thing"], perms=["bar", "baz"]
+                ),
+            },
+        ),
     )
 
     manager = PermissionManager(conn)
@@ -295,11 +308,11 @@ async def test_db_config_merge(
         (conn.name, "foo", "baz", True),
     ]
 
-    perm_config = conn.config["permissions"]  # pyrefly: ignore[unknown-variable-type, partially-unknown-type] # TODO: type config
-    perm_config["foo"]["perms"].pop()  # pyrefly: ignore[unknown-attribute-access] # TODO: type config
-    perm_config["foo"]["perms"].append("test")  # pyrefly: ignore[unknown-attribute-access] # TODO: type config
-    perm_config["foo"]["users"].pop()  # pyrefly: ignore[unknown-attribute-access] # TODO: type config
-    perm_config.pop("admins")  # pyrefly: ignore[unknown-attribute-access] # TODO: type config
+    perm_config = conn.config.permissions
+    perm_config["foo"].perms.pop()
+    perm_config["foo"].perms.append("test")
+    perm_config["foo"].users.pop()
+    perm_config.pop("admins")
 
     manager.reload()
 

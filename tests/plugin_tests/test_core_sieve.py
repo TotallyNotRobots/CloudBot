@@ -5,11 +5,13 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from cloudbot.config import AclConfig
 from cloudbot.event import CommandEvent, Event, RegexEvent
 from cloudbot.hook import HookType
 from cloudbot.util.tokenbucket import TokenBucket
 from plugins.core import core_sieve
 from tests.util import with_frozen_time
+from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -28,11 +30,8 @@ def reset_buckets() -> Iterator[None]:
         core_sieve.buckets.clear()
 
 
-def test_rate_limit_command() -> None:
-    conn = MagicMock()
-    conn.name = "foobarconn"
-    conn.config = {}
-    conn.bot = MagicMock()
+def test_rate_limit_command(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot, name="foobarconn")
 
     hook = MagicMock()
     hook.type = HookType.COMMAND
@@ -53,11 +52,8 @@ def test_rate_limit_command() -> None:
     assert res is None
 
 
-def test_rate_limit_regex() -> None:
-    conn = MagicMock()
-    conn.name = "foobarconn"
-    conn.config = {}
-    conn.bot = MagicMock()
+def test_rate_limit_regex(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot, name="foobarconn")
 
     hook = MagicMock()
     hook.type = HookType.REGEX
@@ -76,11 +72,9 @@ def test_rate_limit_regex() -> None:
     assert res is None
 
 
-def test_rate_limit_regex_strict() -> None:
-    conn = MagicMock()
-    conn.name = "foobarconn"
-    conn.config = {"ratelimit": {"strict": False}}
-    conn.bot = MagicMock()
+def test_rate_limit_regex_strict(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot, name="foobarconn")
+    conn.config.ratelimit.strict = False
 
     hook = MagicMock()
     hook.type = HookType.REGEX
@@ -99,11 +93,8 @@ def test_rate_limit_regex_strict() -> None:
     assert res is None
 
 
-def test_rate_limit_other() -> None:
-    conn = MagicMock()
-    conn.name = "foobarconn"
-    conn.config = {}
-    conn.bot = MagicMock()
+def test_rate_limit_other(mock_bot: MockBot) -> None:
+    conn = MockClient(name="foobarconn", bot=mock_bot)
 
     hook = MagicMock()
     hook.type = HookType.EVENT
@@ -131,18 +122,18 @@ def test_task_clear() -> None:
 @pytest.mark.parametrize(
     ("config", "allowed"),
     [
-        ({"foo": {"allow-except": ["#foo"]}}, False),
-        ({"foo": {"deny-except": ["#bar"]}}, False),
-        ({"foo": {"deny-except": ["#foo"]}}, True),
-        ({"foo": {"allow-except": ["#bar"]}}, True),
-        ({"bar": {"deny-except": ["#bar"]}}, True),
-        ({"foo": {"allow-except": []}}, True),
-        ({"foo": {"deny-except": []}}, False),
+        ({"foo": AclConfig(allow_except=["#foo"])}, False),
+        ({"foo": AclConfig(deny_except=["#bar"])}, False),
+        ({"foo": AclConfig(deny_except=["#foo"])}, True),
+        ({"foo": AclConfig(allow_except=["#bar"])}, True),
+        ({"bar": AclConfig(deny_except=["#bar"])}, True),
+        ({"foo": AclConfig(allow_except=[])}, True),
+        ({"foo": AclConfig(deny_except=[])}, False),
     ],
 )
-def test_check_acls(config, allowed) -> None:
-    event = make_command_event()
-    event.conn.config["acls"] = config
+def test_check_acls(config, allowed, mock_bot: MockBot) -> None:
+    conn, event = make_command_event(mock_bot=mock_bot)
+    conn.config.acls = config
     res = core_sieve.check_acls(event.bot, event, event.hook)
     if allowed:
         assert res is event
@@ -150,14 +141,14 @@ def test_check_acls(config, allowed) -> None:
         assert res is None
 
 
-def test_check_acls_no_chan() -> None:
-    event = make_command_event(chan=None)
+def test_check_acls_no_chan(mock_bot: MockBot) -> None:
+    _conn, event = make_command_event(mock_bot=mock_bot, chan=None)
     assert core_sieve.check_acls(event.bot, event, event.hook) is event
 
 
 @pytest.mark.asyncio
-async def test_permissions() -> None:
-    event = make_command_event()
+async def test_permissions(mock_bot: MockBot) -> None:
+    _conn, event = make_command_event(mock_bot=mock_bot)
     event.hook.permissions = ["admin"]
 
     with patch.object(event, "has_permission") as perm:
@@ -170,8 +161,8 @@ async def test_permissions() -> None:
 
 
 @pytest.mark.asyncio
-async def test_permissions_no_perms() -> None:
-    event = make_command_event()
+async def test_permissions_no_perms(mock_bot: MockBot) -> None:
+    _conn, event = make_command_event(mock_bot=mock_bot)
     event.hook.permissions = []
 
     with patch.object(event, "has_permission") as perm:
@@ -183,16 +174,15 @@ async def test_permissions_no_perms() -> None:
         assert res is event
 
 
-def make_command_event(chan: str | None = "#foo") -> CommandEvent:
-    conn = MagicMock()
-    conn.name = "foobarconn"
-    conn.config = {}
-    conn.bot = MagicMock()
+def make_command_event(
+    mock_bot: MockBot, chan: str | None = "#foo"
+) -> tuple[MockClient, CommandEvent]:
+    conn = MockClient(bot=mock_bot, name="foobarconn")
 
     hook = MagicMock()
     hook.type = HookType.COMMAND
     hook.function_name = "foo"
-    return CommandEvent(
+    return conn, CommandEvent(
         text="bar",
         cmd_prefix=".",
         triggered_command="foo",
@@ -208,13 +198,13 @@ def make_command_event(chan: str | None = "#foo") -> CommandEvent:
     )
 
 
-def test_disabled() -> None:
-    event = make_command_event()
-    event.conn.config["disabled_commands"] = [event.triggered_command]
+def test_disabled(mock_bot: MockBot) -> None:
+    conn, event = make_command_event(mock_bot=mock_bot)
+    conn.config.disabled_commands = [event.triggered_command]
     assert core_sieve.check_disabled(event.bot, event, event.hook) is None
-    event.conn.config["disabled_commands"] = ["random"]
+    conn.config.disabled_commands = ["random"]
     assert core_sieve.check_disabled(event.bot, event, event.hook) is event
-    event.conn.config["disabled_commands"] = []
+    conn.config.disabled_commands = []
     assert core_sieve.check_disabled(event.bot, event, event.hook) is event
 
 

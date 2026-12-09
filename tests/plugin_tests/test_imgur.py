@@ -15,7 +15,8 @@ if TYPE_CHECKING:
 
 
 def test_imgur_no_api(mock_api_keys: MockApiKeys) -> None:
-    mock_api_keys.config.get_api_key.return_value = None
+    # pyrefly: ignore[missing-attribute]
+    mock_api_keys.config_manager.get_api_key.return_value = None
     imgur.set_api(mock_api_keys)
     response = imgur.imgur("aries")
 

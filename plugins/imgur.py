@@ -35,8 +35,8 @@ container = APIContainer()
 
 
 def make_api(bot: AbstractBot):
-    client_id = bot.config.get_api_key("imgur_client_id")
-    client_secret = bot.config.get_api_key("imgur_client_secret")
+    client_id = bot.config_manager.get_api_key("imgur_client_id")
+    client_secret = bot.config_manager.get_api_key("imgur_client_secret")
 
     if not (client_id and client_secret):
         # Either the client id or secret aren't specified

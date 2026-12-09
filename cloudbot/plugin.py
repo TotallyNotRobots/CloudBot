@@ -12,18 +12,11 @@ from dataclasses import dataclass, field
 from functools import partial
 from operator import attrgetter
 from pathlib import Path
-from typing import (
-    TYPE_CHECKING,
-    Any,
-    Literal,
-    ParamSpec,
-    TypedDict,
-    TypeVar,
-    cast,
-)
+from typing import TYPE_CHECKING, Any, Literal, cast
 from weakref import WeakValueDictionary
 
 from sqlalchemy import Table
+from typing_extensions import ParamSpec, TypedDict, TypeVar
 
 from cloudbot.event import Event, EventType, PostHookEvent
 from cloudbot.hook import Hooks, HookType
@@ -234,12 +227,12 @@ class PluginManager:
         return self.plugins.get(str(safe_resolve(path_obj)))
 
     def can_load(self, plugin_title: str, noisy: bool = True) -> bool:
-        pl = self.bot.config.get("plugin_loading")
+        pl = self.bot.settings.plugin_loading
         if not pl:
             return True
 
-        if pl.get("use_whitelist", False):
-            if plugin_title not in pl.get("whitelist", []):
+        if pl.use_whitelist:
+            if plugin_title not in pl.whitelist:
                 if noisy:
                     logger.info(
                         'Not loading plugin module "%s": '
@@ -251,7 +244,7 @@ class PluginManager:
 
             return True
 
-        if plugin_title in pl.get("blacklist", []):
+        if plugin_title in pl.blacklist:
             if noisy:
                 logger.info(
                     'Not loading plugin module "%s": plugin blacklisted',
@@ -582,7 +575,7 @@ class PluginManager:
         # remove last reference to plugin
         self._rem_plugin(plugin)
 
-        if self.bot.config.get("logging", {}).get("show_plugin_loading", True):
+        if self.bot.settings.logging.show_plugin_loading:
             logger.info("Unloaded all plugins from %s", plugin.title)
 
         return True
@@ -591,7 +584,7 @@ class PluginManager:
         """
         Logs registering a given hook
         """
-        if self.bot.config.get("logging", {}).get("show_plugin_loading", True):
+        if self.bot.settings.logging.show_plugin_loading:
             logger.info("Loaded %s", hook)
             logger.debug("Loaded %r", hook)
 

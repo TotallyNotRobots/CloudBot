@@ -103,7 +103,7 @@ def get_account(nick, text=None):
 
 
 def api_request(method, **params):
-    api_key = bot_instance.config.get_api_key("lastfm")
+    api_key = bot_instance.config_manager.get_api_key("lastfm")
     params.update({"method": method, "api_key": api_key})
     request = requests.get(api_url, params=params)
 
@@ -200,7 +200,7 @@ def check_key_and_user(nick, text):
     :param text: The text passed to the command, possibly a different username to use
     :return: The parsed username and any error message that occurred
     """
-    api_key = bot_instance.config.get_api_key("lastfm")
+    api_key = bot_instance.config_manager.get_api_key("lastfm")
     if not api_key:
         return None, "Error: No API key set."
 
@@ -245,7 +245,7 @@ def lastfm(
     event: CommandEvent, db: Session, text: str, nick: str, bot: CloudBot
 ) -> str | None:
     """[user] [dontsave] - displays the now playing (or last played) track of LastFM user [user]"""
-    api_key = bot.config.get_api_key("lastfm")
+    api_key = bot.config_manager.get_api_key("lastfm")
     if not api_key:
         return "error: no api key set"
 
@@ -344,7 +344,7 @@ def lastfm(
 @hook.command("plays")
 def getuserartistplaycount(event: CommandEvent, text, nick, bot: AbstractBot):
     """[artist] - displays the current user's playcount for [artist]. You must have your username saved."""
-    api_key = bot.config.get_api_key("lastfm")
+    api_key = bot.config_manager.get_api_key("lastfm")
     if not api_key:
         return "error: no api key set"
 
@@ -369,7 +369,7 @@ def getuserartistplaycount(event: CommandEvent, text, nick, bot: AbstractBot):
 @hook.command("band", "la")
 def displaybandinfo(text, bot: AbstractBot):
     """[artist] - displays information about [artist]."""
-    api_key = bot.config.get_api_key("lastfm")
+    api_key = bot.config_manager.get_api_key("lastfm")
     if not api_key:
         return "error: no api key set"
 
@@ -391,7 +391,7 @@ def displaybandinfo(text, bot: AbstractBot):
 @hook.command("lastfmcompare", "compare", "lc")
 def lastfmcompare(text, nick, bot: AbstractBot):
     """<user1> [user2] - displays the now playing (or last played) track of LastFM user [user]"""
-    api_key = bot.config.get_api_key("lastfm")
+    api_key = bot.config_manager.get_api_key("lastfm")
     if not api_key:
         return "error: no api key set"
 

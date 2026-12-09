@@ -20,12 +20,7 @@ def make_conn(
     mock_bot_factory: MockBotFactory, loop: AbstractEventLoop | None = None
 ) -> MockIrcClient:
     bot = mock_bot_factory(loop=loop)
-    return MockIrcClient(
-        bot=bot,
-        name="conn",
-        nick="foobot",
-        config={"connection": {"server": "host.invalid"}},
-    )
+    return MockIrcClient(bot=bot, name="conn", nick="foobot")
 
 
 @pytest.mark.asyncio
@@ -156,7 +151,7 @@ async def test_key_use(
     chan_key_db.load_keys(conn, db)
     conn.join("#foo")
     conn.join("#bar")
-    assert conn.mock_calls() == [
+    assert conn.mock_calls == [
         call.send("JOIN #foo foobar", True),
         call.send("JOIN #bar", True),
     ]

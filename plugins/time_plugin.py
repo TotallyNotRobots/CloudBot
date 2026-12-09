@@ -47,7 +47,7 @@ def check_status(status, api):
 @hook.command("time")
 def time_command(text: str, reply: EventReply, bot: CloudBot) -> str:
     """<location> - Gets the current time in <location>."""
-    dev_key = bot.config.get_api_key("google_dev_key")
+    dev_key = bot.config_manager.get_api_key("google_dev_key")
     if not dev_key:
         return "This command requires a Google Developers Console API key."
 
@@ -81,7 +81,7 @@ def time_command(text: str, reply: EventReply, bot: CloudBot) -> str:
 
     # Use the Geocoding API to get coordinates from the input
     params = {"address": text, "key": dev_key}
-    if (bias := bot.config.get("location_bias_cc")) is not None:
+    if (bias := bot.settings.location_bias_cc) is not None:
         params["region"] = bias
 
     json = requests.get(geocode_api, params=params).json()

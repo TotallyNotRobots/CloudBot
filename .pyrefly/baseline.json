@@ -449,97 +449,6 @@
       "severity": "error"
     },
     {
-      "column": 25,
-      "path": "cloudbot/__init__.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of `json_conf` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/__init__.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of `logging_config` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "cloudbot/__init__.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `get` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/__init__.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/__init__.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/__init__.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/__init__.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/__init__.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "cloudbot/__init__.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `file_log` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "cloudbot/__init__.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "cloudbot/__init__.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/__init__.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/__init__.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "cloudbot/__main__.py",
       "name": "partially-unknown-type",
@@ -582,213 +491,10 @@
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `config` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `original_name` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 49,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 52,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 48,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `reloading_conf` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-type",
-      "concise_description": "This expression is implicitly inferred to be `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
-      "column": 56,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-type",
-      "concise_description": "This expression is implicitly inferred to be `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
-      "column": 56,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-type",
-      "concise_description": "This expression is implicitly inferred to be `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-type",
-      "concise_description": "This expression is implicitly inferred to be `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `format` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `repo_link` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `db_path` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 49,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `plugin_reloading_enabled` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 18,
       "path": "cloudbot/bot.py",
       "name": "possibly-uninitialized-attribute",
       "concise_description": "Attribute `plugin_reloader` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `config_reloading_enabled` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -813,20 +519,6 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `config_reloading_enabled` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `plugin_reloading_enabled` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
@@ -845,41 +537,6 @@
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `load_all` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `plugin_reloading_enabled` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `config_reloading_enabled` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -982,27 +639,6 @@
     },
     {
       "column": 30,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 50,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 57,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 60,
       "path": "cloudbot/bot.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
@@ -1170,139 +806,6 @@
       "severity": "error"
     },
     {
-      "column": 23,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unsupported-operation",
-      "concise_description": "`None` is not subscriptable",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this attribute is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this attribute is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this attribute is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this attribute is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this attribute is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/clients/irc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `make_ssl_context` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 50,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this argument is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "cloudbot/clients/irc.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`make_ssl_context` is missing an annotation for parameter `conn_config`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `use_ssl` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `client_cert` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `_ignore_cert_errors` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `use_ssl` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `server` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `port` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `server` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `port` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "cloudbot/clients/irc.py",
       "name": "partially-unknown-type",
@@ -1317,13 +820,6 @@
       "severity": "error"
     },
     {
-      "column": 41,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `_timeout` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
       "column": 30,
       "path": "cloudbot/clients/irc.py",
       "name": "unreachable-except-clause",
@@ -1335,13 +831,6 @@
       "path": "cloudbot/clients/irc.py",
       "name": "unreachable-except-clause",
       "concise_description": "`SSLError` is already caught earlier in this `try` statement, so it never matches here",
-      "severity": "error"
-    },
-    {
-      "column": 48,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `_timeout` is unknown because it comes from an error",
       "severity": "error"
     },
     {
@@ -1370,20 +859,6 @@
       "path": "cloudbot/clients/irc.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `create_connection` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `server` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `port` is unknown because it comes from an error",
       "severity": "error"
     },
     {
@@ -1423,27 +898,6 @@
     },
     {
       "column": 30,
-      "path": "cloudbot/clients/irc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/clients/irc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "cloudbot/clients/irc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
       "path": "cloudbot/clients/irc.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
@@ -1506,76 +960,6 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "cloudbot/config.py",
-      "name": "implicit-any-type-argument",
-      "concise_description": "Cannot determine the type parameter `_KT` for generic class `OrderedDict[_KT, _VT]`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "cloudbot/config.py",
-      "name": "implicit-any-type-argument",
-      "concise_description": "Cannot determine the type parameter `_VT` for generic class `OrderedDict[_KT, _VT]`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/config.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `__init__` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "cloudbot/config.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 56,
-      "path": "cloudbot/config.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "cloudbot/config.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of `data` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "cloudbot/config.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `update` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "cloudbot/config.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/db.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `upgrade_enabled` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "cloudbot/db.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 34,
       "path": "cloudbot/event.py",
       "name": "partially-unknown-type",
@@ -1590,66 +974,10 @@
       "severity": "error"
     },
     {
-      "column": 22,
-      "path": "cloudbot/event.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `reply_ping` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "cloudbot/event.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `ctcp` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "cloudbot/event.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `avoid_notices` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 45,
-      "path": "cloudbot/event.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -1671,20 +999,6 @@
       "path": "cloudbot/event.py",
       "name": "missing-attribute",
       "concise_description": "Object of type `Hook[Any, Any] | None` has no attribute `doc`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
       "severity": "error"
     },
     {
@@ -1713,20 +1027,6 @@
       "path": "cloudbot/permissions.py",
       "name": "unnecessary-type-conversion",
       "concise_description": "Unnecessary `bool()` call; argument is already of type `bool`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/permissions.py",
-      "name": "partially-unknown-type",
-      "concise_description": "This expression's type is partially unknown; it contains an implicit `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/permissions.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -1821,41 +1121,6 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "cloudbot/plugin.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `pl` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "cloudbot/plugin.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "cloudbot/plugin.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "cloudbot/plugin.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "cloudbot/plugin.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 30,
       "path": "cloudbot/plugin.py",
       "name": "partially-unknown-type",
@@ -1923,34 +1188,6 @@
       "path": "cloudbot/plugin.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `launch` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/plugin.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "cloudbot/plugin.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/plugin.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "cloudbot/plugin.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -4250,13 +3487,6 @@
       "severity": "error"
     },
     {
-      "column": 45,
-      "path": "plugins/cats.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `user_agent` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 58,
       "path": "plugins/cats.py",
       "name": "partially-unknown-type",
@@ -4425,45 +3655,10 @@
       "severity": "error"
     },
     {
-      "column": 21,
-      "path": "plugins/core/autojoin.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `join_throttle` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "plugins/core/autojoin.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "plugins/core/autojoin.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "plugins/core/autojoin.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "plugins/core/autojoin.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `sleep` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/core/autojoin.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
@@ -8746,76 +7941,6 @@
     {
       "column": 25,
       "path": "plugins/core/check_conn.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `ping_conf` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/core/check_conn.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "plugins/core/check_conn.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "plugins/core/check_conn.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/core/check_conn.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `interval` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/core/check_conn.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/core/check_conn.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `warning` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "plugins/core/check_conn.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/core/check_conn.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `timeout` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "plugins/core/check_conn.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "plugins/core/check_conn.py",
       "name": "explicit-any-use",
       "concise_description": "The type of `last_ping` is an explicit `Any`",
       "severity": "error"
@@ -8909,13 +8034,6 @@
       "path": "plugins/core/check_conn.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/core/core_connect.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `repo_link` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -9213,34 +8331,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/core/core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `nickserv` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/core/core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/core/core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "plugins/core/core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "plugins/core/core_misc.py",
       "name": "partially-unknown-type",
@@ -9252,62 +8342,6 @@
       "path": "plugins/core/core_misc.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `sleep` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/core/core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `mode` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/core/core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/core/core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/core/core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/core/core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `log_chan` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/core/core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/core/core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "plugins/core/core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -9444,6 +8478,13 @@
       "severity": "error"
     },
     {
+      "column": 23,
+      "path": "plugins/core/core_misc.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of attribute `sleep` is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
       "column": 1,
       "path": "plugins/core/core_misc.py",
       "name": "partially-unknown-type",
@@ -9479,27 +8520,6 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/core/core_sieve.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
-      "severity": "error"
-    },
-    {
-      "column": 48,
-      "path": "plugins/core/core_sieve.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this argument is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "plugins/core/core_sieve.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this argument is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/core/core_sieve.py",
       "name": "partially-unknown-type",
@@ -9511,90 +8531,6 @@
       "path": "plugins/core/core_sieve.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `check_permission` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/core/core_sieve.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/core/core_sieve.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `name`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/core/core_sieve.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/core/core_sieve.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of `tokens` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/core/core_sieve.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of `restore_rate` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/core/core_sieve.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of `message_cost` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/core/core_sieve.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of `strict` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 49,
-      "path": "plugins/core/core_sieve.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this argument is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 57,
-      "path": "plugins/core/core_sieve.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this argument is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "plugins/core/core_sieve.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this argument is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/core/core_sieve.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `name`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/core/core_sieve.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of this argument is unknown because it comes from an error",
       "severity": "error"
     },
     {
@@ -9707,27 +8643,6 @@
       "path": "plugins/core/core_tracker.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/core/core_tracker.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/core/core_tracker.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/core/core_tracker.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -11628,34 +10543,6 @@
       "severity": "error"
     },
     {
-      "column": 22,
-      "path": "plugins/core/log.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `logging_config` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "plugins/core/log.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/core/log.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/core/log.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 38,
       "path": "plugins/core/log.py",
       "name": "missing-attribute",
@@ -11810,27 +10697,6 @@
       "severity": "error"
     },
     {
-      "column": 22,
-      "path": "plugins/core/log.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `logging_config` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "plugins/core/log.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/core/log.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 33,
       "path": "plugins/core/log.py",
       "name": "missing-attribute",
@@ -11863,27 +10729,6 @@
       "path": "plugins/core/log.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `flush`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/core/log.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `logging_config` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "plugins/core/log.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/core/log.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -12636,63 +11481,7 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "plugins/core/sasl.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `sasl_conf` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/core/sasl.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/core/sasl.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "plugins/core/sasl.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
-      "path": "plugins/core/sasl.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/core/sasl.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `sasl_auth` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/core/sasl.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/core/sasl.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
       "path": "plugins/core/sasl.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
@@ -14292,13 +13081,6 @@
       "path": "plugins/duckhunt.py",
       "name": "implicit-any-parameter",
       "concise_description": "`_get_conf_value` is missing an annotation for parameter `conf`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/duckhunt.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_get_conf_value` is missing an annotation for parameter `field`",
       "severity": "error"
     },
     {
@@ -19195,20 +17977,6 @@
       "severity": "error"
     },
     {
-      "column": 39,
-      "path": "plugins/github.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "plugins/github.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `repo_link` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/github.py",
       "name": "partially-unknown-type",
@@ -21484,20 +20252,6 @@
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "plugins/horoscope.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `headers` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/horoscope.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `user_agent` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 38,
       "path": "plugins/horoscope.py",
       "name": "unknown-argument-type",
@@ -21516,13 +20270,6 @@
       "path": "plugins/horoscope.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "plugins/horoscope.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -26500,13 +25247,6 @@
       "path": "plugins/locate.py",
       "name": "implicit-any-parameter",
       "concise_description": "`check_status` is missing an annotation for parameter `status`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/locate.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -33916,20 +32656,6 @@
       "severity": "error"
     },
     {
-      "column": 29,
-      "path": "plugins/steam_user.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "plugins/steam_user.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `user_agent` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/steam_user.py",
       "name": "partially-unknown-type",
@@ -34322,13 +33048,6 @@
       "severity": "error"
     },
     {
-      "column": 26,
-      "path": "plugins/stock.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `user_agent` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/stock.py",
       "name": "partially-unknown-type",
@@ -34490,31 +33209,10 @@
       "severity": "error"
     },
     {
-      "column": 101,
-      "path": "plugins/system.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `repo_link` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 90,
-      "path": "plugins/system.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `repo_link` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 37,
       "path": "plugins/system.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/system.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `repo_link` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -35519,20 +34217,6 @@
       "severity": "error"
     },
     {
-      "column": 47,
-      "path": "plugins/tell.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 52,
-      "path": "plugins/tell.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/tell.py",
       "name": "partially-unknown-type",
@@ -36265,13 +34949,6 @@
       "path": "plugins/time_plugin.py",
       "name": "implicit-any-parameter",
       "concise_description": "`check_status` is missing an annotation for parameter `api`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/time_plugin.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -38295,13 +36972,6 @@
       "path": "plugins/weather.py",
       "name": "unknown-from-error",
       "concise_description": "The type of `location_data` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 49,
-      "path": "plugins/weather.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -40629,20 +39299,6 @@
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "tests/conftest.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `config` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "tests/conftest.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get_api_key` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/core_tests/test_bot.py",
       "name": "partially-unknown-type",
@@ -40724,13 +39380,6 @@
       "path": "tests/core_tests/test_bot.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `MockBot` is not assignable to parameter `self` with type `CloudBot` in function `cloudbot.bot.CloudBot._init_routine`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `try_connect` is an explicit `Any`",
       "severity": "error"
     },
     {
@@ -41301,45 +39950,10 @@
       "severity": "error"
     },
     {
-      "column": 39,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `reload` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `update` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/core_tests/test_bot.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `config_reloading_enabled` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `plugin_reloading_enabled` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -41364,29 +39978,8 @@
       "severity": "error"
     },
     {
-      "column": 43,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `admin_log` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `admin_log` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `admin_log` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
-      "path": "tests/core_tests/test_client.py",
+      "path": "tests/core_tests/test_bot.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
@@ -41399,21 +39992,7 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "tests/core_tests/test_client.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "tests/core_tests/test_client.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `get` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
+      "column": 1,
       "path": "tests/core_tests/test_client.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
@@ -41431,20 +40010,6 @@
       "path": "tests/core_tests/test_client.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `config_channels` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/core_tests/test_client.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/core_tests/test_client.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -41539,20 +40104,6 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "tests/core_tests/test_event.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `permissions` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "tests/core_tests/test_event.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `has_perm_mask` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "tests/core_tests/test_event.py",
       "name": "partially-unknown-type",
@@ -41564,13 +40115,6 @@
       "path": "tests/core_tests/test_event.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `permissions` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `has_perm_mask` is an explicit `Any`",
       "severity": "error"
     },
     {
@@ -41588,20 +40132,6 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "tests/core_tests/test_event.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `permissions` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "tests/core_tests/test_event.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `has_perm_mask` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "tests/core_tests/test_event.py",
       "name": "partially-unknown-type",
@@ -41613,13 +40143,6 @@
       "path": "tests/core_tests/test_event.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `permissions` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `has_perm_mask` is an explicit `Any`",
       "severity": "error"
     },
     {
@@ -41651,20 +40174,6 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "tests/core_tests/test_event.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `permissions` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "tests/core_tests/test_event.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `has_perm_mask` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "tests/core_tests/test_event.py",
       "name": "partially-unknown-type",
@@ -41676,48 +40185,6 @@
       "path": "tests/core_tests/test_event.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `permissions` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `has_perm_mask` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `notice` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `message` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 54,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `message` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 52,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `message` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `message` is an explicit `Any`",
       "severity": "error"
     },
     {
@@ -41749,52 +40216,10 @@
       "severity": "error"
     },
     {
-      "column": 37,
-      "path": "tests/core_tests/test_event.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "tests/core_tests/test_event.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "tests/core_tests/test_event.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `notice` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `admin_log` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `admin_log` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `admin_log` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `admin_log` is an explicit `Any`",
       "severity": "error"
     },
     {
@@ -42687,62 +41112,6 @@
       "severity": "error"
     },
     {
-      "column": 29,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `update` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `update` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `update` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `update` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "tests/core_tests/test_plugin_manager.py",
       "name": "partially-unknown-type",
@@ -42789,20 +41158,6 @@
       "path": "tests/core_tests/test_plugin_manager.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `load_plugin` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `update` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -43807,24 +42162,10 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "tests/plugin_tests/test_admin_bot.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "tests/plugin_tests/test_admin_bot.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_admin_bot.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `join`",
       "severity": "error"
     },
     {
@@ -43937,20 +42278,6 @@
       "path": "tests/plugin_tests/test_admin_bot.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `notice` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "tests/plugin_tests/test_admin_bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "tests/plugin_tests/test_admin_bot.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -44224,13 +42551,6 @@
       "path": "tests/plugin_tests/test_autojoin.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "tests/plugin_tests/test_autojoin.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `join` is an explicit `Any`",
       "severity": "error"
     },
     {
@@ -44668,62 +42988,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `loop`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "read-only",
-      "concise_description": "Attribute `loop` of class `AbstractBot` is a read-only property and cannot be set",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "bad-assignment",
-      "concise_description": "`dict[@_, @_]` is not assignable to attribute `config` with type `Config`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `type`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "read-only",
-      "concise_description": "Attribute `type` of class `Client` is a read-only property and cannot be set",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `AbstractBot` has no attribute `base_dir`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "read-only",
-      "concise_description": "Attribute `plugin_manager` of class `AbstractBot` is a read-only property and cannot be set",
-      "severity": "error"
-    },
-    {
-      "column": 56,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `cloudbot.plugin.PluginManager.__init__`",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "tests/plugin_tests/test_cap.py",
       "name": "partially-unknown-type",
@@ -44731,38 +42995,10 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `memory`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "bad-assignment",
-      "concise_description": "`dict[@_, @_]` is not assignable to attribute `memory` with type `defaultdict[str, Any]`",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "tests/plugin_tests/test_cap.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Client | None` is not assignable to parameter `conn` with type `IrcClient` in function `plugins.core.cap.send_cap_ls`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of type `Client | None` has no attribute `cmd`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of type `Client | None` has no attribute `cmd`",
       "severity": "error"
     },
     {
@@ -45781,24 +44017,10 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "tests/plugin_tests/test_core_connect.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `use_ssl` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/plugin_tests/test_core_connect.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_core_connect.py",
-      "name": "unknown-from-error",
-      "concise_description": "The type of attribute `use_ssl` is unknown because it comes from an error",
       "severity": "error"
     },
     {
@@ -45851,31 +44073,10 @@
       "severity": "error"
     },
     {
-      "column": 37,
-      "path": "tests/plugin_tests/test_core_hooks.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `notice` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/plugin_tests/test_core_misc.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_core_misc.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -45932,13 +44133,6 @@
       "path": "tests/plugin_tests/test_core_misc.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `invite` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "tests/plugin_tests/test_core_misc.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `send` is an explicit `Any`",
       "severity": "error"
     },
     {
@@ -46012,97 +44206,13 @@
       "severity": "error"
     },
     {
-      "column": 27,
-      "path": "tests/plugin_tests/test_core_misc.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_on_connect` is missing an annotation for parameter `config`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
+      "column": 51,
       "path": "tests/plugin_tests/test_core_misc.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_on_connect` is missing an annotation for parameter `calls`",
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "tests/plugin_tests/test_core_misc.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `config` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/plugin_tests/test_core_misc.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `copy` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_core_misc.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `setdefault` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "tests/plugin_tests/test_core_misc.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `setdefault` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 66,
-      "path": "tests/plugin_tests/test_core_misc.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 55,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 37,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
@@ -46159,10 +44269,31 @@
       "severity": "error"
     },
     {
-      "column": 19,
+      "column": 37,
       "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
+      "severity": "error"
+    },
+    {
+      "column": 55,
+      "path": "tests/plugin_tests/test_core_sieve.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.rate_limit`",
+      "severity": "error"
+    },
+    {
+      "column": 33,
+      "path": "tests/plugin_tests/test_core_sieve.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
+      "severity": "error"
+    },
+    {
+      "column": 51,
+      "path": "tests/plugin_tests/test_core_sieve.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.rate_limit`",
       "severity": "error"
     },
     {
@@ -46331,13 +44462,6 @@
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.perm_sieve`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -46565,13 +44689,6 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `config` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/plugin_tests/test_cryptocurrency.py",
       "name": "partially-unknown-type",
@@ -46600,45 +44717,10 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "tests/plugin_tests/test_cryptocurrency.py",
       "name": "unannotated-return",
       "concise_description": "`_run_alias` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -49981,66 +48063,10 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 55,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 60,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "tests/plugin_tests/test_help.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `load_plugin` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 49,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -50051,66 +48077,10 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 55,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 60,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "tests/plugin_tests/test_help.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `load_plugin` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 49,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -50121,66 +48091,10 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 55,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 60,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "tests/plugin_tests/test_help.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `load_plugin` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 49,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -50191,66 +48105,10 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 55,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 60,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "tests/plugin_tests/test_help.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `load_plugin` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 49,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -50261,66 +48119,10 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 55,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 60,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "tests/plugin_tests/test_help.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `load_plugin` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 49,
-      "path": "tests/plugin_tests/test_help.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -51392,20 +49194,6 @@
       "path": "tests/plugin_tests/test_ignore.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `is_ignored` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_imgur.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `config` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "tests/plugin_tests/test_imgur.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get_api_key` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -52487,20 +50275,6 @@
       "severity": "error"
     },
     {
-      "column": 23,
-      "path": "tests/plugin_tests/test_lastfm.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `config` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "tests/plugin_tests/test_lastfm.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get_api_key` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "tests/plugin_tests/test_lastfm.py",
       "name": "partially-unknown-type",
@@ -52862,34 +50636,6 @@
       "path": "tests/plugin_tests/test_locate.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/plugin_tests/test_locate.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `update` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "tests/plugin_tests/test_locate.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/plugin_tests/test_locate.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `update` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_locate.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -55532,13 +53278,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "tests/plugin_tests/test_sasl.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "tests/plugin_tests/test_sasl.py",
       "name": "bad-argument-type",
@@ -55557,13 +53296,6 @@
       "path": "tests/plugin_tests/test_sasl.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Client | None` is not assignable to parameter `conn` with type `Client` in function `plugins.core.sasl.sasl_available`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_sasl.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
       "severity": "error"
     },
     {
@@ -55578,48 +53310,6 @@
       "path": "tests/plugin_tests/test_sasl.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_sasl.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `memory`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "tests/plugin_tests/test_sasl.py",
-      "name": "bad-assignment",
-      "concise_description": "`dict[@_, @_]` is not assignable to attribute `memory` with type `defaultdict[str, Any]`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_sasl.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_sasl.py",
-      "name": "unannotated-return",
-      "concise_description": "`cmd_handler` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/plugin_tests/test_sasl.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`cmd_handler` is missing an annotation for parameter `command`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "tests/plugin_tests/test_sasl.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`cmd_handler` is missing an annotation for parameter `args`",
       "severity": "error"
     },
     {
@@ -55662,13 +53352,6 @@
       "path": "tests/plugin_tests/test_sasl.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `cmd`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "tests/plugin_tests/test_sasl.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -56435,20 +54118,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "tests/plugin_tests/test_tell.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "tests/plugin_tests/test_tell.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "tests/plugin_tests/test_tell.py",
       "name": "partially-unknown-type",
@@ -56474,20 +54143,6 @@
       "path": "tests/plugin_tests/test_tell.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `notice` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_tell.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "tests/plugin_tests/test_tell.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `config` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -57471,20 +55126,6 @@
       "severity": "error"
     },
     {
-      "column": 22,
-      "path": "tests/plugin_tests/test_time.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `update` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "tests/plugin_tests/test_time.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 65,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
@@ -58017,13 +55658,6 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "tests/plugin_tests/test_weather.py",
       "name": "explicit-any-use",
@@ -58049,13 +55683,6 @@
       "path": "tests/plugin_tests/test_weather.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `find_location` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -58094,13 +55721,6 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "tests/plugin_tests/test_weather.py",
       "name": "missing-attribute",
@@ -58136,10 +55756,31 @@
       "severity": "error"
     },
     {
-      "column": 19,
+      "column": 5,
       "path": "tests/plugin_tests/test_weather.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `required_args`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "tests/plugin_tests/test_weather.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Hook` has no attribute `doc`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "tests/plugin_tests/test_weather.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `doc`",
+      "severity": "error"
+    },
+    {
+      "column": 1,
+      "path": "tests/plugin_tests/test_weather.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -58171,13 +55812,6 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "tests/plugin_tests/test_weather.py",
       "name": "missing-attribute",
@@ -58203,48 +55837,6 @@
       "path": "tests/plugin_tests/test_weather.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `required_args`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `Hook` has no attribute `doc`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `doc`",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -58304,13 +55896,6 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "tests/plugin_tests/test_weather.py",
       "name": "missing-attribute",
@@ -58343,13 +55928,6 @@
       "path": "tests/plugin_tests/test_weather.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `check_and_parse` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_wikipedia.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -58609,20 +56187,6 @@
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `call` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `config` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get_api_key` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
@@ -59494,20 +57058,6 @@
       "severity": "error"
     },
     {
-      "column": 23,
-      "path": "tests/plugin_tests/test_youtube.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `config` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "tests/plugin_tests/test_youtube.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `get_api_key` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "tests/util/__init__.py",
       "name": "unknown-argument-type",
@@ -59575,13 +57125,6 @@
       "path": "tests/util/__init__.py",
       "name": "explicit-any-use",
       "concise_description": "The type of `res` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "tests/util/mock_bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `update` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {

@@ -14,13 +14,14 @@ from numbers import Number
 from pathlib import Path
 from re import Match
 from types import GenericAlias, NoneType, UnionType
-from typing import Any, ParamSpec, TypeVar, assert_never, get_type_hints
+from typing import Any, assert_never, get_type_hints
 from unittest.mock import patch
 
 import pytest
 import typing_extensions
 from irclib.parser import Message, ParamList, TagList
 from sqlalchemy.orm import Session
+from typing_extensions import ParamSpec, TypeVar
 
 import cloudbot.bot
 from cloudbot.bot import AbstractBot, CloudBot

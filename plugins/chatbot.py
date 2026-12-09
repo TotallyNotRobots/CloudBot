@@ -19,7 +19,7 @@ container = APIContainer()
 
 @hook.on_start()
 def make_api(bot: AbstractBot) -> None:
-    container.api = CleverWrap(bot.config.get_api_key("cleverbot"))
+    container.api = CleverWrap(bot.config_manager.get_api_key("cleverbot"))
 
 
 @hook.command("ask", "gonzo", "gonzobot", "cleverbot", "cb")

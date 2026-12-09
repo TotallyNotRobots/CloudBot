@@ -6,10 +6,9 @@ from unittest.mock import MagicMock
 from typing_extensions import override
 
 from cloudbot.client import Client
+from cloudbot.config import ConnConfig
 
 if TYPE_CHECKING:
-    from unittest.mock import _CallList
-
     from cloudbot.bot import AbstractBot
     from cloudbot.config import ConfigChannelList
 
@@ -21,17 +20,22 @@ class MockClient(Client):
         bot: AbstractBot,
         nick: str | None = None,
         name: str | None = None,
-        config: dict[str, Any] | None = None,
+        config: ConnConfig | None = None,
         channels: ConfigChannelList | None = None,
         connected: bool = True,
         is_nick_valid_return: bool = True,
     ) -> None:
+        _type = "mock"
+        name = name or "testconn"
+        nick = nick or "TestBot"
+
+        config = config or ConnConfig(type=_type, name=name, nick=nick)
         super().__init__(
             bot=bot,
-            _type="mock",
-            name=name or "testconn",
-            nick=nick or "TestBot",
-            config=config or {},
+            _type=_type,
+            name=name,
+            nick=nick,
+            config=config,
             channels=channels or [],
         )
         self.is_nick_valid_return: bool = is_nick_valid_return
@@ -80,8 +84,12 @@ class MockClient(Client):
     def is_nick_valid(self, nick: str) -> bool:
         return self.is_nick_valid_return
 
-    def mock_calls(self) -> _CallList:
-        return self._mock.mock_calls
+    @property
+    def mock_calls(self) -> list[tuple[str, tuple[Any, ...], dict[str, Any]]]:
+        return [tuple(c) for c in self._mock.mock_calls]
+
+    def reset_mock(self) -> None:
+        self._mock.reset_mock()
 
     @override
     def describe_server(self) -> str:
@@ -97,7 +105,7 @@ class MockClient(Client):
 
     @override
     def message(self, target: str, *text: str) -> None:
-        raise NotImplementedError
+        self._client.message(target, *text)
 
     @override
     def part(self, channel: str) -> None:

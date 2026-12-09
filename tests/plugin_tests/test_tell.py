@@ -233,7 +233,7 @@ def test_read_tell_spam(
     init_tables(mock_db)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
-    conn.config["command_prefix"] = "."
+    conn.config.command_prefix = "."
     sender = "foo"
     nick = "other"
     message = "bar"
@@ -303,7 +303,7 @@ def test_tellinput_multiple(mock_db: MockDB, mock_bot: MockBot) -> None:
     init_tables(mock_db)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
-    conn.config["command_prefix"] = "."
+    conn.config.command_prefix = "."
     sender = "foo"
     nick = "other"
     message = "bar"

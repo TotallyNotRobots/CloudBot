@@ -108,7 +108,9 @@ class PluginReloader(Reloader):
 
 class ConfigReloader(Reloader):
     def __init__(self, bot: CloudBot) -> None:
-        super().__init__(bot, ConfigEventHandler, f"*{bot.config.filename}")
+        super().__init__(
+            bot, ConfigEventHandler, f"*{bot.config_manager.filename}"
+        )
 
     @override
     def reload(self, path: str | bytes) -> None:

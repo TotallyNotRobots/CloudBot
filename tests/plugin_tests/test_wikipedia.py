@@ -9,6 +9,7 @@ from requests import RequestException
 from cloudbot.event import CommandEvent, Event
 from plugins import wikipedia
 from tests.util import HookResult, wrap_hook_response
+from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
     from responses import RequestsMock
@@ -19,9 +20,7 @@ if TYPE_CHECKING:
 def do_search(
     query: str, mock_bot: MockBot, results: list[HookResult] | None = None
 ) -> list[HookResult]:
-    conn = MagicMock()
-    conn.config = {}
-    conn.bot = mock_bot
+    conn = MockClient(bot=mock_bot)
 
     cmd_event = CommandEvent(
         text=query,
@@ -29,7 +28,7 @@ def do_search(
         triggered_command="wiki",
         hook=MagicMock(),
         base_event=Event(
-            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+            bot=mock_bot, conn=conn, channel="#foo", nick="foobaruser"
         ),
     )
 

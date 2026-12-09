@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, ParamSpec, Protocol, TypeVar
+from typing import TYPE_CHECKING, Any
 
 import pytest
+from typing_extensions import ParamSpec, Protocol, TypeVar
 
 from cloudbot import hook
 from cloudbot.event import Event, EventType
@@ -28,7 +29,8 @@ from cloudbot.hook import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from typing import Unpack
+
+    from typing_extensions import Unpack
 
     from cloudbot.bot import CloudBot
     from cloudbot.plugin_hooks import Hook
