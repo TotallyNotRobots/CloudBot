@@ -34,13 +34,13 @@ class ConfigBase(BaseModel, Mapping[str, Any], extra="allow"):
         category=DeprecationWarning,
     )
     def __getitem__(self, key: str) -> Any:
-        try:
+        if key in type(self).model_fields:
             return getattr(self, key)
-        except AttributeError as e:
-            if self.model_extra is not None:
-                return self.model_extra[key]
 
-            raise KeyError(key) from e
+        if self.model_extra is not None:
+            return self.model_extra[key]
+
+        raise KeyError(key)
 
     def __len__(self) -> int:
         return len(self.model_fields_set)
