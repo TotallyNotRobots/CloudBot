@@ -225,7 +225,7 @@ class Config(Mapping[str, Any]):
         self._api_keys: dict[str, str | None] = {}
 
         # populate self with config data
-        self._config: CloudBotConfig = self.load_config()
+        self._config: CloudBotConfig = self._load_config()
 
     @property
     def config(self) -> CloudBotConfig:
@@ -256,9 +256,7 @@ class Config(Mapping[str, Any]):
             self._api_keys[name] = value
             return value
 
-    def load_config(self) -> CloudBotConfig:
-        """(re)loads the bot config from the config file"""
-        self._api_keys.clear()
+    def _load_config(self) -> CloudBotConfig:
         if not self.path.exists():
             # if there is no config, show an error and die
             logger.critical("No config file found, bot shutting down!")
@@ -277,3 +275,8 @@ class Config(Mapping[str, Any]):
         out = CloudBotConfig.model_validate(data)
         logger.debug("Config loaded from file.")
         return out
+
+    def load_config(self) -> None:
+        """(re)loads the bot config from the config file"""
+        self._api_keys.clear()
+        self._config = self._load_config()
