@@ -22,7 +22,7 @@ def load_fmk(bot: CloudBot) -> None:
 
 
 @hook.command("fmk", autohelp=False)
-def fmk(text, message: EventMessage) -> None:
+def fmk(text: str, message: EventMessage) -> None:
     """[nick] - Fuck, Marry, Kill"""
     message(
         " {} FMK - {}, {}, {}".format(

@@ -30,7 +30,7 @@ if TYPE_CHECKING:
     ("chan", "text", "result"),
     [("#foo", "bar", ("#foo", "bar")), ("#foo", "#bar baz", ("#bar", "baz"))],
 )
-def test_get_chan(chan, text, result) -> None:
+def test_get_chan(chan, text: str, result) -> None:
     assert admin_bot.get_chan(chan, text) == result
 
 
@@ -42,7 +42,7 @@ def test_get_chan(chan, text, result) -> None:
         ("foo baz", "#bar", ["foo", "baz"]),
     ],
 )
-def test_parse_targets(text, chan, out) -> None:
+def test_parse_targets(text: str, chan, out) -> None:
     assert admin_bot.parse_targets(text, chan) == out
 
 

@@ -317,7 +317,9 @@ def showtells(nick, notice: EventNotice, db, conn: Client) -> None:
 
 
 @hook.command("tell")
-def tell_cmd(text, nick, db, conn: Client, mask, event: CommandEvent) -> None:
+def tell_cmd(
+    text: str, nick, db, conn: Client, mask, event: CommandEvent
+) -> None:
     """<nick> <message> - Relay <message> to <nick> when <nick> is around."""
     query = text.split(" ", 1)
 
@@ -359,7 +361,7 @@ def check_permissions(event: Event, *perms):
 
 
 @hook.command("telldisable", autohelp=False)
-def tell_disable(conn: Client, db, text, nick, event: Event) -> str | None:
+def tell_disable(conn: Client, db, text: str, nick, event: Event) -> str | None:
     """[nick] - Disable the sending of tells to [nick]"""
     is_self = False
     if not text or text.casefold() == nick.casefold():
@@ -380,7 +382,7 @@ def tell_disable(conn: Client, db, text, nick, event: Event) -> str | None:
 
 
 @hook.command("tellenable", autohelp=False)
-def tell_enable(conn: Client, db, text, event: Event, nick) -> str | None:
+def tell_enable(conn: Client, db, text: str, event: Event, nick) -> str | None:
     """[nick] - Enable the sending of tells to [nick]"""
     is_self = False
     if not text or text.casefold() == nick.casefold():
@@ -411,9 +413,9 @@ def list_tell_disabled(conn: Client, db) -> str:
 
 
 @hook.command("tellignore")
-def tell_ignore(db, conn: Client, nick, text, notice: EventNotice) -> None:
+def tell_ignore(db, conn: Client, nick, text: str, notice: EventNotice) -> None:
     """<mask> - Disallow users matching <mask> from sending you tells"""
-    mask = text.split()[0].lower()
+    mask = text.split(maxsplit=1)[0].lower()
     if ignore_exists(conn, nick, mask):
         notice(f"You are already ignoring tells from {mask!r}")
         return
@@ -423,9 +425,11 @@ def tell_ignore(db, conn: Client, nick, text, notice: EventNotice) -> None:
 
 
 @hook.command("tellunignore")
-def tell_unignore(db, conn: Client, nick, text, notice: EventNotice) -> None:
+def tell_unignore(
+    db, conn: Client, nick, text: str, notice: EventNotice
+) -> None:
     """<mask> - Remove a tell ignore"""
-    mask = text.split()[0].lower()
+    mask = text.split(maxsplit=1)[0].lower()
     if not ignore_exists(conn, nick, mask):
         notice(f"No ignore matching {mask!r} exists.")
         return

@@ -169,7 +169,7 @@ async def check_reminders(
 
 @hook.command("remind", "reminder", "in")
 async def remind(
-    text,
+    text: str,
     nick,
     chan,
     db,

@@ -47,7 +47,9 @@ def load_jokes(bot: CloudBot) -> None:
 
 
 @hook.command()
-def yomomma(text, nick, conn: Client, is_nick_valid: EventIsNickValid) -> str:
+def yomomma(
+    text: str, nick, conn: Client, is_nick_valid: EventIsNickValid
+) -> str:
     """<nick> - Tells a yo momma joke to <nick>."""
     target = text.strip()
     if not is_nick_valid(target) or target.lower() == conn.nick.lower():
@@ -116,11 +118,11 @@ def zombs() -> str:
 
 
 @hook.command("awesome", "iscool", "cool")
-def awesome(text, is_nick_valid: EventIsNickValid) -> str:
+def awesome(text: str, is_nick_valid: EventIsNickValid) -> str:
     """<nick> - Returns a link to show <nick> how awesome they are.
     See https://github.com/sebastianbarfurth/is-awesome.cool
     """
-    target = text.split(" ")[0]
+    target = text.split(" ", maxsplit=1)[0]
     if not is_nick_valid(target):
         return f"Sorry I can't tell {target} how awesome they are."
 
@@ -138,7 +140,7 @@ def triforce(message: EventMessage) -> None:
 
 
 @hook.command("kero", "kerowhack")
-def kero(text) -> str:
+def kero(text: str) -> str:
     """<text> - Returns the text input the way kerouac5 would say it."""
     keror = random.choice(joke_lines["kero"]).upper()
     if keror == "???? WTF IS":

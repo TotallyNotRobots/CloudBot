@@ -91,7 +91,7 @@ def format_game(app_id, show_url=True):
 
 
 @hook.command()
-def steam(text, reply: EventReply) -> str:
+def steam(text: str, reply: EventReply) -> str:
     """<query> - Search for specified game/trailer/DLC"""
     params = {"term": text.strip().lower()}
 

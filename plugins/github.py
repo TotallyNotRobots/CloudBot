@@ -41,7 +41,7 @@ def load_shortcuts(bot: CloudBot) -> None:
 
 
 @hook.command("ghissue", "issue")
-def issue_cmd(text, event: Event) -> str:
+def issue_cmd(text: str, event: Event) -> str:
     """<username|repo> [number] - gets issue [number]'s summary, or the open issue count if no issue is specified"""
     args = text.split()
     first = args[0]

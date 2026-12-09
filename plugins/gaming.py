@@ -64,7 +64,7 @@ def approximate(count, n):
 
 
 @hook.command("roll", "dice")
-def dice(text, event: Event) -> str | None:
+def dice(text: str, event: Event) -> str | None:
     """<dice roll> - simulates dice rolls. Example: 'dice 2d20-d5+4 roll 2': D20s, subtract 1D5, add 4"""
     match = valid_diceroll.match(text)
     if not match:
@@ -137,7 +137,7 @@ def choose(text: str, event: CommandEvent) -> str | None:
 
 
 @hook.command(autohelp=False)
-def coin(text, notice: EventNotice, action: EventAction) -> None:
+def coin(text: str, notice: EventNotice, action: EventAction) -> None:
     """[amount] - flips [amount] coins"""
 
     if text:

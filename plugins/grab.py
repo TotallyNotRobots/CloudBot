@@ -52,7 +52,7 @@ def load_cache(db) -> None:
 
 
 @hook.command("moregrab", autohelp=False)
-def moregrab(text, chan, conn: Client) -> str | list[str]:
+def moregrab(text: str, chan, conn: Client) -> str | list[str]:
     """[page] - if a grab search has lots of results the results are pagintated. If the most recent search is paginated
     the pages are stored for retrieval. If no argument is given the next page will be returned else a page number can
     be specified."""
@@ -90,7 +90,7 @@ def get_latest_line(conn: Client, chan: str, nick: str):
 
 
 @hook.command()
-def grab(text, nick, chan, db, conn: Client) -> str:
+def grab(text: str, nick, chan, db, conn: Client) -> str:
     """<nick> - grabs the last message from the specified nick and adds it to the quote database"""
     if text.lower() == nick.lower():
         return "Didn't your mother teach you not to grab yourself?"
@@ -133,7 +133,7 @@ def format_grab(name, quote) -> str:
 
 
 @hook.command("lastgrab", "lgrab")
-def lastgrab(text, chan, message: EventMessage) -> str | None:
+def lastgrab(text: str, chan, message: EventMessage) -> str | None:
     """<nick> - prints the last grabbed quote from <nick>."""
     try:
         with cache_lock:
@@ -148,7 +148,7 @@ def lastgrab(text, chan, message: EventMessage) -> str | None:
 
 
 @hook.command("grabrandom", "grabr", autohelp=False)
-def grabrandom(text, chan, message: EventMessage) -> str | None:
+def grabrandom(text: str, chan, message: EventMessage) -> str | None:
     """[nick] - grabs a random quote from the grab database"""
     with cache_lock:
         try:
@@ -183,7 +183,7 @@ def grabrandom(text, chan, message: EventMessage) -> str | None:
 
 
 @hook.command("grabsearch", "grabs", autohelp=False)
-def grabsearch(text, chan, conn: Client) -> list[str] | str:
+def grabsearch(text: str, chan, conn: Client) -> list[str] | str:
     """[text] - matches "text" against nicks or grab strings in the database"""
     result: list[tuple[str, str]] = []
     lower_text = text.lower()

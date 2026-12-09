@@ -63,7 +63,7 @@ def set_sign(db, nick, sign) -> None:
     db.commit()
 
 
-def parse_input(text):
+def parse_input(text: str):
     """
     >>> parse_input("")
     (None, False)
@@ -83,7 +83,7 @@ def parse_input(text):
     return sign, dontsave
 
 
-def parse_or_lookup(text, db, nick, event: CommandEvent):
+def parse_or_lookup(text: str, db, nick, event: CommandEvent):
     sign, dontsave = parse_input(text)
 
     if not sign:
@@ -134,7 +134,7 @@ def parse_page(content):
 
 
 @hook.command(autohelp=False)
-def horoscope(text, db, bot: CloudBot, nick, event: CommandEvent) -> None:
+def horoscope(text: str, db, bot: CloudBot, nick, event: CommandEvent) -> None:
     """[sign] - get your horoscope"""
 
     headers = {"User-Agent": bot.user_agent}

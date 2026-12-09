@@ -9,7 +9,7 @@ api_url = "https://validator.w3.org/check"
 
 
 @hook.command("validate", "w3c")
-def validate(text) -> str:
+def validate(text: str) -> str:
     """<url> - Runs url through the W3C Markup Validator."""
     warning_count = 0
     error_count = 0

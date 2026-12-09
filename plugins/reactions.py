@@ -29,7 +29,7 @@ def load_macros(bot: CloudBot) -> None:
 
 
 @hook.command("dwi", "dealwithit")
-def deal_with_it(text, message: EventMessage) -> None:
+def deal_with_it(text: str, message: EventMessage) -> None:
     """<nick> - Tell <nick> in the channel to deal with it. Code located in reactions.py"""
     person_needs_to_deal = text.strip()
     phrase = random.choice(deal_with_it_phrases)
@@ -40,7 +40,7 @@ def deal_with_it(text, message: EventMessage) -> None:
 
 
 @hook.command("fp", "facepalm")
-def face_palm(text, message: EventMessage) -> None:
+def face_palm(text: str, message: EventMessage) -> None:
     """<nick> - Expresses your frustration with <Nick>. Code located in reactions.py"""
     face_palmer = text.strip()
     message(
@@ -49,14 +49,14 @@ def face_palm(text, message: EventMessage) -> None:
 
 
 @hook.command("hd", "headdesk")
-def head_desk(text, message: EventMessage) -> None:
+def head_desk(text: str, message: EventMessage) -> None:
     """<nick> - Hit your head against the desk becausae of <nick>. Code located in reactions.py"""
     idiot = text.strip()
     message(f"{idiot} {random.choice(reaction_macros['head_desk_macros'])}")
 
 
 @hook.command("fetish", "tmf")
-def my_fetish(text, message: EventMessage) -> None:
+def my_fetish(text: str, message: EventMessage) -> None:
     """<nick> - Did some one just mention what your fetish was? Let <nick> know! Code located in reactions.py"""
     person_to_share_fetish_with = text.strip()
     message(

@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 
 @hook.command()
-def suggest(text, reply: EventReply) -> str:
+def suggest(text: str, reply: EventReply) -> str:
     """<phrase> - Gets suggested phrases for a google search"""
     params = {"output": "json", "client": "hp", "q": text}
 

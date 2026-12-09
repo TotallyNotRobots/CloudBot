@@ -27,7 +27,7 @@ API_SB = "https://sb-ssl.google.com/safebrowsing/api/lookup"
 
 
 @hook.command()
-def issafe(text, bot: AbstractBot) -> str:
+def issafe(text: str, bot: AbstractBot) -> str:
     """<website> - Checks the website against Google's Safe Browsing List."""
     if urlparse(text).scheme not in ["https", "http"]:
         return "Check your URL (it should be a complete URI)."

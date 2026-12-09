@@ -89,7 +89,7 @@ def delete_note(db, server, user, note_id) -> None:
     db.commit()
 
 
-def add_note(db, server, user, text) -> None:
+def add_note(db, server, user, text: str) -> None:
     id_query = select(func.max(table.c.note_id).label("maxid")).where(
         where_user(server, user)
     )
@@ -122,7 +122,7 @@ def format_note(data) -> str:
 
 
 @hook.command("note", "notes", "todo")
-def note(text, db, event: Event) -> str | None:
+def note(text: str, db, event: Event) -> str | None:
     """<add|list|get|del|clear> args - manipulates your list of notes"""
     notice = event.notice
     args, cmd = parse_args(text)
@@ -153,7 +153,7 @@ def note(text, db, event: Event) -> str | None:
     return None
 
 
-def parse_args(text):
+def parse_args(text: str):
     parts = text.split()
     if len(parts) == 1 and text.isdigit():
         cmd = "get"

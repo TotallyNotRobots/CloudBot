@@ -29,7 +29,7 @@ API_URL = "http://octopart.com/api/v3/parts/search"
 
 
 @hook.command("octopart", "octo")
-def octopart(text, reply: EventReply, bot: AbstractBot) -> str | None:
+def octopart(text: str, reply: EventReply, bot: AbstractBot) -> str | None:
     """<keyword> - Search for any part on the Octopart database."""
     api_key = bot.config_manager.get_api_key("octopart")
     if not api_key:

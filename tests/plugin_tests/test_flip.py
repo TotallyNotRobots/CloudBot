@@ -51,7 +51,7 @@ from plugins import flip
         ),
     ],
 )
-def test_flip(text, chan, calls) -> None:
+def test_flip(text: str, chan, calls) -> None:
     random.seed(0)
     event = MagicMock()
     assert flip.flip(text, event.message, chan) is None
@@ -90,7 +90,7 @@ def test_flip(text, chan, calls) -> None:
         ),
     ],
 )
-def test_table(text, calls) -> None:
+def test_table(text: str, calls) -> None:
     random.seed(0)
     event = MagicMock()
     assert flip.table(text, event.message) is None

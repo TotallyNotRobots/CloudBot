@@ -22,7 +22,7 @@ except ImportError:
 
 
 @hook.command(autohelp=False)
-def about(text, conn: Client, bot: CloudBot) -> str:
+def about(text: str, conn: Client, bot: CloudBot) -> str:
     """- Gives information about CloudBot. Use .about license for licensing information"""
     if text.lower() in ("license", "gpl", "source"):
         return f"CloudBot Refresh is released under the GPL v3 license, get the source code at {bot.repo_link}"

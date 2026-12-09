@@ -169,7 +169,7 @@ def get_quote_by_chan(db, chan, num=False) -> str:
 
 
 @hook.command("q", "quote")
-def quote(text, nick, chan, db, event: CommandEvent) -> str | None:
+def quote(text: str, nick, chan, db, event: CommandEvent) -> str | None:
     """[#chan] [nick] [#n] OR add <nick> <message> - gets the [#n]th quote by <nick> (defaulting to random)
     OR adds <message> as a quote for <nick> in the caller's channel"""
     add = re.match(r"add[^\w@]+(\S+?)>?\s+(.*)", text, re.I)

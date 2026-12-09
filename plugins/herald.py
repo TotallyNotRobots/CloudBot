@@ -79,7 +79,7 @@ def load_cache(db) -> None:
 
 
 @hook.command()
-def herald(text, nick, chan, db, reply: EventReply) -> str | None:
+def herald(text: str, nick, chan, db, reply: EventReply) -> str | None:
     """{<message>|show|delete|remove} - adds a greeting for your nick that will be announced every time you join the
     channel. Using .herald show will show your current herald and .herald delete will remove your greeting.
     """
@@ -132,7 +132,7 @@ def herald(text, nick, chan, db, reply: EventReply) -> str | None:
 @hook.command(
     permissions=["botcontrol", "snoonetstaff", "deleteherald", "chanop"]
 )
-def deleteherald(text, chan, db, reply: EventReply) -> None:
+def deleteherald(text: str, chan, db, reply: EventReply) -> None:
     """<nickname> - Delete [nickname]'s herald."""
 
     nick = text.strip()

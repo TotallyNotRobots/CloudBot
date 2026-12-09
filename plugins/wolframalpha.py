@@ -20,7 +20,7 @@ query_url = "http://www.wolframalpha.com/input/?i={}"
 
 
 @hook.command("wolframalpha", "wa", "calc", "ca", "math", "convert")
-def wolframalpha(text, bot: AbstractBot, reply: EventReply) -> str:
+def wolframalpha(text: str, bot: AbstractBot, reply: EventReply) -> str:
     """<query> - Computes <query> using Wolfram Alpha."""
     api_key = bot.config_manager.get_api_key("wolframalpha")
     if not api_key:

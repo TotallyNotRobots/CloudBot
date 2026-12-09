@@ -49,7 +49,7 @@ def set_api(bot: AbstractBot) -> None:
     container.api = make_api(bot)
 
 
-def get_items(text, api: CustomImgurClient):
+def get_items(text: str, api: CustomImgurClient):
     reddit_search: Match[str] | None
     if text:
         reddit_search = re.search(r"/r/([^\s/]+)", text)
@@ -80,7 +80,7 @@ def get_items(text, api: CustomImgurClient):
 
 
 @hook.command(autohelp=False)
-def imgur(text) -> str:
+def imgur(text: str) -> str:
     """[search term] / [/r/subreddit] / [/user/username] / memes / random - returns a link to a random imgur image based
     on your input. if no input is given the bot will get an image from the imgur frontpage
     """
@@ -138,7 +138,7 @@ def imgur(text) -> str:
 
 
 @hook.command("imguralbum", "multiimgur", "imgalbum", "album", autohelp=False)
-def imguralbum(text, conn: Client) -> str:
+def imguralbum(text: str, conn: Client) -> str:
     """[search term] / [/r/subreddit] / [/user/username] / memes / random - returns a link to lots of random images
     based on your input. if no input is given the bot will get images from the imgur frontpage
     """

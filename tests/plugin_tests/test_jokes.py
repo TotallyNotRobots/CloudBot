@@ -109,7 +109,7 @@ def test_bookpun() -> None:
         ("", "Sorry I couldn't turn anything in '' into boobs for you."),
     ],
 )
-def test_boobies(text, out) -> None:
+def test_boobies(text: str, out) -> None:
     assert jokes.boobies(text) == out
 
 

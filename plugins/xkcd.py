@@ -66,6 +66,6 @@ def xkcd_url(match) -> str:
 
 
 @hook.command()
-def xkcd(text) -> str:
+def xkcd(text: str) -> str:
     """<search term> - Search for xkcd comic matching <search term>"""
     return xkcd_search(text)

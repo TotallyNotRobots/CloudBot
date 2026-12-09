@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 
 @hook.command("bible", "passage", singlethread=True)
-def bible(text, reply: EventReply) -> str:
+def bible(text: str, reply: EventReply) -> str:
     """<passage> - Prints the specified passage from the Bible"""
     passage = text.strip()
     params = {"passage": passage, "formatting": "plain", "type": "json"}

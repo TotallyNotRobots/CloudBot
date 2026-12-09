@@ -8,6 +8,7 @@ repos:
     - pre-commit
     args:
     - --annotate-named-param
+    - text:str
     - loop:asyncio.AbstractEventLoop
     - conn:cloudbot.client.Client
     - bot:cloudbot.bot.AbstractBot

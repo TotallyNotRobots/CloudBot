@@ -167,7 +167,7 @@ def disableregex(db, event: CommandEvent) -> None:
 
 @hook.command(autohelp=False, permissions=["botcontrol"])
 def resetregex(
-    text,
+    text: str,
     db,
     conn: Client,
     chan,
