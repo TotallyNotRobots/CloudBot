@@ -960,20 +960,6 @@
       "severity": "error"
     },
     {
-      "column": 20,
-      "path": "cloudbot/config.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of `data` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 45,
-      "path": "cloudbot/config.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 34,
       "path": "cloudbot/event.py",
       "name": "partially-unknown-type",

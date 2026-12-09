@@ -1,8 +1,6 @@
-import json
 import logging
 import sys
 import time
-from collections import OrderedDict
 from collections.abc import Generator, Mapping
 from pathlib import Path
 from typing import Annotated, Any, NotRequired, TypeAlias
@@ -269,10 +267,9 @@ class Config(Mapping[str, Any]):
             time.sleep(5)
             sys.exit()
 
-        with self.path.open(encoding="utf-8") as f:
-            data = json.load(f, object_pairs_hook=OrderedDict)
-
-        out = CloudBotConfig.model_validate(data)
+        out = CloudBotConfig.model_validate_json(
+            self.path.read_text(encoding="utf-8")
+        )
         logger.debug("Config loaded from file.")
         return out
 
