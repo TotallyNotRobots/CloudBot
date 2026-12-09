@@ -44,7 +44,7 @@ def format_quote(q, num, n_quotes) -> str:
     return f"[{num}/{n_quotes}] <{nick[:1]}\u200b{nick[1:]}> {msg}"
 
 
-def add_quote(db, chan, target, sender, message) -> str:
+def add_quote(db, chan, target, sender, message: str) -> str:
     """Adds a quote to a nick, returns message string"""
     try:
         query = insert(qtable).values(

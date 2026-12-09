@@ -57,20 +57,6 @@
       "severity": "error"
     },
     {
-      "column": 30,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unreachable-except-clause",
-      "concise_description": "`gaierror` is already caught earlier in this `try` statement, so it never matches here",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "cloudbot/clients/irc.py",
-      "name": "unreachable-except-clause",
-      "concise_description": "`SSLError` is already caught earlier in this `try` statement, so it never matches here",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "cloudbot/clients/irc.py",
       "name": "bad-assignment",
@@ -82,20 +68,6 @@
       "path": "cloudbot/event.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `Hook` has no attribute `doc`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "cloudbot/permissions.py",
-      "name": "unnecessary-type-conversion",
-      "concise_description": "Unnecessary `bool()` call; argument is already of type `bool`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "cloudbot/permissions.py",
-      "name": "redundant-cast",
-      "concise_description": "Redundant cast: `Group | None` is the same type as `Group | None`",
       "severity": "error"
     },
     {
@@ -131,13 +103,6 @@
       "path": "cloudbot/util/formatting.py",
       "name": "bad-override-param-name",
       "concise_description": "Class member `HTMLTextExtractor.handle_data` overrides parent class `HTMLParser` in an inconsistent manner",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "cloudbot/util/http.py",
-      "name": "unnecessary-type-conversion",
-      "concise_description": "Unnecessary `bytes()` call; argument is already of type `bytes`",
       "severity": "error"
     },
     {
@@ -579,13 +544,6 @@
       "path": "plugins/chain.py",
       "name": "method-assign",
       "concise_description": "Cannot assign to method `action`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/chain.py",
-      "name": "redundant-condition",
-      "concise_description": "String literal used as condition. It's equivalent to `False`",
       "severity": "error"
     },
     {
@@ -2465,13 +2423,6 @@
       "severity": "error"
     },
     {
-      "column": 23,
-      "path": "plugins/domainr.py",
-      "name": "unreachable-except-clause",
-      "concise_description": "`HTTPError` is already caught earlier in this `try` statement, so it never matches here",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "plugins/dragonvale.py",
       "name": "implicit-any-parameter",
@@ -3421,13 +3372,6 @@
       "path": "plugins/issafe.py",
       "name": "implicit-any-parameter",
       "concise_description": "`issafe` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "plugins/issafe.py",
-      "name": "unnecessary-type-conversion",
-      "concise_description": "Unnecessary `str()` call; argument is already of type `str`",
       "severity": "error"
     },
     {
@@ -5195,13 +5139,6 @@
       "severity": "error"
     },
     {
-      "column": 41,
-      "path": "plugins/quote.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`add_quote` is missing an annotation for parameter `message`",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
@@ -5583,13 +5520,6 @@
       "column": 5,
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
-      "concise_description": "`add_reminder` is missing an annotation for parameter `async_call`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/remind.py",
-      "name": "implicit-any-parameter",
       "concise_description": "`add_reminder` is missing an annotation for parameter `db`",
       "severity": "error"
     },
@@ -5612,13 +5542,6 @@
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_reminder` is missing an annotation for parameter `added_chan`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/remind.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`add_reminder` is missing an annotation for parameter `message`",
       "severity": "error"
     },
     {
@@ -6724,13 +6647,6 @@
       "column": 24,
       "path": "plugins/wordnik.py",
       "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `message`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-any-parameter",
       "concise_description": "`__init__` is missing an annotation for parameter `term`",
       "severity": "error"
     },
@@ -6938,13 +6854,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/youtube.py",
-      "name": "unnecessary-type-conversion",
-      "concise_description": "Unnecessary `int()` call; argument is already of type `int`",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "tests/conftest.py",
       "name": "implicit-any-parameter",
@@ -7092,27 +7001,6 @@
       "severity": "error"
     },
     {
-      "column": 32,
-      "path": "tests/core_tests/test_client.py",
-      "name": "unnecessary-comparison",
-      "concise_description": "Identity comparison `False is False` is always True",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "tests/core_tests/test_client.py",
-      "name": "unnecessary-comparison",
-      "concise_description": "Identity comparison `False is False` is always True",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "tests/core_tests/test_client.py",
-      "name": "unnecessary-comparison",
-      "concise_description": "Identity comparison `False is True` is always False",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "tests/core_tests/test_event.py",
       "name": "missing-attribute",
@@ -7145,20 +7033,6 @@
       "path": "tests/core_tests/test_irc_client.py",
       "name": "method-assign",
       "concise_description": "Cannot assign to method `_connect`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "tests/core_tests/test_irc_client.py",
-      "name": "unnecessary-comparison",
-      "concise_description": "Identity comparison `True is False` is always False",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "tests/core_tests/test_irc_client.py",
-      "name": "unnecessary-comparison",
-      "concise_description": "Identity comparison `True is True` is always True",
       "severity": "error"
     },
     {
@@ -8450,14 +8324,7 @@
       "severity": "error"
     },
     {
-      "column": 38,
-      "path": "tests/plugin_tests/test_minecraft_ping.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_mcping_lookup_errors` is missing an annotation for parameter `reply`",
-      "severity": "error"
-    },
-    {
-      "column": 45,
+      "column": 57,
       "path": "tests/plugin_tests/test_minecraft_ping.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_mcping_lookup_errors` is missing an annotation for parameter `mock_mcserver`",
@@ -8471,14 +8338,7 @@
       "severity": "error"
     },
     {
-      "column": 38,
-      "path": "tests/plugin_tests/test_minecraft_ping.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_mcping_status_errors` is missing an annotation for parameter `reply`",
-      "severity": "error"
-    },
-    {
-      "column": 45,
+      "column": 50,
       "path": "tests/plugin_tests/test_minecraft_ping.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_mcping_status_errors` is missing an annotation for parameter `mock_mcserver`",

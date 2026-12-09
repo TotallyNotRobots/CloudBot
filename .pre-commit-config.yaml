@@ -11,6 +11,18 @@ repos:
     - conn:cloudbot.client.Client
     - bot:cloudbot.bot.AbstractBot
     - event:cloudbot.event.Event
+    - notice_doc:cloudbot.event_functions.EventNoticeDoc
+    - message:cloudbot.event_functions.EventMessage
+    - notice:cloudbot.event_functions.EventNotice
+    - async_call:cloudbot.event_functions.EventAsyncCall
+    - admin_log:cloudbot.event_functions.EventAdminLog
+    - reply:cloudbot.event_functions.EventReply
+    - action:cloudbot.event_functions.EventAction
+    - ctcp:cloudbot.event_functions.EventCtcp
+    - is_nick_valid:cloudbot.event_functions.EventIsNickValid
+    - has_permission:cloudbot.event_functions.EventHasPermission
+    - check_permission:cloudbot.event_functions.EventCheckPermission
+    - check_permissions:cloudbot.event_functions.EventCheckPermissions
     - mock_db:tests.util.mock_db.MockDB
     - mock_bot_factory:tests.util.mock_bot.MockBotFactory
     - mock_bot:tests.util.mock_bot.MockBot
