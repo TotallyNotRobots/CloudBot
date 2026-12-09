@@ -1408,13 +1408,6 @@
       "severity": "error"
     },
     {
-      "column": 47,
-      "path": "plugins/core/core_tracker.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`on_kick` is missing an annotation for parameter `loop`",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "plugins/core/core_tracker.py",
       "name": "implicit-any-parameter",
@@ -7747,13 +7740,6 @@
       "path": "tests/plugin_tests/test_data_plugins.py",
       "name": "implicit-any-parameter",
       "concise_description": "`_do_test` is missing an annotation for parameter `cmd`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_do_test` is missing an annotation for parameter `loop`",
       "severity": "error"
     },
     {
