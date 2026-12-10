@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from json import JSONDecodeError
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock
 
 import pytest
@@ -16,15 +16,20 @@ from plugins import listenbrainz
 from tests.util import wrap_hook_response
 
 if TYPE_CHECKING:
+    import sqlalchemy as sa
+
     from tests.util.mock_db import MockDB
 
 
 API_URL = "https://api.listenbrainz.org/1"
 
+# The ORM class carries the schema now; tests need the underlying Table.
+ACCOUNT_TABLE = cast("sa.Table", listenbrainz.ListenbrainzAccount.__table__)
+
 
 def test_get_account(mock_db, mock_requests) -> None:
-    listenbrainz.table.create(mock_db.engine)
-    mock_db.add_row(listenbrainz.table, nick="foo", acc="bar")
+    ACCOUNT_TABLE.create(mock_db.engine)
+    mock_db.add_row(ACCOUNT_TABLE, nick="foo", acc="bar")
     listenbrainz.load_cache(mock_db.session())
 
     assert listenbrainz.get_account("foo", "baz") == "bar"
@@ -121,6 +126,23 @@ def _add_now_playing_playback(reqs, user, playing_now, listened_at) -> None:
     )
 
 
+def _add_empty_now_playing(reqs, user, playing_now=False):
+    """Mock playing-now for a user with no now-playing event."""
+    reqs.add(
+        "GET",
+        f"{API_URL}/user/{user}/playing-now",
+        match=[query_param_matcher({"limit": "1"})],
+        json={
+            "payload": {
+                "count": 0,
+                "listens": [],
+                "playing_now": playing_now,
+                "user_id": user,
+            }
+        },
+    )
+
+
 @pytest.mark.asyncio
 async def test_listenbrainz_now_playing(
     mock_db: MockDB,
@@ -128,7 +150,7 @@ async def test_listenbrainz_now_playing(
     mock_requests: RequestsMock,
     freeze_time,
 ) -> None:
-    listenbrainz.table.create(mock_db.engine)
+    ACCOUNT_TABLE.create(mock_db.engine)
     listenbrainz.load_cache(mock_db.session())
     mock_bot = mock_bot_factory(config={})
     _add_now_playing_playback(mock_requests, "mockuser", True, 156432453)
@@ -147,7 +169,7 @@ async def test_listenbrainz_now_playing(
             ),
         )
     ]
-    assert mock_db.get_data(listenbrainz.table) == [
+    assert mock_db.get_data(ACCOUNT_TABLE) == [
         ("foo", "mockuser"),
     ]
 
@@ -159,10 +181,10 @@ async def test_listenbrainz_last_listened(
     mock_requests: RequestsMock,
     freeze_time,
 ) -> None:
-    listenbrainz.table.create(mock_db.engine)
+    ACCOUNT_TABLE.create(mock_db.engine)
     listenbrainz.load_cache(mock_db.session())
     mock_bot = mock_bot_factory(config={})
-    _add_now_playing_playback(mock_requests, "mockuser", False, 156432453)
+    _add_empty_now_playing(mock_requests, "mockuser")
     mock_requests.add(
         "GET",
         f"{API_URL}/user/mockuser/listens",
@@ -201,7 +223,7 @@ async def test_listenbrainz_last_listened(
             ),
         )
     ]
-    assert mock_db.get_data(listenbrainz.table) == [
+    assert mock_db.get_data(ACCOUNT_TABLE) == [
         ("foo", "mockuser"),
     ]
 
@@ -216,7 +238,7 @@ async def test_listenbrainz_stale_now_playing(
     # LB can report playing_now=true with an empty listens array (e.g. a
     # now-playing state with no event details); that must fall back to the
     # history endpoint instead of claiming there are no recent tracks.
-    listenbrainz.table.create(mock_db.engine)
+    ACCOUNT_TABLE.create(mock_db.engine)
     listenbrainz.load_cache(mock_db.session())
     mock_bot = mock_bot_factory(config={})
     mock_requests.add(
@@ -270,7 +292,7 @@ async def test_listenbrainz_stale_now_playing(
             ),
         )
     ]
-    assert mock_db.get_data(listenbrainz.table) == [
+    assert mock_db.get_data(ACCOUNT_TABLE) == [
         ("foo", "mockuser"),
     ]
 
@@ -282,8 +304,8 @@ async def test_listenbrainz_update_account(
     mock_requests: RequestsMock,
     freeze_time,
 ) -> None:
-    listenbrainz.table.create(mock_db.engine)
-    mock_db.add_row(listenbrainz.table, nick="foo", acc="oldaccount")
+    ACCOUNT_TABLE.create(mock_db.engine)
+    mock_db.add_row(ACCOUNT_TABLE, nick="foo", acc="oldaccount")
     listenbrainz.load_cache(mock_db.session())
     mock_bot = mock_bot_factory(config={})
     _add_now_playing_playback(mock_requests, "mockuser", True, 156432453)
@@ -302,7 +324,7 @@ async def test_listenbrainz_update_account(
             ),
         )
     ]
-    assert mock_db.get_data(listenbrainz.table) == [
+    assert mock_db.get_data(ACCOUNT_TABLE) == [
         ("foo", "mockuser"),
     ]
 
@@ -314,7 +336,7 @@ async def test_listenbrainz_no_recent_tracks(
     mock_requests: RequestsMock,
     freeze_time,
 ) -> None:
-    listenbrainz.table.create(mock_db.engine)
+    ACCOUNT_TABLE.create(mock_db.engine)
     listenbrainz.load_cache(mock_db.session())
     mock_bot = mock_bot_factory(config={})
     mock_requests.add(
@@ -347,7 +369,7 @@ async def test_listenbrainz_no_recent_tracks(
             'No recent tracks for user "m\u200bockuser" found.',
         )
     ]
-    assert mock_db.get_data(listenbrainz.table) == []
+    assert mock_db.get_data(ACCOUNT_TABLE) == []
 
 
 @pytest.mark.asyncio
@@ -357,7 +379,7 @@ async def test_listenbrainz_unknown_user(
     mock_requests: RequestsMock,
     freeze_time,
 ) -> None:
-    listenbrainz.table.create(mock_db.engine)
+    ACCOUNT_TABLE.create(mock_db.engine)
     listenbrainz.load_cache(mock_db.session())
     mock_bot = mock_bot_factory(config={})
 
@@ -383,7 +405,7 @@ async def test_listenbrainz_no_account(
     mock_bot_factory,
     freeze_time,
 ) -> None:
-    listenbrainz.table.create(mock_db.engine)
+    ACCOUNT_TABLE.create(mock_db.engine)
     listenbrainz.load_cache(mock_db.session())
     mock_bot = mock_bot_factory(config={})
 
@@ -394,7 +416,7 @@ async def test_listenbrainz_no_account(
     assert results == [
         ("message", ("foo", f".listenbrainz {event.hook.doc}"), {}),
     ]
-    assert mock_db.get_data(listenbrainz.table) == []
+    assert mock_db.get_data(ACCOUNT_TABLE) == []
 
 
 @pytest.mark.asyncio
@@ -404,7 +426,7 @@ async def test_listenbrainz_dontsave(
     mock_requests: RequestsMock,
     freeze_time,
 ) -> None:
-    listenbrainz.table.create(mock_db.engine)
+    ACCOUNT_TABLE.create(mock_db.engine)
     listenbrainz.load_cache(mock_db.session())
     mock_bot = mock_bot_factory(config={})
     _add_now_playing_playback(mock_requests, "mockuser", True, 156432453)
@@ -423,4 +445,4 @@ async def test_listenbrainz_dontsave(
             ),
         )
     ]
-    assert mock_db.get_data(listenbrainz.table) == []
+    assert mock_db.get_data(ACCOUNT_TABLE) == []

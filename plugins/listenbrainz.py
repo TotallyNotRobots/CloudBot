@@ -8,23 +8,23 @@ from __future__ import annotations
 
 from datetime import datetime
 from json import JSONDecodeError
+from typing import Final
 
 import requests
-from sqlalchemy import Column, PrimaryKeyConstraint, String, Table
+from sqlalchemy import select
+from sqlalchemy.orm import Mapped, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import database, timeformat
 
-api_url = "https://api.listenbrainz.org/1"
+API_URL: Final[str] = "https://api.listenbrainz.org/1"
 
 
-table = Table(
-    "listenbrainz",
-    database.metadata,
-    Column("nick", String),
-    Column("acc", String),
-    PrimaryKeyConstraint("nick"),
-)
+class ListenbrainzAccount(database.Base):
+    __tablename__ = "listenbrainz"
+
+    nick: Mapped[str] = mapped_column(primary_key=True)
+    acc: Mapped[str | None]
 
 
 listen_cache: dict[str, str] = {}
@@ -41,7 +41,7 @@ def format_user(user: str) -> str:
 @hook.on_start()
 def load_cache(db) -> None:
     new_cache = {}
-    for row in db.execute(table.select()):
+    for row in db.execute(select(ListenbrainzAccount)).scalars():
         new_cache[row.nick] = row.acc
 
     listen_cache.clear()
@@ -59,7 +59,7 @@ def api_request(path, **params):
     Returns the parsed JSON along with an error message if the API responded
     with an error.
     """
-    request = requests.get(f"{api_url}{path}", params=params)
+    request = requests.get(f"{API_URL}{path}", params=params)
 
     try:
         data = request.json()
@@ -144,15 +144,7 @@ def listenbrainz(event, db, text, nick, bot):
 
     # save the username so the user does not have to pass it next time
     if text and not dontsave:
-        if listen_cache.get(nick.lower()):
-            db.execute(
-                table.update()
-                .values(acc=user)
-                .where(table.c.nick == nick.lower())
-            )
-        else:
-            db.execute(table.insert().values(nick=nick.lower(), acc=user))
-
+        db.merge(ListenbrainzAccount(nick=nick.lower(), acc=user))
         db.commit()
         load_cache(db)
     return out
