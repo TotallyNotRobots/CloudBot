@@ -12,7 +12,7 @@ from tests.util.mock_conn import MockClient
 if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
     from cloudbot.config import ConfigChannelList, ConnConfig
-    from tests.util.mock_bot import MockBotFactory
+    from tests.util.mock_bot import MockBot, MockBotFactory
     from tests.util.mock_db import MockDB
 
 
@@ -145,3 +145,17 @@ async def test_auto_reconnect(
     assert client.connected is False
     await client.auto_reconnect()
     assert client.connected is True
+
+
+def test_notice_or_pm_avoid_notices(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot)
+    conn.config.avoid_notices = True
+    conn.notice_or_pm("mytarget", "mymessage")
+    assert conn.mock_calls == [("message", ("mytarget", "mymessage"), {})]
+
+
+def test_notice_or_pm_dont_avoid_notices(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot)
+    conn.config.avoid_notices = False
+    conn.notice_or_pm("mytarget", "mymessage")
+    assert conn.mock_calls == [("notice", ("mytarget", "mymessage"), {})]
