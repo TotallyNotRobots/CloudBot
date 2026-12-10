@@ -97,64 +97,64 @@ def test_profile_pager() -> None:
     no_number = "Please specify an integer value."
 
     assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", no_grabs))
+        ("notice_or_pm", ("testuser", no_grabs))
     ]
 
     pages["#testchannel1"]["testuser1"] = CommandPager(["a", "b", "c"])
 
     assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", no_grabs))
+        ("notice_or_pm", ("testuser", no_grabs))
     ]
 
     pages["#testchannel"]["testuser1"] = CommandPager(["a", "b", "c"])
 
     assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", no_grabs))
+        ("notice_or_pm", ("testuser", no_grabs))
     ]
 
     pages["#testchannel1"]["testuser"] = CommandPager(["a", "b", "c"])
 
     assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", no_grabs))
+        ("notice_or_pm", ("testuser", no_grabs))
     ]
 
     pages["#testchannel"]["testuser"] = CommandPager(["a", "b", "c"])
 
     assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", "a")),
-        ("message", ("testuser", "b (page 1/2)")),
+        ("notice_or_pm", ("testuser", "a")),
+        ("notice_or_pm", ("testuser", "b (page 1/2)")),
     ]
     assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", "c (page 2/2)"))
+        ("notice_or_pm", ("testuser", "c (page 2/2)"))
     ]
     assert call("", "#testchannel", "testuser") == [
-        ("message", ("testuser", done))
+        ("notice_or_pm", ("testuser", done))
     ]
 
     assert call("-3", "#testchannel", "testuser") == [
-        ("message", ("testuser", out_of_range))
+        ("notice_or_pm", ("testuser", out_of_range))
     ]
     assert call("-2", "#testchannel", "testuser") == [
-        ("message", ("testuser", "a")),
-        ("message", ("testuser", "b (page 1/2)")),
+        ("notice_or_pm", ("testuser", "a")),
+        ("notice_or_pm", ("testuser", "b (page 1/2)")),
     ]
     assert call("-1", "#testchannel", "testuser") == [
-        ("message", ("testuser", "c (page 2/2)"))
+        ("notice_or_pm", ("testuser", "c (page 2/2)"))
     ]
     assert call("0", "#testchannel", "testuser") == [
-        ("message", ("testuser", out_of_range))
+        ("notice_or_pm", ("testuser", out_of_range))
     ]
     assert call("1", "#testchannel", "testuser") == [
-        ("message", ("testuser", "a")),
-        ("message", ("testuser", "b (page 1/2)")),
+        ("notice_or_pm", ("testuser", "a")),
+        ("notice_or_pm", ("testuser", "b (page 1/2)")),
     ]
     assert call("2", "#testchannel", "testuser") == [
-        ("message", ("testuser", "c (page 2/2)"))
+        ("notice_or_pm", ("testuser", "c (page 2/2)"))
     ]
     assert call("3", "#testchannel", "testuser") == [
-        ("message", ("testuser", out_of_range))
+        ("notice_or_pm", ("testuser", out_of_range))
     ]
 
     assert call("a", "#testchannel", "testuser") == [
-        ("message", ("testuser", no_number))
+        ("notice_or_pm", ("testuser", no_number))
     ]

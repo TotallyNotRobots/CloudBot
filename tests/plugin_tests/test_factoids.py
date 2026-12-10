@@ -36,7 +36,7 @@ async def test_add_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     res = await wrap_hook_response_async(factoids.remember, event)
     assert res == [
         (
-            "notice",
+            "notice_or_pm",
             (
                 "nick",
                 "Remembering \x02bar baz\x02 for \x02foo\x02. Type ?foo to see it.",
@@ -73,13 +73,13 @@ async def test_update_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     res = await wrap_hook_response_async(factoids.remember, event)
     assert res == [
         (
-            "notice",
+            "notice_or_pm",
             (
                 "nick",
                 "Remembering \x02bar baz\x02 for \x02foo\x02. Type ?foo to see it.",
             ),
         ),
-        ("notice", ("nick", "Previous data was \x02data\x02")),
+        ("notice_or_pm", ("nick", "Previous data was \x02data\x02")),
     ]
     assert hook.mock_calls == []
     assert conn.mock_calls == []

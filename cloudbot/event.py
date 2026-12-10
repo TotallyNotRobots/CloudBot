@@ -444,7 +444,6 @@ class Event(Mapping[str, Any]):
         if self.conn is None:
             raise EventNoConnError
 
-        avoid_notices = self.conn.config.avoid_notices
         if target is None:
             if self.nick is None:
                 raise ValueError(
@@ -453,11 +452,7 @@ class Event(Mapping[str, Any]):
 
             target = self.nick
 
-        # we have a config option to avoid noticing user and PM them instead, so we use it here
-        if avoid_notices:
-            self.conn.message(target, message)
-        else:
-            self.conn.notice(target, message)
+        self.conn.notice_or_pm(target, message)
 
     def has_permission(self, permission: str, notice: bool = True) -> bool:
         """returns whether or not the current user has a given permission"""

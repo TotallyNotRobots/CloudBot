@@ -83,7 +83,9 @@ class TestWelcome:
 
         herald.load_cache(mock_db.session())
         conn = MagicMock(name="fooconn")
-        conn.mock_add_spec(["name", "bot", "action", "message", "notice"])
+        conn.mock_add_spec(
+            ["name", "bot", "action", "message", "notice", "notice_or_pm"]
+        )
         event = Event(conn=conn, bot=conn.bot, channel=chan, nick=nick)
         event1 = Event(conn=conn, bot=conn.bot, channel=chan, nick=nick1)
         event2 = Event(conn=conn, bot=conn.bot, channel=chan1, nick=nick)

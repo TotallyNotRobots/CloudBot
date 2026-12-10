@@ -13077,27 +13077,6 @@
       "severity": "error"
     },
     {
-      "column": 21,
-      "path": "plugins/duckhunt.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_get_conf_value` is missing an annotation for parameter `conf`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/duckhunt.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_config` is missing an annotation for parameter `field`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "plugins/duckhunt.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_config` is missing an annotation for parameter `default`",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/duckhunt.py",
       "name": "partially-unknown-type",
@@ -40111,13 +40090,6 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `permissions` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/core_tests/test_event.py",
       "name": "partially-unknown-type",
@@ -40136,13 +40108,6 @@
       "path": "tests/core_tests/test_event.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `check_permission` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `permissions` is an explicit `Any`",
       "severity": "error"
     },
     {
@@ -40178,13 +40143,6 @@
       "path": "tests/core_tests/test_event.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `check_permission` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "tests/core_tests/test_event.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `permissions` is an explicit `Any`",
       "severity": "error"
     },
     {
@@ -44073,6 +44031,13 @@
       "severity": "error"
     },
     {
+      "column": 53,
+      "path": "tests/plugin_tests/test_core_hooks.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_hooks.cmd_autohelp`",
+      "severity": "error"
+    },
+    {
       "column": 1,
       "path": "tests/plugin_tests/test_core_misc.py",
       "name": "partially-unknown-type",
@@ -44346,13 +44311,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
-      "severity": "error"
-    },
-    {
       "column": 33,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
@@ -44465,13 +44423,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
-      "severity": "error"
-    },
-    {
       "column": 38,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
@@ -44486,13 +44437,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
-      "severity": "error"
-    },
-    {
       "column": 38,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
@@ -44504,13 +44448,6 @@
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.check_disabled`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
       "severity": "error"
     },
     {
@@ -53285,13 +53222,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "tests/plugin_tests/test_sasl.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `config`",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "tests/plugin_tests/test_sasl.py",
       "name": "bad-argument-type",
@@ -53344,14 +53274,7 @@
       "column": 5,
       "path": "tests/plugin_tests/test_sasl.py",
       "name": "missing-attribute",
-      "concise_description": "Object of class `Client` has no attribute `cmd`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_sasl.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `cmd`",
+      "concise_description": "Object of class `MockClient` has no attribute `cmd`",
       "severity": "error"
     },
     {
@@ -53365,7 +53288,7 @@
       "column": 12,
       "path": "tests/plugin_tests/test_sasl.py",
       "name": "missing-attribute",
-      "concise_description": "Object of type `Client | None` has no attribute `cmd`",
+      "concise_description": "Object of class `MockClient` has no attribute `cmd`",
       "severity": "error"
     },
     {
@@ -57114,7 +57037,7 @@
       "severity": "error"
     },
     {
-      "column": 53,
+      "column": 9,
       "path": "tests/util/__init__.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",

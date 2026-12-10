@@ -82,6 +82,9 @@ def wrap_hook_response(
     ) -> None:
         results.append(HookResult(name, value, data))
 
+    def notice_or_pm(*args: Any, **kwargs: Any) -> None:  # pragma: no cover
+        add_result("notice_or_pm", args, kwargs)
+
     def notice(*args: Any, **kwargs: Any) -> None:  # pragma: no cover
         add_result("notice", args, kwargs)
 
@@ -92,10 +95,11 @@ def wrap_hook_response(
         add_result("action", args, kwargs)
 
     patch_notice = patch.object(event.conn, "notice", notice)
+    patch_notice_or_pm = patch.object(event.conn, "notice_or_pm", notice_or_pm)
     patch_message = patch.object(event.conn, "message", message)
     patch_action = patch.object(event.conn, "action", action)
 
-    with patch_action, patch_message, patch_notice:
+    with patch_action, patch_message, patch_notice, patch_notice_or_pm:
         res = call_with_args(func, event)  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything
         if res is not None:
             add_result("return", res)  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything
@@ -129,6 +133,9 @@ async def wrap_hook_response_async(
     ) -> None:
         results.append(HookResult(name, value, data))
 
+    def notice_or_pm(*args: Any, **kwargs: Any) -> None:  # pragma: no cover
+        add_result("notice_or_pm", args, kwargs)
+
     def notice(*args: Any, **kwargs: Any) -> None:  # pragma: no cover
         add_result("notice", args, kwargs)
 
@@ -139,11 +146,18 @@ async def wrap_hook_response_async(
         add_result("action", args, kwargs)
 
     patch_notice = patch.object(event.conn, "notice", notice)
+    patch_notice_or_pm = patch.object(event.conn, "notice_or_pm", notice_or_pm)
     patch_message = patch.object(event.conn, "message", message)
     patch_action = patch.object(event.conn, "action", action)
     patch_async_call = patch.object(event, "async_call", async_call)
 
-    with patch_action, patch_message, patch_notice, patch_async_call:
+    with (
+        patch_action,
+        patch_message,
+        patch_notice,
+        patch_notice_or_pm,
+        patch_async_call,
+    ):
         res = call_with_args(func, event)  # pyrefly: ignore[explicit-any-use] Hook functions can return anything
         if inspect.isawaitable(res):  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything
             res = await res
