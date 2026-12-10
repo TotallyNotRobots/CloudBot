@@ -131,6 +131,15 @@ def test_event_notice_with_rarget(mock_bot: MockBot) -> None:
     assert conn.mock_calls == [("notice", ("foo", "foobar"), {})]
 
 
+def test_event_notice_with_target_avoid_notices(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot)
+    conn.config.avoid_notices = True
+    event = Event(conn=conn, bot=mock_bot)
+    event.notice("foobar", target="foo")
+
+    assert conn.mock_calls == [("message", ("foo", "foobar"), {})]
+
+
 def test_event_notice_no_rarget(mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     event = Event(conn=conn, bot=mock_bot)

@@ -58,11 +58,11 @@ async def test_help_command(
 
     assert wrap_hook_response(help_plugin.help_command, event) == [
         (
-            "notice",
+            "notice_or_pm",
             ("testnick", "Here's a list of commands you can use: bar, foo"),
         ),
         (
-            "notice",
+            "notice_or_pm",
             (
                 "testnick",
                 "For detailed help, use .help <command>, without the brackets.",
@@ -106,7 +106,7 @@ async def test_help_command_single(
     )
 
     assert wrap_hook_response(help_plugin.help_command, event) == [
-        ("notice", ("testnick", ".foo - foo bar"))
+        ("notice_or_pm", ("testnick", ".foo - foo bar"))
     ]
 
     assert conn.mock_calls == []
@@ -146,7 +146,10 @@ async def test_help_command_single_no_doc(
     )
 
     assert wrap_hook_response(help_plugin.help_command, event) == [
-        ("notice", ("testnick", "Command foo has no additional documentation."))
+        (
+            "notice_or_pm",
+            ("testnick", "Command foo has no additional documentation."),
+        )
     ]
 
     assert conn.mock_calls == []
@@ -187,7 +190,7 @@ async def test_cmdinfo(
 
     assert await wrap_hook_response_async(help_plugin.cmdinfo, event) == [
         (
-            "notice",
+            "notice_or_pm",
             (
                 "testnick",
                 "Command: foo, Aliases: [foo], Hook name: file.cmd_foo",
@@ -233,7 +236,7 @@ async def test_cmdinfo_perms(
 
     assert await wrap_hook_response_async(help_plugin.cmdinfo, event) == [
         (
-            "notice",
+            "notice_or_pm",
             (
                 "testnick",
                 "Command: foo, Aliases: [foo], Hook name: file.cmd_foo, Permissions: [foo]",

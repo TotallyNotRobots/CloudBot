@@ -206,7 +206,7 @@ async def test_weather_no_args(
     cmd_event.prepare_threaded()
 
     assert wrap_hook_response(weather.weather, cmd_event) == [
-        ("notice", ("foobar", ".we - foobar"), {})
+        ("notice_or_pm", ("foobar", ".we - foobar"), {})
     ]
 
 

@@ -164,6 +164,14 @@ class Client(ABC):
         """
         raise NotImplementedError
 
+    def notice_or_pm(self, target: str, message: str) -> None:
+        avoid_notices = self.config.avoid_notices
+        # we have a config option to avoid noticing user and PM them instead, so we use it here
+        if avoid_notices:
+            self.message(target, message)
+        else:
+            self.notice(target, message)
+
     @abstractmethod
     def notice(self, target: str, text: str) -> None:
         """

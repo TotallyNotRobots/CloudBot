@@ -626,7 +626,7 @@ class TestEnable(SetStatusBase):
                 ),
             ),
             (
-                "notice",
+                "notice_or_pm",
                 (
                     "testnick",
                     "Enabling regex matching (youtube, etc) in channel #chan",
@@ -659,7 +659,7 @@ class TestDisable(SetStatusBase):
                 ),
             ),
             (
-                "notice",
+                "notice_or_pm",
                 (
                     "testnick",
                     "Disabling regex matching (youtube, etc) in channel #chan",
@@ -692,7 +692,7 @@ class TestEnableWithArg(TestEnable):
                 ),
             ),
             (
-                "notice",
+                "notice_or_pm",
                 (
                     "testnick",
                     "Enabling regex matching (youtube, etc) in channel #chan2",
@@ -725,7 +725,7 @@ class TestDisableWithArg(TestDisable):
                 ),
             ),
             (
-                "notice",
+                "notice_or_pm",
                 (
                     "testnick",
                     "Disabling regex matching (youtube, etc) in channel #chan2",
@@ -754,7 +754,7 @@ class TestResetRegex(SetStatusBase):
                 ),
             ),
             (
-                "notice",
+                "notice_or_pm",
                 (
                     "testnick",
                     "Resetting regex matching setting (youtube, etc) in channel #chan",
