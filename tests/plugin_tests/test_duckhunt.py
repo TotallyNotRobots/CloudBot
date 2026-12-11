@@ -876,7 +876,7 @@ def test_should_deploy_not_enough_messages_default_config(
     cs.duck_status = 0
     cs.next_duck_time = 0
 
-    cs.masks.extend(["a", "b", "c"])
+    cs.masks.extend(["a", "b", "c", "d", "e"])
     cs.messages += 4
     assert not cs.should_deploy(conn)
 
