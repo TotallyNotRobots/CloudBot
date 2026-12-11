@@ -43,6 +43,7 @@ class TokenBucket:
             self._tokens -= tokens
         else:
             return False
+
         return True
 
     def refill(self) -> bool:
@@ -69,6 +70,7 @@ class TokenBucket:
         if self._tokens < self.capacity:
             delta = self.fill_rate * (now - self.timestamp)
             self._tokens = min(self.capacity, self._tokens + delta)
+
         self.timestamp = now
         return self._tokens
 

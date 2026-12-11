@@ -66,6 +66,7 @@ def add_factoid(db, word, chan, data, nick) -> None:
             table.insert().values(word=word, data=data, nick=nick, chan=chan)
         )
         db.commit()
+
     load_cache(db)
 
 
@@ -113,6 +114,7 @@ def remember(
             data = old_data + new_data
         else:
             data = f"{old_data} {new_data}"
+
         notice(f"Appending \x02{new_data}\x02 to \x02{old_data}\x02")
     else:
         notice(
@@ -208,6 +210,7 @@ def factoid(
         result = colors.parse(result)
         if arg1:
             result = result.replace("<user>", arg1)
+
         if result.startswith("<act>"):
             result = result[5:].strip()
             action(result)

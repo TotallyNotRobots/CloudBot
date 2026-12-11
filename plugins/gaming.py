@@ -97,6 +97,7 @@ def dice(text, event: Event):
                     rolls.append("\x034-\x0f")
                 else:
                     rolls.append("0")
+
                 total += fudge
         elif _side == "":
             total += count

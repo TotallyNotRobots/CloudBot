@@ -184,6 +184,7 @@ def getartistinfo(artist, user=""):
     params = {}
     if user:
         params["username"] = user
+
     artist, _ = api_request(
         "artist.getInfo", artist=artist, autocorrect=1, **params
     )
@@ -237,6 +238,7 @@ def _topartists(text, nick, period=None, limit=10):
         artist_name = artist["name"]
         play_count = artist["playcount"]
         out += f"{artist_name} [{int(play_count):,}] "
+
     return out
 
 
@@ -311,12 +313,15 @@ def lastfm(
     out = f'{format_user(user)} {status} "{title}"'
     if artist:
         out += f" by \x02{artist}\x0f"
+
     if album:
         out += f" from the album \x02{album}\x0f"
+
     if playcount:
         out += f" [playcount: {playcount}]"
     else:
         out += " [playcount: 0]"
+
     if url := web.try_shorten(track["url"]):
         out += f" {url}"
 
@@ -338,6 +343,7 @@ def lastfm(
             db.commit()
 
         load_cache(db)
+
     return out
 
 
@@ -427,6 +433,7 @@ def lastfmcompare(text, nick, bot: AbstractBot):
     score = float(f"{score * 100:.3f}")
     if score == 0:
         return f"{format_user(user2)} and {format_user(user1)} have no common listening history."
+
     levels = (
         ("Super", 95),
         ("Very High", 80),
@@ -475,6 +482,7 @@ def toptrack(text, nick):
         artist_name = song["artist"]["name"]
         play_count = song["playcount"]
         out += f"{track_name} by {artist_name} listened to {int(play_count):,} times. "
+
     return out
 
 

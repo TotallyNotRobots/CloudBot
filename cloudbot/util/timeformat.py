@@ -89,6 +89,7 @@ def time_since(
     # Convert datetime.date to datetime.datetime for comparison.
     if not isinstance(d, dt.datetime):
         d = dt.datetime(d.year, d.month, d.day)
+
     if now and not isinstance(now, dt.datetime):
         now = dt.datetime(now.year, now.month, now.day)
 
@@ -124,6 +125,7 @@ def time_until(
     """
     if not now:
         now = dt.datetime.now()
+
     return time_since(now, d, count, accuracy, simple)
 
 

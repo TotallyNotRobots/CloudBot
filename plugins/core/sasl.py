@@ -38,6 +38,7 @@ async def sasl_ack(conn: IrcClient) -> None:
                 conn.cmd("AUTHENTICATE", base64.b64encode(auth_str).decode())
             else:
                 conn.cmd("AUTHENTICATE", "+")
+
             numeric = await num_fut
             if numeric == "902":
                 logger.warning("[%s|sasl] SASL nick locked", conn.name)

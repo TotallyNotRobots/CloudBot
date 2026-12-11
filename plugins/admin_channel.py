@@ -235,6 +235,7 @@ def remove(
         reason = f"{' '.join(split[1:])} requested by {nick}"
     else:
         reason = f"requested by {nick}."
+
     out = f"REMOVE {user} {chan} :{reason}"
     event.admin_log(
         REMOVE_LOG.format(nick=nick, target=user, channel=chan, reason=reason)

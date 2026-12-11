@@ -70,13 +70,17 @@ class CommandFuncHook(FuncHook[CommandHookKwargs, Return]):
 
         if not alias_param:
             alias_param = self.function.__name__
+
         if isinstance(alias_param, str):
             alias_param = [alias_param]
+
         if not self.main_alias:
             self.main_alias = alias_param[0]
+
         for alias in alias_param:
             if not valid_command_re.match(alias):
                 raise ValueError(f"Invalid command name {alias}")
+
         self.aliases.update(alias_param)
 
 

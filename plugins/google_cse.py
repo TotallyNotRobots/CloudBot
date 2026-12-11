@@ -33,6 +33,7 @@ def gse(text, bot: AbstractBot) -> str:
     cx = bot.config_manager.get_api_key("google_cse_id")
     if not dev_key:
         return "This command requires a Google Developers Console API key."
+
     if not cx:
         return "This command requires a custom Google Search Engine ID."
 
@@ -63,6 +64,7 @@ def gse_gis(text, bot: AbstractBot) -> str:
     cx = bot.config_manager.get_api_key("google_cse_id")
     if not dev_key:
         return "This command requires a Google Developers Console API key."
+
     if not cx:
         return "This command requires a custom Google Search Engine ID."
 

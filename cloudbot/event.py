@@ -175,6 +175,7 @@ class Event(Mapping[str, Any]):
             # We're copying an event, so inherit values
             if self.conn is None and base_event.conn is not None:
                 self.conn = base_event.conn
+
             if self.hook is None and base_event.hook is not None:
                 self.hook = base_event.hook
 

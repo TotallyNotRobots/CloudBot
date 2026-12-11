@@ -95,6 +95,7 @@ class PluginReloader(Reloader):
         if path in self.reloading:
             # we already have a coroutine reloading
             return
+
         self.reloading.add(path)
         # we don't want to reload more than once every 200 milliseconds, so wait that long to make sure there
         # are no other file changes in that time.

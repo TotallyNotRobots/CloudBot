@@ -276,6 +276,7 @@ def flush_log() -> None:
     """- Flush all log streams"""
     for _, stream in stream_cache.values():
         stream.flush()
+
     for _, stream in raw_cache.values():
         stream.flush()
 

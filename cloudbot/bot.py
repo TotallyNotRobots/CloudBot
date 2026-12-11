@@ -372,6 +372,7 @@ class CloudBot(AbstractBot):
             if not connection.connected:
                 # Don't quit a connection that hasn't connected
                 continue
+
             logger.debug("[%s] Closing connection.", connection.name)
 
             connection.quit(reason)

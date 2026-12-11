@@ -55,6 +55,7 @@ def wolframalpha(text, bot: AbstractBot, reply: EventReply) -> str:
             subpod = re.sub(r"\s+", " ", subpod)
             if subpod:
                 results.append(subpod)
+
         if results:
             pod_texts.append(f"{title}: {', '.join(results)}")
 

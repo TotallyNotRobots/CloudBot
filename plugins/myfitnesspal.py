@@ -39,6 +39,7 @@ def mfp(text, reply: EventReply):
         if title:
             if title.text == "This Food Diary is Private":
                 return f"{text}'s food diary is private."
+
             if title.text == "This Username is Invalid":
                 return f"User {text} does not exist."
 

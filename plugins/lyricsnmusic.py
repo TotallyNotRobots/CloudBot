@@ -30,6 +30,7 @@ def lyricsnmusic(text, reply: EventReply, bot: AbstractBot):
 
     if r.status_code != 200:
         return "There was an error returned by the LyricsNMusic API."
+
     json = r.json()
     data = json[0]
     snippet = data["snippet"].replace("\r\n", " ")
@@ -39,4 +40,5 @@ def lyricsnmusic(text, reply: EventReply, bot: AbstractBot):
     out = f"\x02{title}\x02 -- {snippet} {url}"
     if not viewable:
         out += " Full lyrics not available."
+
     return out

@@ -49,4 +49,5 @@ def issafe(text, bot: AbstractBot):
         condition = f"\x02{text}\x02 is safe."
     else:
         condition = f"\x02{text}\x02 is known to contain: {parsed.text}"
+
     return condition

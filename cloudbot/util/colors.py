@@ -155,6 +155,7 @@ def parse(string: str) -> str:
     regex = COLOR_RE.findall(string)
     for match in regex:
         formatted = formatted.replace(match, _convert(match), 1)
+
     return formatted
 
 
@@ -198,6 +199,7 @@ def strip_all(string: str) -> str:
 def _convert(string: str) -> str:
     if not string.startswith("$(") and not string.endswith(")"):
         return string
+
     string = string[2:-1]
     ret = ""
     count = 1
@@ -208,6 +210,7 @@ def _convert(string: str) -> str:
                 ret += f",{get_color(formatting, False)}"
             else:
                 ret += get_color(formatting)
+
             count += 1
         elif formatting in IRC_FORMATTING_DICT:
             ret += get_format(formatting)

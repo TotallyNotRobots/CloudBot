@@ -57,6 +57,7 @@ def add_quote(db, chan, target, sender, message) -> str:
         db.commit()
     except IntegrityError:
         return "Message already stored, doing nothing."
+
     return "Quote added."
 
 
@@ -64,18 +65,24 @@ def get_quote_num(num, count, name):
     """Returns the quote number to fetch from the DB"""
     if num:  # Make sure num is a number if it isn't false
         num = int(num)
+
     if count == 0:  # Error on no quotes
         raise Exception(f"No quotes found for {name}.")
+
     if num and num < 0:  # Count back if possible
         num = count + num + 1 if num + count > -1 else count + 1
+
     if num and num > count:  # If there are not enough quotes, raise an error
         raise Exception(
             f"I only have {count} quote{('s', '')[count == 1]} for {name}."
         )
+
     if num and num == 0:  # If the number is zero, set it to one
         num = 1
+
     if not num:  # If a number is not given, select a random one
         num = random.randint(1, count)
+
     return num
 
 

@@ -39,6 +39,7 @@ def drama(text, reply: EventReply) -> str:
 
     if not data[1]:
         return "No results found."
+
     article_name = data[1][0].replace(" ", "_")
 
     url = ed_url + parse.quote(article_name, "")
