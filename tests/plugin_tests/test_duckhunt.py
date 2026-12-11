@@ -8,14 +8,20 @@ from unittest.mock import MagicMock, call, patch
 
 import pytest
 
+from cloudbot.event import CommandEvent, Event
+from cloudbot.hook import CommandFuncHook
+from cloudbot.plugin import Plugin
+from cloudbot.plugin_hooks import CommandHook
 from plugins import duckhunt
-from tests.util import with_frozen_time
+from plugins.duckhunt import ChannelState
+from tests.util import with_frozen_time, wrap_hook_response
 from tests.util.mock_conn import MockClient
 from tests.util.mock_db import MockDB, with_mock_db
 from tests.util.mock_irc_client import MockIrcClient
+from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
-    from tests.util.mock_bot import MockBotFactory
+    from tests.util.mock_bot import MockBot, MockBotFactory
     from tests.util.mock_db import MockDB
 
 
@@ -40,9 +46,9 @@ async def test_update_score(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    duckhunt.table.create(mock_db.engine)
+    mock_db.create_table(duckhunt.DuckHunt)
     mock_db.add_row(
-        duckhunt.table,
+        duckhunt.DuckHunt,
         network="net",
         chan="#chan",
         name="nick",
@@ -55,7 +61,9 @@ async def test_update_score(
     chan = "#chan"
     res = duckhunt.update_score("nick", chan, session, conn, shoot=1)
     assert res == {"shoot": 2, "friend": 3}
-    assert mock_db.get_data(duckhunt.table) == [("net", "nick", 2, 3, "#chan")]
+    assert mock_db.get_data(duckhunt.DuckHunt) == [
+        ("net", "nick", 2, 3, "#chan")
+    ]
 
 
 @pytest.mark.asyncio
@@ -63,7 +71,7 @@ async def test_display_scores(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    duckhunt.table.create(mock_db.engine)
+    mock_db.create_table(duckhunt.DuckHunt)
 
     session = mock_db.session()
 
@@ -177,13 +185,13 @@ def test_ignore_integration() -> None:
     tbl.game_on = True
     tbl.duck_status = 0
 
-    duckhunt.increment_msg_counter(event, conn)
+    duckhunt.increment_msg_counter(event, conn, "#chan")
 
     assert not tbl.masks
 
     ignore_plugin.code.is_ignored.return_value = False
 
-    duckhunt.increment_msg_counter(event, conn)
+    duckhunt.increment_msg_counter(event, conn, "#chan")
 
     assert tbl.masks == [event.host]
 
@@ -193,7 +201,7 @@ async def test_no_duck_kick_opt_out(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    duckhunt.status_table.create(mock_db.engine)
+    mock_db.create_table(duckhunt.DuckStatus)
     with patch.object(duckhunt, "is_opt_out") as mocked:
         mocked.return_value = True
         db = mock_db.session()
@@ -202,7 +210,7 @@ async def test_no_duck_kick_opt_out(
         chan = "#foo"
         res = duckhunt.no_duck_kick(db, "foo", chan, conn, event.notice_doc)
         assert res is None
-        assert mock_db.get_data(duckhunt.status_table) == []
+        assert mock_db.get_data(duckhunt.DuckStatus) == []
         assert event.mock_calls == []
 
 
@@ -211,7 +219,7 @@ async def test_stop_hunt_opt_out(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    duckhunt.status_table.create(mock_db.engine)
+    mock_db.create_table(duckhunt.DuckStatus)
     with patch.object(duckhunt, "is_opt_out") as mocked:
         mocked.return_value = True
         db = mock_db.session()
@@ -219,7 +227,7 @@ async def test_stop_hunt_opt_out(
         chan = "#foo"
         res = duckhunt.stop_hunt(db, chan, conn)
         assert res is None
-        assert mock_db.get_data(duckhunt.status_table) == []
+        assert mock_db.get_data(duckhunt.DuckStatus) == []
 
 
 @pytest.mark.asyncio
@@ -227,7 +235,7 @@ async def test_start_hunt_opt_out(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    duckhunt.status_table.create(mock_db.engine)
+    mock_db.create_table(duckhunt.DuckStatus)
     with patch.object(duckhunt, "is_opt_out") as mocked:
         mocked.return_value = True
         db = mock_db.session()
@@ -237,7 +245,7 @@ async def test_start_hunt_opt_out(
         res = duckhunt.start_hunt(db, chan, event.message, conn)
         assert res is None
         assert event.mock_calls == []
-        assert mock_db.get_data(duckhunt.status_table) == []
+        assert mock_db.get_data(duckhunt.DuckStatus) == []
 
 
 @pytest.mark.asyncio
@@ -245,7 +253,7 @@ async def test_start_hunt(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    duckhunt.status_table.create(mock_db.engine)
+    mock_db.create_table(duckhunt.DuckStatus)
     db = mock_db.session()
     conn = MockClient(bot=bot)
     event = MagicMock()
@@ -258,7 +266,7 @@ async def test_start_hunt(
             "#foo",
         )
     ]
-    assert mock_db.get_data(duckhunt.status_table) == [
+    assert mock_db.get_data(duckhunt.DuckStatus) == [
         ("testconn", "#foo", True, False)
     ]
 
@@ -268,7 +276,7 @@ async def test_duck_migrate_no_data(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    duckhunt.table.create(mock_db.engine)
+    mock_db.create_table(duckhunt.DuckHunt)
     conn = MockClient(bot=bot)
     event = MagicMock()
     db = mock_db.session()
@@ -277,7 +285,7 @@ async def test_duck_migrate_no_data(
     res = duckhunt.duck_merge(text, conn, db, message)
     assert res == "There are no duck scores to migrate from a"
     assert event.mock_calls == []
-    assert mock_db.get_data(duckhunt.table) == []
+    assert mock_db.get_data(duckhunt.DuckHunt) == []
 
 
 @pytest.mark.asyncio
@@ -285,11 +293,11 @@ async def test_duck_migrate(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    duckhunt.table.create(mock_db.engine)
+    mock_db.create_table(duckhunt.DuckHunt)
     conn = MockClient(bot=bot)
     conn.name = "foo"
     mock_db.add_row(
-        duckhunt.table,
+        duckhunt.DuckHunt,
         network=conn.name,
         name="bar",
         shot=12,
@@ -298,7 +306,7 @@ async def test_duck_migrate(
     )
 
     mock_db.add_row(
-        duckhunt.table,
+        duckhunt.DuckHunt,
         network=conn.name,
         name="bar",
         shot=9,
@@ -307,7 +315,7 @@ async def test_duck_migrate(
     )
 
     mock_db.add_row(
-        duckhunt.table,
+        duckhunt.DuckHunt,
         network=conn.name,
         name="other",
         shot=3,
@@ -326,7 +334,7 @@ async def test_duck_migrate(
             "Migrated 21 duck kills and 18 duck friends from bar to other"
         )
     ]
-    assert mock_db.get_data(duckhunt.table) == [
+    assert mock_db.get_data(duckhunt.DuckHunt) == [
         ("foo", "other", 12, 8, "#test1"),
         ("foo", "other", 12, 10, "#test"),
     ]
@@ -338,12 +346,12 @@ async def test_duck_stats_user_single_chan(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    duckhunt.table.create(mock_db.engine)
+    mock_db.create_table(duckhunt.DuckHunt)
     chan = "#foo"
     nick = "foobar"
     conn = MockClient(bot=bot)
     mock_db.add_row(
-        duckhunt.table,
+        duckhunt.DuckHunt,
         network=conn.name,
         name=nick,
         shot=20,
@@ -368,7 +376,7 @@ async def test_duck_stats_no_data(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    duckhunt.table.create(mock_db.engine)
+    mock_db.create_table(duckhunt.DuckHunt)
     conn = MockClient(bot=bot)
     event = MagicMock()
     chan = "#foo"
@@ -379,6 +387,75 @@ async def test_duck_stats_no_data(
         == "It looks like there has been no duck activity on this channel or network."
     )
     assert event.mock_calls == []
+
+
+@pytest.mark.asyncio
+async def test_duck_stats(
+    mock_db: MockDB, mock_bot_factory: MockBotFactory
+) -> None:
+    bot = mock_bot_factory(db=mock_db)
+    mock_db.create_table(duckhunt.DuckHunt)
+    conn = MockClient(bot=bot)
+    cmd_hook = CommandFuncHook(duckhunt.duck_stats)
+    cmd_hook.add_hook(["duckstats"], {})
+    hook = CommandHook(Plugin("", "", "", MockModule()), cmd_hook)
+    chan = "#chan"
+    event = CommandEvent(
+        bot=bot,
+        conn=conn,
+        hook=hook,
+        base_event=Event(bot=bot, conn=conn, hook=hook, channel=chan),
+        text="",
+        triggered_command="duckstats",
+        cmd_prefix=".",
+    )
+    mock_db.load_data(
+        duckhunt.DuckHunt,
+        [
+            {
+                "network": conn.name,
+                "name": "user",
+                "shot": 4,
+                "befriend": 6,
+                "chan": chan,
+            },
+            {
+                "network": f"{conn.name}1",
+                "name": "otheruser",
+                "shot": 8,
+                "befriend": 10,
+                "chan": f"{chan}2",
+            },
+            {
+                "network": conn.name,
+                "name": "user2",
+                "shot": 40,
+                "befriend": 16,
+                "chan": f"{chan}3",
+            },
+            {
+                "network": conn.name,
+                "name": "user5",
+                "shot": 4,
+                "befriend": 6,
+                "chan": chan,
+            },
+        ],
+    )
+
+    event.prepare_threaded()
+    res = wrap_hook_response(duckhunt.duck_stats, event)
+    event.close_threaded()
+    assert res == [
+        (
+            "message",
+            (
+                "#chan",
+                "\x02Duck Stats:\x02 8 killed and 12 befriended in \x02#chan\x02. Across 2 channels \x0248\x02 ducks have been killed and \x0228\x02 befriended. \x02Top Channels:\x02 \x02#chan3\x02 with 40 kills and \x02#chan3\x02 with 16 friends",
+            ),
+        )
+    ]
+    assert conn.mock_calls == []
 
 
 class TestOptOut:
@@ -394,9 +471,9 @@ class TestOptOut:
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
-        duckhunt.table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckHunt)
         duckhunt.optout.create(mock_db.engine)
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
 
         duckhunt.load_optout(mock_db.session())
         duckhunt.load_status(mock_db.session())
@@ -413,9 +490,9 @@ class TestOptOut:
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
-        duckhunt.table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckHunt)
         duckhunt.optout.create(mock_db.engine)
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
         mock_db.add_row(duckhunt.optout, chan="#chan", network="net")
 
         duckhunt.load_optout(mock_db.session())
@@ -433,9 +510,9 @@ class TestOptOut:
 class TestStatus:
     def test_load(self, mock_db: MockDB) -> None:
         duckhunt.game_status.clear()
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
         mock_db.add_row(
-            duckhunt.status_table,
+            duckhunt.DuckStatus,
             network="net",
             chan="#chan",
             active=True,
@@ -452,7 +529,7 @@ class TestStatus:
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
         duckhunt.game_status.clear()
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
         duckhunt.load_status(mock_db.session())
         conn = MockClient(bot=bot, name="net")
         duckhunt.set_game_state(mock_db.session(), conn, "#foo", active=True)
@@ -462,25 +539,25 @@ class TestStatus:
 
     def test_save_all(self, mock_db: MockDB) -> None:
         duckhunt.game_status.clear()
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
         duckhunt.load_status(mock_db.session())
         duckhunt.game_status["net"]["#chan"] = state = duckhunt.ChannelState()
         state.next_duck_time = 7
         state.no_duck_kick = True
         duckhunt.save_status(mock_db.session(), _sleep=False)
-        assert mock_db.get_data(duckhunt.status_table) == [
+        assert mock_db.get_data(duckhunt.DuckStatus) == [
             ("net", "#chan", False, True)
         ]
 
     def test_save_on_exit(self, mock_db: MockDB) -> None:
         duckhunt.game_status.clear()
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
         duckhunt.load_status(mock_db.session())
         duckhunt.game_status["net"]["#chan"] = state = duckhunt.ChannelState()
         state.next_duck_time = 7
         state.no_duck_kick = True
         duckhunt.save_on_exit(mock_db.session())
-        assert mock_db.get_data(duckhunt.status_table) == [
+        assert mock_db.get_data(duckhunt.DuckStatus) == [
             ("net", "#chan", False, True)
         ]
 
@@ -494,12 +571,12 @@ class TestStartHunt:
         duckhunt.optout.create(mock_db.engine)
         duckhunt.load_optout(mock_db.session())
         duckhunt.game_status.clear()
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
         duckhunt.load_status(mock_db.session())
         conn = MockClient(bot=bot, name="net")
         message = MagicMock()
         res = duckhunt.start_hunt(mock_db.session(), "#chan", message, conn)
-        assert mock_db.get_data(duckhunt.status_table) == [
+        assert mock_db.get_data(duckhunt.DuckStatus) == [
             ("net", "#chan", True, False)
         ]
         assert message.mock_calls == [
@@ -520,9 +597,9 @@ class TestStopHunt:
         duckhunt.optout.create(mock_db.engine)
         duckhunt.load_optout(mock_db.session())
         duckhunt.game_status.clear()
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
         mock_db.add_row(
-            duckhunt.status_table,
+            duckhunt.DuckStatus,
             network="net",
             chan="#chan",
             active=True,
@@ -531,7 +608,7 @@ class TestStopHunt:
         duckhunt.load_status(mock_db.session())
         conn = MockClient(bot=bot, name="net")
         res = duckhunt.stop_hunt(mock_db.session(), "#chan", conn)
-        assert mock_db.get_data(duckhunt.status_table) == [
+        assert mock_db.get_data(duckhunt.DuckStatus) == [
             ("net", "#chan", False, False)
         ]
         assert res == "the game has been stopped."
@@ -546,9 +623,9 @@ class TestDuckKick:
         duckhunt.optout.create(mock_db.engine)
         duckhunt.load_optout(mock_db.session())
         duckhunt.game_status.clear()
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
         mock_db.add_row(
-            duckhunt.status_table,
+            duckhunt.DuckStatus,
             network="net",
             chan="#chan",
             active=True,
@@ -560,7 +637,7 @@ class TestDuckKick:
         res = duckhunt.no_duck_kick(
             mock_db.session(), "enable", "#chan", conn, notice_doc
         )
-        assert mock_db.get_data(duckhunt.status_table) == [
+        assert mock_db.get_data(duckhunt.DuckStatus) == [
             ("net", "#chan", True, True)
         ]
         assert (
@@ -577,9 +654,9 @@ class TestDuckKick:
         duckhunt.optout.create(mock_db.engine)
         duckhunt.load_optout(mock_db.session())
         duckhunt.game_status.clear()
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
         mock_db.add_row(
-            duckhunt.status_table,
+            duckhunt.DuckStatus,
             network="net",
             chan="#chan",
             active=True,
@@ -591,7 +668,7 @@ class TestDuckKick:
         res = duckhunt.no_duck_kick(
             mock_db.session(), "disable", "#chan", conn, notice_doc
         )
-        assert mock_db.get_data(duckhunt.status_table) == [
+        assert mock_db.get_data(duckhunt.DuckStatus) == [
             ("net", "#chan", True, False)
         ]
         assert res == "kicking for non-existent ducks has been disabled."
@@ -605,12 +682,12 @@ class TestAttack:
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
-        duckhunt.table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckHunt)
         duckhunt.optout.create(mock_db.engine)
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
 
         mock_db.add_row(
-            duckhunt.status_table, network="net", chan="#chan", active=True
+            duckhunt.DuckStatus, network="net", chan="#chan", active=True
         )
 
         duckhunt.load_optout(mock_db.session())
@@ -632,7 +709,7 @@ class TestAttack:
                 "nick you shot a duck in 3600.000 seconds! You have killed 1 duck in #chan."
             )
         ]
-        assert mock_db.get_data(duckhunt.table) == [
+        assert mock_db.get_data(duckhunt.DuckHunt) == [
             ("net", "nick", 1, 0, "#chan")
         ]
 
@@ -642,12 +719,12 @@ class TestAttack:
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
-        duckhunt.table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckHunt)
         duckhunt.optout.create(mock_db.engine)
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
 
         mock_db.add_row(
-            duckhunt.status_table, network="net", chan="#chan", active=True
+            duckhunt.DuckStatus, network="net", chan="#chan", active=True
         )
 
         duckhunt.load_optout(mock_db.session())
@@ -671,7 +748,7 @@ class TestAttack:
                 "nick you befriended a duck in 3600.000 seconds! You have made friends with 1 duck in #chan."
             )
         ]
-        assert mock_db.get_data(duckhunt.table) == [
+        assert mock_db.get_data(duckhunt.DuckHunt) == [
             ("net", "nick", 0, 1, "#chan")
         ]
 
@@ -682,12 +759,12 @@ class TestAttack:
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
         random.seed(0)
-        duckhunt.table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckHunt)
         duckhunt.optout.create(mock_db.engine)
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
 
         mock_db.add_row(
-            duckhunt.status_table, network="net", chan="#chan", active=True
+            duckhunt.DuckStatus, network="net", chan="#chan", active=True
         )
 
         duckhunt.load_optout(mock_db.session())
@@ -710,7 +787,7 @@ class TestAttack:
             == "Who knew ducks could be so picky? You can try again in 7 seconds."
         )
         assert event.mock_calls == []
-        assert mock_db.get_data(duckhunt.table) == []
+        assert mock_db.get_data(duckhunt.DuckHunt) == []
         duckhunt.scripters.clear()
 
     @pytest.mark.asyncio
@@ -720,12 +797,12 @@ class TestAttack:
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
         random.seed(0)
-        duckhunt.table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckHunt)
         duckhunt.optout.create(mock_db.engine)
-        duckhunt.status_table.create(mock_db.engine)
+        mock_db.create_table(duckhunt.DuckStatus)
 
         mock_db.add_row(
-            duckhunt.status_table, network="net", chan="#chan", active=True
+            duckhunt.DuckStatus, network="net", chan="#chan", active=True
         )
 
         duckhunt.load_optout(mock_db.session())
@@ -744,7 +821,7 @@ class TestAttack:
             == "Who knew ducks could be so picky? You tried friending that duck in 0.500 seconds, that's mighty fast. Are you sure you aren't a script? Take a 2 hour cool down."
         )
         assert event.mock_calls == []
-        assert mock_db.get_data(duckhunt.table) == []
+        assert mock_db.get_data(duckhunt.DuckHunt) == []
         assert duckhunt.scripters == {"nick": time.time() + 7200}
         duckhunt.scripters.clear()
 
@@ -778,3 +855,106 @@ def test_generate_duck(
         expected_body,
         expected_noise,
     )
+
+
+def test_should_deploy_no_messages_default_config(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot)
+    cs = ChannelState()
+    cs.game_on = True
+    cs.duck_status = 0
+    cs.next_duck_time = 0
+
+    assert not cs.should_deploy(conn)
+
+
+def test_should_deploy_not_enough_messages_default_config(
+    mock_bot: MockBot,
+) -> None:
+    conn = MockClient(bot=mock_bot)
+    cs = ChannelState()
+    cs.game_on = True
+    cs.duck_status = 0
+    cs.next_duck_time = 0
+
+    cs.masks.extend(["a", "b", "c", "d", "e"])
+    cs.messages += 4
+    assert not cs.should_deploy(conn)
+
+
+def test_should_deploy_default_config(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot)
+    cs = ChannelState()
+    cs.game_on = True
+    cs.duck_status = 0
+    cs.next_duck_time = 0
+
+    cs.masks.extend(["a", "b", "c", "d", "e", "g", "f"])
+    cs.messages += 12
+    assert cs.should_deploy(conn)
+
+
+def test_should_deploy_bot_config(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot)
+    conn.bot.settings.plugins.duckhunt.minimum_messages = 2
+    conn.bot.settings.plugins.duckhunt.minimum_users = 4
+    cs = ChannelState()
+    cs.game_on = True
+    cs.duck_status = 0
+    cs.next_duck_time = 0
+
+    cs.masks.extend(["a", "b", "c", "d"])
+    cs.messages += 2
+    assert cs.should_deploy(conn)
+
+
+def test_should_deploy_not_enough_messages_bot_config(
+    mock_bot: MockBot,
+) -> None:
+    conn = MockClient(bot=mock_bot)
+    conn.bot.settings.plugins.duckhunt.minimum_messages = 2
+    conn.bot.settings.plugins.duckhunt.minimum_users = 4
+
+    cs = ChannelState()
+    cs.game_on = True
+    cs.duck_status = 0
+    cs.next_duck_time = 0
+
+    cs.masks.extend(["a", "b", "c"])
+    cs.messages += 2
+    assert not cs.should_deploy(conn)
+
+
+def test_should_deploy_conn_config(mock_bot: MockBot) -> None:
+    conn = MockClient(bot=mock_bot)
+    conn.bot.settings.plugins.duckhunt.minimum_messages = 2
+    conn.bot.settings.plugins.duckhunt.minimum_users = 4
+    conn.config.plugins.duckhunt.minimum_messages = 4
+    conn.config.plugins.duckhunt.minimum_users = 7
+
+    cs = ChannelState()
+    cs.game_on = True
+    cs.duck_status = 0
+    cs.next_duck_time = 0
+
+    cs.masks.extend(["a", "b", "c", "d"])
+    cs.messages += 2
+    assert not cs.should_deploy(conn)
+
+
+def test_should_deploy_not_enough_messages_conn_config(
+    mock_bot: MockBot,
+) -> None:
+    conn = MockClient(bot=mock_bot)
+    conn.bot.settings.plugins.duckhunt.minimum_messages = 2
+    conn.bot.settings.plugins.duckhunt.minimum_users = 4
+    conn.config.plugins.duckhunt.minimum_messages = 1
+    conn.config.plugins.duckhunt.minimum_users = 1
+
+    cs = ChannelState()
+    cs.game_on = True
+    cs.duck_status = 0
+    cs.next_duck_time = 0
+
+    cs.masks.extend(["a", "b", "c"])
+    cs.messages += 2
+    assert cs.should_deploy(conn)

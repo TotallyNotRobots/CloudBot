@@ -2,21 +2,26 @@ from __future__ import annotations
 
 import operator
 import random
+from abc import ABC, abstractmethod
 from collections import defaultdict
+from dataclasses import dataclass, field
 from threading import Lock
 from time import sleep, time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, final
 
 from sqlalchemy import (
-    Boolean,
     Column,
-    Integer,
+    CursorResult,
     PrimaryKeyConstraint,
     String,
     Table,
     and_,
+    delete,
     desc,
+    insert,
+    update,
 )
+from sqlalchemy.orm import Mapped, Session, mapped_column
 from sqlalchemy.sql import select
 from typing_extensions import NamedTuple, TypeVar
 
@@ -28,9 +33,10 @@ from cloudbot.util.formatting import pluralize_auto, truncate
 from cloudbot.util.func_utils import call_with_args
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
 
     from sqlalchemy.orm import Session
+    from sqlalchemy.orm.attributes import InstrumentedAttribute
 
     from cloudbot.bot import CloudBot
     from cloudbot.client import Client
@@ -57,16 +63,16 @@ class ScoreEntry(NamedTuple):
     befriend: int = 0
 
 
-table = Table(
-    "duck_hunt",
-    database.metadata,
-    Column("network", String),
-    Column("name", String),
-    Column("shot", Integer),
-    Column("befriend", Integer),
-    Column("chan", String),
-    PrimaryKeyConstraint("name", "chan", "network"),
-)
+@final
+class DuckHunt(database.Base):
+    __tablename__ = "duck_hunt"
+
+    network: Mapped[str] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(primary_key=True)
+    shot: Mapped[int | None]
+    befriend: Mapped[int | None]
+    chan: Mapped[str] = mapped_column(primary_key=True)
+
 
 optout = Table(
     "nohunt",
@@ -76,37 +82,37 @@ optout = Table(
     PrimaryKeyConstraint("chan", "network"),
 )
 
-status_table = Table(
-    "duck_status",
-    database.metadata,
-    Column("network", String),
-    Column("chan", String),
-    Column("active", Boolean, default=False),
-    Column("duck_kick", Boolean, default=False),
-    PrimaryKeyConstraint("network", "chan"),
-)
+
+@final
+class DuckStatus(database.Base):
+    __tablename__ = "duck_status"
+
+    network: Mapped[str] = mapped_column(primary_key=True)
+    chan: Mapped[str] = mapped_column(primary_key=True)
+    active: Mapped[bool | None] = mapped_column(default=False)
+    duck_kick: Mapped[bool | None] = mapped_column(default=False)
 
 
+@dataclass
 class ChannelState:
     """
     Represents the state of the hunt in a single channel
     """
 
-    def __init__(self) -> None:
-        self.masks: list[str] = []
-        self.messages = 0
-        self.game_on = False
-        self.no_duck_kick = False
-        self.duck_status = 0
-        self.next_duck_time = 0
-        self.duck_time = 0
-        self.shoot_time = 0
+    masks: list[str] = field(default_factory=list)
+    messages: int = 0
+    game_on: bool = False
+    no_duck_kick: bool = False
+    duck_status: int = 0
+    next_duck_time: int = 0
+    duck_time: int = 0
+    shoot_time: int = 0
 
     def clear_messages(self) -> None:
         self.messages = 0
         self.masks.clear()
 
-    def should_deploy(self, conn: Client):
+    def should_deploy(self, conn: Client) -> bool:
         """Should we deploy a duck?"""
         conn_config = conn.config.plugins.duckhunt
         bot_config = conn.bot.settings.plugins.duckhunt
@@ -156,43 +162,47 @@ def load_optout(db: Session) -> None:
     opt_out.update(new_data)
 
 
-def is_opt_out(network, chan) -> bool:
+def is_opt_out(network: str, chan: str) -> bool:
     return chan.casefold() in opt_out[network]
 
 
 @hook.on_start()
-def load_status(db) -> None:
-    rows = db.execute(status_table.select())
+def load_status(db: Session) -> None:
+    rows = db.scalars(select(DuckStatus))
     for row in rows:
         net = row.network
         chan = row.chan
         status = get_state_table(net, chan)
-        status.game_on = row.active
-        status.no_duck_kick = row.duck_kick
+        status.game_on = row.active or False
+        status.no_duck_kick = row.duck_kick or False
         if status.game_on:
             set_ducktime(chan, net)
 
 
-def get_state_table(network, chan):
+def get_state_table(network: str, chan: str) -> ChannelState:
     return game_status[network.casefold()][chan.casefold()]
 
 
-def save_channel_state(db, network, chan, status=None) -> None:
+def save_channel_state(
+    db: Session, network: str, chan: str, status: ChannelState | None = None
+) -> None:
     if status is None:
         status = get_state_table(network, chan)
 
     active = status.game_on
     duck_kick = status.no_duck_kick
     res = db.execute(
-        status_table.update()
-        .where(
-            and_(status_table.c.network == network, status_table.c.chan == chan)
-        )
+        update(DuckStatus)
+        .where(and_(DuckStatus.network == network, DuckStatus.chan == chan))
         .values(active=active, duck_kick=duck_kick)
     )
+
+    if not isinstance(res, CursorResult):
+        raise TypeError(f"Expected db to return CursorResult, got: {type(res)}")
+
     if not res.rowcount:
         db.execute(
-            status_table.insert().values(
+            insert(DuckStatus).values(
                 network=network, chan=chan, active=active, duck_kick=duck_kick
             )
         )
@@ -201,12 +211,12 @@ def save_channel_state(db, network, chan, status=None) -> None:
 
 
 @hook.on_stop()
-def save_on_exit(db):
+def save_on_exit(db: Session) -> None:
     return save_status(db, False)
 
 
 # @hook.periodic(8 * 3600, singlethread=True)  # Run every 8 hours
-def save_status(db, _sleep=True) -> None:
+def save_status(db: Session, _sleep: bool = True) -> None:
     for network in game_status:
         for chan, status in game_status[network].items():
             save_channel_state(db, network, chan, status)
@@ -215,7 +225,13 @@ def save_status(db, _sleep=True) -> None:
                 sleep(5)
 
 
-def set_game_state(db, conn: Client, chan, active=None, duck_kick=None) -> None:
+def set_game_state(
+    db: Session,
+    conn: Client,
+    chan: str,
+    active: bool | None = None,
+    duck_kick: bool | None = None,
+) -> None:
     status = get_state_table(conn.name, chan)
     if active is not None:
         status.game_on = active
@@ -227,24 +243,26 @@ def set_game_state(db, conn: Client, chan, active=None, duck_kick=None) -> None:
 
 
 @hook.event([EventType.message, EventType.action], singlethread=True)
-def increment_msg_counter(event: Event, conn: Client) -> None:
+def increment_msg_counter(event: Event, conn: Client, chan: str) -> None:
     """Increment the number of messages said in an active game channel. Also keep track of the unique masks that are
     speaking.
     """
-    if is_opt_out(conn.name, event.chan):
+    if is_opt_out(conn.name, chan):
         return
 
     ignore = event.bot.plugin_manager.find_plugin("core.ignore")
-    if ignore and ignore.code.is_ignored(conn.name, event.chan, event.mask):
+    if ignore and ignore.code.is_ignored(conn.name, chan, event.mask):
         return
 
-    get_state_table(conn.name, event.chan).handle_message(event)
+    get_state_table(conn.name, chan).handle_message(event)
 
 
 @hook.command(
     "starthunt", autohelp=False, permissions=["chanop", "op", "botcontrol"]
 )
-def start_hunt(db, chan, message: EventMessage, conn: Client):
+def start_hunt(
+    db: Session, chan: str, message: EventMessage, conn: Client
+) -> str | None:
     """- This command starts a duckhunt in your channel, to stop the hunt use .stophunt"""
     if is_opt_out(conn.name, chan):
         return None
@@ -268,7 +286,7 @@ def start_hunt(db, chan, message: EventMessage, conn: Client):
     return None
 
 
-def set_ducktime(chan, conn: str) -> None:
+def set_ducktime(chan: str, conn: str) -> None:
     status: ChannelState = get_state_table(conn, chan)
     status.next_duck_time = random.randint(
         int(time()) + 480, int(time()) + 3600
@@ -282,7 +300,7 @@ def set_ducktime(chan, conn: str) -> None:
 @hook.command(
     "stophunt", autohelp=False, permissions=["chanop", "op", "botcontrol"]
 )
-def stop_hunt(db, chan, conn: Client):
+def stop_hunt(db: Session, chan: str, conn: Client) -> str | None:
     """- This command stops the duck hunt in your channel. Scores will be preserved"""
     if is_opt_out(conn.name, chan):
         return None
@@ -295,7 +313,9 @@ def stop_hunt(db, chan, conn: Client):
 
 
 @hook.command("duckkick", permissions=["chanop", "op", "botcontrol"])
-def no_duck_kick(db, text, chan, conn: Client, notice_doc: EventNoticeDoc):
+def no_duck_kick(
+    db: Session, text: str, chan: str, conn: Client, notice_doc: EventNoticeDoc
+) -> str | None:
     """<enable|disable> - If the bot has OP or half-op in the channel you can specify .duckkick enable|disable so that
     people are kicked for shooting or befriending a non-existent goose. Default is off.
     """
@@ -317,7 +337,7 @@ def no_duck_kick(db, text, chan, conn: Client, notice_doc: EventNoticeDoc):
     return None
 
 
-def generate_duck():
+def generate_duck() -> tuple[str, str, str]:
     """Try and randomize the duck message so people can't highlight on it/script against it."""
     rt = random.randint(1, len(duck_tail) - 1)
     dtail = f"{duck_tail[:rt]} \u200b {duck_tail[rt:]}"
@@ -355,7 +375,7 @@ def deploy_duck(bot: CloudBot) -> None:
             conn.message(chan, f"{dtail}{dbody}{dnoise}")
 
 
-def hit_or_miss(deploy, shoot):
+def hit_or_miss(deploy: int, shoot: int) -> int | float:
     """This function calculates if the befriend or bang will be successful."""
     if shoot - deploy < 1:
         return 0.05
@@ -366,9 +386,11 @@ def hit_or_miss(deploy, shoot):
     return 1
 
 
-def dbadd_entry(nick, chan, db, conn: Client, shoot, friend) -> None:
+def dbadd_entry(
+    nick: str, chan: str, db: Session, conn: Client, shoot: int, friend: int
+) -> None:
     """Takes care of adding a new row to the database."""
-    query = table.insert().values(
+    query = insert(DuckHunt).values(
         network=conn.name,
         chan=chan.lower(),
         name=nick.lower(),
@@ -380,7 +402,9 @@ def dbadd_entry(nick, chan, db, conn: Client, shoot, friend) -> None:
     db.commit()
 
 
-def dbupdate(nick, chan, db, conn: Client, shoot, friend):
+def dbupdate(
+    nick: str, chan: str, db: Session, conn: Client, shoot: int, friend: int
+) -> None:
     """update a db row"""
     values = {}
     if shoot:
@@ -393,12 +417,12 @@ def dbupdate(nick, chan, db, conn: Client, shoot, friend):
         raise ValueError("No new values specified for 'friend' or 'shot'")
 
     query = (
-        table.update()
+        update(DuckHunt)
         .where(
             and_(
-                table.c.network == conn.name,
-                table.c.chan == chan.lower(),
-                table.c.name == nick.lower(),
+                DuckHunt.network == conn.name,
+                DuckHunt.chan == chan.lower(),
+                DuckHunt.name == nick.lower(),
             )
         )
         .values(**values)
@@ -408,23 +432,39 @@ def dbupdate(nick, chan, db, conn: Client, shoot, friend):
     db.commit()
 
 
-def update_score(nick, chan, db, conn: Client, shoot=0, friend=0):
+def update_score(
+    nick: str,
+    chan: str,
+    db: Session,
+    conn: Client,
+    shoot: int = 0,
+    friend: int = 0,
+) -> dict[str, int]:
     score = db.execute(
-        select(table.c.shot, table.c.befriend)
-        .where(table.c.network == conn.name)
-        .where(table.c.chan == chan.lower())
-        .where(table.c.name == nick.lower())
+        select(DuckHunt.shot, DuckHunt.befriend)
+        .where(DuckHunt.network == conn.name)
+        .where(DuckHunt.chan == chan.lower())
+        .where(DuckHunt.name == nick.lower())
     ).fetchone()
 
     if score:
-        dbupdate(nick, chan, db, conn, score[0] + shoot, score[1] + friend)
-        return {"shoot": score[0] + shoot, "friend": score[1] + friend}
+        old_shoot = score[0] or 0
+        old_friend = score[1] or 0
+        dbupdate(nick, chan, db, conn, old_shoot + shoot, old_friend + friend)
+        return {"shoot": old_shoot + shoot, "friend": old_friend + friend}
 
     dbadd_entry(nick, chan, db, conn, shoot, friend)
     return {"shoot": shoot, "friend": friend}
 
 
-def attack(event: Event, nick, chan, db, conn: IrcClient, attack_type):
+def attack(
+    event: Event,
+    nick: str,
+    chan: str,
+    db: Session,
+    conn: IrcClient,
+    attack_type: Literal["shoot", "befriend"],
+) -> str | None:
     if is_opt_out(conn.name, chan):
         return None
 
@@ -445,7 +485,7 @@ def attack(event: Event, nick, chan, db, conn: IrcClient, attack_type):
             "You pulled the trigger in {:.3f} seconds, that's mighty fast. "
             "Are you sure you aren't a script? Take a 2 hour cool down."
         )
-        attack_type = "shoot"
+        score_type = "shoot"
     else:
         miss = [
             "The duck didn't want to be friends, maybe next time.",
@@ -461,7 +501,7 @@ def attack(event: Event, nick, chan, db, conn: IrcClient, attack_type):
             "You tried friending that duck in {:.3f} seconds, that's mighty fast. "
             "Are you sure you aren't a script? Take a 2 hour cool down."
         )
-        attack_type = "friend"
+        score_type = "friend"
 
     if not status.game_on:
         return "There is no hunt right now. Use .starthunt to start a game."
@@ -496,9 +536,9 @@ def attack(event: Event, nick, chan, db, conn: IrcClient, attack_type):
 
     status.duck_status = 2
     try:
-        args = {attack_type: 1}
+        args = {score_type: 1}
 
-        score = update_score(nick, chan, db, conn, **args)[attack_type]
+        score = update_score(nick, chan, db, conn, **args)[score_type]
     except Exception:
         status.duck_status = 1
         event.reply("An unknown error has occurred.")
@@ -512,14 +552,18 @@ def attack(event: Event, nick, chan, db, conn: IrcClient, attack_type):
 
 
 @hook.command("bang", autohelp=False, clients=["irc"])
-def bang(nick, chan, db, conn: IrcClient, event: Event):
+def bang(
+    nick: str, chan: str, db: Session, conn: IrcClient, event: Event
+) -> str | None:
     """- when there is a duck on the loose use this command to shoot it."""
     with chan_locks[conn.name][chan.casefold()]:
         return attack(event, nick, chan, db, conn, "shoot")
 
 
 @hook.command("befriend", autohelp=False, clients=["irc"])
-def befriend(nick, chan, db, conn: IrcClient, event: Event):
+def befriend(
+    nick: str, chan: str, db: Session, conn: IrcClient, event: Event
+) -> str | None:
     """- when there is a duck on the loose use this command to befriend it before someone else shoots it."""
     with chan_locks[conn.name][chan.casefold()]:
         return attack(event, nick, chan, db, conn, "befriend")
@@ -530,7 +574,9 @@ def no_ping_nick(nick: str) -> str:
     return f"{nick[:1]}\u200b{nick[1:]}"
 
 
-def top_list(prefix, data, join_char=" \u2022 "):
+def top_list(
+    prefix: str, data: Iterable[tuple[str, int]], join_char: str = " \u2022 "
+) -> str:
     r"""
     >>> foods = [("Spam", 1), ("Eggs", 4)]
     >>> top_list("Top Foods: ", foods)
@@ -547,36 +593,74 @@ def top_list(prefix, data, join_char=" \u2022 "):
     )
 
 
-def get_scores(db, score_type, network, chan=None):
-    clause = table.c.network == network
+class ScoreTypeColumnGetter(ABC):
+    @abstractmethod
+    def get_item(self, entry: DuckHunt) -> int | None:
+        raise NotImplementedError
+
+    @abstractmethod
+    def get_column(self) -> InstrumentedAttribute[int | None]:
+        raise NotImplementedError
+
+
+class KillTypeColumnGetter(ScoreTypeColumnGetter):
+    def get_item(self, entry: DuckHunt) -> int | None:
+        return entry.shot
+
+    def get_column(self) -> InstrumentedAttribute[int | None]:
+        return DuckHunt.shot
+
+
+class FriendTypeColumnGetter(ScoreTypeColumnGetter):
+    def get_item(self, entry: DuckHunt) -> int | None:
+        return entry.befriend
+
+    def get_column(self) -> InstrumentedAttribute[int | None]:
+        return DuckHunt.befriend
+
+
+def get_scores(
+    db: Session, score_type: ScoreType, network: str, chan: str | None = None
+) -> list[tuple[str, int | None]]:
+    clause = DuckHunt.network == network
     if chan is not None:
-        clause = and_(clause, table.c.chan == chan.lower())
+        clause = and_(clause, DuckHunt.chan == chan.lower())
 
     query = (
-        select(table.c.name, table.c[score_type])
+        select(DuckHunt.name, score_type.getter.get_column())
         .where(clause)
-        .order_by(desc(table.c[score_type]))
+        .order_by(desc(score_type.getter.get_column()))
     )
 
-    return db.execute(query).fetchall()
+    return [tuple(row) for row in db.execute(query).fetchall()]
 
 
 class ScoreType:
-    def __init__(self, name, column_name, noun, verb) -> None:
+    def __init__(
+        self,
+        name: str,
+        column_name: str,
+        noun: str,
+        verb: str,
+        getter: ScoreTypeColumnGetter,
+    ) -> None:
         self.name = name
         self.column_name = column_name
         self.noun = noun
         self.verb = verb
+        self.getter = getter
 
 
-def get_channel_scores(db, score_type: ScoreType, conn: Client, chan):
+def get_channel_scores(
+    db: Session, score_type: ScoreType, conn: Client, chan: str
+) -> dict[str, int] | None:
     scores_dict: dict[str, int] = defaultdict(int)
-    scores = get_scores(db, score_type.column_name, conn.name, chan)
+    scores = get_scores(db, score_type, conn.name, chan)
     if not scores:
         return None
 
     for row in scores:
-        if row[1] == 0:
+        if row[1] == 0 or row[1] is None:
             continue
 
         scores_dict[row[0]] += row[1]
@@ -584,15 +668,17 @@ def get_channel_scores(db, score_type: ScoreType, conn: Client, chan):
     return scores_dict
 
 
-def _get_global_scores(db, score_type: ScoreType, conn: Client):
+def _get_global_scores(
+    db: Session, score_type: ScoreType, conn: Client
+) -> tuple[dict[str, int], dict[str, int]] | tuple[None, None]:
     scores_dict: dict[str, int] = defaultdict(int)
     chancount: dict[str, int] = defaultdict(int)
-    scores = get_scores(db, score_type.column_name, conn.name)
+    scores = get_scores(db, score_type, conn.name)
     if not scores:
         return None, None
 
     for row in scores:
-        if row[1] == 0:
+        if row[1] == 0 or row[1] is None:
             continue
 
         chancount[row[0]] += 1
@@ -601,11 +687,15 @@ def _get_global_scores(db, score_type: ScoreType, conn: Client):
     return scores_dict, chancount
 
 
-def get_global_scores(db, score_type: ScoreType, conn: Client):
+def get_global_scores(
+    db: Session, score_type: ScoreType, conn: Client
+) -> dict[str, int] | None:
     return _get_global_scores(db, score_type, conn)[0]
 
 
-def get_average_scores(db, score_type: ScoreType, conn: Client):
+def get_average_scores(
+    db: Session, score_type: ScoreType, conn: Client
+) -> dict[str, int] | None:
     scores_dict, chancount = _get_global_scores(db, score_type, conn)
     if not scores_dict:
         return None
@@ -617,8 +707,12 @@ def get_average_scores(db, score_type: ScoreType, conn: Client):
 
 
 SCORE_TYPES: dict[str, ScoreType] = {
-    "friend": ScoreType("befriend", "befriend", "friend", "friended"),
-    "killer": ScoreType("killer", "shot", "killer", "killed"),
+    "friend": ScoreType(
+        "befriend", "befriend", "friend", "friended", FriendTypeColumnGetter()
+    ),
+    "killer": ScoreType(
+        "killer", "shot", "killer", "killed", KillTypeColumnGetter()
+    ),
 }
 
 DISPLAY_FUNCS: dict[str | None, Callable[..., dict[str, int] | None]] = {
@@ -634,8 +728,8 @@ def display_scores(
     text: str,
     chan: str,
     conn: Client,
-    db,
-):
+    db: Session,
+) -> str | None:
     if is_opt_out(conn.name, chan):
         return None
 
@@ -662,7 +756,9 @@ def display_scores(
 
 
 @hook.command("friends", autohelp=False)
-def friends(text, event: CommandEvent, chan, conn: Client, db):
+def friends(
+    text: str, event: CommandEvent, chan: str, conn: Client, db: Session
+) -> str | None:
     """[{global|average}] - Prints a list of the top duck friends in the
     channel, if 'global' is specified all channels in the database are
     included.
@@ -671,7 +767,9 @@ def friends(text, event: CommandEvent, chan, conn: Client, db):
 
 
 @hook.command("killers", autohelp=False)
-def killers(text, event: CommandEvent, chan, conn: Client, db):
+def killers(
+    text: str, event: CommandEvent, chan: str, conn: Client, db: Session
+) -> str | None:
     """[{global|average}] - Prints a list of the top duck killers in the
     channel, if 'global' is specified all channels in the database are
     included.
@@ -680,7 +778,7 @@ def killers(text, event: CommandEvent, chan, conn: Client, db):
 
 
 @hook.command("duckforgive", permissions=["op", "ignore"])
-def duckforgive(text) -> str:
+def duckforgive(text: str) -> str:
     """<nick> - Allows people to be removed from the mandatory cooldown period."""
     if text.lower() in scripters and scripters[text.lower()] > time():
         scripters[text.lower()] = 0
@@ -690,7 +788,7 @@ def duckforgive(text) -> str:
 
 
 @hook.command("hunt_opt_out", permissions=["op", "ignore"], autohelp=False)
-def hunt_opt_out(text, chan, db, conn: Client):
+def hunt_opt_out(text: str, chan: str, db: Session, conn: Client) -> str | None:
     """[{add <chan>|remove <chan>|list}] - Running this command without any arguments displays the status of the
     current channel. hunt_opt_out add #channel will disable all duck hunt commands in the specified channel.
     hunt_opt_out remove #channel will re-enable the game for the specified channel.
@@ -707,7 +805,7 @@ def hunt_opt_out(text, chan, db, conn: Client):
     if len(text.split(" ")) < 2:
         return "please specify add or remove and a valid channel name"
 
-    command = text.split()[0]
+    command = text.split(maxsplit=1)[0]
     channel = text.split()[1]
     if not channel.startswith("#"):
         return "Please specify a valid channel."
@@ -734,7 +832,9 @@ def hunt_opt_out(text, chan, db, conn: Client):
 
 
 @hook.command("duckmerge", permissions=["botcontrol", "duckmerge"])
-def duck_merge(text, conn: Client, db, message: EventMessage):
+def duck_merge(
+    text: str, conn: Client, db: Session, message: EventMessage
+) -> str | None:
     """<user1> <user2> - Moves the duck scores from one nick to another nick. Accepts two nicks as input the first will
     have their duck scores removed the second will have the first score added. Warning this cannot be undone.
     """
@@ -742,16 +842,16 @@ def duck_merge(text, conn: Client, db, message: EventMessage):
     if not oldnick or not newnick:
         return "Please specify two nicks for this command."
 
-    oldnickscore = db.execute(
-        select(table.c.name, table.c.chan, table.c.shot, table.c.befriend)
-        .where(table.c.network == conn.name)
-        .where(table.c.name == oldnick)
+    oldnickscore = db.scalars(
+        select(DuckHunt)
+        .where(DuckHunt.network == conn.name)
+        .where(DuckHunt.name == oldnick)
     ).fetchall()
 
-    newnickscore = db.execute(
-        select(table.c.name, table.c.chan, table.c.shot, table.c.befriend)
-        .where(table.c.network == conn.name)
-        .where(table.c.name == newnick)
+    newnickscore = db.scalars(
+        select(DuckHunt)
+        .where(DuckHunt.network == conn.name)
+        .where(DuckHunt.name == newnick)
     ).fetchall()
 
     duckmerge: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
@@ -766,14 +866,14 @@ def duck_merge(text, conn: Client, db, message: EventMessage):
     for row in newnickscore:
         new_chans.append(row.chan)
         chan_data = duckmerge[row.chan]
-        chan_data["shot"] = row.shot
-        chan_data["befriend"] = row.befriend
+        chan_data["shot"] = row.shot or 0
+        chan_data["befriend"] = row.befriend or 0
 
     for row in oldnickscore:
         chan_name = row.chan
         chan_data1 = duckmerge[chan_name]
-        shot: int = row.shot
-        _friends: int = row.befriend
+        shot: int = row.shot or 0
+        _friends: int = row.befriend or 0
         chan_data1["shot"] += shot
         chan_data1["befriend"] += _friends
         total_kills += shot
@@ -803,8 +903,8 @@ def duck_merge(text, conn: Client, db, message: EventMessage):
             duckmerge[channel]["befriend"],
         )
 
-    query = table.delete().where(
-        and_(table.c.network == conn.name, table.c.name == oldnick)
+    query = delete(DuckHunt).where(
+        and_(DuckHunt.network == conn.name, DuckHunt.name == oldnick)
     )
 
     db.execute(query)
@@ -821,21 +921,28 @@ def duck_merge(text, conn: Client, db, message: EventMessage):
 
 
 @hook.command("ducks", autohelp=False)
-def ducks_user(text, nick, chan, conn: Client, db, message: EventMessage):
+def ducks_user(
+    text: str,
+    nick: str,
+    chan: str,
+    conn: Client,
+    db: Session,
+    message: EventMessage,
+) -> str | None:
     """<nick> - Prints a users duck stats. If no nick is input it will check the calling username."""
     name = nick.lower()
     if text:
-        name = text.split()[0].lower()
+        name = text.split(maxsplit=1)[0].lower()
 
     ducks: dict[str, int] = defaultdict(int)
-    scores = db.execute(
-        select(
-            table.c.name, table.c.chan, table.c.shot, table.c.befriend
-        ).where(and_(table.c.network == conn.name, table.c.name == name))
+    scores = db.scalars(
+        select(DuckHunt).where(
+            and_(DuckHunt.network == conn.name, DuckHunt.name == name)
+        )
     ).fetchall()
 
     if text:
-        name = text.split()[0]
+        name = text.split(maxsplit=1)[0]
     else:
         name = nick
 
@@ -844,11 +951,11 @@ def ducks_user(text, nick, chan, conn: Client, db, message: EventMessage):
         for row in scores:
             if row.chan.lower() == chan.lower():
                 has_hunted_in_chan = True
-                ducks["chankilled"] += row.shot
-                ducks["chanfriends"] += row.befriend
+                ducks["chankilled"] += row.shot or 0
+                ducks["chanfriends"] += row.befriend or 0
 
-            ducks["killed"] += row.shot
-            ducks["friend"] += row.befriend
+            ducks["killed"] += row.shot or 0
+            ducks["friend"] += row.befriend or 0
             ducks["chans"] += 1
 
         # Check if the user has only participated in the hunt in this channel
@@ -886,12 +993,12 @@ def ducks_user(text, nick, chan, conn: Client, db, message: EventMessage):
 
 
 @hook.command("duckstats", autohelp=False)
-def duck_stats(chan, conn: Client, db, message: EventMessage):
+def duck_stats(
+    chan: str, conn: Client, db: Session, message: EventMessage
+) -> str | None:
     """- Prints duck statistics for the entire channel and totals for the network."""
-    scores = db.execute(
-        select(
-            table.c.name, table.c.chan, table.c.shot, table.c.befriend
-        ).where(table.c.network == conn.name)
+    scores = db.scalars(
+        select(DuckHunt).where(DuckHunt.network == conn.name)
     ).fetchall()
     friend_chan: dict[str, int] = defaultdict(int)
     kill_chan: dict[str, int] = defaultdict(int)
@@ -903,16 +1010,16 @@ def duck_stats(chan, conn: Client, db, message: EventMessage):
 
     if scores:
         for row in scores:
-            chan_name = row["chan"]
+            chan_name = row.chan
             chans.add(chan_name)
-            friend_chan[chan_name] += row["befriend"]
-            kill_chan[chan_name] += row["shot"]
+            friend_chan[chan_name] += row.befriend or 0
+            kill_chan[chan_name] += row.shot or 0
             if chan_name.lower() == chan.lower():
-                chan_killed += row["shot"]
-                chan_friends += row["befriend"]
+                chan_killed += row.shot or 0
+                chan_friends += row.befriend or 0
 
-            killed += row["shot"]
-            friends += row["befriend"]
+            killed += row.shot or 0
+            friends += row.befriend or 0
 
         killerchan, killscore = sorted(
             kill_chan.items(), key=operator.itemgetter(1), reverse=True
