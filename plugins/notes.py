@@ -159,6 +159,7 @@ def parse_args(text):
     else:
         cmd = parts[0].lower()
         args = parts[1:]
+
     return args, cmd
 
 

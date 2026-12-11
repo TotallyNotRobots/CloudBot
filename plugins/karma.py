@@ -180,9 +180,12 @@ def points_cmd(text, chan, db) -> str:
                 neg += int(k[0])
             else:
                 pos += int(k[0])
+
             score += int(k[0])
+
         if thing:
             return f"{thing} has a total score of {score} (+{pos}/{neg}) across all channels I know about."
+
         return f"{text} has a total score of {score} (+{pos}/{neg}) in {chan}."
 
     return f"I couldn't find {text} in the database."

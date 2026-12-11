@@ -76,7 +76,9 @@ def get_thread_dump() -> str:
             code.append(f"{filename}:{line_num} - {name}")
             if line:
                 code.append(f"    {line.strip()}")
+
         code.append("")  # new line
+
     return web.paste("\n".join(code))
 
 
@@ -91,6 +93,7 @@ def show_types() -> str:
     """- Print object type data to the console"""
     if objgraph is None:
         return "objgraph not installed"
+
     objgraph.show_most_common_types(limit=20)
     return "Printed to console"
 
@@ -100,6 +103,7 @@ def show_growth() -> str:
     """- Print object growth data to the console"""
     if objgraph is None:
         return "objgraph not installed"
+
     objgraph.show_growth(limit=10)
     return "Printed to console"
 
@@ -109,6 +113,7 @@ def pympler_summary() -> str:
     """- Print object summary data to the console"""
     if pympler is None:
         return "pympler not installed / not enabled"
+
     all_objects = pympler.muppy.get_objects()
     summ = pympler.summary.summarize(all_objects)
     pympler.summary.print_(summ)
@@ -120,6 +125,7 @@ def pympler_diff() -> str:
     """- Print object diff data to the console"""
     if tr is None:
         return "pympler not installed / not enabled"
+
     tr.print_diff()
     return "Printed to console"
 

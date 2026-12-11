@@ -381,6 +381,7 @@ class IrcClient(Client):
     def set_pass(self, password: str | None) -> None:
         if not password:
             return
+
         self.cmd("PASS", password)
 
     def ctcp(self, target: str, ctcp_type: str, text: str) -> None:

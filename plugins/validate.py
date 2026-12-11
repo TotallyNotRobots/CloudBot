@@ -35,6 +35,7 @@ def validate(text) -> str:
     for mess in response:
         if mess.get("subType", None) == "warning":
             warning_count += 1
+
         if mess.get("type", None) == "error":
             error_count += 1
 

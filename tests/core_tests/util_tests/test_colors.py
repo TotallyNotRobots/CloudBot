@@ -48,12 +48,14 @@ def test_available_formats() -> None:
 def test_invalid_color() -> None:
     with pytest.raises(KeyError) as excinfo:
         get_color("cake")
+
     assert "not in the list of available colours" in str(excinfo.value)
 
 
 def test_invalid_format() -> None:
     with pytest.raises(KeyError) as excinfo:
         get_format("cake")
+
     assert "not found in the list of available formats" in str(excinfo.value)
 
 

@@ -132,8 +132,10 @@ def librefm(
     out = f'{user} {status} "{title}"'
     if artist:
         out += f" by \x02{artist}\x0f"
+
     if album:
         out += f" from the album \x02{album}\x0f"
+
     if url := web.try_shorten(track["url"]):
         out += f" {url}"
 
@@ -151,6 +153,7 @@ def librefm(
 
         db.commit()
         load_cache(db)
+
     return out
 
 
@@ -252,6 +255,7 @@ def toptrack(text, nick):
         artist_name = data["toptracks"]["track"][r]["artist"]["name"]
         play_count = data["toptracks"]["track"][r]["playcount"]
         out += f"{track_name} by {artist_name} listened to {int(play_count):,} times. "
+
     return out
 
 
@@ -281,6 +285,7 @@ def libretopartists(text, nick):
         artist_name = data["topartists"]["artist"][r]["name"]
         play_count = data["topartists"]["artist"][r]["playcount"]
         out += f"{artist_name} listened to {int(play_count):,} times. "
+
     return out
 
 
@@ -337,4 +342,5 @@ def topartists(text, nick, period):
         artist_name = data["topartists"]["artist"][r]["name"]
         play_count = data["topartists"]["artist"][r]["playcount"]
         out += f"{artist_name} [{int(play_count):,}] "
+
     return out

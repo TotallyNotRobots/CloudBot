@@ -20,6 +20,7 @@ def bot_left_channel(conn: Client, chan) -> None:
     logger.info("[%s|tracker] Bot left channel %r", conn.name, chan)
     if chan in conn.channels:
         conn.channels.remove(chan)
+
     if chan in conn.history:
         del conn.history[chan]
 

@@ -59,6 +59,7 @@ def translate_basic(word, vowels="aeiou", start=0):
             break
     else:  # no vowel in the word
         i += 1
+
     return word[i:] + word[:i] + "w" * (i == 0) + "ay" * word.isalnum()
 
 

@@ -165,6 +165,7 @@ def munge(text: str, count: int = 0) -> str:
             reps += 1
             if reps == count:
                 break
+
     return text
 
 

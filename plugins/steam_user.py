@@ -32,6 +32,7 @@ def convert_id32(id_64):
         out.append("0:")
     else:
         out.append("1:")
+
     out.append(str(final // 2))
     return "".join(out)
 
@@ -45,6 +46,7 @@ def convert_id3(id_64) -> str:
         _id += 0
     else:
         _id += 1
+
     actual = str(_id // 2)
     return f"U:1:{actual}"
 

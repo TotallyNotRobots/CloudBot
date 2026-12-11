@@ -62,15 +62,20 @@ def translate(text, bot: AbstractBot) -> str:
             sl = match_language(args[0])
             if not sl:
                 return goog_trans(text, "", "en")
+
             if len(args) == 2:
                 return goog_trans(args[1], sl, "en")
+
             if len(args) >= 3:
                 tl = match_language(args[1])
                 if not tl:
                     if sl == "en":
                         return "unable to determine desired target language"
+
                     return goog_trans(f"{args[1]} {args[2]}", sl, "en")
+
                 return goog_trans(args[2], sl, tl)
+
         return goog_trans(text, "", "en")
     except OSError as e:
         return str(e)

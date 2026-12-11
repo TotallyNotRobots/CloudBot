@@ -39,6 +39,7 @@ mc_colors = [
 def format_colors(description):
     for original, replacement in mc_colors:
         description = description.replace(original, replacement)
+
     return description.replace("\xa7k", "")
 
 

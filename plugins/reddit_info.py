@@ -116,6 +116,7 @@ def statuscheck(status, item):
         out = "Reddit is having problems, it would be best to check back later."
     else:
         out = f"Reddit returned an error, response: {status}"
+
     return out
 
 
@@ -288,6 +289,7 @@ def cake_day(text: str, reply: EventReply) -> str:
     if age > 365:
         age //= 365
         age_unit = "year"
+
     out += f"they have been a redditor for {pluralize_auto(age, age_unit)}."
     return out
 
@@ -299,6 +301,7 @@ def time_format(numdays):
             age = (age[0], "y")
     else:
         age = (numdays, "d")
+
     return age
 
 
@@ -376,4 +379,5 @@ def subinfo(text, reply: EventReply):
     )
     if nsfw:
         out += " $(red)NSFW$(clear)"
+
     return colors.parse(out)

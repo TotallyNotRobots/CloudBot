@@ -157,6 +157,7 @@ def generatehelp(conn: Client, bot: AbstractBot):
                 message += f"**{command}**: {doc}\n\n"
         else:
             message += f"**{command}**: Command has no documentation.\n\n"
+
         if permission:
             message = message[:-2]
             message += f" ( *Permission required:* {permission})\n\n"

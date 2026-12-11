@@ -15,6 +15,7 @@ def format_domain(domain):
         domainformat = formats[domain["availability"]]
     else:
         domainformat = formats["other"]
+
     return domainformat.format_map(domain)
 
 
@@ -25,6 +26,7 @@ def domainr(text) -> str:
         data = http.get_json(f"http://domai.nr/api/json/search?q={text}")
     except (URLError, HTTPError):
         return "Unable to get data for some reason. Try again later."
+
     if data["query"] == "":
         return "An error occurred: {status} - {message}".format_map(
             data["error"]

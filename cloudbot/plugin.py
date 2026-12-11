@@ -358,11 +358,13 @@ class PluginManager:
                 self.cap_hooks["on_available"][cap.casefold()].append(
                     on_cap_available_hook
                 )
+
             self._log_hook(on_cap_available_hook)
 
         for on_cap_ack_hook in plugin.hooks.get(OnCapAckHook):
             for cap in on_cap_ack_hook.caps:
                 self.cap_hooks["on_ack"][cap.casefold()].append(on_cap_ack_hook)
+
             self._log_hook(on_cap_ack_hook)
 
         for periodic_hook in plugin.hooks.get(PeriodicHook):
@@ -383,6 +385,7 @@ class PluginManager:
                     )
                 else:
                     self.commands[alias] = command_hook
+
             self._log_hook(command_hook)
 
         # register raw hooks
@@ -395,6 +398,7 @@ class PluginManager:
                         self.raw_triggers[trigger].append(raw_hook)
                     else:
                         self.raw_triggers[trigger] = [raw_hook]
+
             self._log_hook(raw_hook)
 
         # register events
@@ -404,12 +408,14 @@ class PluginManager:
                     self.event_type_hooks[event_type].append(event_hook)
                 else:
                     self.event_type_hooks[event_type] = [event_hook]
+
             self._log_hook(event_hook)
 
         # register regexps
         for regex_hook in plugin.hooks.get(RegexHook):
             for regex_match in regex_hook.regexes:
                 self.regex_hooks.append((regex_match, regex_hook))
+
             self._log_hook(regex_hook)
 
         # register sieves

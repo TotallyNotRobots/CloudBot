@@ -52,6 +52,7 @@ def yomomma(text, nick, conn: Client, is_nick_valid: EventIsNickValid) -> str:
     target = text.strip()
     if not is_nick_valid(target) or target.lower() == conn.nick.lower():
         target = nick
+
     joke = random.choice(joke_lines["yo_momma"]).lower()
     return f"{target}, {joke}"
 
@@ -104,6 +105,7 @@ def boobies(text):
     out = out.replace("o", boob).replace("O", boob).replace("0", boob)
     if out == text.strip():
         return f"Sorry I couldn't turn anything in '{out}' into boobs for you."
+
     return out
 
 
@@ -121,6 +123,7 @@ def awesome(text, is_nick_valid: EventIsNickValid) -> str:
     target = text.split(" ")[0]
     if not is_nick_valid(target):
         return f"Sorry I can't tell {target} how awesome they are."
+
     link = f"http://{target}.is-awesome.cool/"
     return f"{target}: I am blown away by your recent awesome action(s). Please read \x02{link}\x02"
 
@@ -142,6 +145,7 @@ def kero(text):
         out = f"{keror} {text.upper()}"
     else:
         out = f"{text.upper()} {keror}"
+
     return out
 
 

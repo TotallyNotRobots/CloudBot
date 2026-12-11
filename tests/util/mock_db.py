@@ -58,7 +58,9 @@ class MockDB(AbstractContextManager):
             local_table = inspector.local_table
             if not isinstance(local_table, Table):
                 raise TypeError(f"Can't get Table from {table.__name__}")
+
             return local_table
+
         return table
 
     def create_table(self, table: Table | type[Base]) -> None:

@@ -353,10 +353,13 @@ def _check_type_match(
 ) -> bool:
     if type_ is None:
         type_ = NoneType
+
     if spec_ is None:
         spec_ = NoneType
+
     if type_ == spec_:
         return True
+
     type_origin = type_
     type_args = None
     if isinstance(type_, GenericAlias):
@@ -408,6 +411,7 @@ def _match_annotation(
                 actual, expected
             ):
                 return True
+
             if any(
                 _match_annotation(actual, item, annotation_type)
                 for item in typing.get_args(expected)

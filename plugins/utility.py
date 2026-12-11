@@ -63,6 +63,7 @@ def strip(string):
 def translate(text, dic):
     for i, j in dic.items():
         text = text.replace(i, j)
+
     return text
 
 
@@ -313,6 +314,7 @@ def rainbow(text):
             out += t
         else:
             out += col[i % l][1] + t
+
     return out
 
 
@@ -326,6 +328,7 @@ def wrainbow(text):
     l = len(COLORS)
     for i, t in enumerate(text):
         out.append(col[i % l][1] + t)
+
     return " ".join(out)
 
 
@@ -338,6 +341,7 @@ def usa(text):
     out = ""
     for i, t in enumerate(text):
         out += c[i % l] + t
+
     return out
 
 
@@ -353,4 +357,5 @@ def superscript(text):
             result.append(super_script[index])
         else:
             result.append(char)
+
     return "".join(result)

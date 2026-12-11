@@ -86,6 +86,7 @@ async def onjoin(conn: IrcClient) -> None:
                 conn.message(
                     nickserv_name, f"{nickserv_command} {nickserv_password}"
                 )
+
             await asyncio.sleep(1)
 
     # Should we oper up?

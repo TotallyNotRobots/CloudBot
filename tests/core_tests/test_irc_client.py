@@ -808,6 +808,7 @@ class TestSend:
         def out(line: str | bytes) -> bytes:
             if isinstance(line, str):
                 return line.encode("latin-1")
+
             return line
 
         @irc_out()
