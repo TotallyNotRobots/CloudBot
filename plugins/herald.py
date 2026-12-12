@@ -11,6 +11,7 @@ from sqlalchemy import (
     PrimaryKeyConstraint,
     String,
     Table,
+    delete,
     insert,
     select,
     update,
@@ -95,7 +96,7 @@ def herald(text, nick, chan, db, reply: EventReply):
             return "no herald set, unable to delete."
 
         query = (
-            table.delete()
+            delete(table)
             .where(table.c.name == nick.lower())
             .where(table.c.chan == chan.lower())
         )
@@ -137,7 +138,7 @@ def deleteherald(text, chan, db, reply: EventReply) -> None:
     nick = text.strip()
 
     res = db.execute(
-        table.delete()
+        delete(table)
         .where(table.c.name == nick.lower())
         .where(table.c.chan == chan.lower())
     )

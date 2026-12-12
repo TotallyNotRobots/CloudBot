@@ -15,7 +15,7 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import create_engine, insert, select
+from sqlalchemy import create_engine, delete, insert, select
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import scoped_session, sessionmaker
 from typing_extensions import deprecated, override
@@ -639,7 +639,7 @@ class CloudBot(AbstractBot):
                     [{k: row[k] for k in iter(row)} for row in old_data],
                 )
                 new_session.commit()
-                old_session.execute(table.delete())
+                old_session.execute(delete(table))
                 old_session.commit()
 
         engine.dispose()

@@ -11,6 +11,7 @@ from sqlalchemy import (
     String,
     Table,
     and_,
+    delete,
     insert,
     select,
     update,
@@ -85,7 +86,7 @@ def del_factoid(db, chan, word=None) -> None:
     if word is not None:
         clause = and_(clause, table.c.word.in_(word))
 
-    db.execute(table.delete().where(clause))
+    db.execute(delete(table).where(clause))
     db.commit()
     load_cache(db)
 

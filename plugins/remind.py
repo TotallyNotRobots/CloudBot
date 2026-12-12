@@ -23,6 +23,7 @@ from sqlalchemy import (
     PrimaryKeyConstraint,
     String,
     Table,
+    delete,
     insert,
     select,
 )
@@ -59,7 +60,7 @@ async def delete_reminder(
     async_call: EventAsyncCall, db, network, remind_time, user
 ) -> None:
     query = (
-        table.delete()
+        delete(table)
         .where(table.c.network == network.lower())
         .where(table.c.remind_time == remind_time)
         .where(table.c.added_user == user.lower())
@@ -70,7 +71,7 @@ async def delete_reminder(
 
 async def delete_all(async_call: EventAsyncCall, db, network, user) -> None:
     query = (
-        table.delete()
+        delete(table)
         .where(table.c.network == network.lower())
         .where(table.c.added_user == user.lower())
     )

@@ -13,6 +13,7 @@ from sqlalchemy import (
     String,
     Table,
     and_,
+    delete,
     insert,
     select,
     update,
@@ -44,7 +45,7 @@ karma_table = Table(
 def remove_non_channel_points(db) -> None:
     """Temporary on_start hook to remove non-channel points"""
     db.execute(
-        karma_table.delete().where(
+        delete(karma_table).where(
             sqlalchemy.not_(karma_table.c.chan.startswith("#"))
         )
     )

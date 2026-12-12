@@ -13,6 +13,7 @@ from sqlalchemy import (
     String,
     Table,
     and_,
+    delete,
     insert,
     not_,
     update,
@@ -162,7 +163,7 @@ def add_disable(db, conn: Client, setter, target, now=None) -> None:
 
 def del_disable(db, conn: Client, target) -> None:
     db.execute(
-        disable_table.delete().where(
+        delete(disable_table).where(
             and_(
                 disable_table.c.conn == conn.name.lower(),
                 disable_table.c.target == target.lower(),
@@ -198,7 +199,7 @@ def add_ignore(db, conn: Client, nick, mask, now=None) -> None:
 
 def del_ignore(db, conn: Client, nick, mask) -> None:
     db.execute(
-        ignore_table.delete().where(
+        delete(ignore_table).where(
             and_(
                 ignore_table.c.conn == conn.name.lower(),
                 ignore_table.c.nick == nick.lower(),
