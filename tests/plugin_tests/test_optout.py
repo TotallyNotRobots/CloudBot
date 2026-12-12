@@ -316,7 +316,11 @@ class TestSetOptOut:
             conn.configure_mock(name="net")
             event = CommandEvent(
                 base_event=Event(
-                    nick="nick", channel="#chan", conn=conn, bot=mock_bot
+                    nick="nick",
+                    channel="#chan",
+                    conn=conn,
+                    bot=mock_bot,
+                    hook=MagicMock(),
                 ),
                 hook=MagicMock(),
                 text="foo.*",
@@ -415,7 +419,11 @@ class TestDelOptOut:
             conn.configure_mock(name="net")
             event = CommandEvent(
                 base_event=Event(
-                    nick="nick", channel="#chan", conn=conn, bot=mock_bot
+                    nick="nick",
+                    channel="#chan",
+                    conn=conn,
+                    bot=mock_bot,
+                    hook=MagicMock(),
                 ),
                 hook=MagicMock(),
                 text="foo.*",
@@ -509,7 +517,11 @@ class TestClearOptOut:
             conn.configure_mock(name="net")
             event = CommandEvent(
                 base_event=Event(
-                    nick="nick", channel="#chan", conn=conn, bot=mock_bot
+                    nick="nick",
+                    channel="#chan",
+                    conn=conn,
+                    bot=mock_bot,
+                    hook=MagicMock(),
                 ),
                 hook=MagicMock(),
                 text="",

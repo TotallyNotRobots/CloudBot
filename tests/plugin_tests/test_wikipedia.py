@@ -28,7 +28,11 @@ def do_search(
         triggered_command="wiki",
         hook=MagicMock(),
         base_event=Event(
-            bot=mock_bot, conn=conn, channel="#foo", nick="foobaruser"
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=MagicMock(),
         ),
     )
 

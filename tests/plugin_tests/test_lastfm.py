@@ -340,7 +340,9 @@ async def test_save_account(
         text="myaccount",
         triggered_command="np",
         cmd_prefix=".",
-        base_event=Event(nick="foo", conn=MagicMock(), bot=mock_bot),
+        base_event=Event(
+            nick="foo", conn=MagicMock(), bot=mock_bot, hook=MagicMock()
+        ),
     )
 
     event.db = mock_db.session()
@@ -439,7 +441,9 @@ async def test_update_account(
         text="myaccount",
         triggered_command="np",
         cmd_prefix=".",
-        base_event=Event(nick="foo", conn=MagicMock(), bot=mock_bot),
+        base_event=Event(
+            nick="foo", conn=MagicMock(), bot=mock_bot, hook=MagicMock()
+        ),
     )
 
     event.db = mock_db.session()

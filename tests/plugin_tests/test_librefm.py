@@ -304,7 +304,9 @@ def test_now_playing_no_plays(
         text="myaccount",
         triggered_command="np",
         cmd_prefix=".",
-        base_event=Event(nick="foo", conn=MagicMock(), bot=mock_bot),
+        base_event=Event(
+            nick="foo", conn=MagicMock(), bot=mock_bot, hook=MagicMock()
+        ),
     )
 
     event.db = mock_db.session()
@@ -344,7 +346,9 @@ def test_save_account(
         text="myaccount",
         triggered_command="np",
         cmd_prefix=".",
-        base_event=Event(nick="foo", conn=MagicMock(), bot=mock_bot),
+        base_event=Event(
+            nick="foo", conn=MagicMock(), bot=mock_bot, hook=MagicMock()
+        ),
     )
 
     event.db = mock_db.session()
@@ -415,7 +419,9 @@ def test_update_account(
         text="myaccount",
         triggered_command="np",
         cmd_prefix=".",
-        base_event=Event(nick="foo", conn=MagicMock(), bot=mock_bot),
+        base_event=Event(
+            nick="foo", conn=MagicMock(), bot=mock_bot, hook=MagicMock()
+        ),
     )
 
     event.db = mock_db.session()
@@ -492,7 +498,9 @@ async def test_displaybandinfo_no_tags(
         text="foobar",
         triggered_command="libreband",
         cmd_prefix=".",
-        base_event=Event(nick="foo", conn=MagicMock(), bot=mock_bot),
+        base_event=Event(
+            nick="foo", conn=MagicMock(), bot=mock_bot, hook=MagicMock()
+        ),
     )
 
     event.db = mock_db.session()

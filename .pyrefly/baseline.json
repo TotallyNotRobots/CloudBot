@@ -645,97 +645,6 @@
       "severity": "error"
     },
     {
-      "column": 41,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `append` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 53,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `command_hook` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 55,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `commands` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 45,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `command` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 54,
-      "path": "cloudbot/bot.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `plugin` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 65,
-      "path": "cloudbot/bot.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 43,
       "path": "cloudbot/bot.py",
       "name": "no-matching-overload",
@@ -998,7 +907,7 @@
       "column": 12,
       "path": "cloudbot/event.py",
       "name": "missing-attribute",
-      "concise_description": "Object of type `Hook[Any, Any] | None` has no attribute `doc`",
+      "concise_description": "Object of class `Hook` has no attribute `doc`",
       "severity": "error"
     },
     {
@@ -1006,20 +915,6 @@
       "path": "cloudbot/event.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `prepare` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `required_args`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "cloudbot/event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `required_args`",
       "severity": "error"
     },
     {
@@ -1233,13 +1128,6 @@
       "severity": "error"
     },
     {
-      "column": 22,
-      "path": "cloudbot/plugin.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `post_event` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 39,
       "path": "cloudbot/plugin.py",
       "name": "partially-unknown-type",
@@ -1247,31 +1135,10 @@
       "severity": "error"
     },
     {
-      "column": 28,
-      "path": "cloudbot/plugin.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "cloudbot/plugin.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `post_event` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 39,
       "path": "cloudbot/plugin.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `internal_launch` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/plugin.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -36205,13 +36072,6 @@
       "severity": "error"
     },
     {
-      "column": 40,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `hook` with type `Hook[Any, Any]` in function `cloudbot.plugin.PluginManager.launch`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/core_tests/test_plugin_manager.py",
       "name": "partially-unknown-type",
@@ -36279,13 +36139,6 @@
       "path": "tests/core_tests/test_plugin_manager.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `launch` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `hook` with type `Hook[Any, Any]` in function `cloudbot.plugin.PluginManager.launch`",
       "severity": "error"
     },
     {
@@ -38578,20 +38431,6 @@
       "severity": "error"
     },
     {
-      "column": 53,
-      "path": "tests/plugin_tests/test_core_hooks.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_hooks.cmd_autohelp`",
-      "severity": "error"
-    },
-    {
-      "column": 53,
-      "path": "tests/plugin_tests/test_core_hooks.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_hooks.cmd_autohelp`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "tests/plugin_tests/test_core_misc.py",
       "name": "partially-unknown-type",
@@ -38739,24 +38578,10 @@
       "severity": "error"
     },
     {
-      "column": 55,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
       "column": 33,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.rate_limit`",
       "severity": "error"
     },
     {
@@ -38767,24 +38592,10 @@
       "severity": "error"
     },
     {
-      "column": 55,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
       "column": 33,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.rate_limit`",
       "severity": "error"
     },
     {
@@ -38795,24 +38606,10 @@
       "severity": "error"
     },
     {
-      "column": 55,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
       "column": 33,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.rate_limit`",
       "severity": "error"
     },
     {
@@ -38823,24 +38620,10 @@
       "severity": "error"
     },
     {
-      "column": 55,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
       "column": 33,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.rate_limit`",
       "severity": "error"
     },
     {
@@ -38872,13 +38655,6 @@
       "severity": "error"
     },
     {
-      "column": 51,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.check_acls`",
-      "severity": "error"
-    },
-    {
       "column": 34,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
@@ -38886,10 +38662,24 @@
       "severity": "error"
     },
     {
-      "column": 52,
+      "column": 1,
+      "path": "tests/plugin_tests/test_core_sieve.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 43,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.check_acls`",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
+      "severity": "error"
+    },
+    {
+      "column": 43,
+      "path": "tests/plugin_tests/test_core_sieve.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
       "severity": "error"
     },
     {
@@ -38900,13 +38690,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `permissions`",
-      "severity": "error"
-    },
-    {
       "column": 43,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
@@ -38914,66 +38697,10 @@
       "severity": "error"
     },
     {
-      "column": 61,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.perm_sieve`",
-      "severity": "error"
-    },
-    {
       "column": 43,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
-      "severity": "error"
-    },
-    {
-      "column": 61,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.perm_sieve`",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `permissions`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
-      "severity": "error"
-    },
-    {
-      "column": 61,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.perm_sieve`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
-      "severity": "error"
-    },
-    {
-      "column": 61,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.perm_sieve`",
       "severity": "error"
     },
     {
@@ -38984,13 +38711,6 @@
       "severity": "error"
     },
     {
-      "column": 56,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.check_disabled`",
-      "severity": "error"
-    },
-    {
       "column": 38,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
@@ -38998,24 +38718,10 @@
       "severity": "error"
     },
     {
-      "column": 56,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.check_disabled`",
-      "severity": "error"
-    },
-    {
       "column": 38,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_disabled`",
-      "severity": "error"
-    },
-    {
-      "column": 56,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.check_disabled`",
       "severity": "error"
     },
     {
@@ -39030,13 +38736,6 @@
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Event` is not assignable to parameter `event` with type `CommandEvent` in function `plugins.core.core_sieve.check_disabled`",
-      "severity": "error"
-    },
-    {
-      "column": 56,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Hook[Any, Any] | None` is not assignable to parameter `_hook` with type `Hook[Any, Any]` in function `plugins.core.core_sieve.check_disabled`",
       "severity": "error"
     },
     {
@@ -42239,80 +41938,10 @@
       "severity": "error"
     },
     {
-      "column": 34,
-      "path": "tests/plugin_tests/test_herald.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/plugin_tests/test_herald.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "tests/plugin_tests/test_herald.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "tests/plugin_tests/test_herald.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "tests/plugin_tests/test_herald.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "tests/plugin_tests/test_herald.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "tests/plugin_tests/test_herald.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 44,
-      "path": "tests/plugin_tests/test_herald.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "tests/plugin_tests/test_herald.py",
       "name": "unannotated-return",
       "concise_description": "`check` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_herald.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`check` is missing an annotation for parameter `ev`",
-      "severity": "error"
-    },
-    {
-      "column": 55,
-      "path": "tests/plugin_tests/test_herald.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
@@ -45865,14 +45494,14 @@
       "severity": "error"
     },
     {
-      "column": 41,
+      "column": 17,
       "path": "tests/plugin_tests/test_pager_commands.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 50,
+      "column": 26,
       "path": "tests/plugin_tests/test_pager_commands.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -46691,14 +46320,14 @@
       "severity": "error"
     },
     {
-      "column": 37,
+      "column": 13,
       "path": "tests/plugin_tests/test_reddit_info.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 46,
+      "column": 22,
       "path": "tests/plugin_tests/test_reddit_info.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -46827,7 +46456,7 @@
       "column": 59,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.remind`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.remind`",
       "severity": "error"
     },
     {
@@ -46862,7 +46491,7 @@
       "column": 29,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
       "severity": "error"
     },
     {
@@ -46911,7 +46540,7 @@
       "column": 29,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
       "severity": "error"
     },
     {
@@ -46946,7 +46575,7 @@
       "column": 29,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
       "severity": "error"
     },
     {
@@ -46981,7 +46610,7 @@
       "column": 29,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
       "severity": "error"
     },
     {
@@ -47016,7 +46645,7 @@
       "column": 29,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
       "severity": "error"
     },
     {
@@ -47030,7 +46659,7 @@
       "column": 33,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
       "severity": "error"
     },
     {
@@ -47044,7 +46673,7 @@
       "column": 32,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.check_reminders`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.check_reminders`",
       "severity": "error"
     },
     {
@@ -47079,7 +46708,7 @@
       "column": 33,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
       "severity": "error"
     },
     {
@@ -47135,7 +46764,7 @@
       "column": 33,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
       "severity": "error"
     },
     {
@@ -47191,7 +46820,7 @@
       "column": 33,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
       "severity": "error"
     },
     {
@@ -47247,7 +46876,7 @@
       "column": 33,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
       "severity": "error"
     },
     {
@@ -47296,7 +46925,7 @@
       "column": 29,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
       "severity": "error"
     },
     {
@@ -47310,7 +46939,7 @@
       "column": 9,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.remind`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.remind`",
       "severity": "error"
     },
     {
@@ -47331,7 +46960,7 @@
       "column": 29,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.load_cache`",
       "severity": "error"
     },
     {
@@ -47345,7 +46974,7 @@
       "column": 9,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
-      "concise_description": "Argument `[**P, T]((ParamSpec(P)) -> T, ParamSpec(P)) -> Coroutine[Unknown, Unknown, T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.remind`",
+      "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.remind`",
       "severity": "error"
     },
     {
@@ -49183,56 +48812,56 @@
       "severity": "error"
     },
     {
-      "column": 65,
+      "column": 13,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 74,
+      "column": 22,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 65,
+      "column": 13,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 74,
+      "column": 22,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 65,
+      "column": 13,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 74,
+      "column": 22,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 65,
+      "column": 13,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 74,
+      "column": 22,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -49260,14 +48889,14 @@
       "severity": "error"
     },
     {
-      "column": 65,
+      "column": 13,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 74,
+      "column": 22,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -49295,28 +48924,28 @@
       "severity": "error"
     },
     {
-      "column": 65,
+      "column": 13,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 74,
+      "column": 22,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 65,
+      "column": 13,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 74,
+      "column": 22,
       "path": "tests/plugin_tests/test_time.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `bot` is unknown; it is inferred as an implicit `Any`",
@@ -49564,21 +49193,7 @@
       "column": 5,
       "path": "tests/plugin_tests/test_weather.py",
       "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `required_args`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
       "concise_description": "Object of class `Hook` has no attribute `doc`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `doc`",
       "severity": "error"
     },
     {
@@ -49599,21 +49214,7 @@
       "column": 5,
       "path": "tests/plugin_tests/test_weather.py",
       "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `required_args`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
       "concise_description": "Object of class `Hook` has no attribute `doc`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `doc`",
       "severity": "error"
     },
     {
@@ -49634,21 +49235,7 @@
       "column": 5,
       "path": "tests/plugin_tests/test_weather.py",
       "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `required_args`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
       "concise_description": "Object of class `Hook` has no attribute `doc`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `doc`",
       "severity": "error"
     },
     {
@@ -49662,21 +49249,7 @@
       "column": 5,
       "path": "tests/plugin_tests/test_weather.py",
       "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `required_args`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
       "concise_description": "Object of class `Hook` has no attribute `doc`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `doc`",
       "severity": "error"
     },
     {
@@ -49690,21 +49263,7 @@
       "column": 5,
       "path": "tests/plugin_tests/test_weather.py",
       "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `required_args`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
       "concise_description": "Object of class `Hook` has no attribute `doc`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `doc`",
       "severity": "error"
     },
     {
@@ -49774,21 +49333,7 @@
       "column": 5,
       "path": "tests/plugin_tests/test_weather.py",
       "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `required_args`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
       "concise_description": "Object of class `Hook` has no attribute `doc`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_weather.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `doc`",
       "severity": "error"
     },
     {

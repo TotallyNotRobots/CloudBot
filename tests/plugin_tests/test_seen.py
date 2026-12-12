@@ -25,6 +25,7 @@ def test_seen_track_correction(mock_db: MockDB, mock_bot: MockBot) -> None:
         content="s/a/b/",
         nick="bar",
         event_type=EventType.message,
+        hook=MagicMock(),
     )
     res = seen.chat_tracker(event, db)
     assert res is None
@@ -43,6 +44,7 @@ def test_seen_track_pm(mock_db: MockDB, mock_bot: MockBot) -> None:
         content="foo",
         nick="bar",
         event_type=EventType.message,
+        hook=MagicMock(),
     )
     res = seen.chat_tracker(event, db)
     assert res is None
@@ -61,6 +63,7 @@ def test_seen_track(mock_db: MockDB, mock_bot: MockBot) -> None:
         content="foo",
         nick="bar",
         event_type=EventType.message,
+        hook=MagicMock(),
     )
     res = seen.chat_tracker(event, db)
     assert res is None
@@ -89,6 +92,7 @@ def test_seen_track_update(mock_db: MockDB, mock_bot: MockBot) -> None:
         content="foo",
         nick=nick,
         event_type=EventType.message,
+        hook=MagicMock(),
     )
     res = seen.chat_tracker(event, db)
     assert res is None
@@ -109,6 +113,7 @@ def test_seen_track_action(mock_db: MockDB, mock_bot: MockBot) -> None:
         content="foo",
         nick="bar",
         event_type=EventType.action,
+        hook=MagicMock(),
     )
     res = seen.chat_tracker(event, db)
     assert res is None
@@ -123,7 +128,12 @@ def test_seen_bot(mock_db: MockDB, mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     event = CommandEvent(
         base_event=Event(
-            bot=mock_bot, conn=conn, channel="#foo", content="foo", nick="bar"
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            content="foo",
+            nick="bar",
+            hook=MagicMock(),
         ),
         hook=MagicMock(),
         text=conn.nick,
@@ -141,7 +151,12 @@ def test_seen_self(mock_db: MockDB, mock_bot: MockBot) -> None:
     nick = "bar"
     event = CommandEvent(
         base_event=Event(
-            bot=mock_bot, conn=conn, channel="#foo", content="foo", nick=nick
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            content="foo",
+            nick=nick,
+            hook=MagicMock(),
         ),
         hook=MagicMock(),
         text=nick,
@@ -160,7 +175,12 @@ def test_seen_not_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
     nick = "bar"
     event = CommandEvent(
         base_event=Event(
-            bot=mock_bot, conn=conn, channel="#foo", content="foo", nick=nick
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            content="foo",
+            nick=nick,
+            hook=MagicMock(),
         ),
         hook=MagicMock(),
         text="other",
@@ -189,7 +209,12 @@ def test_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
     nick = "bar"
     event = CommandEvent(
         base_event=Event(
-            bot=mock_bot, conn=conn, channel=chan, content="foo", nick=nick
+            bot=mock_bot,
+            conn=conn,
+            channel=chan,
+            content="foo",
+            nick=nick,
+            hook=MagicMock(),
         ),
         hook=MagicMock(),
         text="other",
@@ -218,7 +243,12 @@ def test_seen_bad_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
     nick = "bar"
     event = CommandEvent(
         base_event=Event(
-            bot=mock_bot, conn=conn, channel=chan, content="foo", nick=nick
+            bot=mock_bot,
+            conn=conn,
+            channel=chan,
+            content="foo",
+            nick=nick,
+            hook=MagicMock(),
         ),
         hook=MagicMock(),
         text="other",
@@ -248,7 +278,12 @@ def test_seen_action(mock_db: MockDB, mock_bot: MockBot) -> None:
     nick = "bar"
     event = CommandEvent(
         base_event=Event(
-            bot=mock_bot, conn=conn, channel=chan, content="foo", nick=nick
+            bot=mock_bot,
+            conn=conn,
+            channel=chan,
+            content="foo",
+            nick=nick,
+            hook=MagicMock(),
         ),
         hook=MagicMock(),
         text="other",
