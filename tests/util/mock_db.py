@@ -4,11 +4,11 @@ from contextlib import AbstractContextManager
 from typing import TYPE_CHECKING, Any, Self
 
 import pytest
-from sqlalchemy import Table, create_engine, insert, inspect, select
+from sqlalchemy import Table, create_engine, insert, select
 from sqlalchemy.orm import close_all_sessions, scoped_session, sessionmaker
 
 from cloudbot.util import database
-from cloudbot.util.database import Base, Session
+from cloudbot.util.database import Base, Session, create_table, get_table
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -52,19 +52,8 @@ class MockDB(AbstractContextManager):
 
         self.close()
 
-    def _get_table(self, table: Table | type[Base]) -> Table:
-        if not isinstance(table, Table):
-            inspector = inspect(table)
-            local_table = inspector.local_table
-            if not isinstance(local_table, Table):
-                raise TypeError(f"Can't get Table from {table.__name__}")
-
-            return local_table
-
-        return table
-
     def create_table(self, table: Table | type[Base]) -> None:
-        self._get_table(table).create(self.engine, checkfirst=True)
+        create_table(table, self.engine, checkfirst=True)
 
     def close(self) -> None:
         self.session.remove()
@@ -72,7 +61,7 @@ class MockDB(AbstractContextManager):
         self.engine.dispose()
 
     def get_data(self, table: Table | type[Base]) -> Sequence[Row[Any]]:
-        return self.session().execute(select(self._get_table(table))).fetchall()
+        return self.session().execute(select(get_table(table))).fetchall()
 
     def add_row(self, table: Table | type[Base], /, **data: Any) -> None:
         self.session().execute(insert(table).values(data))

@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 
 def test_get_account(mock_db: MockDB) -> None:
-    librefm.table.create(mock_db.engine)
+    mock_db.create_table(librefm.table)
     mock_db.add_row(librefm.table, nick="foo", acc="bar")
     librefm.load_cache(mock_db.session())
 
@@ -124,7 +124,7 @@ class TestTopArtists:
     def test_topweek_self(
         self, mock_requests: RequestsMock, mock_db: MockDB
     ) -> None:
-        librefm.table.create(mock_db.engine)
+        mock_db.create_table(librefm.table)
         mock_db.add_row(librefm.table, nick="foo", acc="bar")
         librefm.load_cache(mock_db.session())
 
@@ -157,7 +157,7 @@ class TestTopArtists:
         assert out == "bar's favorite artists: foo [5] bar [2] "
 
     def test_self(self, mock_requests: RequestsMock, mock_db: MockDB) -> None:
-        librefm.table.create(mock_db.engine)
+        mock_db.create_table(librefm.table)
         mock_db.add_row(librefm.table, nick="foo", acc="bar")
         librefm.load_cache(mock_db.session())
 
@@ -198,7 +198,7 @@ class TestTopArtists:
         assert out == expected
 
     def test_error(self, mock_requests: RequestsMock, mock_db: MockDB) -> None:
-        librefm.table.create(mock_db.engine)
+        mock_db.create_table(librefm.table)
         mock_db.add_row(librefm.table, nick="foo", acc="bar")
         librefm.load_cache(mock_db.session())
 
@@ -229,7 +229,7 @@ class TestTopTrack:
     def test_toptrack_self(
         self, mock_requests: RequestsMock, mock_db: MockDB
     ) -> None:
-        librefm.table.create(mock_db.engine)
+        mock_db.create_table(librefm.table)
         mock_db.add_row(librefm.table, nick="foo", acc="bar")
         librefm.load_cache(mock_db.session())
 
@@ -268,7 +268,7 @@ class TestTopTrack:
     def test_toptrack_error(
         self, mock_requests: RequestsMock, mock_db: MockDB
     ) -> None:
-        librefm.table.create(mock_db.engine)
+        mock_db.create_table(librefm.table)
         mock_db.add_row(librefm.table, nick="foo", acc="bar")
         librefm.load_cache(mock_db.session())
 
@@ -299,7 +299,7 @@ class TestTopTrack:
 def test_now_playing_no_plays(
     mock_db: MockDB, mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
-    librefm.table.create(mock_db.engine)
+    mock_db.create_table(librefm.table)
     librefm.load_cache(mock_db.session())
     hook = MagicMock()
     event = CommandEvent(
@@ -339,7 +339,7 @@ def test_now_playing_no_plays(
 def test_save_account(
     mock_db: MockDB, mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
-    librefm.table.create(mock_db.engine)
+    mock_db.create_table(librefm.table)
     librefm.load_cache(mock_db.session())
     hook = MagicMock()
     event = CommandEvent(
@@ -409,7 +409,7 @@ def test_save_account(
 def test_update_account(
     mock_db: MockDB, mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
-    librefm.table.create(mock_db.engine)
+    mock_db.create_table(librefm.table)
     mock_db.add_row(librefm.table, nick="foo", acc="oldaccount")
     librefm.load_cache(mock_db.session())
     hook = MagicMock()
@@ -487,7 +487,7 @@ async def test_displaybandinfo_no_tags(
 ) -> None:
     mock_bot = mock_bot_factory(db=mock_db)
 
-    librefm.table.create(mock_db.engine)
+    mock_db.create_table(librefm.table)
     librefm.load_cache(mock_db.session())
     hook = MagicMock()
     event = CommandEvent(

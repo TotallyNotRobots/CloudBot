@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 @pytest.mark.asyncio
 async def test_add_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
-    factoids.table.create(mock_db.engine)
+    mock_db.create_table(factoids.table)
     factoids.load_cache(mock_db.session())
     hook = MagicMock()
     conn = MockClient(bot=mock_bot, name="net")
@@ -53,7 +53,7 @@ async def test_add_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 @pytest.mark.asyncio
 async def test_update_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
-    factoids.table.create(mock_db.engine)
+    mock_db.create_table(factoids.table)
     mock_db.load_data(
         factoids.table,
         [{"word": "foo", "data": "data", "nick": "nick", "chan": "#chan"}],
@@ -91,7 +91,7 @@ async def test_update_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 def test_forget(mock_db: MockDB, patch_paste) -> None:
     patch_paste.return_value = "PASTEURL"
-    factoids.table.create(mock_db.engine)
+    mock_db.create_table(factoids.table)
     chan = "#example"
     mock_db.add_row(
         factoids.table, chan=chan, word="foo", nick="bar", data="things"
@@ -113,7 +113,7 @@ def test_forget(mock_db: MockDB, patch_paste) -> None:
 
 
 def test_remove_fact_no_paste(mock_db: MockDB) -> None:
-    factoids.table.create(mock_db.engine)
+    mock_db.create_table(factoids.table)
     factoids.load_cache(mock_db.session())
     event = MagicMock()
     chan = "#example"
@@ -138,7 +138,7 @@ def test_remove_fact_no_paste(mock_db: MockDB) -> None:
 
 
 def test_remove_fact(patch_paste, mock_db: MockDB) -> None:
-    factoids.table.create(mock_db.engine)
+    mock_db.create_table(factoids.table)
     factoids.load_cache(mock_db.session())
     event = MagicMock()
     assert mock_db.get_data(factoids.table) == []
@@ -170,7 +170,7 @@ def test_remove_fact(patch_paste, mock_db: MockDB) -> None:
 
 
 def test_clear_facts(mock_db: MockDB) -> None:
-    factoids.table.create(mock_db.engine)
+    mock_db.create_table(factoids.table)
     mock_db.add_row(
         factoids.table, word="foo", data="bar", nick="user", chan="#example"
     )
@@ -194,7 +194,7 @@ def test_clear_facts(mock_db: MockDB) -> None:
 
 
 def test_list_facts(mock_db: MockDB) -> None:
-    factoids.table.create(mock_db.engine)
+    mock_db.create_table(factoids.table)
     event = MagicMock()
 
     names = [

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import datetime as dt
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, call, patch
 
 import pytest
@@ -15,17 +15,15 @@ from tests.util.mock_db import MockDB
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
-    from sqlalchemy import Table
 
     from tests.util.mock_bot import MockBot, MockBotFactory
     from tests.util.mock_db import MockDB
 
 
 def init_tables(mock_db: MockDB) -> None:
-    db_engine = mock_db.engine
-    cast("Table", tell.TellMessage.__table__).create(db_engine)
-    tell.disable_table.create(db_engine)
-    tell.ignore_table.create(db_engine)
+    mock_db.create_table(tell.TellMessage)
+    mock_db.create_table(tell.disable_table)
+    mock_db.create_table(tell.ignore_table)
     session = mock_db.session()
     tell.load_cache(session)
     tell.load_disabled(session)
@@ -426,8 +424,7 @@ async def test_add_disabled(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    db_engine = mock_db.engine
-    tell.disable_table.create(db_engine)
+    mock_db.create_table(tell.disable_table)
     session = mock_db.session()
     conn = MockClient(bot=bot)
     now = dt.datetime.now()
@@ -445,8 +442,7 @@ async def test_del_disabled(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    db_engine = mock_db.engine
-    tell.disable_table.create(db_engine)
+    mock_db.create_table(tell.disable_table)
     session = mock_db.session()
     conn = MockClient(bot=bot)
     mock_db.add_row(
@@ -467,8 +463,7 @@ async def test_del_disabled(
 
 @with_frozen_time()
 def test_load_ignored(mock_db: MockDB) -> None:
-    db_engine = mock_db.engine
-    tell.ignore_table.create(db_engine)
+    mock_db.create_table(tell.ignore_table)
     session = mock_db.session()
 
     mock_db.add_row(
@@ -492,7 +487,7 @@ async def test_tell_disable(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
-    tell.disable_table.create(mock_db.engine)
+    mock_db.create_table(tell.disable_table)
     event.has_permission.return_value = True
     conn = MockClient(bot=bot)
     db = mock_db.session()
@@ -514,7 +509,7 @@ async def test_tell_disable_self(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
-    tell.disable_table.create(mock_db.engine)
+    mock_db.create_table(tell.disable_table)
     event.has_permission.return_value = True
     conn = MockClient(bot=bot)
     db = mock_db.session()
@@ -536,7 +531,7 @@ async def test_tell_disable_no_perms(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
-    tell.disable_table.create(mock_db.engine)
+    mock_db.create_table(tell.disable_table)
     event.has_permission.return_value = False
     conn = MockClient(bot=bot)
     db = mock_db.session()
@@ -560,7 +555,7 @@ async def test_tell_disable_other(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
-    tell.disable_table.create(mock_db.engine)
+    mock_db.create_table(tell.disable_table)
     event.has_permission.return_value = True
     conn = MockClient(bot=bot)
     db = mock_db.session()
@@ -582,7 +577,7 @@ async def test_tell_disable_already_disabled(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
-    tell.disable_table.create(mock_db.engine)
+    mock_db.create_table(tell.disable_table)
     nick = "foo"
     text = ""
     conn = MockClient(bot=bot)
@@ -612,7 +607,7 @@ async def test_tell_disable_already_disabled_other(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
-    tell.disable_table.create(mock_db.engine)
+    mock_db.create_table(tell.disable_table)
     nick = "foo"
     text = "other"
     conn = MockClient(bot=bot)
@@ -642,7 +637,7 @@ async def test_tell_enable(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
-    tell.disable_table.create(mock_db.engine)
+    mock_db.create_table(tell.disable_table)
     conn = MockClient(bot=bot)
     text = ""
     nick = "foo"
@@ -670,7 +665,7 @@ async def test_tell_enable_self(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
-    tell.disable_table.create(mock_db.engine)
+    mock_db.create_table(tell.disable_table)
     event.has_permission.return_value = True
     conn = MockClient(bot=bot)
     db = mock_db.session()
@@ -698,7 +693,7 @@ async def test_tell_enable_no_perms(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
-    tell.disable_table.create(mock_db.engine)
+    mock_db.create_table(tell.disable_table)
     event.has_permission.return_value = False
     conn = MockClient(bot=bot)
     db = mock_db.session()
@@ -722,7 +717,7 @@ async def test_tell_enable_other(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
-    tell.disable_table.create(mock_db.engine)
+    mock_db.create_table(tell.disable_table)
     event.has_permission.return_value = True
     conn = MockClient(bot=bot)
     db = mock_db.session()
@@ -750,7 +745,7 @@ async def test_tell_enable_already_enabled(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
-    tell.disable_table.create(mock_db.engine)
+    mock_db.create_table(tell.disable_table)
     nick = "foo"
     text = ""
     conn = MockClient(bot=bot)
@@ -770,7 +765,7 @@ async def test_tell_enable_already_enabled_other(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
-    tell.disable_table.create(mock_db.engine)
+    mock_db.create_table(tell.disable_table)
     nick = "foo"
     text = "other"
     conn = MockClient(bot=bot)
@@ -791,7 +786,7 @@ async def test_tell_list_disabled(
     patch_paste.return_value = "Pasted."
     event = MagicMock()
     tell.disable_cache.clear()
-    tell.disable_table.create(mock_db.engine)
+    mock_db.create_table(tell.disable_table)
     event.has_permission.return_value = True
     conn = MockClient(bot=bot)
     db = mock_db.session()
@@ -827,7 +822,7 @@ async def test_tell_ignore(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.ignore_cache.clear()
-    tell.ignore_table.create(mock_db.engine)
+    mock_db.create_table(tell.ignore_table)
     event.has_permission.return_value = True
     conn = MockClient(bot=bot)
     nick = "foo"
@@ -852,7 +847,7 @@ async def test_tell_ignore_existing(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.ignore_cache.clear()
-    tell.ignore_table.create(mock_db.engine)
+    mock_db.create_table(tell.ignore_table)
     event.has_permission.return_value = True
     conn = MockClient(bot=bot)
     nick = "foo"
@@ -877,7 +872,7 @@ async def test_tell_unignore_not_Set(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.ignore_cache.clear()
-    tell.ignore_table.create(mock_db.engine)
+    mock_db.create_table(tell.ignore_table)
     event.has_permission.return_value = True
     conn = MockClient(bot=bot)
     nick = "foo"
@@ -900,7 +895,7 @@ async def test_tell_unignore(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.ignore_cache.clear()
-    tell.ignore_table.create(mock_db.engine)
+    mock_db.create_table(tell.ignore_table)
     event.has_permission.return_value = True
     conn = MockClient(bot=bot)
     nick = "foo"
@@ -928,7 +923,7 @@ async def test_tell_list_ignores(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.ignore_cache.clear()
-    tell.ignore_table.create(mock_db.engine)
+    mock_db.create_table(tell.ignore_table)
     event.has_permission.return_value = True
     conn = MockClient(bot=bot)
     nick = "foo"
@@ -954,7 +949,7 @@ async def test_tell_list_ignores_empty(
     bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.ignore_cache.clear()
-    tell.ignore_table.create(mock_db.engine)
+    mock_db.create_table(tell.ignore_table)
     event.has_permission.return_value = True
     conn = MockClient(bot=bot)
     nick = "foo"

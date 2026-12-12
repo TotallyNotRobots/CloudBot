@@ -128,9 +128,9 @@ async def test_db(mock_db: MockDB, mock_bot_factory: MockBotFactory) -> None:
     group_member_table = cast("Table", GroupMember.__table__)
     permission_table = cast("Table", GroupPermission.__table__)
 
-    group_table.create(mock_db.engine)
-    group_member_table.create(mock_db.engine)
-    permission_table.create(mock_db.engine)
+    mock_db.create_table(group_table)
+    mock_db.create_table(group_member_table)
+    mock_db.create_table(permission_table)
 
     conn = MockClient(bot=bot, name="testconn")
 
@@ -232,9 +232,9 @@ async def test_db_config_merge(
     group_member_table = cast("Table", GroupMember.__table__)
     permission_table = cast("Table", GroupPermission.__table__)
 
-    group_table.create(mock_db.engine)
-    group_member_table.create(mock_db.engine)
-    permission_table.create(mock_db.engine)
+    mock_db.create_table(group_table)
+    mock_db.create_table(group_member_table)
+    mock_db.create_table(permission_table)
 
     conn = MockClient(bot=bot, name="testconn")
 

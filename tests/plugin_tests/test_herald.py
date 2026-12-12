@@ -56,7 +56,7 @@ class TestWelcome:
     def test_char_strip(self, mock_db: MockDB, text: str, out: str) -> None:
         nick = "foobaruser"
         chan = "#foo"
-        herald.table.create(mock_db.engine)
+        mock_db.create_table(herald.table)
         mock_db.add_row(herald.table, name=nick, chan=chan, quote=text)
         herald.load_cache(mock_db.session())
         result = self._run()
@@ -69,7 +69,7 @@ class TestWelcome:
         nick = "foobaruser"
         nick1 = "foonick"
         chan1 = "#barchan"
-        herald.table.create(mock_db.engine)
+        mock_db.create_table(herald.table)
         mock_db.add_row(herald.table, name=nick, chan=chan, quote="Some herald")
         mock_db.add_row(
             herald.table, name=nick1, chan=chan, quote="Other herald,"
@@ -117,7 +117,7 @@ class TestWelcome:
 
 
 def test_add_herald(mock_db: MockDB) -> None:
-    herald.table.create(mock_db.engine)
+    mock_db.create_table(herald.table)
     herald.load_cache(mock_db.session())
     reply = MagicMock()
     res = herald.herald("foobar baz", "nick", "#chan", mock_db.session(), reply)
@@ -128,7 +128,7 @@ def test_add_herald(mock_db: MockDB) -> None:
 
 
 def test_update_herald(mock_db: MockDB) -> None:
-    herald.table.create(mock_db.engine)
+    mock_db.create_table(herald.table)
     mock_db.add_row(herald.table, name="nick", chan="#chan", quote="foo baz")
     herald.load_cache(mock_db.session())
     reply = MagicMock()
@@ -140,7 +140,7 @@ def test_update_herald(mock_db: MockDB) -> None:
 
 
 def test_delete_herald(mock_db: MockDB) -> None:
-    herald.table.create(mock_db.engine)
+    mock_db.create_table(herald.table)
     mock_db.add_row(herald.table, name="nick", chan="#chan", quote="foo baz")
     herald.load_cache(mock_db.session())
     reply = MagicMock()
@@ -154,7 +154,7 @@ def test_delete_herald(mock_db: MockDB) -> None:
 
 
 def test_op_delete_herald(mock_db: MockDB) -> None:
-    herald.table.create(mock_db.engine)
+    mock_db.create_table(herald.table)
     mock_db.add_row(herald.table, name="nick", chan="#chan", quote="foo baz")
     herald.load_cache(mock_db.session())
     reply = MagicMock()

@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 def test_grab_add(mock_db: MockDB) -> None:
     db = mock_db.session()
-    grab.table.create(bind=mock_db.engine)
+    mock_db.create_table(grab.table)
     grab.grab_add("foo", 123, "foobar", "#foo", db)
     assert mock_db.get_data(grab.table) == [("foo", "123", "foobar", "#foo")]
 
@@ -30,7 +30,7 @@ async def test_grab_self(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    grab.table.create(bind=mock_db.engine)
+    mock_db.create_table(grab.table)
     conn = MockClient(bot=bot)
     db = mock_db.session()
     nick = "foo"
@@ -43,7 +43,7 @@ async def test_grab_no_data(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    grab.table.create(bind=mock_db.engine)
+    mock_db.create_table(grab.table)
     conn = MockClient(bot=bot)
     db = mock_db.session()
     res = grab.grab("bar", "foo", "#foo", db, conn)
@@ -55,7 +55,7 @@ async def test_grab_duplicate(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
-    grab.table.create(bind=mock_db.engine)
+    mock_db.create_table(grab.table)
     nick = "foo"
     quote = "foo bar baz"
     chan = "#foo"

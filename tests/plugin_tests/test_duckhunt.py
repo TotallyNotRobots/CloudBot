@@ -460,7 +460,7 @@ async def test_duck_stats(
 
 class TestOptOut:
     def test_opt_out(self, mock_db: MockDB) -> None:
-        duckhunt.optout.create(mock_db.engine)
+        mock_db.create_table(duckhunt.optout)
         mock_db.add_row(duckhunt.optout, network="net", chan="#chan")
         duckhunt.load_optout(mock_db.session())
         assert duckhunt.is_opt_out("net", "#chan")
@@ -472,7 +472,7 @@ class TestOptOut:
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
         mock_db.create_table(duckhunt.DuckHunt)
-        duckhunt.optout.create(mock_db.engine)
+        mock_db.create_table(duckhunt.optout)
         mock_db.create_table(duckhunt.DuckStatus)
 
         duckhunt.load_optout(mock_db.session())
@@ -491,7 +491,7 @@ class TestOptOut:
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
         mock_db.create_table(duckhunt.DuckHunt)
-        duckhunt.optout.create(mock_db.engine)
+        mock_db.create_table(duckhunt.optout)
         mock_db.create_table(duckhunt.DuckStatus)
         mock_db.add_row(duckhunt.optout, chan="#chan", network="net")
 
@@ -568,7 +568,7 @@ class TestStartHunt:
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
-        duckhunt.optout.create(mock_db.engine)
+        mock_db.create_table(duckhunt.optout)
         duckhunt.load_optout(mock_db.session())
         duckhunt.game_status.clear()
         mock_db.create_table(duckhunt.DuckStatus)
@@ -594,7 +594,7 @@ class TestStopHunt:
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
-        duckhunt.optout.create(mock_db.engine)
+        mock_db.create_table(duckhunt.optout)
         duckhunt.load_optout(mock_db.session())
         duckhunt.game_status.clear()
         mock_db.create_table(duckhunt.DuckStatus)
@@ -620,7 +620,7 @@ class TestDuckKick:
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
-        duckhunt.optout.create(mock_db.engine)
+        mock_db.create_table(duckhunt.optout)
         duckhunt.load_optout(mock_db.session())
         duckhunt.game_status.clear()
         mock_db.create_table(duckhunt.DuckStatus)
@@ -651,7 +651,7 @@ class TestDuckKick:
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
-        duckhunt.optout.create(mock_db.engine)
+        mock_db.create_table(duckhunt.optout)
         duckhunt.load_optout(mock_db.session())
         duckhunt.game_status.clear()
         mock_db.create_table(duckhunt.DuckStatus)
@@ -683,7 +683,7 @@ class TestAttack:
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
         mock_db.create_table(duckhunt.DuckHunt)
-        duckhunt.optout.create(mock_db.engine)
+        mock_db.create_table(duckhunt.optout)
         mock_db.create_table(duckhunt.DuckStatus)
 
         mock_db.add_row(
@@ -720,7 +720,7 @@ class TestAttack:
     ) -> None:
         bot = mock_bot_factory(db=mock_db)
         mock_db.create_table(duckhunt.DuckHunt)
-        duckhunt.optout.create(mock_db.engine)
+        mock_db.create_table(duckhunt.optout)
         mock_db.create_table(duckhunt.DuckStatus)
 
         mock_db.add_row(
@@ -760,7 +760,7 @@ class TestAttack:
         bot = mock_bot_factory(db=mock_db)
         random.seed(0)
         mock_db.create_table(duckhunt.DuckHunt)
-        duckhunt.optout.create(mock_db.engine)
+        mock_db.create_table(duckhunt.optout)
         mock_db.create_table(duckhunt.DuckStatus)
 
         mock_db.add_row(
@@ -798,7 +798,7 @@ class TestAttack:
         bot = mock_bot_factory(db=mock_db)
         random.seed(0)
         mock_db.create_table(duckhunt.DuckHunt)
-        duckhunt.optout.create(mock_db.engine)
+        mock_db.create_table(duckhunt.optout)
         mock_db.create_table(duckhunt.DuckStatus)
 
         mock_db.add_row(

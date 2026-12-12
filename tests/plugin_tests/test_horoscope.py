@@ -27,7 +27,7 @@ URL = (
 
 
 def setup_db(mock_db: MockDB) -> Session:
-    horoscope.table.create(mock_db.engine, checkfirst=True)
+    mock_db.create_table(horoscope.table)
     sess = mock_db.session()
     sess.execute(horoscope.table.delete())
 

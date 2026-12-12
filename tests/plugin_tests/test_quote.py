@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 @with_frozen_time()
 def test_add_quote(mock_db: MockDB) -> None:
     db = mock_db.session()
-    quote.qtable.create(bind=mock_db.engine)
+    mock_db.create_table(quote.qtable)
     chan = "#foo"
     target = "bar"
     sender = "baz"
@@ -28,7 +28,7 @@ def test_add_quote(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_add_quote_existing(mock_db: MockDB) -> None:
     db = mock_db.session()
-    quote.qtable.create(bind=mock_db.engine)
+    mock_db.create_table(quote.qtable)
 
     chan = "#foo"
     target = "bar"
@@ -58,7 +58,7 @@ def test_add_quote_existing(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_quote_cmd_add(mock_db: MockDB) -> None:
     db = mock_db.session()
-    quote.qtable.create(bind=mock_db.engine)
+    mock_db.create_table(quote.qtable)
     chan = "#foo"
     target = "bar"
     sender = "baz"
@@ -76,7 +76,7 @@ def test_quote_cmd_add(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_quote_cmd_get_nick_random(mock_db: MockDB) -> None:
     db = mock_db.session()
-    quote.qtable.create(bind=mock_db.engine)
+    mock_db.create_table(quote.qtable)
     chan = "#foo"
     target = "bar"
     sender = "baz"
@@ -93,7 +93,7 @@ def test_quote_cmd_get_nick_random(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_quote_cmd_get_chan_random(mock_db: MockDB) -> None:
     db = mock_db.session()
-    quote.qtable.create(bind=mock_db.engine)
+    mock_db.create_table(quote.qtable)
     chan = "#foo"
     target = "bar"
     sender = "baz"
@@ -109,7 +109,7 @@ def test_quote_cmd_get_chan_random(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_quote_cmd_get_nick_chan_random(mock_db: MockDB) -> None:
     db = mock_db.session()
-    quote.qtable.create(bind=mock_db.engine)
+    mock_db.create_table(quote.qtable)
     chan = "#foo"
     target = "bar"
     sender = "baz"
