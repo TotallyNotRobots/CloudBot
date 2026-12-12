@@ -6,7 +6,7 @@ import string
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, String, Table, and_, insert, update
+from sqlalchemy import Column, String, Table, and_, insert, select, update
 
 from cloudbot import hook
 from cloudbot.util import database
@@ -40,7 +40,7 @@ profile_cache: dict[str, dict[str, dict[str, str]]] = {}
 def load_cache(db) -> None:
     new_cache = profile_cache.copy()
     new_cache.clear()
-    for row in db.execute(table.select().order_by(table.c.category)):
+    for row in db.execute(select(table).order_by(table.c.category)):
         nick = row.nick.lower()
         cat = row.category
         text = row.text

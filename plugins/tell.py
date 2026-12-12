@@ -107,7 +107,7 @@ def load_cache(db) -> None:
 @hook.on_start()
 def load_disabled(db) -> None:
     new_cache = defaultdict(set)
-    for row in db.execute(disable_table.select()):
+    for row in db.execute(select(disable_table)):
         new_cache[row.conn].add(row.target.lower())
 
     disable_cache.clear()
@@ -118,7 +118,7 @@ def load_disabled(db) -> None:
 def load_ignores(db) -> None:
     new_cache = ignore_cache.copy()
     new_cache.clear()
-    for row in db.execute(ignore_table.select()):
+    for row in db.execute(select(ignore_table)):
         new_cache[row.conn.lower()][row.nick.lower()].append(row.mask)
 
     ignore_cache.clear()
@@ -175,7 +175,7 @@ def del_disable(db, conn: Client, target) -> None:
 
 def list_disabled(db, conn: Client):
     for row in db.execute(
-        disable_table.select().where(disable_table.c.conn == conn.name.lower())
+        select(disable_table).where(disable_table.c.conn == conn.name.lower())
     ):
         yield (row.conn, row.target, row.setter, row.set_at.ctime())
 

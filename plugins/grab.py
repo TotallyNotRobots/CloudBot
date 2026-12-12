@@ -6,7 +6,7 @@ from collections import defaultdict
 from threading import RLock
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, String, Table, insert
+from sqlalchemy import Column, String, Table, insert, select
 from sqlalchemy.exc import SQLAlchemyError
 
 from cloudbot import hook
@@ -40,7 +40,7 @@ logger = logging.getLogger("cloudbot")
 def load_cache(db) -> None:
     new_cache = grab_cache.copy()
     new_cache.clear()
-    for row in db.execute(table.select().order_by(table.c.time)):
+    for row in db.execute(select(table).order_by(table.c.time)):
         name = row.name.lower()
         quote = row.quote
         chan = row.chan

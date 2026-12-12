@@ -24,6 +24,7 @@ from sqlalchemy import (
     String,
     Table,
     insert,
+    select,
 )
 
 from cloudbot import hook
@@ -113,7 +114,7 @@ async def load_cache(async_call: EventAsyncCall, db) -> None:
 
 
 def _load_cache_db(db):
-    query = db.execute(table.select())
+    query = db.execute(select(table))
     return [
         (
             row.network,

@@ -12,6 +12,7 @@ from sqlalchemy import (
     Table,
     and_,
     insert,
+    select,
     update,
 )
 
@@ -47,7 +48,7 @@ table = Table(
 def load_cache(db) -> None:
     new_cache = factoid_cache.copy()
     new_cache.clear()
-    for row in db.execute(table.select()):
+    for row in db.execute(select(table)):
         # assign variables
         chan = row.chan
         word = row.word

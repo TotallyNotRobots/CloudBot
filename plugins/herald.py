@@ -12,6 +12,7 @@ from sqlalchemy import (
     String,
     Table,
     insert,
+    select,
     update,
 )
 
@@ -69,7 +70,7 @@ herald_cache: dict[str, dict[str, str]] = defaultdict(dict)
 def load_cache(db) -> None:
     new_cache = herald_cache.copy()
     new_cache.clear()
-    for row in db.execute(table.select()):
+    for row in db.execute(select(table)):
         new_cache[row.chan][row.name] = row.quote
 
     herald_cache.clear()

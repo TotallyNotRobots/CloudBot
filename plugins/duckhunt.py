@@ -154,7 +154,7 @@ def load_optout(db: Session) -> None:
     """load a list of channels duckhunt should be off in. Right now I am being lazy and not
     differentiating between networks this should be cleaned up later."""
     new_data = defaultdict(list)
-    chans = db.execute(optout.select())
+    chans = db.execute(select(optout))
     for row in chans:
         new_data[row.network.casefold()].append(row.chan.casefold())
 

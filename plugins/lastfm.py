@@ -13,6 +13,7 @@ from sqlalchemy import (
     String,
     Table,
     insert,
+    select,
     update,
 )
 
@@ -97,7 +98,7 @@ last_cache: dict[str, str] = {}
 @hook.on_start()
 def load_cache(db) -> None:
     new_cache = {}
-    for row in db.execute(table.select()):
+    for row in db.execute(select(table)):
         new_cache[row.nick] = row.acc
 
     last_cache.clear()
