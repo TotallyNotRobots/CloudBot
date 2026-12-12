@@ -25,7 +25,13 @@ async def test_add_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     hook = MagicMock()
     conn = MockClient(bot=mock_bot, name="net")
     event = CommandEvent(
-        base_event=Event(bot=mock_bot, conn=conn, channel="#chan", nick="nick"),
+        base_event=Event(
+            bot=mock_bot,
+            conn=conn,
+            channel="#chan",
+            nick="nick",
+            hook=MagicMock(),
+        ),
         hook=hook,
         text="foo bar baz",
         triggered_command="remember",
@@ -62,7 +68,13 @@ async def test_update_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     hook = MagicMock()
     conn = MockClient(bot=mock_bot, name="net")
     event = CommandEvent(
-        base_event=Event(bot=mock_bot, conn=conn, channel="#chan", nick="nick"),
+        base_event=Event(
+            bot=mock_bot,
+            conn=conn,
+            channel="#chan",
+            nick="nick",
+            hook=MagicMock(),
+        ),
         hook=hook,
         text="foo bar baz",
         triggered_command="remember",

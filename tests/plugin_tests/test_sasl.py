@@ -28,7 +28,7 @@ def test_sasl_available_enabled(mock_bot: MockBot) -> None:
             Plugin("", "", "", MockModule()),
             CapAvailableFuncHook(sasl.sasl_available),
         ),
-        base_event=Event(conn=conn, bot=mock_bot),
+        base_event=Event(conn=conn, bot=mock_bot, hook=MagicMock()),
     )
     conn.config.sasl = SaslConfig(enabled=True)
     assert sasl.sasl_available(event.conn) is True
@@ -43,7 +43,7 @@ def test_sasl_available_disabled(mock_bot: MockBot) -> None:
             Plugin("", "", "", MockModule()),
             CapAvailableFuncHook(sasl.sasl_available),
         ),
-        base_event=Event(conn=conn, bot=mock_bot),
+        base_event=Event(conn=conn, bot=mock_bot, hook=MagicMock()),
     )
     conn.config.sasl = SaslConfig(enabled=False)
     assert sasl.sasl_available(event.conn) is False
@@ -57,7 +57,9 @@ def test_sasl_available_no_config(mock_bot: MockBot) -> None:
             Plugin("", "", "", MockModule()),
             CapAvailableFuncHook(sasl.sasl_available),
         ),
-        base_event=Event(conn=MockClient(bot=mock_bot), bot=mock_bot),
+        base_event=Event(
+            conn=MockClient(bot=mock_bot), bot=mock_bot, hook=MagicMock()
+        ),
     )
     assert sasl.sasl_available(event.conn) is False
 
@@ -71,7 +73,7 @@ async def test_sasl_ack_plain(mock_bot: MockBot) -> None:
         hook=OnCapAckHook(
             Plugin("", "", "", MockModule()), CapAckFuncHook(sasl.sasl_ack)
         ),
-        base_event=Event(conn=conn, bot=mock_bot),
+        base_event=Event(conn=conn, bot=mock_bot, hook=MagicMock()),
     )
     conn.memory.clear()
     conn.config.sasl = SaslConfig(

@@ -15,7 +15,7 @@ from pathlib import Path
 from re import Match
 from types import GenericAlias, NoneType, UnionType
 from typing import Any, assert_never, get_type_hints
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 import typing_extensions
@@ -271,7 +271,7 @@ def test_hook_args(hook: Hook[Any, Any], mock_bot: MockBot) -> None:
     re_match = re.match(".", "a")
     assert re_match is not None
     bot = mock_bot
-    base_event = Event(bot=bot)
+    base_event = Event(bot=bot, hook=MagicMock())
     if hook.type in (
         HookType.IRC_RAW,
         HookType.PERMISSION,

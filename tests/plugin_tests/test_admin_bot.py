@@ -77,7 +77,11 @@ def test_join(input_text, chan, key, mock_bot: MockBot) -> None:
         triggered_command="join",
         hook=MagicMock(),
         base_event=Event(
-            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+            bot=conn.bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=MagicMock(),
         ),
     )
 
@@ -357,7 +361,11 @@ def test_get_permission_groups(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="groups",
         hook=MagicMock(),
         base_event=Event(
-            conn=conn, bot=conn.bot, channel="#foo", nick="foobar"
+            conn=conn,
+            bot=conn.bot,
+            channel="#foo",
+            nick="foobar",
+            hook=MagicMock(),
         ),
     )
     assert wrap_hook_response(admin_bot.get_permission_groups, cmd_event) == [

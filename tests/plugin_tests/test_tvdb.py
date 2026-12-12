@@ -202,7 +202,11 @@ class _Base(ABC):
             text=text,
             triggered_command="tv",
             base_event=Event(
-                conn=MagicMock(), channel="#foo", nick="nick", bot=mock_bot
+                conn=MagicMock(),
+                channel="#foo",
+                nick="nick",
+                bot=mock_bot,
+                hook=MagicMock(),
             ),
         )
         return wrap_hook_response(self.get_func(), event, results=results)

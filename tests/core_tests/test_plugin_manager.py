@@ -741,7 +741,7 @@ async def test_launch(
     )
 
     event = CommandEvent(
-        base_event=Event(bot=mock_manager.bot),
+        base_event=Event(bot=mock_manager.bot, hook=MagicMock()),
         hook=mock_manager.commands["test"],
         cmd_prefix=".",
         text="",
@@ -836,7 +836,7 @@ async def test_launch_async(
     )
 
     event = CommandEvent(
-        base_event=Event(bot=mock_manager.bot),
+        base_event=Event(bot=mock_manager.bot, hook=MagicMock()),
         hook=mock_manager.commands["test"],
         cmd_prefix=".",
         text="",

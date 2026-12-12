@@ -11,7 +11,6 @@ import warnings
 from abc import ABC, abstractmethod
 from asyncio import AbstractEventLoop
 from concurrent.futures import ThreadPoolExecutor
-from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -39,7 +38,7 @@ if TYPE_CHECKING:
     from sqlalchemy.engine import Engine
 
     from cloudbot.client import Client
-    from cloudbot.plugin_hooks import Hook
+    from cloudbot.plugin_hooks import CommandHook, Hook
 
 __all__ = ["bot", "bot_instance", "AbstractBot", "CloudBot"]
 
@@ -465,7 +464,6 @@ class CloudBot(AbstractBot):
 
     @override
     async def process(self, event: IncomingEvent) -> None:
-        base_event = Event.from_incoming_event(incoming_event=event)
         run_before_tasks = []
         tasks = []
         halted = False
@@ -503,7 +501,7 @@ class CloudBot(AbstractBot):
             run_before = not raw_hook.threaded
             if not add_hook(
                 raw_hook,
-                Event(hook=raw_hook, base_event=base_event),
+                Event.from_incoming_event(hook=raw_hook, incoming_event=event),
                 _run_before=run_before,
             ):
                 # The hook has an action of Action.HALT* so stop adding new tasks
@@ -512,7 +510,10 @@ class CloudBot(AbstractBot):
         if event.irc_command in self.plugin_manager.raw_triggers:
             for raw_hook in self.plugin_manager.raw_triggers[event.irc_command]:
                 if not add_hook(
-                    raw_hook, Event(hook=raw_hook, base_event=base_event)
+                    raw_hook,
+                    Event.from_incoming_event(
+                        hook=raw_hook, incoming_event=event
+                    ),
                 ):
                     # The hook has an action of Action.HALT* so stop adding new tasks
                     break
@@ -521,14 +522,21 @@ class CloudBot(AbstractBot):
         if event.type in self.plugin_manager.event_type_hooks:
             for event_hook in self.plugin_manager.event_type_hooks[event.type]:
                 if not add_hook(
-                    event_hook, Event(hook=event_hook, base_event=base_event)
+                    event_hook,
+                    Event.from_incoming_event(
+                        hook=event_hook, incoming_event=event
+                    ),
                 ):
                     # The hook has an action of Action.HALT* so stop adding new tasks
                     break
 
         matched_command = False
 
-        if event.type is EventType.message and event.content is not None:
+        if (
+            event.type is EventType.message
+            and event.content is not None
+            and event.nick is not None
+        ):
             # Commands
             cmd_match = get_cmd_regex(event).match(event.content)
 
@@ -537,20 +545,21 @@ class CloudBot(AbstractBot):
                 prefix: str = cmd_match.group("prefix") or command_prefix[0]
                 command: str = cmd_match.group("command").lower()
                 text: str = cmd_match.group("text").strip()
-                cmd_event = partial(
-                    CommandEvent,
-                    text=text,
-                    triggered_command=command,
-                    base_event=base_event,
-                    cmd_prefix=prefix,
-                )
                 if command in self.plugin_manager.commands:
                     command_hook = self.plugin_manager.commands[command]
-                    command_event = cmd_event(hook=command_hook)
+                    command_event = CommandEvent(
+                        hook=command_hook,
+                        text=text,
+                        triggered_command=command,
+                        base_event=Event.from_incoming_event(
+                            hook=command_hook, incoming_event=event
+                        ),
+                        cmd_prefix=prefix,
+                    )
                     add_hook(command_hook, command_event)
                     matched_command = True
                 else:
-                    potential_matches = []
+                    potential_matches: list[tuple[str, CommandHook]] = []
                     for (
                         potential_match,
                         plugin,
@@ -562,14 +571,25 @@ class CloudBot(AbstractBot):
                         matched_command = True
                         if len(potential_matches) == 1:
                             command_hook = potential_matches[0][1]
-                            command_event = cmd_event(hook=command_hook)
+                            command_event = CommandEvent(
+                                hook=command_hook,
+                                text=text,
+                                triggered_command=command,
+                                base_event=Event.from_incoming_event(
+                                    hook=command_hook, incoming_event=event
+                                ),
+                                cmd_prefix=prefix,
+                            )
                             add_hook(command_hook, command_event)
                         else:
                             commands = sorted(
                                 command for command, plugin in potential_matches
                             )
                             txt_list = formatting.get_text_list(commands)
-                            base_event.notice(f"Possible matches: {txt_list}")
+                            event.conn.notice_or_pm(
+                                message=f"Possible matches: {txt_list}",
+                                target=event.nick,
+                            )
 
         if event.type in (EventType.message, EventType.action):
             # Regex hooks
@@ -587,7 +607,9 @@ class CloudBot(AbstractBot):
                     regex_event = RegexEvent(
                         hook=regex_hook,
                         match=regex_match,
-                        base_event=base_event,
+                        base_event=Event.from_incoming_event(
+                            hook=regex_hook, incoming_event=event
+                        ),
                     )
                     if not add_hook(regex_hook, regex_event):
                         # The hook has an action of Action.HALT* so stop adding new tasks

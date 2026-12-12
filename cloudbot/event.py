@@ -80,7 +80,7 @@ class Event(Mapping[str, Any]):
         self,
         *,
         bot: AbstractBot,
-        hook: Hook[Any, Any] | None = None,
+        hook: Hook[Any, Any],
         conn: Client | None = None,
         base_event: None = None,
         event_type: EventType | None = EventType.other,
@@ -168,16 +168,21 @@ class Event(Mapping[str, Any]):
 
             bot = base_event.bot
 
+        if hook is None:
+            if base_event is None:
+                raise TypeError(
+                    "Hook can't be None, either pass it directly or via base_event"
+                )
+
+            hook = base_event.hook
+
         self.bot: AbstractBot = bot
         self.conn: Client | None = conn
-        self.hook: Hook[Any, Any] | None = hook
+        self.hook: Hook[Any, Any] = hook
         if base_event is not None:
             # We're copying an event, so inherit values
             if self.conn is None and base_event.conn is not None:
                 self.conn = base_event.conn
-
-            if self.hook is None and base_event.hook is not None:
-                self.hook = base_event.hook
 
             # If base_event is provided, don't check these parameters, just inherit
             self.type: EventType | None = base_event.type
@@ -220,7 +225,7 @@ class Event(Mapping[str, Any]):
         cls,
         *,
         incoming_event: IncomingEvent,
-        hook: Hook[Any, Any] | None = None,
+        hook: Hook[Any, Any],
         bot: AbstractBot | None = None,
         conn: Client | None = None,
     ) -> Self:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from typing import TYPE_CHECKING
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from irclib.parser import ParamList
@@ -33,7 +33,9 @@ async def test_cap_req(
     cap_names = [s.split("=")[0] for s in caps]
 
     params = ParamList.parse(f"* LS :{' '.join(caps)}")
-    event = Event(irc_paramlist=params, bot=mock_bot, conn=conn)
+    event = Event(
+        irc_paramlist=params, bot=mock_bot, conn=conn, hook=MagicMock()
+    )
     manager = mock_bot.plugin_manager
 
     called = False
@@ -59,7 +61,9 @@ async def test_cap_req(
     def cmd(cmd, subcmd, *args) -> None:
         calls.append((cmd, subcmd) + args)
         p = ParamList.parse(f"* ACK :{' '.join(args)}")
-        cmd_event = Event(irc_paramlist=p, bot=event.bot, conn=event.conn)
+        cmd_event = Event(
+            irc_paramlist=p, bot=event.bot, conn=event.conn, hook=MagicMock()
+        )
         asyncio.ensure_future(cap.on_cap(p, cmd_event), loop=event.loop)
 
     with patch.object(event.conn, "cmd", new=cmd):

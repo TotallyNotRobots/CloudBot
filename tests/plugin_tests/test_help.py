@@ -52,7 +52,11 @@ async def test_help_command(
         triggered_command="help",
         cmd_prefix=".",
         base_event=Event(
-            channel="#foo", conn=conn, bot=conn.bot, nick="testnick"
+            channel="#foo",
+            conn=conn,
+            bot=conn.bot,
+            nick="testnick",
+            hook=MagicMock(),
         ),
     )
 
@@ -101,7 +105,11 @@ async def test_help_command_single(
         triggered_command="help",
         cmd_prefix=".",
         base_event=Event(
-            channel="#foo", conn=conn, bot=conn.bot, nick="testnick"
+            channel="#foo",
+            conn=conn,
+            bot=conn.bot,
+            nick="testnick",
+            hook=MagicMock(),
         ),
     )
 
@@ -141,7 +149,11 @@ async def test_help_command_single_no_doc(
         triggered_command="help",
         cmd_prefix=".",
         base_event=Event(
-            channel="#foo", conn=conn, bot=conn.bot, nick="testnick"
+            channel="#foo",
+            conn=conn,
+            bot=conn.bot,
+            nick="testnick",
+            hook=MagicMock(),
         ),
     )
 
@@ -184,7 +196,11 @@ async def test_cmdinfo(
         triggered_command="cmdinfo",
         cmd_prefix=".",
         base_event=Event(
-            channel="#foo", conn=conn, bot=conn.bot, nick="testnick"
+            channel="#foo",
+            conn=conn,
+            bot=conn.bot,
+            nick="testnick",
+            hook=MagicMock(),
         ),
     )
 
@@ -230,7 +246,11 @@ async def test_cmdinfo_perms(
         triggered_command="cmdinfo",
         cmd_prefix=".",
         base_event=Event(
-            channel="#foo", conn=conn, bot=conn.bot, nick="testnick"
+            channel="#foo",
+            conn=conn,
+            bot=conn.bot,
+            nick="testnick",
+            hook=MagicMock(),
         ),
     )
 
