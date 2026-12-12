@@ -17,6 +17,7 @@ from sqlalchemy import (
     Table,
     and_,
     func,
+    insert,
     not_,
 )
 from sqlalchemy.sql import select
@@ -98,7 +99,7 @@ def add_note(db, server, user, text) -> None:
     else:
         note_id = max_id + 1
 
-    query = table.insert().values(
+    query = insert(table).values(
         note_id=note_id,
         connection=server,
         user=user.lower(),

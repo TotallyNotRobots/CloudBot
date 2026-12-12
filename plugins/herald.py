@@ -6,7 +6,7 @@ import re
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, PrimaryKeyConstraint, String, Table
+from sqlalchemy import Column, PrimaryKeyConstraint, String, Table, insert
 
 from cloudbot import hook
 from cloudbot.util import database
@@ -107,7 +107,7 @@ def herald(text, nick, chan, db, reply: EventReply):
     )
     if res.rowcount == 0:
         db.execute(
-            table.insert().values(
+            insert(table).values(
                 name=nick.lower(), chan=chan.lower(), quote=text
             )
         )

@@ -13,6 +13,7 @@ from sqlalchemy import (
     String,
     Table,
     and_,
+    insert,
     not_,
     update,
 )
@@ -148,7 +149,7 @@ def add_disable(db, conn: Client, setter, target, now=None) -> None:
         now = datetime.now()
 
     db.execute(
-        disable_table.insert().values(
+        insert(disable_table).values(
             conn=conn.name.lower(),
             setter=setter,
             set_at=now,
@@ -184,7 +185,7 @@ def add_ignore(db, conn: Client, nick, mask, now=None) -> None:
         now = datetime.now()
 
     db.execute(
-        ignore_table.insert().values(
+        insert(ignore_table).values(
             conn=conn.name.lower(),
             set_at=now,
             nick=nick.lower(),

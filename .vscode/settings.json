@@ -21,6 +21,5 @@
     "[toml]": {
       "editor.defaultFormatter": "tamasfe.even-better-toml"
     },
-    "python.analysis.completeFunctionParens": true,
     "python.pyrefly.diagnosticMode": "workspace"
 }

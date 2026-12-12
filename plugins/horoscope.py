@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import requests
-from sqlalchemy import Column, String, Table, select
+from sqlalchemy import Column, String, Table, insert, select
 from yarl import URL
 
 from cloudbot import hook
@@ -58,7 +58,7 @@ def set_sign(db, nick, sign) -> None:
         .where(table.c.nick == nick.lower())
     )
     if res.rowcount == 0:
-        db.execute(table.insert().values(nick=nick.lower(), sign=sign.lower()))
+        db.execute(insert(table).values(nick=nick.lower(), sign=sign.lower()))
 
     db.commit()
 

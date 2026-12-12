@@ -13,6 +13,7 @@ from sqlalchemy import (
     String,
     Table,
     and_,
+    insert,
     select,
 )
 
@@ -67,7 +68,7 @@ def update_score(nick, chan, thing, score, db) -> None:
         score += karma.score
         query = karma_table.update().values(score=score).where(clause)
     else:
-        query = karma_table.insert().values(
+        query = insert(karma_table).values(
             name=nick, chan=chan, thing=thing.lower(), score=score
         )
 

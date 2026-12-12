@@ -7,7 +7,7 @@ from json import JSONDecodeError
 from typing import TYPE_CHECKING
 
 import requests
-from sqlalchemy import Column, PrimaryKeyConstraint, String, Table
+from sqlalchemy import Column, PrimaryKeyConstraint, String, Table, insert
 
 from cloudbot import hook
 from cloudbot.bot import AbstractBot, CloudBot, bot_instance
@@ -339,7 +339,7 @@ def lastfm(
             )
             db.commit()
         else:
-            db.execute(table.insert().values(nick=nick.lower(), acc=user))
+            db.execute(insert(table).values(nick=nick.lower(), acc=user))
             db.commit()
 
         load_cache(db)

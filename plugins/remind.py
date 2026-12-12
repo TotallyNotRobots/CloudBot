@@ -17,7 +17,14 @@ import time
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, DateTime, PrimaryKeyConstraint, String, Table
+from sqlalchemy import (
+    Column,
+    DateTime,
+    PrimaryKeyConstraint,
+    String,
+    Table,
+    insert,
+)
 
 from cloudbot import hook
 from cloudbot.util import colors, database
@@ -80,7 +87,7 @@ async def add_reminder(
     remind_time,
     added_time,
 ) -> None:
-    query = table.insert().values(
+    query = insert(table).values(
         network=network.lower(),
         added_user=added_user.lower(),
         added_time=added_time,

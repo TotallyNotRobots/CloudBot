@@ -13119,14 +13119,7 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "plugins/duckhunt.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `duck_kick` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
+      "column": 12,
       "path": "plugins/duckhunt.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
@@ -13175,45 +13168,10 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/duckhunt.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/duckhunt.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 25,
       "path": "plugins/duckhunt.py",
       "name": "bad-assignment",
       "concise_description": "`float` is not assignable to attribute `shoot_time` with type `int`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/duckhunt.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/duckhunt.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `score` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/duckhunt.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -13287,35 +13245,7 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "plugins/duckhunt.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/duckhunt.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 36,
-      "path": "plugins/duckhunt.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/duckhunt.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
       "path": "plugins/duckhunt.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
@@ -13546,28 +13476,28 @@
       "severity": "error"
     },
     {
-      "column": 35,
+      "column": 34,
       "path": "plugins/factoids.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 46,
+      "column": 45,
       "path": "plugins/factoids.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 57,
+      "column": 56,
       "path": "plugins/factoids.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 68,
+      "column": 67,
       "path": "plugins/factoids.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
@@ -15877,28 +15807,28 @@
       "severity": "error"
     },
     {
-      "column": 31,
+      "column": 37,
       "path": "plugins/grab.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 42,
+      "column": 48,
       "path": "plugins/grab.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 53,
+      "column": 59,
       "path": "plugins/grab.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 64,
+      "column": 70,
       "path": "plugins/grab.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
@@ -17102,28 +17032,28 @@
       "severity": "error"
     },
     {
-      "column": 42,
+      "column": 41,
       "path": "plugins/horoscope.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 52,
+      "column": 51,
       "path": "plugins/horoscope.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `lower` is unknown; it is inferred as an implicit `Any`",
       "severity": "error"
     },
     {
-      "column": 61,
+      "column": 60,
       "path": "plugins/horoscope.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 71,
+      "column": 70,
       "path": "plugins/horoscope.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `lower` is unknown; it is inferred as an implicit `Any`",
@@ -20623,7 +20553,7 @@
       "severity": "error"
     },
     {
-      "column": 65,
+      "column": 64,
       "path": "plugins/lastfm.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
@@ -43251,6 +43181,13 @@
       "path": "tests/plugin_tests/test_duckhunt.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `message` is unknown; it is inferred as an implicit `Any`",
+      "severity": "error"
+    },
+    {
+      "column": 1,
+      "path": "tests/plugin_tests/test_duckhunt.py",
+      "name": "partially-unknown-type",
+      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {

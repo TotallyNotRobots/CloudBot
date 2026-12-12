@@ -8,6 +8,7 @@ from sqlalchemy import (
     String,
     Table,
     and_,
+    insert,
     select,
 )
 
@@ -46,7 +47,7 @@ def track_seen(event: Event, db) -> None:
         )
         if res.rowcount == 0:
             db.execute(
-                table.insert().values(
+                insert(table).values(
                     name=event.nick.lower(),
                     time=now,
                     quote=event.content,

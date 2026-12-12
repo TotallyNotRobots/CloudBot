@@ -6,7 +6,7 @@ import string
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, String, Table, and_
+from sqlalchemy import Column, String, Table, and_, insert
 
 from cloudbot import hook
 from cloudbot.util import database
@@ -147,7 +147,7 @@ def profileadd(
     cat, data = match.groups()
     if cat.casefold() not in user_profile:
         db.execute(
-            table.insert().values(
+            insert(table).values(
                 chan=chan.casefold(),
                 nick=nick.casefold(),
                 category=cat.casefold(),

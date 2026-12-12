@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 import requests
-from sqlalchemy import Column, PrimaryKeyConstraint, String, Table
+from sqlalchemy import Column, PrimaryKeyConstraint, String, Table, insert
 
 from cloudbot import hook
 from cloudbot.util import database, timeformat, web
@@ -149,7 +149,7 @@ def librefm(
             table.update().values(acc=user).where(table.c.nick == nick.lower())
         )
         if res.rowcount <= 0:  # pyrefly: ignore[missing-attribute] # TODO: replace with more reliable upsert
-            db.execute(table.insert().values(nick=nick.lower(), acc=user))
+            db.execute(insert(table).values(nick=nick.lower(), acc=user))
 
         db.commit()
         load_cache(db)

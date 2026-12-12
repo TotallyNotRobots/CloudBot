@@ -5,7 +5,7 @@ import string
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, PrimaryKeyConstraint, String, Table, and_
+from sqlalchemy import Column, PrimaryKeyConstraint, String, Table, and_, insert
 
 from cloudbot import hook
 from cloudbot.util import colors, database, web
@@ -63,7 +63,7 @@ def add_factoid(db, word, chan, data, nick) -> None:
     else:
         # otherwise, insert
         db.execute(
-            table.insert().values(word=word, data=data, nick=nick, chan=chan)
+            insert(table).values(word=word, data=data, nick=nick, chan=chan)
         )
         db.commit()
 

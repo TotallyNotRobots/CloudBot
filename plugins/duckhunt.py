@@ -814,7 +814,7 @@ def hunt_opt_out(text: str, chan: str, db: Session, conn: Client) -> str | None:
         if is_opt_out(conn.name, channel):
             return f"Duck hunt has already been disabled in {channel}."
 
-        query = optout.insert().values(network=conn.name, chan=channel.lower())
+        query = insert(optout).values(network=conn.name, chan=channel.lower())
         db.execute(query)
         db.commit()
         load_optout(db)

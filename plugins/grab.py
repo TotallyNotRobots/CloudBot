@@ -6,7 +6,7 @@ from collections import defaultdict
 from threading import RLock
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, String, Table
+from sqlalchemy import Column, String, Table, insert
 from sqlalchemy.exc import SQLAlchemyError
 
 from cloudbot import hook
@@ -75,9 +75,7 @@ def check_grabs(name, quote, chan) -> bool:
 
 def grab_add(nick, time, msg, chan, db) -> None:
     # Adds a quote to the grab table
-    db.execute(
-        table.insert().values(name=nick, time=time, quote=msg, chan=chan)
-    )
+    db.execute(insert(table).values(name=nick, time=time, quote=msg, chan=chan))
     db.commit()
     load_cache(db)
 
