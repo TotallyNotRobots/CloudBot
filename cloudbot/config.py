@@ -190,11 +190,16 @@ class CryptocurrencyPluginConfig(ConfigBase):
     show_btc: bool = False
 
 
+class KeenablePluginConfig(ConfigBase):
+    keyless: bool = False
+
+
 class PluginConfig(ConfigBase):
     cryptocurrency: CryptocurrencyPluginConfig = Field(
         default_factory=CryptocurrencyPluginConfig
     )
     duckhunt: DuckhuntBotConfig = Field(default_factory=DuckhuntBotConfig)
+    keenable: KeenablePluginConfig = Field(default_factory=KeenablePluginConfig)
 
 
 class CloudBotConfig(ConfigBase):
