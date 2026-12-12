@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from unittest.mock import MagicMock
 
 from cloudbot.event import CommandEvent, Event
 from cloudbot.hook import CommandFuncHook, RawFuncHook
@@ -29,7 +30,13 @@ def test_autohelp(mock_bot: MockBot) -> None:
     cmd_hook = CommandFuncHook(f)
     cmd_hook.add_hook("foo", {})
     event = CommandEvent(
-        base_event=Event(bot=mock_bot, conn=conn, channel="#foo", nick="foo"),
+        base_event=Event(
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            nick="foo",
+            hook=MagicMock(),
+        ),
         hook=CommandHook(plugin, cmd_hook),
         cmd_prefix=".",
         text="",

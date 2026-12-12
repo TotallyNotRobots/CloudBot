@@ -41,7 +41,11 @@ def test_rate_limit_command(mock_bot: MockBot) -> None:
         triggered_command="foo",
         hook=hook,
         base_event=Event(
-            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+            bot=conn.bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=MagicMock(),
         ),
     )
     for _ in range(3):
@@ -60,7 +64,11 @@ def test_rate_limit_regex(mock_bot: MockBot) -> None:
     event = RegexEvent(
         hook=hook,
         base_event=Event(
-            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+            bot=conn.bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=MagicMock(),
         ),
         match=MagicMock(),
     )
@@ -81,7 +89,11 @@ def test_rate_limit_regex_strict(mock_bot: MockBot) -> None:
     event = RegexEvent(
         hook=hook,
         base_event=Event(
-            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+            bot=conn.bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=MagicMock(),
         ),
         match=MagicMock(),
     )
@@ -194,6 +206,7 @@ def make_command_event(
             nick="foobaruser",
             user="user",
             host="host",
+            hook=MagicMock(),
         ),
     )
 

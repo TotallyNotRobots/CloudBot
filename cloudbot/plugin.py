@@ -9,7 +9,6 @@ from asyncio import Task
 from collections import defaultdict
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from functools import partial
 from operator import attrgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, cast
@@ -655,17 +654,19 @@ class PluginManager:
         else:
             error = out
 
-        post_event = partial(
-            PostHookEvent,
-            launched_hook=hook,
-            launched_event=event,
-            base_event=Event(bot=event.bot, conn=event.conn),
-            result=result,
-            error=error,
-        )
         for post_hook in self.hook_hooks["post"]:
             success, res = await self.internal_launch(
-                post_hook, post_event(hook=post_hook)
+                post_hook,
+                PostHookEvent(
+                    hook=post_hook,
+                    launched_hook=hook,
+                    launched_event=event,
+                    base_event=Event(
+                        bot=event.bot, conn=event.conn, hook=post_hook
+                    ),
+                    result=result,
+                    error=error,
+                ),
             )
             if success and res is False:
                 break
@@ -696,17 +697,19 @@ class PluginManager:
                 )
                 error = sys.exc_info()
 
-        post_event = partial(
-            PostHookEvent,
-            launched_hook=sieve,
-            launched_event=event,
-            base_event=Event(bot=event.bot, conn=event.conn),
-            result=result,
-            error=error,
-        )
         for post_hook in self.hook_hooks["post"]:
             success, res = await self.internal_launch(
-                post_hook, post_event(hook=post_hook)
+                post_hook,
+                PostHookEvent(
+                    hook=post_hook,
+                    launched_hook=sieve,
+                    launched_event=event,
+                    base_event=Event(
+                        bot=event.bot, conn=event.conn, hook=post_hook
+                    ),
+                    result=result,
+                    error=error,
+                ),
             )
             if success and res is False:
                 break

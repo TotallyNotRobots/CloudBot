@@ -317,7 +317,9 @@ class TestRegexSieve:
             re_match.mock_add_spec(spec=Match, spec_set=True)
 
             event = RegexEvent(
-                base_event=Event(bot=mock_bot, conn=conn, channel="#chan"),
+                base_event=Event(
+                    bot=mock_bot, conn=conn, channel="#chan", hook=MagicMock()
+                ),
                 match=re_match,
                 hook=hook,
             )
@@ -393,7 +395,9 @@ class TestRegexSieve:
             re_match.mock_add_spec(spec=Match, spec_set=True)
 
             event = RegexEvent(
-                base_event=Event(bot=mock_bot, channel="#chan", conn=conn),
+                base_event=Event(
+                    bot=mock_bot, channel="#chan", conn=conn, hook=MagicMock()
+                ),
                 match=re_match,
                 hook=hook,
             )
@@ -586,7 +590,11 @@ class SetStatusBase:
 
         event = CommandEvent(
             base_event=Event(
-                bot=mock_bot, channel="#chan", nick="testnick", conn=conn
+                bot=mock_bot,
+                channel="#chan",
+                nick="testnick",
+                conn=conn,
+                hook=MagicMock(),
             ),
             hook=hook,
             text=self.get_cmd_arg(),

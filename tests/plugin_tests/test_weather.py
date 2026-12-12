@@ -134,7 +134,9 @@ async def test_rounding(
         cmd_prefix=".",
         triggered_command="we",
         hook=MagicMock(),
-        base_event=Event(bot=bot, conn=conn, channel="#foo", nick="foobar"),
+        base_event=Event(
+            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+        ),
     )
 
     weather.location_cache[(conn_name, "foobar")] = "test location"
@@ -197,7 +199,9 @@ async def test_weather_no_args(
         cmd_prefix=".",
         triggered_command="we",
         hook=MagicMock(),
-        base_event=Event(bot=bot, conn=conn, channel="#foo", nick="foobar"),
+        base_event=Event(
+            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+        ),
     )
 
     cmd_event.hook.required_args = ["db"]
@@ -232,7 +236,9 @@ async def test_find_location(
         cmd_prefix=".",
         triggered_command="we",
         hook=MagicMock(),
-        base_event=Event(bot=bot, conn=conn, channel="#foo", nick="foobar"),
+        base_event=Event(
+            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+        ),
     )
 
     cmd_event.hook.required_args = ["db"]
@@ -296,7 +302,9 @@ async def test_api_error(
         cmd_prefix=".",
         triggered_command="we",
         hook=MagicMock(),
-        base_event=Event(bot=bot, conn=conn, channel="#foo", nick="foobar"),
+        base_event=Event(
+            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+        ),
     )
 
     cmd_event.hook.required_args = ["db"]
@@ -340,7 +348,9 @@ async def test_no_owm_key(
         cmd_prefix=".",
         triggered_command="we",
         hook=MagicMock(),
-        base_event=Event(bot=bot, conn=conn, channel="#foo", nick="foobar"),
+        base_event=Event(
+            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+        ),
     )
 
     cmd_event.hook.required_args = ["db"]
@@ -380,7 +390,9 @@ async def test_no_google_key(
         cmd_prefix=".",
         triggered_command="we",
         hook=MagicMock(),
-        base_event=Event(bot=bot, conn=conn, channel="#foo", nick="foobar"),
+        base_event=Event(
+            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+        ),
     )
 
     cmd_event.hook.required_args = ["db"]
@@ -421,7 +433,9 @@ async def test_db_save(
         cmd_prefix=".",
         triggered_command="we",
         hook=MagicMock(),
-        base_event=Event(bot=bot, conn=conn, channel="#foo", nick="foobar"),
+        base_event=Event(
+            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+        ),
     )
 
     mock_db.create_table(weather.WeatherLocation)
@@ -508,7 +522,13 @@ async def test_parse_no_results(
         cmd_prefix=".",
         triggered_command="we",
         hook=MagicMock(),
-        base_event=Event(bot=bot, conn=conn, channel="#foo", nick="foobaruser"),
+        base_event=Event(
+            bot=bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=MagicMock(),
+        ),
     )
 
     cmd_event.hook.required_args = ["event", "db"]

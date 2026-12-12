@@ -17,7 +17,13 @@ def test_profile_add(mock_db: MockDB, mock_bot: MockBot) -> None:
     profile.load_cache(mock_db.session())
     conn = MagicMock()
     event = CommandEvent(
-        base_event=Event(bot=mock_bot, conn=conn, nick="nick", channel="#chan"),
+        base_event=Event(
+            bot=mock_bot,
+            conn=conn,
+            nick="nick",
+            channel="#chan",
+            hook=MagicMock(),
+        ),
         hook=MagicMock(),
         text="foo bar",
         triggered_command="profileadd",
@@ -38,7 +44,13 @@ def test_profile_update(mock_db: MockDB, mock_bot: MockBot) -> None:
     profile.load_cache(mock_db.session())
     conn = MagicMock()
     event = CommandEvent(
-        base_event=Event(bot=mock_bot, conn=conn, nick="nick", channel="#chan"),
+        base_event=Event(
+            bot=mock_bot,
+            conn=conn,
+            nick="nick",
+            channel="#chan",
+            hook=MagicMock(),
+        ),
         hook=MagicMock(),
         text="foo bar",
         triggered_command="profileadd",
@@ -60,7 +72,13 @@ def test_profile_category_delete(mock_db: MockDB, mock_bot: MockBot) -> None:
     profile.load_cache(mock_db.session())
     conn = MagicMock()
     event = CommandEvent(
-        base_event=Event(bot=mock_bot, conn=conn, nick="nick", channel="#chan"),
+        base_event=Event(
+            bot=mock_bot,
+            conn=conn,
+            nick="nick",
+            channel="#chan",
+            hook=MagicMock(),
+        ),
         hook=MagicMock(),
         text="foo",
         triggered_command="profiledel",
@@ -86,7 +104,13 @@ def test_profile_clear(mock_db: MockDB, mock_bot: MockBot) -> None:
     profile.confirm_keys["#chan"]["nick"] = "foo"
     conn = MagicMock()
     event = CommandEvent(
-        base_event=Event(bot=mock_bot, conn=conn, nick="nick", channel="#chan"),
+        base_event=Event(
+            bot=mock_bot,
+            conn=conn,
+            nick="nick",
+            channel="#chan",
+            hook=MagicMock(),
+        ),
         hook=MagicMock(),
         text="foo",
         triggered_command="profileclear",

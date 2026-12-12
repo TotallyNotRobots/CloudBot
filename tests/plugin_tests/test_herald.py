@@ -9,6 +9,7 @@ import pytest
 from cloudbot.event import Event
 from plugins import herald
 from tests.util import wrap_hook_response
+from tests.util.mock_conn import MockClient
 from tests.util.mock_db import MockDB
 
 if TYPE_CHECKING:
@@ -16,6 +17,7 @@ if TYPE_CHECKING:
 
     from freezegun.api import FrozenDateTimeFactory
 
+    from tests.util.mock_bot import MockBot
     from tests.util.mock_db import MockDB
 
 
@@ -63,7 +65,10 @@ class TestWelcome:
         assert result == [("message", (chan, out))]
 
     def test_flood(
-        self, freeze_time: FrozenDateTimeFactory, mock_db: MockDB
+        self,
+        freeze_time: FrozenDateTimeFactory,
+        mock_db: MockDB,
+        mock_bot: MockBot,
     ) -> None:
         chan = "#foo"
         nick = "foobaruser"
@@ -82,16 +87,21 @@ class TestWelcome:
         )
 
         herald.load_cache(mock_db.session())
-        conn = MagicMock(name="fooconn")
-        conn.mock_add_spec(
-            ["name", "bot", "action", "message", "notice", "notice_or_pm"]
+        conn = MockClient(bot=mock_bot)
+        event = Event(
+            conn=conn, bot=conn.bot, channel=chan, nick=nick, hook=MagicMock()
         )
-        event = Event(conn=conn, bot=conn.bot, channel=chan, nick=nick)
-        event1 = Event(conn=conn, bot=conn.bot, channel=chan, nick=nick1)
-        event2 = Event(conn=conn, bot=conn.bot, channel=chan1, nick=nick)
-        event3 = Event(conn=conn, bot=conn.bot, channel=chan1, nick=nick1)
+        event1 = Event(
+            conn=conn, bot=conn.bot, channel=chan, nick=nick1, hook=MagicMock()
+        )
+        event2 = Event(
+            conn=conn, bot=conn.bot, channel=chan1, nick=nick, hook=MagicMock()
+        )
+        event3 = Event(
+            conn=conn, bot=conn.bot, channel=chan1, nick=nick1, hook=MagicMock()
+        )
 
-        def check(ev):
+        def check(ev: Event):
             return wrap_hook_response(herald.welcome, ev)
 
         assert check(event) == [("message", ("#foo", "\u200b Some herald"))]

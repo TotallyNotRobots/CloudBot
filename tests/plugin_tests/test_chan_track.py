@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from unittest.mock import MagicMock
 
 import pytest
 from irclib.parser import Prefix, TagList
@@ -188,7 +189,7 @@ async def test_names_handling(
         event = _IrcProtocol(conn=conn).parse_line(line)
         call_with_args(
             handlers[event.irc_command],
-            Event.from_incoming_event(incoming_event=event),
+            Event.from_incoming_event(incoming_event=event, hook=MagicMock()),
         )
 
 

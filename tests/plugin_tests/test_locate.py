@@ -51,6 +51,7 @@ def test_locate_no_bias(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
             bot=mock_bot,
             conn=conn,
             channel="#foo",
+            hook=MagicMock(),
         ),
     )
 
@@ -130,6 +131,7 @@ def test_locate_with_bias(
             bot=mock_bot,
             conn=conn,
             channel="#foo",
+            hook=MagicMock(),
         ),
     )
 

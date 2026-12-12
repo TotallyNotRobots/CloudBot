@@ -509,7 +509,7 @@ class _IrcProtocol(asyncio.Protocol):
 
         for out_sieve in self.bot.plugin_manager.out_sieves:
             event = IrcOutEvent(
-                base_event=Event(bot=self.bot, conn=self.conn),
+                base_event=Event(bot=self.bot, conn=self.conn, hook=out_sieve),
                 hook=out_sieve,
                 line=new_line,
             )

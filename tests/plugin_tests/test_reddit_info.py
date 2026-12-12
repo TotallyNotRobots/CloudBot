@@ -236,7 +236,7 @@ def test_reddit_random_post(mock_requests: RequestsMock) -> None:
 
     conn = MagicMock()
     event = CommandEvent(
-        base_event=Event(conn=conn, bot=conn.bot),
+        base_event=Event(conn=conn, bot=conn.bot, hook=MagicMock()),
         text="/r/foobar",
         triggered_command="reddit",
         cmd_prefix=".",
@@ -256,7 +256,13 @@ def test_reddit_random_post_sub_not_found(mock_requests: RequestsMock) -> None:
 
     conn = MagicMock()
     event = CommandEvent(
-        base_event=Event(conn=conn, bot=conn.bot, channel="#foo", nick="foo"),
+        base_event=Event(
+            conn=conn,
+            bot=conn.bot,
+            channel="#foo",
+            nick="foo",
+            hook=MagicMock(),
+        ),
         text="/r/foobar",
         triggered_command="reddit",
         cmd_prefix=".",
@@ -360,7 +366,7 @@ def test_karma(mock_requests: RequestsMock) -> None:
 
     conn = MagicMock()
     event = CommandEvent(
-        base_event=Event(conn=conn, bot=conn.bot),
+        base_event=Event(conn=conn, bot=conn.bot, hook=MagicMock()),
         text="foo",
         triggered_command="ruser",
         cmd_prefix=".",
@@ -457,7 +463,7 @@ def test_cake_day(mock_requests: RequestsMock) -> None:
 
     conn = MagicMock()
     event = CommandEvent(
-        base_event=Event(conn=conn, bot=conn.bot),
+        base_event=Event(conn=conn, bot=conn.bot, hook=MagicMock()),
         text="foo",
         triggered_command="cakeday",
         cmd_prefix=".",

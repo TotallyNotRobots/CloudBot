@@ -221,7 +221,11 @@ def test_crypto_cmd(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         triggered_command="crypto",
         hook=MagicMock(),
         base_event=Event(
-            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+            bot=conn.bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=MagicMock(),
         ),
     )
     res = wrap_hook_response(cryptocurrency.crypto_command, event)
@@ -243,7 +247,11 @@ def _run_alias(mock_bot: MockBot):
         triggered_command="btc",
         hook=MagicMock(),
         base_event=Event(
-            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+            bot=conn.bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=MagicMock(),
         ),
     )
     return wrap_hook_response(cryptocurrency.btc_alias, event)
@@ -318,7 +326,11 @@ def test_crypto_cmd_bad_symbol(
         triggered_command="crypto",
         hook=MagicMock(),
         base_event=Event(
-            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+            bot=conn.bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=MagicMock(),
         ),
     )
     res = wrap_hook_response(cryptocurrency.crypto_command, event)
@@ -339,7 +351,11 @@ def test_crypto_cmd_bad_fiat(
         triggered_command="crypto",
         hook=MagicMock(),
         base_event=Event(
-            bot=conn.bot, conn=conn, channel="#foo", nick="foobaruser"
+            bot=conn.bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=MagicMock(),
         ),
     )
     res = wrap_hook_response(cryptocurrency.crypto_command, event)
@@ -357,7 +373,11 @@ def test_cmd_api_error(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         triggered_command="crypto",
         hook=MagicMock(),
         base_event=Event(
-            bot=mock_bot, conn=conn, channel="#foo", nick="foobaruser"
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=MagicMock(),
         ),
     )
     res: list[HookResult] = []
