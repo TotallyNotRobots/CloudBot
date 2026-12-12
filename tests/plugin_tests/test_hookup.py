@@ -45,7 +45,7 @@ def test_hookup_no_data(mock_db: MockDB) -> None:
     )
 
     database.metadata._add_table(seen.table.name, seen.table.schema, seen.table)
-    seen.table.create(mock_db.engine)
+    mock_db.create_table(seen.table)
     db = mock_db.session()
     res = hookup.hookup(db, "#chan")
     assert res == "something went wrong"
@@ -59,7 +59,7 @@ def test_hookup_one_user(
     )
 
     database.metadata._add_table(seen.table.name, seen.table.schema, seen.table)
-    seen.table.create(mock_db.engine)
+    mock_db.create_table(seen.table)
 
     mock_db.load_data(
         seen.table,
@@ -89,7 +89,7 @@ def test_hookup_basic(
     )
 
     database.metadata._add_table(seen.table.name, seen.table.schema, seen.table)
-    seen.table.create(mock_db.engine)
+    mock_db.create_table(seen.table)
     mock_db.load_data(
         seen.table,
         [
@@ -128,7 +128,7 @@ def test_hookup_active_time(
     )
 
     database.metadata._add_table(seen.table.name, seen.table.schema, seen.table)
-    seen.table.create(mock_db.engine)
+    mock_db.create_table(seen.table)
     mock_db.load_data(
         seen.table,
         [

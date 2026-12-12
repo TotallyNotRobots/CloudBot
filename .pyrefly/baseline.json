@@ -53796,13 +53796,6 @@
       "severity": "error"
     },
     {
-      "column": 20,
-      "path": "tests/util/mock_db.py",
-      "name": "bad-return",
-      "concise_description": "Returned type `Table[ReadOnlyColumnCollection[str, KeyedColumnElement[Any]]]` is not assignable to declared return type `Table`",
-      "severity": "error"
-    },
-    {
       "column": 28,
       "path": "tests/util/mock_irc_client.py",
       "name": "partially-unknown-type",

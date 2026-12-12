@@ -4,11 +4,11 @@ import logging
 from typing import TYPE_CHECKING, cast
 
 from irclib.util.compare import match_mask
-from sqlalchemy import ForeignKeyConstraint, Table, select
+from sqlalchemy import ForeignKeyConstraint, select
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from cloudbot.util import database
-from cloudbot.util.database import Session
+from cloudbot.util.database import Session, create_table
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -124,9 +124,9 @@ class PermissionManager:
         if engine is None:
             raise ValueError("No session bind found")
 
-        cast("Table", Group.__table__).create(engine, checkfirst=True)
-        cast("Table", GroupPermission.__table__).create(engine, checkfirst=True)
-        cast("Table", GroupMember.__table__).create(engine, checkfirst=True)
+        create_table(Group, engine, checkfirst=True)
+        create_table(GroupPermission, engine, checkfirst=True)
+        create_table(GroupMember, engine, checkfirst=True)
 
         self.reload()
 

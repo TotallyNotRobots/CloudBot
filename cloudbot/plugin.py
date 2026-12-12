@@ -40,6 +40,7 @@ from cloudbot.plugin_hooks import (
     hook_name_to_plugin,
 )
 from cloudbot.util import LOADED_ATTR, database
+from cloudbot.util.database import create_table
 from cloudbot.util.func_utils import call_with_args
 
 if TYPE_CHECKING:
@@ -754,7 +755,7 @@ class PluginManager:
 
 
 def _create_table(table: Table, bot: CloudBot) -> None:
-    table.create(bot.db_engine, checkfirst=True)
+    create_table(table, bot.db_engine, checkfirst=True)
 
 
 @contextmanager

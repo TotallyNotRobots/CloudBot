@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 
 def test_profile_add(mock_db: MockDB, mock_bot: MockBot) -> None:
-    profile.table.create(mock_db.engine)
+    mock_db.create_table(profile.table)
     profile.load_cache(mock_db.session())
     conn = MagicMock()
     event = CommandEvent(
@@ -31,7 +31,7 @@ def test_profile_add(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 def test_profile_update(mock_db: MockDB, mock_bot: MockBot) -> None:
-    profile.table.create(mock_db.engine)
+    mock_db.create_table(profile.table)
     mock_db.add_row(
         profile.table, chan="#chan", nick="nick", category="foo", text="text"
     )
@@ -53,7 +53,7 @@ def test_profile_update(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 def test_profile_category_delete(mock_db: MockDB, mock_bot: MockBot) -> None:
-    profile.table.create(mock_db.engine)
+    mock_db.create_table(profile.table)
     mock_db.add_row(
         profile.table, chan="#chan", nick="nick", category="foo", text="text"
     )
@@ -75,7 +75,7 @@ def test_profile_category_delete(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 def test_profile_clear(mock_db: MockDB, mock_bot: MockBot) -> None:
-    profile.table.create(mock_db.engine)
+    mock_db.create_table(profile.table)
     mock_db.add_row(
         profile.table, chan="#chan", nick="nick", category="foo", text="text"
     )

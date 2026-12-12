@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 @with_frozen_time()
 def test_seen_track_correction(mock_db: MockDB, mock_bot: MockBot) -> None:
-    seen.table.create(mock_db.engine)
+    mock_db.create_table(seen.table)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = Event(
@@ -33,7 +33,7 @@ def test_seen_track_correction(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 @with_frozen_time()
 def test_seen_track_pm(mock_db: MockDB, mock_bot: MockBot) -> None:
-    seen.table.create(mock_db.engine)
+    mock_db.create_table(seen.table)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = Event(
@@ -51,7 +51,7 @@ def test_seen_track_pm(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 @with_frozen_time()
 def test_seen_track(mock_db: MockDB, mock_bot: MockBot) -> None:
-    seen.table.create(mock_db.engine)
+    mock_db.create_table(seen.table)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = Event(
@@ -71,7 +71,7 @@ def test_seen_track(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 @with_frozen_time()
 def test_seen_track_update(mock_db: MockDB, mock_bot: MockBot) -> None:
-    seen.table.create(mock_db.engine)
+    mock_db.create_table(seen.table)
     nick = "bar"
     chan = "#foo"
     mock_db.add_row(
@@ -99,7 +99,7 @@ def test_seen_track_update(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 @with_frozen_time()
 def test_seen_track_action(mock_db: MockDB, mock_bot: MockBot) -> None:
-    seen.table.create(mock_db.engine)
+    mock_db.create_table(seen.table)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = Event(
@@ -154,7 +154,7 @@ def test_seen_self(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 @with_frozen_time()
 def test_seen_not_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
-    seen.table.create(mock_db.engine)
+    mock_db.create_table(seen.table)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     nick = "bar"
@@ -173,7 +173,7 @@ def test_seen_not_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 @with_frozen_time()
 def test_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
-    seen.table.create(mock_db.engine)
+    mock_db.create_table(seen.table)
     chan = "#foo"
     mock_db.add_row(
         seen.table,
@@ -202,7 +202,7 @@ def test_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 @with_frozen_time()
 def test_seen_bad_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
-    seen.table.create(mock_db.engine)
+    mock_db.create_table(seen.table)
     chan = "#foo"
     mock_db.add_row(
         seen.table,
@@ -232,7 +232,7 @@ def test_seen_bad_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 @with_frozen_time()
 def test_seen_action(mock_db: MockDB, mock_bot: MockBot) -> None:
-    seen.table.create(mock_db.engine)
+    mock_db.create_table(seen.table)
     chan = "#foo"
     mock_db.add_row(
         seen.table,

@@ -38,6 +38,7 @@ from cloudbot.plugin_hooks import (
     RawHook,
 )
 from cloudbot.util import database
+from cloudbot.util.database import create_table
 from tests.util.mock_bot import MockBot, MockBotFactory
 from tests.util.mock_config import MockConfig
 from tests.util.mock_conn import MockClient
@@ -127,8 +128,8 @@ async def test_migrate_db(
             Column("b", String, default="bar"),
         )
 
-        table.create(old_db.engine)
-        other_table.create(old_db.engine)
+        create_table(table, old_db.engine)
+        create_table(other_table, old_db.engine)
         mock_bot = mock_bot_factory(
             db=mock_db, config={"old_database": old_db_url, "migrate_db": True}
         )

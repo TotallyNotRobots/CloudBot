@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 @with_frozen_time()
 def test_note_add(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     res = notes.note(text="add foo", db=db, event=event)
@@ -29,7 +29,7 @@ def test_note_add(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_add_multiple(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     res = notes.note(text="add foo", db=db, event=event)
@@ -50,7 +50,7 @@ def test_note_add_multiple(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_del(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     nick = "bar"
@@ -62,7 +62,7 @@ def test_note_del(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_del_no_text(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     nick = "bar"
@@ -79,7 +79,7 @@ def test_note_del_no_text(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_get(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     nick = "bar"
@@ -98,7 +98,7 @@ def test_note_get(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_get_no_id(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     nick = "bar"
@@ -115,7 +115,7 @@ def test_note_get_no_id(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_get_bad_id(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     nick = "bar"
@@ -129,7 +129,7 @@ def test_note_get_bad_id(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_show_no_id(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     nick = "bar"
@@ -143,7 +143,7 @@ def test_note_show_no_id(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_show_bad_id(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     nick = "bar"
@@ -157,7 +157,7 @@ def test_note_show_bad_id(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_share(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     nick = "bar"
@@ -171,7 +171,7 @@ def test_note_share(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_bad_cmd(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     res = notes.note(text="foo", db=db, event=event)
@@ -185,7 +185,7 @@ def test_note_bad_cmd(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_list(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     nick = "bar"
@@ -206,7 +206,7 @@ def test_note_list(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_listall(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     nick = "bar"
@@ -228,7 +228,7 @@ def test_note_listall(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_list_no_notes(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     res = notes.note(text="list", db=db, event=event)
@@ -240,7 +240,7 @@ def test_note_list_no_notes(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_listall_no_notes(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     res = notes.note(text="listall", db=db, event=event)
@@ -252,7 +252,7 @@ def test_note_listall_no_notes(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_clear(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     nick = "bar"
@@ -272,7 +272,7 @@ def test_note_clear(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_del_no_note(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     res = notes.note(text="del 1", db=db, event=event)
@@ -285,7 +285,7 @@ def test_note_del_no_note(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_note_add_no_text(mock_db: MockDB) -> None:
     db = mock_db.session()
-    notes.table.create(bind=mock_db.engine)
+    mock_db.create_table(notes.table)
     event = MagicMock(nick="bar")
     event.conn.name = "test"
     res = notes.note(text="add", db=db, event=event)

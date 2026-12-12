@@ -29,7 +29,7 @@ hour = 60 * minute
 
 @pytest.fixture
 def setup_db(mock_db: MockDB) -> None:
-    remind.table.create(mock_db.engine)
+    mock_db.create_table(remind.table)
 
 
 P = ParamSpec("P")
@@ -393,7 +393,7 @@ async def test_clear_reminders(mock_db: MockDB) -> None:
 
 @pytest.mark.asyncio
 async def test_clear_reminders_empty(mock_db: MockDB) -> None:
-    remind.table.create(mock_db.engine, checkfirst=True)
+    mock_db.create_table(remind.table)
     assert mock_db.get_data(remind.table) == []
 
     await remind.load_cache(async_call, mock_db.session())

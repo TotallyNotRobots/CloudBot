@@ -33,6 +33,7 @@ from cloudbot.hook import Action
 from cloudbot.plugin import PluginManager
 from cloudbot.reloader import ConfigReloader, PluginReloader
 from cloudbot.util import CLIENT_ATTR, database, formatting
+from cloudbot.util.database import create_table
 from cloudbot.util.mapping import KeyFoldDict
 
 if TYPE_CHECKING:
@@ -632,7 +633,7 @@ class CloudBot(AbstractBot):
                 if not old_data:
                     continue
 
-                table.create(bind=self.db_engine, checkfirst=True)
+                create_table(table, self.db_engine, checkfirst=True)
                 new_session.execute(
                     insert(table),
                     [{k: row[k] for k in iter(row)} for row in old_data],
