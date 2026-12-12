@@ -146,7 +146,7 @@ repos:
     - pyproject
   - id: ruff-format
 - repo: https://github.com/jsh9/blank-line-after-blocks
-  rev: '0ba89ffa27ecd8885a440d42f7d73336476b5d23'  # frozen: 0.1.4
+  rev: '0.1.4'  # frozen: 0.1.4
   hooks:
   - id: blank-line-after-blocks
 minimum_pre_commit_version: 4.3.0
