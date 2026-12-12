@@ -13,7 +13,10 @@ from sqlalchemy import (
     String,
     Table,
     and_,
+    delete,
+    insert,
     select,
+    update,
 )
 
 from cloudbot import hook
@@ -42,7 +45,7 @@ karma_table = Table(
 def remove_non_channel_points(db) -> None:
     """Temporary on_start hook to remove non-channel points"""
     db.execute(
-        karma_table.delete().where(
+        delete(karma_table).where(
             sqlalchemy.not_(karma_table.c.chan.startswith("#"))
         )
     )
@@ -65,9 +68,9 @@ def update_score(nick, chan, thing, score, db) -> None:
         select(karma_table.c.score).where(clause)
     ).fetchone():
         score += karma.score
-        query = karma_table.update().values(score=score).where(clause)
+        query = update(karma_table).values(score=score).where(clause)
     else:
-        query = karma_table.insert().values(
+        query = insert(karma_table).values(
             name=nick, chan=chan, thing=thing.lower(), score=score
         )
 

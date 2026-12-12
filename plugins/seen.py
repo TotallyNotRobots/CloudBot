@@ -8,7 +8,9 @@ from sqlalchemy import (
     String,
     Table,
     and_,
+    insert,
     select,
+    update,
 )
 
 from cloudbot import hook
@@ -35,7 +37,7 @@ def track_seen(event: Event, db) -> None:
         "^s/.*/.*/$", event.content.lower()
     ):
         res = db.execute(
-            table.update()
+            update(table)
             .where(
                 and_(
                     table.c.name == event.nick.lower(),
@@ -46,7 +48,7 @@ def track_seen(event: Event, db) -> None:
         )
         if res.rowcount == 0:
             db.execute(
-                table.insert().values(
+                insert(table).values(
                     name=event.nick.lower(),
                     time=now,
                     quote=event.content,

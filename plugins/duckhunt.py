@@ -154,7 +154,7 @@ def load_optout(db: Session) -> None:
     """load a list of channels duckhunt should be off in. Right now I am being lazy and not
     differentiating between networks this should be cleaned up later."""
     new_data = defaultdict(list)
-    chans = db.execute(optout.select())
+    chans = db.execute(select(optout))
     for row in chans:
         new_data[row.network.casefold()].append(row.chan.casefold())
 
@@ -814,7 +814,7 @@ def hunt_opt_out(text: str, chan: str, db: Session, conn: Client) -> str | None:
         if is_opt_out(conn.name, channel):
             return f"Duck hunt has already been disabled in {channel}."
 
-        query = optout.insert().values(network=conn.name, chan=channel.lower())
+        query = insert(optout).values(network=conn.name, chan=channel.lower())
         db.execute(query)
         db.commit()
         load_optout(db)
@@ -824,7 +824,7 @@ def hunt_opt_out(text: str, chan: str, db: Session, conn: Client) -> str | None:
         if not is_opt_out(conn.name, channel):
             return f"Duck hunt is already enabled in {channel}."
 
-        db.execute(optout.delete().where(optout.c.chan == channel.lower()))
+        db.execute(delete(optout).where(optout.c.chan == channel.lower()))
         db.commit()
         load_optout(db)
 

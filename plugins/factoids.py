@@ -5,7 +5,17 @@ import string
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, PrimaryKeyConstraint, String, Table, and_
+from sqlalchemy import (
+    Column,
+    PrimaryKeyConstraint,
+    String,
+    Table,
+    and_,
+    delete,
+    insert,
+    select,
+    update,
+)
 
 from cloudbot import hook
 from cloudbot.util import colors, database, web
@@ -39,7 +49,7 @@ table = Table(
 def load_cache(db) -> None:
     new_cache = factoid_cache.copy()
     new_cache.clear()
-    for row in db.execute(table.select()):
+    for row in db.execute(select(table)):
         # assign variables
         chan = row.chan
         word = row.word
@@ -54,7 +64,7 @@ def add_factoid(db, word, chan, data, nick) -> None:
     if word in factoid_cache[chan]:
         # if we have a set value, update
         db.execute(
-            table.update()
+            update(table)
             .values(data=data, nick=nick, chan=chan)
             .where(table.c.chan == chan)
             .where(table.c.word == word)
@@ -63,7 +73,7 @@ def add_factoid(db, word, chan, data, nick) -> None:
     else:
         # otherwise, insert
         db.execute(
-            table.insert().values(word=word, data=data, nick=nick, chan=chan)
+            insert(table).values(word=word, data=data, nick=nick, chan=chan)
         )
         db.commit()
 
@@ -76,7 +86,7 @@ def del_factoid(db, chan, word=None) -> None:
     if word is not None:
         clause = and_(clause, table.c.word.in_(word))
 
-    db.execute(table.delete().where(clause))
+    db.execute(delete(table).where(clause))
     db.commit()
     load_cache(db)
 

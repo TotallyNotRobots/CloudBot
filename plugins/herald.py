@@ -6,7 +6,16 @@ import re
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, PrimaryKeyConstraint, String, Table
+from sqlalchemy import (
+    Column,
+    PrimaryKeyConstraint,
+    String,
+    Table,
+    delete,
+    insert,
+    select,
+    update,
+)
 
 from cloudbot import hook
 from cloudbot.util import database
@@ -62,7 +71,7 @@ herald_cache: dict[str, dict[str, str]] = defaultdict(dict)
 def load_cache(db) -> None:
     new_cache = herald_cache.copy()
     new_cache.clear()
-    for row in db.execute(table.select()):
+    for row in db.execute(select(table)):
         new_cache[row.chan][row.name] = row.quote
 
     herald_cache.clear()
@@ -87,7 +96,7 @@ def herald(text, nick, chan, db, reply: EventReply):
             return "no herald set, unable to delete."
 
         query = (
-            table.delete()
+            delete(table)
             .where(table.c.name == nick.lower())
             .where(table.c.chan == chan.lower())
         )
@@ -100,14 +109,14 @@ def herald(text, nick, chan, db, reply: EventReply):
         return None
 
     res = db.execute(
-        table.update()
+        update(table)
         .where(table.c.name == nick.lower())
         .where(table.c.chan == chan.lower())
         .values(quote=text)
     )
     if res.rowcount == 0:
         db.execute(
-            table.insert().values(
+            insert(table).values(
                 name=nick.lower(), chan=chan.lower(), quote=text
             )
         )
@@ -129,7 +138,7 @@ def deleteherald(text, chan, db, reply: EventReply) -> None:
     nick = text.strip()
 
     res = db.execute(
-        table.delete()
+        delete(table)
         .where(table.c.name == nick.lower())
         .where(table.c.chan == chan.lower())
     )

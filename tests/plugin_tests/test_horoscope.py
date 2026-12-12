@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 import pytest
 import requests
 from responses.matchers import query_param_matcher
+from sqlalchemy import delete
 
 from plugins import horoscope
 
@@ -29,7 +30,7 @@ URL = (
 def setup_db(mock_db: MockDB) -> Session:
     mock_db.create_table(horoscope.table)
     sess = mock_db.session()
-    sess.execute(horoscope.table.delete())
+    sess.execute(delete(horoscope.table))
 
     return sess
 

@@ -7,7 +7,15 @@ from json import JSONDecodeError
 from typing import TYPE_CHECKING
 
 import requests
-from sqlalchemy import Column, PrimaryKeyConstraint, String, Table
+from sqlalchemy import (
+    Column,
+    PrimaryKeyConstraint,
+    String,
+    Table,
+    insert,
+    select,
+    update,
+)
 
 from cloudbot import hook
 from cloudbot.bot import AbstractBot, CloudBot, bot_instance
@@ -90,7 +98,7 @@ last_cache: dict[str, str] = {}
 @hook.on_start()
 def load_cache(db) -> None:
     new_cache = {}
-    for row in db.execute(table.select()):
+    for row in db.execute(select(table)):
         new_cache[row.nick] = row.acc
 
     last_cache.clear()
@@ -333,13 +341,13 @@ def lastfm(
     if text and not dontsave:
         if get_account(nick):
             db.execute(
-                table.update()
+                update(table)
                 .values(acc=user)
                 .where(table.c.nick == nick.lower())
             )
             db.commit()
         else:
-            db.execute(table.insert().values(nick=nick.lower(), acc=user))
+            db.execute(insert(table).values(nick=nick.lower(), acc=user))
             db.commit()
 
         load_cache(db)

@@ -13,6 +13,8 @@ from sqlalchemy import (
     String,
     Table,
     and_,
+    delete,
+    insert,
     not_,
     update,
 )
@@ -106,7 +108,7 @@ def load_cache(db) -> None:
 @hook.on_start()
 def load_disabled(db) -> None:
     new_cache = defaultdict(set)
-    for row in db.execute(disable_table.select()):
+    for row in db.execute(select(disable_table)):
         new_cache[row.conn].add(row.target.lower())
 
     disable_cache.clear()
@@ -117,7 +119,7 @@ def load_disabled(db) -> None:
 def load_ignores(db) -> None:
     new_cache = ignore_cache.copy()
     new_cache.clear()
-    for row in db.execute(ignore_table.select()):
+    for row in db.execute(select(ignore_table)):
         new_cache[row.conn.lower()][row.nick.lower()].append(row.mask)
 
     ignore_cache.clear()
@@ -148,7 +150,7 @@ def add_disable(db, conn: Client, setter, target, now=None) -> None:
         now = datetime.now()
 
     db.execute(
-        disable_table.insert().values(
+        insert(disable_table).values(
             conn=conn.name.lower(),
             setter=setter,
             set_at=now,
@@ -161,7 +163,7 @@ def add_disable(db, conn: Client, setter, target, now=None) -> None:
 
 def del_disable(db, conn: Client, target) -> None:
     db.execute(
-        disable_table.delete().where(
+        delete(disable_table).where(
             and_(
                 disable_table.c.conn == conn.name.lower(),
                 disable_table.c.target == target.lower(),
@@ -174,7 +176,7 @@ def del_disable(db, conn: Client, target) -> None:
 
 def list_disabled(db, conn: Client):
     for row in db.execute(
-        disable_table.select().where(disable_table.c.conn == conn.name.lower())
+        select(disable_table).where(disable_table.c.conn == conn.name.lower())
     ):
         yield (row.conn, row.target, row.setter, row.set_at.ctime())
 
@@ -184,7 +186,7 @@ def add_ignore(db, conn: Client, nick, mask, now=None) -> None:
         now = datetime.now()
 
     db.execute(
-        ignore_table.insert().values(
+        insert(ignore_table).values(
             conn=conn.name.lower(),
             set_at=now,
             nick=nick.lower(),
@@ -197,7 +199,7 @@ def add_ignore(db, conn: Client, nick, mask, now=None) -> None:
 
 def del_ignore(db, conn: Client, nick, mask) -> None:
     db.execute(
-        ignore_table.delete().where(
+        delete(ignore_table).where(
             and_(
                 ignore_table.c.conn == conn.name.lower(),
                 ignore_table.c.nick == nick.lower(),

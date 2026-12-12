@@ -6,7 +6,16 @@ import string
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, String, Table, and_
+from sqlalchemy import (
+    Column,
+    String,
+    Table,
+    and_,
+    delete,
+    insert,
+    select,
+    update,
+)
 
 from cloudbot import hook
 from cloudbot.util import database
@@ -40,7 +49,7 @@ profile_cache: dict[str, dict[str, dict[str, str]]] = {}
 def load_cache(db) -> None:
     new_cache = profile_cache.copy()
     new_cache.clear()
-    for row in db.execute(table.select().order_by(table.c.category)):
+    for row in db.execute(select(table).order_by(table.c.category)):
         nick = row.nick.lower()
         cat = row.category
         text = row.text
@@ -147,7 +156,7 @@ def profileadd(
     cat, data = match.groups()
     if cat.casefold() not in user_profile:
         db.execute(
-            table.insert().values(
+            insert(table).values(
                 chan=chan.casefold(),
                 nick=nick.casefold(),
                 category=cat.casefold(),
@@ -159,7 +168,7 @@ def profileadd(
         return f"Created new profile category {cat}"
 
     db.execute(
-        table.update()
+        update(table)
         .values(text=data)
         .where(
             and_(
@@ -191,7 +200,7 @@ def profiledel(
         return None
 
     db.execute(
-        table.delete().where(
+        delete(table).where(
             and_(
                 table.c.nick == nick.casefold(),
                 table.c.chan == chan.casefold(),
@@ -219,7 +228,7 @@ def profileclear(
         ):
             del confirm_keys[chan.casefold()][nick.casefold()]
             db.execute(
-                table.delete().where(
+                delete(table).where(
                     and_(
                         table.c.nick == nick.casefold(),
                         table.c.chan == chan.casefold(),

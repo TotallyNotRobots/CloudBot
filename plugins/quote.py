@@ -12,6 +12,7 @@ from sqlalchemy import (
     String,
     Table,
     func,
+    insert,
     not_,
     select,
 )
@@ -46,7 +47,7 @@ def format_quote(q, num, n_quotes) -> str:
 def add_quote(db, chan, target, sender, message) -> str:
     """Adds a quote to a nick, returns message string"""
     try:
-        query = qtable.insert().values(
+        query = insert(qtable).values(
             chan=chan,
             nick=target.lower(),
             add_nick=sender.lower(),

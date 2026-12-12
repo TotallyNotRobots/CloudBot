@@ -4,7 +4,15 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 import requests
-from sqlalchemy import Column, PrimaryKeyConstraint, String, Table
+from sqlalchemy import (
+    Column,
+    PrimaryKeyConstraint,
+    String,
+    Table,
+    insert,
+    select,
+    update,
+)
 
 from cloudbot import hook
 from cloudbot.util import database, timeformat, web
@@ -44,7 +52,7 @@ def api_request(method, **params):
 @hook.on_start()
 def load_cache(db: Session) -> None:
     new_cache = []
-    for row in db.execute(table.select()):
+    for row in db.execute(select(table)):
         new_cache.append((row.nick, row.acc))
 
     last_cache.clear()
@@ -146,10 +154,10 @@ def librefm(
 
     if text and not dontsave:
         res = db.execute(
-            table.update().values(acc=user).where(table.c.nick == nick.lower())
+            update(table).values(acc=user).where(table.c.nick == nick.lower())
         )
         if res.rowcount <= 0:  # pyrefly: ignore[missing-attribute] # TODO: replace with more reliable upsert
-            db.execute(table.insert().values(nick=nick.lower(), acc=user))
+            db.execute(insert(table).values(nick=nick.lower(), acc=user))
 
         db.commit()
         load_cache(db)

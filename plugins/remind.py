@@ -17,7 +17,16 @@ import time
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, DateTime, PrimaryKeyConstraint, String, Table
+from sqlalchemy import (
+    Column,
+    DateTime,
+    PrimaryKeyConstraint,
+    String,
+    Table,
+    delete,
+    insert,
+    select,
+)
 
 from cloudbot import hook
 from cloudbot.util import colors, database
@@ -51,7 +60,7 @@ async def delete_reminder(
     async_call: EventAsyncCall, db, network, remind_time, user
 ) -> None:
     query = (
-        table.delete()
+        delete(table)
         .where(table.c.network == network.lower())
         .where(table.c.remind_time == remind_time)
         .where(table.c.added_user == user.lower())
@@ -62,7 +71,7 @@ async def delete_reminder(
 
 async def delete_all(async_call: EventAsyncCall, db, network, user) -> None:
     query = (
-        table.delete()
+        delete(table)
         .where(table.c.network == network.lower())
         .where(table.c.added_user == user.lower())
     )
@@ -80,7 +89,7 @@ async def add_reminder(
     remind_time,
     added_time,
 ) -> None:
-    query = table.insert().values(
+    query = insert(table).values(
         network=network.lower(),
         added_user=added_user.lower(),
         added_time=added_time,
@@ -106,7 +115,7 @@ async def load_cache(async_call: EventAsyncCall, db) -> None:
 
 
 def _load_cache_db(db):
-    query = db.execute(table.select())
+    query = db.execute(select(table))
     return [
         (
             row.network,
