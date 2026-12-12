@@ -4,7 +4,14 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 import requests
-from sqlalchemy import Column, PrimaryKeyConstraint, String, Table, insert
+from sqlalchemy import (
+    Column,
+    PrimaryKeyConstraint,
+    String,
+    Table,
+    insert,
+    update,
+)
 
 from cloudbot import hook
 from cloudbot.util import database, timeformat, web
@@ -146,7 +153,7 @@ def librefm(
 
     if text and not dontsave:
         res = db.execute(
-            table.update().values(acc=user).where(table.c.nick == nick.lower())
+            update(table).values(acc=user).where(table.c.nick == nick.lower())
         )
         if res.rowcount <= 0:  # pyrefly: ignore[missing-attribute] # TODO: replace with more reliable upsert
             db.execute(insert(table).values(nick=nick.lower(), acc=user))

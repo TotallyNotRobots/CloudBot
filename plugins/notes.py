@@ -19,6 +19,7 @@ from sqlalchemy import (
     func,
     insert,
     not_,
+    update,
 )
 from sqlalchemy.sql import select
 
@@ -62,7 +63,7 @@ def read_all_notes(db, server, user, show_deleted=False):
 
 
 def delete_all_notes(db, server, user) -> None:
-    query = table.update().where(where_user(server, user)).values(deleted=True)
+    query = update(table).where(where_user(server, user)).values(deleted=True)
 
     db.execute(query)
     db.commit()
@@ -79,7 +80,7 @@ def read_note(db, server, user, note_id):
 
 def delete_note(db, server, user, note_id) -> None:
     query = (
-        table.update()
+        update(table)
         .where(where_user(server, user))
         .where(table.c.note_id == note_id)
         .values(deleted=True)

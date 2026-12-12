@@ -5,7 +5,15 @@ import string
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, PrimaryKeyConstraint, String, Table, and_, insert
+from sqlalchemy import (
+    Column,
+    PrimaryKeyConstraint,
+    String,
+    Table,
+    and_,
+    insert,
+    update,
+)
 
 from cloudbot import hook
 from cloudbot.util import colors, database, web
@@ -54,7 +62,7 @@ def add_factoid(db, word, chan, data, nick) -> None:
     if word in factoid_cache[chan]:
         # if we have a set value, update
         db.execute(
-            table.update()
+            update(table)
             .values(data=data, nick=nick, chan=chan)
             .where(table.c.chan == chan)
             .where(table.c.word == word)

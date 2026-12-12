@@ -15,6 +15,7 @@ from sqlalchemy import (
     and_,
     insert,
     select,
+    update,
 )
 
 from cloudbot import hook
@@ -66,7 +67,7 @@ def update_score(nick, chan, thing, score, db) -> None:
         select(karma_table.c.score).where(clause)
     ).fetchone():
         score += karma.score
-        query = karma_table.update().values(score=score).where(clause)
+        query = update(karma_table).values(score=score).where(clause)
     else:
         query = insert(karma_table).values(
             name=nick, chan=chan, thing=thing.lower(), score=score

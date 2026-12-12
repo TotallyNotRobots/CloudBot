@@ -7,7 +7,14 @@ from json import JSONDecodeError
 from typing import TYPE_CHECKING
 
 import requests
-from sqlalchemy import Column, PrimaryKeyConstraint, String, Table, insert
+from sqlalchemy import (
+    Column,
+    PrimaryKeyConstraint,
+    String,
+    Table,
+    insert,
+    update,
+)
 
 from cloudbot import hook
 from cloudbot.bot import AbstractBot, CloudBot, bot_instance
@@ -333,7 +340,7 @@ def lastfm(
     if text and not dontsave:
         if get_account(nick):
             db.execute(
-                table.update()
+                update(table)
                 .values(acc=user)
                 .where(table.c.nick == nick.lower())
             )

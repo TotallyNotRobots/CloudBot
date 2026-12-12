@@ -10,6 +10,7 @@ from sqlalchemy import (
     and_,
     insert,
     select,
+    update,
 )
 
 from cloudbot import hook
@@ -36,7 +37,7 @@ def track_seen(event: Event, db) -> None:
         "^s/.*/.*/$", event.content.lower()
     ):
         res = db.execute(
-            table.update()
+            update(table)
             .where(
                 and_(
                     table.c.name == event.nick.lower(),

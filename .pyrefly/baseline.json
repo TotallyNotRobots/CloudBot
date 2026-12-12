@@ -18502,7 +18502,7 @@
       "severity": "error"
     },
     {
-      "column": 45,
+      "column": 44,
       "path": "plugins/karma.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
@@ -23241,14 +23241,14 @@
       "severity": "error"
     },
     {
-      "column": 45,
+      "column": 44,
       "path": "plugins/notes.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
-      "column": 53,
+      "column": 52,
       "path": "plugins/notes.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",

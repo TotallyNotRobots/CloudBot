@@ -6,7 +6,7 @@ import string
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, String, Table, and_, insert
+from sqlalchemy import Column, String, Table, and_, insert, update
 
 from cloudbot import hook
 from cloudbot.util import database
@@ -159,7 +159,7 @@ def profileadd(
         return f"Created new profile category {cat}"
 
     db.execute(
-        table.update()
+        update(table)
         .values(text=data)
         .where(
             and_(
