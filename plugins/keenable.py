@@ -5,8 +5,9 @@ An optional web search command backed by the Keenable Search API, offered as a
 replacement for the Google Custom Search JSON API web results, which Google
 stops serving on 1 January 2027.
 
-The command is opt-in: it only runs when a Keenable API key is configured, or
-when keyless access is explicitly enabled.
+The command is opt-in: it only runs when a Keenable API key is configured
+(`api_keys.keenable`), or when keyless access is explicitly enabled with
+`plugins.keenable.keyless`.
 
 License:
     GNU General Public License (Version 3)
@@ -14,10 +15,10 @@ License:
 
 from __future__ import annotations
 
-import os
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import requests
+from pydantic import BaseModel, ValidationError
 
 from cloudbot import hook
 from cloudbot.util import formatting
@@ -27,70 +28,62 @@ if TYPE_CHECKING:
 
 API_SEARCH = "https://api.keenable.ai/v1/search"
 API_SEARCH_PUBLIC = "https://api.keenable.ai/v1/search/public"
-KEYLESS_TITLE = "CloudBot"
 TIMEOUT = 15
+
+HEADERS = {"Content-Type": "application/json"}
+KEYED_HEADER = "X-API-Key"
+KEYLESS_HEADERS = {**HEADERS, "X-Keenable-Title": "CloudBot"}
 
 NO_KEY = (
     "This command requires a Keenable API key (api_keys.keenable). "
-    "To use Keenable without a key instead, set api_keys.keenable_keyless to true."
+    "To use Keenable without a key instead, set plugins.keenable.keyless to true."
 )
 
 
-def _keyless_enabled(bot: AbstractBot) -> bool:
-    value = bot.config_manager.get_api_key("keenable_keyless")
-    if isinstance(value, bool):
-        return value
-    return (value or "").strip().lower() in {"1", "true", "yes", "on"}
+class KeenableResult(BaseModel):
+    url: str
+    title: str = ""
+    snippet: str | None = None
+    description: str | None = None
 
 
-def _text(value: object) -> str:
-    return value if isinstance(value, str) else ""
+class KeenableResponse(BaseModel):
+    results: list[KeenableResult] = []
 
 
-def _format_result(result: dict[str, object]) -> str:
-    title = formatting.truncate_str(_text(result.get("title")), 60)
-    content = _text(result.get("snippet")) or _text(result.get("description"))
+def _format_result(result: KeenableResult) -> str:
+    title = formatting.truncate_str(result.title, 60)
+    content = result.snippet or result.description
     if not content:
         content = "No description available."
     else:
         content = formatting.truncate_str(content.replace("\n", ""), 150)
-    return f'{result.get("url", "")} -- \x02{title}\x02: "{content}"'
+    return f'{result.url} -- \x02{title}\x02: "{content}"'
 
 
 @hook.command("ks", "keenable")
 def keenable(text: str, bot: AbstractBot) -> str:
     """<query> - Returns first Keenable search result for <query>."""
-    api_key = os.environ.get(
-        "KEENABLE_API_KEY"
-    ) or bot.config_manager.get_api_key("keenable")
-    headers = {"Content-Type": "application/json"}
+    api_key = bot.config_manager.get_api_key("keenable")
     if api_key:
         url = API_SEARCH
-        headers["X-API-Key"] = api_key
-    elif _keyless_enabled(bot):
+        headers = {**HEADERS, KEYED_HEADER: api_key}
+    elif bot.settings.plugins.keenable.keyless:
         url = API_SEARCH_PUBLIC
-        headers["X-Keenable-Title"] = KEYLESS_TITLE
+        headers = KEYLESS_HEADERS
     else:
         return NO_KEY
 
     try:
-        response = requests.post(
+        with requests.post(
             url, json={"query": text}, headers=headers, timeout=TIMEOUT
-        )
-        response.raise_for_status()
-        parsed: object = response.json()
-    except (requests.RequestException, ValueError):
+        ) as response:
+            response.raise_for_status()
+            parsed = KeenableResponse.model_validate_json(response.text)
+    except (requests.RequestException, ValidationError):
         return "Error performing search."
 
-    if not isinstance(parsed, dict):
+    if not parsed.results:
         return "No results found."
 
-    results = cast("dict[str, object]", parsed).get("results")
-    if not isinstance(results, list) or not results:
-        return "No results found."
-
-    first = cast("list[object]", results)[0]
-    if not isinstance(first, dict):
-        return "No results found."
-
-    return _format_result(cast("dict[str, object]", first))
+    return _format_result(parsed.results[0])

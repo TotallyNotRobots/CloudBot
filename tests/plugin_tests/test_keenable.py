@@ -12,11 +12,6 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot
 
 
-@pytest.fixture(autouse=True)
-def _no_env_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("KEENABLE_API_KEY", raising=False)
-
-
 def _add_result(mock_requests: RequestsMock, url: str) -> None:
     mock_requests.add(
         "POST",
@@ -53,29 +48,29 @@ def test_keyed_from_config(
     assert "X-Keenable-Title" not in request.headers
 
 
-def test_env_key_wins(
+def test_env_key_ignored(
     mock_bot: MockBot,
     mock_requests: RequestsMock,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("KEENABLE_API_KEY", "env-key")
-    _add_result(mock_requests, keenable.API_SEARCH)
 
-    keenable.keenable("foo", mock_bot)
-
-    assert mock_requests.calls[0].request.headers["X-API-Key"] == "env-key"
+    assert keenable.keenable("foo", mock_bot) == keenable.NO_KEY
+    assert len(mock_requests.calls) == 0
 
 
 def test_keyless_requires_explicit_opt_in(
     mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
-    mock_bot.config_manager.update({"api_keys": {"keenable_keyless": ""}})
+    mock_bot.config_manager.update(
+        {"plugins": {"keenable": {"keyless": False}}}
+    )
     assert keenable.keenable("foo", mock_bot) == keenable.NO_KEY
     assert len(mock_requests.calls) == 0
 
 
 def test_keyless_opt_in(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
-    mock_bot.config_manager.update({"api_keys": {"keenable_keyless": "true"}})
+    mock_bot.config_manager.update({"plugins": {"keenable": {"keyless": True}}})
     _add_result(mock_requests, keenable.API_SEARCH_PUBLIC)
 
     res = keenable.keenable("foo", mock_bot)
@@ -90,7 +85,10 @@ def test_key_preferred_over_keyless(
     mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
     mock_bot.config_manager.update(
-        {"api_keys": {"keenable": "k", "keenable_keyless": "true"}}
+        {
+            "api_keys": {"keenable": "k"},
+            "plugins": {"keenable": {"keyless": True}},
+        }
     )
     _add_result(mock_requests, keenable.API_SEARCH)
 
@@ -127,6 +125,40 @@ def test_missing_snippet(
         keenable.keenable("foo", mock_bot)
         == 'https://example.com -- \x02T\x02: "No description available."'
     )
+
+
+def test_keyless_api_key_entry_ignored(
+    mock_bot: MockBot, mock_requests: RequestsMock
+) -> None:
+    mock_bot.config_manager.update({"api_keys": {"keenable_keyless": "true"}})
+
+    assert keenable.keenable("foo", mock_bot) == keenable.NO_KEY
+    assert len(mock_requests.calls) == 0
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"results": "nope"},
+        {"results": [{"title": "no url"}]},
+        {"results": ["not an object"]},
+        ["not", "an", "object"],
+    ],
+)
+def test_response_schema_drift(
+    mock_bot: MockBot, mock_requests: RequestsMock, body: object
+) -> None:
+    mock_bot.config_manager.update({"api_keys": {"keenable": "k"}})
+    mock_requests.add("POST", keenable.API_SEARCH, json=body)
+
+    assert keenable.keenable("foo", mock_bot) == "Error performing search."
+
+
+def test_invalid_json(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
+    mock_bot.config_manager.update({"api_keys": {"keenable": "k"}})
+    mock_requests.add("POST", keenable.API_SEARCH, body="<html>")
+
+    assert keenable.keenable("foo", mock_bot) == "Error performing search."
 
 
 def test_google_cse_unchanged() -> None:

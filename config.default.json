@@ -98,6 +98,9 @@
         "duckhunt": {
             "minimum_messages": 10,
             "minimum_users": 5
+        },
+        "keenable": {
+            "keyless": false
         }
     },
     "api_keys": {
@@ -116,7 +119,6 @@
         "google_dev_key": "",
         "google_cse_id": "",
         "keenable": "",
-        "keenable_keyless": "",
         "octopart": "",
         "wordnik": "",
         "lyricsnmusic": "",
