@@ -24,13 +24,17 @@ from operator import attrgetter
 from typing import TYPE_CHECKING, Generic
 
 import requests
-from requests import HTTPError, RequestException
+from requests import (
+    HTTPError,
+    PreparedRequest,
+    Request,
+    RequestException,
+    Response,
+)
 from typing_extensions import TypeVar, override
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
-
-    from requests import PreparedRequest, Request, Response
 
 # Constants
 DEFAULT_SHORTENER = "is.gd"

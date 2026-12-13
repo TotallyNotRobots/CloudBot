@@ -11,7 +11,6 @@ from cloudbot.util.web import Syntax
 from plugins import tell
 from tests.util import with_frozen_time
 from tests.util.mock_conn import MockClient
-from tests.util.mock_db import MockDB
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory

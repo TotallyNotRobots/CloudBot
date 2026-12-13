@@ -9,7 +9,6 @@ import pytest
 from cloudbot.event import Event
 from plugins import herald
 from tests.util import wrap_hook_response
-from tests.util.mock_db import MockDB
 
 if TYPE_CHECKING:
     from collections.abc import Generator

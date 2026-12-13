@@ -4,7 +4,7 @@ import asyncio
 import itertools
 import logging
 import re
-from collections.abc import Callable
+from asyncio import Task
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generic
 from unittest.mock import MagicMock
@@ -19,11 +19,9 @@ from cloudbot import hook, plugin
 from cloudbot.event import CommandEvent, Event, EventType
 from cloudbot.plugin import Plugin, PluginManager
 from cloudbot.util import database
-from tests.util.mock_bot import MockBot, MockBotFactory
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
-    from asyncio import Task
     from collections.abc import AsyncGenerator, Callable
 
     from cloudbot.bot import CloudBot
@@ -181,25 +179,25 @@ async def test_get_plugin_tables_reentrant(
     mock_manager.get_plugin_tables(mock_bot.plugin_dir, reload=True)
 
 
-T = TypeVar("T")
+_T = TypeVar("_T")
 
 
-class WeirdObject(Generic[T]):
+class WeirdObject(Generic[_T]):
     """
     This represents an object that returns a value for any attribute you ask for
     """
 
-    def __init__(self, func: Callable[[WeirdObject[T], str], T]) -> None:
-        self.func: Callable[[WeirdObject[T], str], T] = func
+    def __init__(self, func: Callable[[WeirdObject[_T], str], _T]) -> None:
+        self.func: Callable[[WeirdObject[_T], str], _T] = func
 
-    def __getattr__(self, item: str) -> T:
+    def __getattr__(self, item: str) -> _T:
         return self.func(self, item)
 
 
 def _test_weird_obj(
     patch_import_module: MagicMock,
     mock_manager: PluginManager,
-    weird_obj: WeirdObject[T],
+    weird_obj: WeirdObject[_T],
 ) -> None:
     patch_import_module.return_value = MockModule(some_import=weird_obj)
 

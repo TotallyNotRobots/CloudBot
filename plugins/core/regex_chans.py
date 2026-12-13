@@ -7,8 +7,6 @@ from sqlalchemy import delete, insert, update
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
-from cloudbot.client import Client
-from cloudbot.event import Event
 from cloudbot.hook import HookType
 from cloudbot.util import database
 

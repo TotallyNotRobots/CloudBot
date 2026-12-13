@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from re import Pattern
 from typing import TYPE_CHECKING, final
 
 from sqlalchemy import delete, insert
@@ -12,8 +13,6 @@ from cloudbot.event import EventType
 from cloudbot.util import database
 
 if TYPE_CHECKING:
-    from re import Pattern
-
     from cloudbot.clients.irc import IrcClient
     from cloudbot.event_functions import EventMessage
 

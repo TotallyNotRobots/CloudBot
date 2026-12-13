@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from threading import RLock
-from typing import TYPE_CHECKING, overload
+from typing import TYPE_CHECKING, Self, overload
 
 from typing_extensions import TypeVar
 
@@ -10,7 +10,6 @@ from cloudbot.util.sequence import chunk_iter
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
-    from typing import Self
 
 
 class Pager:

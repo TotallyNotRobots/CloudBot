@@ -12,17 +12,15 @@ from typing import TYPE_CHECKING, final
 
 import sqlalchemy as sa
 from sqlalchemy import delete
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
-from cloudbot.client import Client
 from cloudbot.util import database
 from cloudbot.util.irc import parse_mode_string
 from plugins.core import server_info
 
 if TYPE_CHECKING:
     from irclib.parser import Message, ParamList
-    from sqlalchemy.orm import Session
 
     from cloudbot.client import Client
     from cloudbot.clients.irc import IrcClient

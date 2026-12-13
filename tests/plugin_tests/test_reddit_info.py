@@ -5,7 +5,6 @@ from unittest.mock import MagicMock
 
 import pytest
 from requests import HTTPError
-from responses import RequestsMock
 
 from cloudbot.event import CommandEvent, Event
 from plugins import reddit_info

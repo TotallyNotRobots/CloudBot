@@ -17,7 +17,6 @@ from tests.util.mock_db import MockDB, with_mock_db
 
 if TYPE_CHECKING:
     from tests.util.mock_bot import MockApiKeys, MockBotFactory
-    from tests.util.mock_db import MockDB
 
 
 def test_get_account(mock_db: MockDB) -> None:

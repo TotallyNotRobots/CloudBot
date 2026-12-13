@@ -18,7 +18,6 @@ from cloudbot.util.database import Session
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-
 # revision identifiers, used by Alembic.
 revision: str = "a1c96e5a186d"
 down_revision: str | Sequence[str] | None = "7ddf6215d3dd"

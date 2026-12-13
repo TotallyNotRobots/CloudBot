@@ -17,7 +17,6 @@ from cloudbot.util import func_utils
 from plugins import admin_bot
 from tests.util import wrap_hook_response
 from tests.util.mock_conn import MockClient
-from tests.util.mock_db import MockDB
 
 if TYPE_CHECKING:
     import sqlalchemy.orm as sa_orm

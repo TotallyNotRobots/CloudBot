@@ -4,7 +4,7 @@ import re
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from typing_extensions import ParamSpec, Protocol, TypeVar
+from typing_extensions import ParamSpec, Protocol, TypeVar, Unpack
 
 from cloudbot import hook
 from cloudbot.event import Event, EventType
@@ -30,11 +30,8 @@ from cloudbot.hook import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from typing_extensions import Unpack
-
     from cloudbot.bot import CloudBot
     from cloudbot.plugin_hooks import Hook
-
 
 _P = ParamSpec("_P")
 _T = TypeVar("_T")

@@ -9,7 +9,6 @@ import pytest
 
 from cloudbot.db import db_init, get_db_version, get_schema_version
 from cloudbot.util import database
-from tests.util.mock_bot import MockBotFactory
 
 if TYPE_CHECKING:
     from tests.util.mock_bot import MockBotFactory

@@ -46,14 +46,14 @@ class EventHasPermission(Protocol):
     def __call__(self, permission: str, notice: bool = True) -> bool: ...
 
 
-P = ParamSpec("P")
-T = TypeVar("T")
+_P = ParamSpec("_P")
+_T = TypeVar("_T")
 
 
 class EventAsyncCall(Protocol):
     async def __call__(
-        self, func: Callable[P, T], *args: P.args, **kwargs: P.kwargs
-    ) -> T: ...
+        self, func: Callable[_P, _T], *args: _P.args, **kwargs: _P.kwargs
+    ) -> _T: ...
 
 
 class EventCheckPermission(Protocol):

@@ -12,7 +12,6 @@ from typing_extensions import ParamSpec, TypeVar
 
 from plugins import remind
 from tests.util import with_frozen_time
-from tests.util.mock_db import MockDB
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
@@ -32,13 +31,13 @@ def setup_db(mock_db: MockDB) -> None:
     mock_db.create_table(remind.table)
 
 
-P = ParamSpec("P")
-T = TypeVar("T")
+_P = ParamSpec("_P")
+_T = TypeVar("_T")
 
 
 async def async_call(
-    func: Callable[P, T], *args: P.args, **kwargs: P.kwargs
-) -> T:
+    func: Callable[_P, _T], *args: _P.args, **kwargs: _P.kwargs
+) -> _T:
     return func(*args, **kwargs)
 
 

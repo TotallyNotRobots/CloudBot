@@ -14,7 +14,6 @@ from cloudbot.plugin import Plugin
 from cloudbot.plugin_hooks import CommandHook, EventHook, RegexHook
 from plugins.core import regex_chans
 from tests.util import wrap_hook_response
-from tests.util.mock_bot import CloudBotLogCaptureFixture, MockBot
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:

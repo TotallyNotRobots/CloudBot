@@ -136,13 +136,13 @@ if typing.TYPE_CHECKING:
 DOC_RE = re.compile(r"^(?:[<{\[][^-]+?[>}\]][^-]+?)*?-\s.+$")
 PLUGINS: list[Plugin] = []
 
-P = ParamSpec("P")
-T = TypeVar("T")
+_P = ParamSpec("_P")
+_T = TypeVar("_T")
 
 
-def patch_hook(wrapped: Callable[P, T]) -> Callable[P, T]:
+def patch_hook(wrapped: Callable[_P, _T]) -> Callable[_P, _T]:
     @wraps(wrapped)
-    def _func(*args: P.args, **kwargs: P.kwargs) -> T:
+    def _func(*args: _P.args, **kwargs: _P.kwargs) -> _T:
         _original_init = Hook.__init__
 
         def patch_hook_init(

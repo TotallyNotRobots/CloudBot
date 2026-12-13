@@ -3,7 +3,7 @@ from __future__ import annotations
 import concurrent.futures
 import enum
 import logging
-from collections.abc import Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from functools import cached_property, partial
 from typing import TYPE_CHECKING, Any, Generic, Self, overload
@@ -17,7 +17,6 @@ from cloudbot.util.database import Session
 if TYPE_CHECKING:
     import re
     from asyncio import AbstractEventLoop
-    from collections.abc import Callable, Iterator
 
     import sqlalchemy.orm as sa_orm
 
@@ -48,8 +47,7 @@ class EventType(enum.Enum):
     other = 6
 
 
-P = ParamSpec("P")
-T = TypeVar("T")
+_P = ParamSpec("_P")
 _T = TypeVar("_T")
 
 
@@ -497,8 +495,8 @@ class Event(Mapping[str, Any]):
         return False
 
     async def async_call(
-        self, func: Callable[P, T], *args: P.args, **kwargs: P.kwargs
-    ) -> T:
+        self, func: Callable[_P, _T], *args: _P.args, **kwargs: _P.kwargs
+    ) -> _T:
         if self.db_executor is not None:
             executor = self.db_executor
         else:

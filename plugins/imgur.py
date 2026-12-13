@@ -3,6 +3,7 @@ from __future__ import annotations
 import random
 import re
 from contextlib import suppress
+from re import Match
 from typing import TYPE_CHECKING
 
 from imgurpython import ImgurClient
@@ -12,8 +13,6 @@ from cloudbot import hook
 from cloudbot.util import web
 
 if TYPE_CHECKING:
-    from re import Match
-
     from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
 

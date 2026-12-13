@@ -9,15 +9,12 @@ from unittest.mock import MagicMock
 
 import pytest
 from googlemaps.exceptions import ApiError
-from responses import RequestsMock
 
 from cloudbot.event import CommandEvent, Event
 from cloudbot.util.func_utils import call_with_args
 from plugins import weather
 from tests.util import HookResult, get_data_file, wrap_hook_response
-from tests.util.mock_bot import MockBotFactory
 from tests.util.mock_conn import MockClient
-from tests.util.mock_db import MockDB
 
 if TYPE_CHECKING:
     from responses import RequestsMock

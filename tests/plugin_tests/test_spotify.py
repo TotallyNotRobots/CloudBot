@@ -5,7 +5,6 @@ from unittest.mock import MagicMock
 
 import pytest
 import pytest_asyncio
-from responses import RequestsMock
 
 from plugins import spotify
 
