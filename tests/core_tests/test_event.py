@@ -340,3 +340,39 @@ def test_admin_log_broadcast(mock_bot: MockBot) -> None:
     assert conns[4].mock_calls == [
         ("admin_log", ("foobar",), {"console": False})
     ]
+
+
+def test_no_bot_no_base_event_not_allowed() -> None:
+    with pytest.raises(
+        TypeError,
+        match="Bot can't be None, either pass it directly or via base_event",
+    ):
+        # pyrefly: ignore[no-matching-overload]
+        Event(base_event=None, hook=MagicMock(), conn=MagicMock())
+
+
+def test_no_hook_no_base_event_not_allowed() -> None:
+    with pytest.raises(
+        TypeError,
+        match="Hook can't be None, either pass it directly or via base_event",
+    ):
+        # pyrefly: ignore[no-matching-overload]
+        Event(base_event=None, bot=MagicMock(), conn=MagicMock())
+
+
+def test_bot_none_no_base_event_not_allowed() -> None:
+    with pytest.raises(
+        TypeError,
+        match="Bot can't be None, either pass it directly or via base_event",
+    ):
+        # pyrefly: ignore[no-matching-overload]
+        Event(base_event=None, bot=None, hook=MagicMock(), conn=MagicMock())
+
+
+def test_hook_none_no_base_event_not_allowed() -> None:
+    with pytest.raises(
+        TypeError,
+        match="Hook can't be None, either pass it directly or via base_event",
+    ):
+        # pyrefly: ignore[no-matching-overload]
+        Event(base_event=None, bot=MagicMock(), hook=None, conn=MagicMock())
