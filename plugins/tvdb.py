@@ -2,22 +2,18 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
-from collections.abc import Container, Iterable, Sized
+from collections.abc import Container, Iterable, Iterator, Sized
 from enum import Enum
 from functools import wraps
-from typing import TYPE_CHECKING, Any, Generic, cast, overload
+from typing import TYPE_CHECKING, Any, Generic, Self, cast, overload
 
 import requests
 from typing_extensions import TypeVar
 
 from cloudbot import hook
-from cloudbot.event import Event
 from cloudbot.util import func_utils
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
-    from typing import Self
-
     from cloudbot.bot import AbstractBot
     from cloudbot.event import Event
     from cloudbot.util.http import GetParams
@@ -188,10 +184,10 @@ class MissingItem(Exception):
     pass
 
 
-T = TypeVar("T")
+_T = TypeVar("_T")
 
 
-class Holder(Generic[T]):
+class Holder(Generic[_T]):
     """
     >>> holder = Holder()
     >>> holder.exists()
@@ -205,10 +201,10 @@ class Holder(Generic[T]):
     """
 
     def __init__(self) -> None:
-        self._item: T | None = None
+        self._item: _T | None = None
         self._set = False
 
-    def set(self, item: T) -> None:
+    def set(self, item: _T) -> None:
         self._item = item
         self._set = True
 
@@ -221,13 +217,13 @@ class Holder(Generic[T]):
         return cls()
 
     @classmethod
-    def of(cls, item: T) -> Self:
+    def of(cls, item: _T) -> Self:
         obj = cls()
         obj.set(item)
         return obj
 
     @classmethod
-    def of_optional(cls, item: T | None) -> Self:
+    def of_optional(cls, item: _T | None) -> Self:
         obj = cls()
         if item is not None:
             obj.set(item)
@@ -237,15 +233,15 @@ class Holder(Generic[T]):
     def exists(self) -> bool:
         return self._set
 
-    def get(self) -> T:
+    def get(self) -> _T:
         if not self._set:
             raise MissingItem()
 
         # if self._set is True, then set() was called, so return the value
-        return cast("T", self._item)
+        return cast("_T", self._item)
 
 
-class LazyCollection(Sized, Iterable[T], Container[T]):
+class LazyCollection(Sized, Iterable[_T], Container[_T]):
     """
     >>> col = LazyCollection([1])
     >>> col[0:5]
@@ -280,8 +276,8 @@ class LazyCollection(Sized, Iterable[T], Container[T]):
     'a'
     """
 
-    def __init__(self, it: Iterable[T]) -> None:
-        self._data: list[T] = []
+    def __init__(self, it: Iterable[_T]) -> None:
+        self._data: list[_T] = []
         self._it = iter(it)
         self._complete = False
 
@@ -289,7 +285,7 @@ class LazyCollection(Sized, Iterable[T], Container[T]):
         self._gen_all()
         return len(self._data)
 
-    def _get_next(self) -> Holder[T]:
+    def _get_next(self) -> Holder[_T]:
         try:
             item = next(self._it)
         except StopIteration:
@@ -299,7 +295,7 @@ class LazyCollection(Sized, Iterable[T], Container[T]):
             self._data.append(item)
             return Holder.of(item)
 
-    def __iter__(self) -> Iterator[T]:
+    def __iter__(self) -> Iterator[_T]:
         yield from self._data
         while True:
             holder = self._get_next()
@@ -342,12 +338,12 @@ class LazyCollection(Sized, Iterable[T], Container[T]):
             self._gen_to_index(i)
 
     @overload
-    def __getitem__(self, item: int) -> T: ...
+    def __getitem__(self, item: int) -> _T: ...
 
     @overload
-    def __getitem__(self, item: slice) -> list[T]: ...
+    def __getitem__(self, item: slice) -> list[_T]: ...
 
-    def __getitem__(self, item: int | slice) -> T | list[T]:
+    def __getitem__(self, item: int | slice) -> _T | list[_T]:
         if isinstance(item, slice):
             self._gen_bounds(item.start)
             self._gen_bounds(item.stop)

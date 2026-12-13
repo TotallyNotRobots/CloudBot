@@ -4,9 +4,9 @@ database - contains variables set by cloudbot to be easily access
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, TypeVar, overload
+from typing import TYPE_CHECKING, Any, overload
 
-from sqlalchemy import Column, Connection, Table, inspect
+from sqlalchemy import Column, Connection, MetaData, Table, inspect
 from sqlalchemy.orm import (
     DeclarativeBase,
     MappedAsDataclass,
@@ -15,9 +15,9 @@ from sqlalchemy.orm import (
     sessionmaker,
 )
 from sqlalchemy.sql.base import ReadOnlyColumnCollection
+from typing_extensions import TypeVar
 
 if TYPE_CHECKING:
-    from sqlalchemy import MetaData
     from sqlalchemy.engine import Engine
     from sqlalchemy.engine.mock import MockConnection
 

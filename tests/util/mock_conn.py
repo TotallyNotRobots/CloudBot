@@ -6,11 +6,10 @@ from unittest.mock import MagicMock
 from typing_extensions import override
 
 from cloudbot.client import Client
-from cloudbot.config import ConnConfig
+from cloudbot.config import ConfigChannelList, ConnConfig
 
 if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
-    from cloudbot.config import ConfigChannelList
 
 
 class MockClient(Client):

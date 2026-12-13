@@ -4,13 +4,12 @@ import random
 from typing import TYPE_CHECKING
 
 import responses
+from responses import RequestsMock
 from responses.matchers import query_param_matcher
 
 from plugins import imgur
 
 if TYPE_CHECKING:
-    from responses import RequestsMock
-
     from tests.util.mock_bot import MockApiKeys
 
 

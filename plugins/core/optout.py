@@ -11,10 +11,9 @@ from typing import TYPE_CHECKING, final
 
 from irclib.util.compare import match_mask
 from sqlalchemy import and_, delete
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
-from cloudbot.event import Event
 from cloudbot.hook import HookType, Priority
 from cloudbot.util import database, web
 from cloudbot.util.formatting import gen_markdown_table
@@ -25,13 +24,10 @@ from cloudbot.util.web import Syntax
 if TYPE_CHECKING:
     from collections.abc import MutableMapping
 
-    from sqlalchemy.orm import Session
-
     from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.event import CommandEvent, Event
     from cloudbot.event_functions import EventAsyncCall
-
 
 optout_cache: MutableMapping[str, list[OptOut]] = DefaultKeyFoldDict(list)
 

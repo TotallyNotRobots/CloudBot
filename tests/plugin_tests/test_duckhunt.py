@@ -22,7 +22,6 @@ from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot, MockBotFactory
-    from tests.util.mock_db import MockDB
 
 
 @pytest.mark.parametrize(

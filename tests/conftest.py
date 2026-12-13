@@ -4,8 +4,6 @@ import asyncio
 import datetime as dt
 import importlib
 import logging
-from collections.abc import Generator
-from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 

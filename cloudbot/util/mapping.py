@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import weakref
 from collections import defaultdict
-from collections.abc import Iterable
 from typing import TYPE_CHECKING, cast, overload
 
 from typing_extensions import Protocol, TypeVar, override, runtime_checkable
@@ -13,21 +12,21 @@ if TYPE_CHECKING:
 __all__ = ("KeyFoldDict", "KeyFoldWeakValueDict", "DefaultKeyFoldDict")
 
 
-K = TypeVar("K")
+_K = TypeVar("_K")
 
-V = TypeVar("V")
-V_co = TypeVar("V_co", covariant=True)
+_V = TypeVar("_V")
+_V_co = TypeVar("_V_co", covariant=True)
 
-T = TypeVar("T")
+_T = TypeVar("_T")
 
 
 @runtime_checkable
-class SupportsKeysAndGetItem(Protocol[K, V_co]):  # pragma: no cover
-    def keys(self) -> Iterable[K]: ...
-    def __getitem__(self, key: K, /) -> V_co: ...
+class SupportsKeysAndGetItem(Protocol[_K, _V_co]):  # pragma: no cover
+    def keys(self) -> Iterable[_K]: ...
+    def __getitem__(self, key: _K, /) -> _V_co: ...
 
 
-class KeyFoldDict(dict[str, V]):
+class KeyFoldDict(dict[str, _V]):
     """
     KeyFolded dict type
     """
@@ -40,11 +39,11 @@ class KeyFoldDict(dict[str, V]):
         return super().__contains__(item)
 
     @override
-    def __getitem__(self, item: str) -> V:
+    def __getitem__(self, item: str) -> _V:
         return super().__getitem__(item.casefold())
 
     @override
-    def __setitem__(self, key: str, value: V) -> None:
+    def __setitem__(self, key: str, value: _V) -> None:
         return super().__setitem__(key.casefold(), value)
 
     @override
@@ -52,50 +51,50 @@ class KeyFoldDict(dict[str, V]):
         return super().__delitem__(key.casefold())
 
     @overload
-    def pop(self, key: str, /) -> V: ...
+    def pop(self, key: str, /) -> _V: ...
 
     @overload
-    def pop(self, key: str, default: V, /) -> V: ...
+    def pop(self, key: str, default: _V, /) -> _V: ...
 
     @overload
-    def pop(self, key: str, default: T, /) -> V | T: ...
+    def pop(self, key: str, default: _T, /) -> _V | _T: ...
 
     @override
-    def pop(self, key: str, /, *args: T | V) -> V | T:
+    def pop(self, key: str, /, *args: _T | _V) -> _V | _T:
         """
         Wraps `dict.pop`
         """
         return super().pop(key.casefold(), *args)
 
     @overload
-    def get(self, key: str, default: None = None) -> V | None: ...
+    def get(self, key: str, default: None = None) -> _V | None: ...
 
     @overload
-    def get(self, key: str, default: V) -> V: ...
+    def get(self, key: str, default: _V) -> _V: ...
 
     @overload
-    def get(self, key: str, default: T) -> V | T: ...
+    def get(self, key: str, default: _T) -> _V | _T: ...
 
     @override
-    def get(self, key: str, default: V | T | None = None) -> V | T | None:
+    def get(self, key: str, default: _V | _T | None = None) -> _V | _T | None:
         """
         Wrap `dict.get`
         """
         return super().get(key.casefold(), default)
 
     @override
-    def setdefault(self, key: str, /, *args: V | None) -> V:
+    def setdefault(self, key: str, /, *args: _V | None) -> _V:
         """
         Wrap `dict.setdefault`
         """
-        return super().setdefault(key.casefold(), cast("V", *args))
+        return super().setdefault(key.casefold(), *cast("Iterable[_V]", args))
 
     @override
     def update(
         self,
-        m: SupportsKeysAndGetItem[str, V] | Iterable[tuple[str, V]] = (),
+        m: SupportsKeysAndGetItem[str, _V] | Iterable[tuple[str, _V]] = (),
         /,
-        **kwargs: V,
+        **kwargs: _V,
     ) -> None:
         """
         Wrap `dict.update`
@@ -111,7 +110,7 @@ class KeyFoldDict(dict[str, V]):
             self[k] = kwargs[k]
 
 
-class DefaultKeyFoldDict(defaultdict[str, V]):
+class DefaultKeyFoldDict(defaultdict[str, _V]):
     """
     KeyFolded defaultdict
     """
@@ -124,11 +123,11 @@ class DefaultKeyFoldDict(defaultdict[str, V]):
         return super().__contains__(item)
 
     @override
-    def __getitem__(self, item: str) -> V:
+    def __getitem__(self, item: str) -> _V:
         return super().__getitem__(item.casefold())
 
     @override
-    def __setitem__(self, key: str, value: V) -> None:
+    def __setitem__(self, key: str, value: _V) -> None:
         return super().__setitem__(key.casefold(), value)
 
     @override
@@ -136,50 +135,50 @@ class DefaultKeyFoldDict(defaultdict[str, V]):
         return super().__delitem__(key.casefold())
 
     @overload
-    def pop(self, key: str, /) -> V: ...
+    def pop(self, key: str, /) -> _V: ...
 
     @overload
-    def pop(self, key: str, default: V, /) -> V: ...
+    def pop(self, key: str, default: _V, /) -> _V: ...
 
     @overload
-    def pop(self, key: str, default: T, /) -> V | T: ...
+    def pop(self, key: str, default: _T, /) -> _V | _T: ...
 
     @override
-    def pop(self, key: str, /, *args: T | V) -> V | T:
+    def pop(self, key: str, /, *args: _T | _V) -> _V | _T:
         """
         Wraps `dict.pop`
         """
         return super().pop(key.casefold(), *args)
 
     @overload
-    def get(self, key: str, default: None = None) -> V | None: ...
+    def get(self, key: str, default: None = None) -> _V | None: ...
 
     @overload
-    def get(self, key: str, default: V) -> V: ...
+    def get(self, key: str, default: _V) -> _V: ...
 
     @overload
-    def get(self, key: str, default: T) -> V | T: ...
+    def get(self, key: str, default: _T) -> _V | _T: ...
 
     @override
-    def get(self, key: str, default: V | T | None = None) -> V | T | None:
+    def get(self, key: str, default: _V | _T | None = None) -> _V | _T | None:
         """
         Wrap `dict.get`
         """
         return super().get(key.casefold(), default)
 
     @override
-    def setdefault(self, key: str, /, *args: V | None) -> V:
+    def setdefault(self, key: str, /, *args: _V | None) -> _V:
         """
         Wrap `dict.setdefault`
         """
-        return super().setdefault(key.casefold(), cast("V", *args))
+        return super().setdefault(key.casefold(), *cast("Iterable[_V]", args))
 
     @override
     def update(
         self,
-        m: SupportsKeysAndGetItem[str, V] | Iterable[tuple[str, V]] = (),
+        m: SupportsKeysAndGetItem[str, _V] | Iterable[tuple[str, _V]] = (),
         /,
-        **kwargs: V,
+        **kwargs: _V,
     ) -> None:
         """
         Wrap `dict.update`
@@ -195,7 +194,7 @@ class DefaultKeyFoldDict(defaultdict[str, V]):
             self[k] = kwargs[k]
 
 
-class KeyFoldWeakValueDict(weakref.WeakValueDictionary[str, V]):
+class KeyFoldWeakValueDict(weakref.WeakValueDictionary[str, _V]):
     """
     KeyFolded WeakValueDictionary
     """
@@ -208,11 +207,11 @@ class KeyFoldWeakValueDict(weakref.WeakValueDictionary[str, V]):
         return super().__contains__(item)
 
     @override
-    def __getitem__(self, item: str) -> V:
+    def __getitem__(self, item: str) -> _V:
         return super().__getitem__(item.casefold())
 
     @override
-    def __setitem__(self, key: str, value: V) -> None:
+    def __setitem__(self, key: str, value: _V) -> None:
         return super().__setitem__(key.casefold(), value)
 
     @override
@@ -220,39 +219,39 @@ class KeyFoldWeakValueDict(weakref.WeakValueDictionary[str, V]):
         return super().__delitem__(key.casefold())
 
     @overload
-    def pop(self, key: str, /) -> V: ...
+    def pop(self, key: str, /) -> _V: ...
 
     @overload
-    def pop(self, key: str, default: V, /) -> V: ...
+    def pop(self, key: str, default: _V, /) -> _V: ...
 
     @overload
-    def pop(self, key: str, default: T, /) -> V | T: ...
+    def pop(self, key: str, default: _T, /) -> _V | _T: ...
 
     @override
-    def pop(self, key: str, /, *args: T | V) -> V | T:
+    def pop(self, key: str, /, *args: _T | _V) -> _V | _T:
         """
         Wraps `dict.pop`
         """
         return super().pop(key.casefold(), *args)
 
     @overload
-    def get(self, key: str, default: None = None) -> V | None: ...
+    def get(self, key: str, default: None = None) -> _V | None: ...
 
     @overload
-    def get(self, key: str, default: V) -> V: ...
+    def get(self, key: str, default: _V) -> _V: ...
 
     @overload
-    def get(self, key: str, default: T) -> V | T: ...
+    def get(self, key: str, default: _T) -> _V | _T: ...
 
     @override
-    def get(self, key: str, default: V | T | None = None) -> V | T | None:
+    def get(self, key: str, default: _V | _T | None = None) -> _V | _T | None:
         """
         Wrap `dict.get`
         """
         return super().get(key.casefold(), default)
 
     @override
-    def setdefault(self, key: str, default: V) -> V:
+    def setdefault(self, key: str, default: _V) -> _V:
         """
         Wrap `dict.setdefault`
         """
@@ -261,11 +260,11 @@ class KeyFoldWeakValueDict(weakref.WeakValueDictionary[str, V]):
     @override
     def update(
         self,
-        other: SupportsKeysAndGetItem[str, V]
-        | Iterable[tuple[str, V]]
+        other: SupportsKeysAndGetItem[str, _V]
+        | Iterable[tuple[str, _V]]
         | None = None,
         /,
-        **kwargs: V,
+        **kwargs: _V,
     ) -> None:
         """
         Wrap `dict.update`

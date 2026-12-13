@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from asyncio import CancelledError
+from asyncio import CancelledError, Future
 from dataclasses import fields
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock, call
@@ -20,8 +20,6 @@ from tests.util.mock_irc_client import MockIrcClient
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
-    from asyncio import Future
-
     from cloudbot.clients.irc import _IrcProtocol
     from tests.util.mock_bot import CloudBotLogCaptureFixture, MockBot
 

@@ -18,7 +18,6 @@ from plugins import weather
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-
 # revision identifiers, used by Alembic.
 revision: str = "616fa007dc63"
 down_revision: str | Sequence[str] | None = "d6eb3885db05"

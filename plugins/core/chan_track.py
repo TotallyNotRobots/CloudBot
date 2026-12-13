@@ -18,7 +18,7 @@ from numbers import Number
 from operator import attrgetter
 from typing import TYPE_CHECKING, Any
 
-from irclib.parser import Prefix
+from irclib.parser import Prefix, TagList
 from typing_extensions import override
 
 from cloudbot import hook
@@ -26,14 +26,11 @@ from cloudbot.client import Client
 from cloudbot.clients.irc import IrcClient
 from cloudbot.hook import Priority
 from cloudbot.util import web
-from cloudbot.util.irc import parse_mode_string
+from cloudbot.util.irc import ChannelMode, StatusMode, parse_mode_string
 from cloudbot.util.mapping import KeyFoldDict, KeyFoldWeakValueDict
 
 if TYPE_CHECKING:
-    from irclib.parser import TagList
-
     from cloudbot.bot import CloudBot
-    from cloudbot.util.irc import ChannelMode, StatusMode
 
 logger = logging.getLogger("cloudbot")
 

@@ -26,7 +26,6 @@ from sqlalchemy.sql import select
 from typing_extensions import NamedTuple, TypeVar
 
 from cloudbot import hook
-from cloudbot.client import Client
 from cloudbot.event import CommandEvent, Event, EventType
 from cloudbot.util import database
 from cloudbot.util.formatting import pluralize_auto, truncate
@@ -35,7 +34,6 @@ from cloudbot.util.func_utils import call_with_args
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
 
-    from sqlalchemy.orm import Session
     from sqlalchemy.orm.attributes import InstrumentedAttribute
 
     from cloudbot.bot import CloudBot
@@ -139,8 +137,8 @@ class ChannelState:
                 self.masks.append(event.host)
 
 
-T = TypeVar("T")
-ConnMap = dict[str, dict[str, T]]
+_T = TypeVar("_T")
+ConnMap = dict[str, dict[str, _T]]
 scripters: dict[str, float] = defaultdict(float)
 chan_locks: ConnMap[Lock] = defaultdict(lambda: defaultdict(Lock))
 game_status: ConnMap[ChannelState] = defaultdict(

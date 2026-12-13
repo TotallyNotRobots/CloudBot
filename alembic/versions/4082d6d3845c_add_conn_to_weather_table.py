@@ -19,7 +19,6 @@ from cloudbot.bot import bot_instance
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-
 # revision identifiers, used by Alembic.
 revision: str = "4082d6d3845c"
 down_revision: str | Sequence[str] | None = "616fa007dc63"

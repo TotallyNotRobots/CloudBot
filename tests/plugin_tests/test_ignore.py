@@ -10,9 +10,7 @@ from cloudbot.hook import CommandFuncHook, RawFuncHook, command, irc_raw
 from cloudbot.plugin import Plugin
 from cloudbot.plugin_hooks import CommandHook, RawHook
 from plugins.core import ignore
-from tests.util.mock_bot import MockBotFactory
 from tests.util.mock_conn import MockClient
-from tests.util.mock_db import MockDB
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:

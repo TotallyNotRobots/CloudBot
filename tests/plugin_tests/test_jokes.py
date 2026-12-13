@@ -8,7 +8,6 @@ from unittest.mock import MagicMock, call
 import pytest
 
 from plugins import jokes
-from tests.util.mock_bot import MockBot
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:

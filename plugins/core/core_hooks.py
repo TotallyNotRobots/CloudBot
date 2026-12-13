@@ -3,13 +3,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from cloudbot import hook
-from cloudbot.event import CommandEvent
+from cloudbot.event import CommandEvent, Event
 from cloudbot.hook import HookType, Priority
 from cloudbot.plugin_hooks import CommandHook, Hook
 
 if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
-    from cloudbot.event import Event
 
 
 @hook.sieve(priority=Priority.LOWEST)

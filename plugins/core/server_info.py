@@ -4,8 +4,8 @@ Tracks various server info like ISUPPORT tokens
 
 from __future__ import annotations
 
-from collections.abc import MutableMapping
-from typing import TYPE_CHECKING
+from collections.abc import Callable, MutableMapping
+from typing import TYPE_CHECKING, Any
 
 from typing_extensions import TypeVar
 
@@ -13,8 +13,6 @@ from cloudbot import hook
 from cloudbot.util.irc import ChannelMode, ModeType, StatusMode
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from cloudbot.bot import CloudBot
     from cloudbot.client import Client
 
@@ -43,17 +41,17 @@ def clear_isupport(conn: Client) -> None:
     isupport_data.clear()
 
 
-K = TypeVar("K")
-V = TypeVar("V", bound=MutableMapping)
+_K = TypeVar("_K")
+_V = TypeVar("_V", bound=MutableMapping[Any, Any])
 
 
 def _get_set_clear(
-    mapping: MutableMapping[K, V],
-    key: K,
-    default_factory: Callable[[], V],
+    mapping: MutableMapping[_K, _V],
+    key: _K,
+    default_factory: Callable[[], _V],
     *,
     clear: bool = False,
-) -> V:
+) -> _V:
     try:
         out = mapping[key]
     except KeyError:

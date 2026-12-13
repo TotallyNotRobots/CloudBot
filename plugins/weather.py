@@ -8,14 +8,13 @@ import googlemaps
 import pyowm
 from googlemaps.exceptions import ApiError
 from pyowm import OWM
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import colors, database
 
 if TYPE_CHECKING:
     from pyowm.weatherapi30.weather import Weather
-    from sqlalchemy.orm import Session
 
     from cloudbot.bot import AbstractBot
     from cloudbot.event import CommandEvent

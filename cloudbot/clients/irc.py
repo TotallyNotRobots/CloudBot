@@ -7,6 +7,7 @@ import re
 import socket
 import ssl
 import traceback
+from asyncio import AbstractEventLoop
 from functools import partial
 from itertools import chain
 from pathlib import Path
@@ -20,7 +21,6 @@ from cloudbot.event import Event, EventType, IncomingEvent, IrcOutEvent
 from cloudbot.util import colors
 
 if TYPE_CHECKING:
-    from asyncio import AbstractEventLoop
     from collections.abc import Mapping
 
     from cloudbot.bot import AbstractBot

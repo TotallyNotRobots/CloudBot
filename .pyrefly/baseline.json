@@ -1492,20 +1492,6 @@
       "severity": "error"
     },
     {
-      "column": 62,
-      "path": "cloudbot/util/mapping.py",
-      "name": "not-a-type",
-      "concise_description": "Expected a type form, got instance of `tuple[V | None, ...]`",
-      "severity": "error"
-    },
-    {
-      "column": 62,
-      "path": "cloudbot/util/mapping.py",
-      "name": "not-a-type",
-      "concise_description": "Expected a type form, got instance of `tuple[V | None, ...]`",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "cloudbot/util/mapping.py",
       "name": "bad-override-param-name",
@@ -11135,55 +11121,6 @@
       "path": "plugins/core/server_info.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `clear` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/core/server_info.py",
-      "name": "implicit-any-type-argument",
-      "concise_description": "Cannot determine the type parameter `_KT` for generic class `MutableMapping[_KT, _VT]`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/core/server_info.py",
-      "name": "implicit-any-type-argument",
-      "concise_description": "Cannot determine the type parameter `_VT` for generic class `MutableMapping[_KT, _VT]`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/core/server_info.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/core/server_info.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of `out` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/core/server_info.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/core/server_info.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `clear` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/core/server_info.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {

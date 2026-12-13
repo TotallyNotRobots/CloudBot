@@ -4,14 +4,11 @@ from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
 import pytest
-from responses import RequestsMock
 from responses.matchers import query_param_matcher
 
 from cloudbot.event import CommandEvent, Event
 from plugins import librefm
 from tests.util import with_frozen_time, wrap_hook_response
-from tests.util.mock_bot import MockBot
-from tests.util.mock_db import MockDB
 
 if TYPE_CHECKING:
     from responses import RequestsMock
