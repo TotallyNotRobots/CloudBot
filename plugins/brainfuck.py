@@ -15,7 +15,7 @@ class UnbalancedBrackets(ValueError):
 
 
 class BrainfuckProgram:
-    def __init__(self, text) -> None:
+    def __init__(self, text: str) -> None:
         self.op_map = {
             "+": self.inc,
             "-": self.dec,
@@ -37,9 +37,9 @@ class BrainfuckProgram:
         self.output = ""
         self.bracket_map = self.populate_brackets()
 
-    def populate_brackets(self):
-        open_brackets = []
-        bracket_map = {}
+    def populate_brackets(self) -> dict[int, int]:
+        open_brackets: list[int] = []
+        bracket_map: dict[int, int] = {}
         for pos, c in enumerate(self.text):
             if c == "[":
                 open_brackets.append(pos)
@@ -59,14 +59,14 @@ class BrainfuckProgram:
     def grow_memory(self) -> None:
         self.memory.extend([0] * BUFFER_SIZE)
 
-    def get(self):
+    def get(self) -> int:
         return self.memory[self.mp]
 
-    def set(self, val):
+    def set(self, val: int) -> int:
         self.memory[self.mp] = val % 256
         return self.get()
 
-    def set_random(self):
+    def set_random(self) -> int:
         return self.set(random.randrange(1, 256))
 
     def inc(self) -> None:
@@ -86,10 +86,10 @@ class BrainfuckProgram:
     def prev_cell(self) -> None:
         self.mp -= 1 % len(self.memory)
 
-    def get_op(self, pos):
+    def get_op(self, pos: int) -> str:
         return self.text[pos]
 
-    def get_cur_op(self):
+    def get_cur_op(self) -> str:
         return self.get_op(self.ip)
 
     def loop_enter(self) -> None:
@@ -105,7 +105,7 @@ class BrainfuckProgram:
 
 
 @hook.command("brainfuck", "bf")
-def bf(text) -> str:
+def bf(text: str) -> str:
     """<prog> - executes <prog> as Brainfuck code"""
 
     program_text = re.sub(r"[^][<>+\-.,]", "", text)
