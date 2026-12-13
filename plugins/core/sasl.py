@@ -14,7 +14,7 @@ logger = logging.getLogger("cloudbot")
 
 
 @hook.on_cap_available("sasl")
-def sasl_available(conn: Client):
+def sasl_available(conn: Client) -> bool:
     sasl_conf = conn.config.sasl
     return bool(sasl_conf and sasl_conf.enabled)
 

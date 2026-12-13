@@ -49,7 +49,7 @@ def truncate_line(line: str | bytes, conn: Client) -> str | bytes:
 
 
 @hook.irc_out(priority=Priority.LOWEST)
-def encode_line(line: str | bytes, conn: Client):
+def encode_line(line: str | bytes, conn: Client) -> bytes:
     if not isinstance(line, str):
         return line
 

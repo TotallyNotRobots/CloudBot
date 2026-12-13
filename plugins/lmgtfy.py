@@ -5,7 +5,7 @@ from cloudbot.util import web
 
 
 @hook.command("lmgtfy", "gfy")
-def lmgtfy(text):
+def lmgtfy(text) -> str:
     """[phrase] - gets a lmgtfy.com link for the specified phrase"""
 
     link = f"http://lmgtfy.com/?q={quote(text)}"

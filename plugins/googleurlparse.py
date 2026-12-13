@@ -7,7 +7,7 @@ spamurl = re.compile(r".*(((www\.)?google\.com/url\?)[^ ]+)", re.I)
 
 
 @hook.regex(spamurl)
-def google_url(match):
+def google_url(match) -> str:
     matches = match.group(1)
     url = matches
 

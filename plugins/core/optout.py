@@ -286,7 +286,7 @@ async def check_global_perms(event: CommandEvent):
 @hook.command("listoptout", autohelp=False)
 async def list_optout(
     conn: Client, event: CommandEvent, async_call: EventAsyncCall
-):
+) -> str | None:
     """[channel] - View the opt out data for <channel> or the current channel if not specified. Specify "global" to
     view all data for this network
     """

@@ -105,7 +105,7 @@ class BrainfuckProgram:
 
 
 @hook.command("brainfuck", "bf")
-def bf(text):
+def bf(text) -> str:
     """<prog> - executes <prog> as Brainfuck code"""
 
     program_text = re.sub(r"[^][<>+\-.,]", "", text)

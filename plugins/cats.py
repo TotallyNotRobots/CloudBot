@@ -26,7 +26,7 @@ def get_data(url, reply: EventReply, bot: CloudBot, params=None):
 
 
 @hook.command(autohelp=False)
-def cats(reply: EventReply, bot: CloudBot):
+def cats(reply: EventReply, bot: CloudBot) -> str:
     """- gets a fucking fact about cats."""
     r = get_data(
         "https://catfact.ninja/fact", reply, bot, params={"max_length": 100}

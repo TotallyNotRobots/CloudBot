@@ -22,6 +22,6 @@ def load_fortunes(bot: CloudBot) -> None:
 
 
 @hook.command(autohelp=False)
-async def fortune():
+async def fortune() -> str:
     """- hands out a fortune cookie"""
     return random.choice(fortunes)

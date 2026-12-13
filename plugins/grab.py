@@ -133,7 +133,7 @@ def format_grab(name, quote) -> str:
 
 
 @hook.command("lastgrab", "lgrab")
-def lastgrab(text, chan, message: EventMessage):
+def lastgrab(text, chan, message: EventMessage) -> str | None:
     """<nick> - prints the last grabbed quote from <nick>."""
     try:
         with cache_lock:
@@ -148,7 +148,7 @@ def lastgrab(text, chan, message: EventMessage):
 
 
 @hook.command("grabrandom", "grabr", autohelp=False)
-def grabrandom(text, chan, message: EventMessage):
+def grabrandom(text, chan, message: EventMessage) -> str | None:
     """[nick] - grabs a random quote from the grab database"""
     with cache_lock:
         try:
@@ -183,7 +183,7 @@ def grabrandom(text, chan, message: EventMessage):
 
 
 @hook.command("grabsearch", "grabs", autohelp=False)
-def grabsearch(text, chan, conn: Client):
+def grabsearch(text, chan, conn: Client) -> list[str] | str:
     """[text] - matches "text" against nicks or grab strings in the database"""
     result: list[tuple[str, str]] = []
     lower_text = text.lower()

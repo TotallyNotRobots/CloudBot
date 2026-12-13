@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 
 @hook.command(permissions=["botcontrol"])
-def plpaste(text, bot: AbstractBot):
+def plpaste(text, bot: AbstractBot) -> str:
     """<command> - pastes the plugin file that contains <command>"""
     if text in bot.plugin_manager.commands:
         file_path = bot.plugin_manager.commands[text].plugin.file_path

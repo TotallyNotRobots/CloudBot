@@ -8,7 +8,7 @@ api_url = "http://vimeo.com/api/v2/video/{id}.json"
 
 
 @hook.regex(url_re)
-def vimeo_url(match):
+def vimeo_url(match) -> str | None:
     """vimeo <url> - returns information on the Vimeo video at <url>"""
     video_id = match.group(1)
     data = http.get_json(api_url.format(id=video_id))

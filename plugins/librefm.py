@@ -192,13 +192,13 @@ def getartisttags(artist) -> str:
 
 
 @hook.command("libreplays")
-def getuserartistplaycount():
+def getuserartistplaycount() -> str:
     """- This command is not supported in the libre.fm API"""
     return unsupported_msg
 
 
 @hook.command("libreband", "librela")
-def displaybandinfo(text: str):
+def displaybandinfo(text: str) -> str:
     """<artist> - displays information about <artist>."""
     artist, err = getartistinfo(text)
     if err:
@@ -230,7 +230,7 @@ def getartistinfo(artist, user=""):
 
 
 @hook.command("librecompare", "librelc")
-def librefmcompare():
+def librefmcompare() -> str:
     """- This command is not supported in the libre.fm API"""
     return unsupported_msg
 
@@ -238,7 +238,7 @@ def librefmcompare():
 @hook.command(
     "libretoptrack", "libretoptracks", "libretop", "librett", autohelp=False
 )
-def toptrack(text, nick):
+def toptrack(text, nick) -> str:
     """[username] - Grabs a list of the top tracks for a libre.fm username"""
     if text:
         username = get_account(text)
@@ -268,7 +268,7 @@ def toptrack(text, nick):
 
 
 @hook.command("libretopartists", "libreta", autohelp=False)
-def libretopartists(text, nick):
+def libretopartists(text, nick) -> str:
     """[username] - Grabs a list of the top artists for a libre.fm username. You can set your libre.fm username
     with .librefm username"""
     if text:
@@ -298,27 +298,27 @@ def libretopartists(text, nick):
 
 
 @hook.command("libreltw", "libretopweek", autohelp=False)
-def topweek(text, nick):
+def topweek(text, nick) -> str:
     """[username] - Grabs a list of the top artists in the last week for a libre.fm username. You can set your
     librefm username with .l username"""
     return topartists(text, nick, "7day")
 
 
 @hook.command("libreltm", "libretopmonth", autohelp=False)
-def topmonth(text, nick):
+def topmonth(text, nick) -> str:
     """[username] - Grabs a list of the top artists in the last month for a libre.fm username. You can set your
     librefm username with .l username"""
     return topartists(text, nick, "1month")
 
 
 @hook.command("librelibrelta", "libretopall", autohelp=False)
-def topall(text, nick):
+def topall(text, nick) -> str:
     """[username] - Grabs a list of the top artists in the last year for a libre.fm username. You can set your
     librefm username with .l username"""
     return topartists(text, nick, "12month")
 
 
-def topartists(text, nick, period):
+def topartists(text, nick, period) -> str:
     if text:
         username = get_account(text)
         if not username:
@@ -337,8 +337,7 @@ def topartists(text, nick, period):
         return err
 
     if "error" in data:
-        return data
-        # return "Error: {}.".format(data["message"])
+        return f"Error: {data['message']}."
 
     if len(data["topartists"]["artist"]) < 10:
         range_count = len(data["topartists"]["artist"])

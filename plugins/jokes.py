@@ -98,7 +98,7 @@ def bookpun(message: EventMessage) -> None:
 
 
 @hook.command("boobs", "boobies")
-def boobies(text):
+def boobies(text: str) -> str:
     """<text> - Everything is better with boobies!"""
     boob = "\u2299"
     out = text.strip()
@@ -138,7 +138,7 @@ def triforce(message: EventMessage) -> None:
 
 
 @hook.command("kero", "kerowhack")
-def kero(text):
+def kero(text) -> str:
     """<text> - Returns the text input the way kerouac5 would say it."""
     keror = random.choice(joke_lines["kero"]).upper()
     if keror == "???? WTF IS":

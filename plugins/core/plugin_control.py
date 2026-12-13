@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
-def pluginlist(bot: CloudBot):
+def pluginlist(bot: CloudBot) -> str:
     """- List all currently loaded plugins"""
     manager = bot.plugin_manager
     plugins = [

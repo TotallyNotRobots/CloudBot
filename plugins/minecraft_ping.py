@@ -44,7 +44,7 @@ def format_colors(description):
 
 
 @hook.command("mcping", "mcp")
-def mcping(text):
+def mcping(text) -> str:
     """<server[:port]> - gets info about the Minecraft server at <server[:port]>"""
     try:
         server = MinecraftServer.lookup(text)

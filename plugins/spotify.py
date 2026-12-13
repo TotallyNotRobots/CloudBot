@@ -160,7 +160,7 @@ def _format_response(
     return out
 
 
-def _format_search(text, _type, reply: EventReply):
+def _format_search(text, _type: str, reply: EventReply):
     data = _search(text, _type, reply)
     if data is None:
         return NO_RESULTS.format(type=_type)
@@ -177,26 +177,26 @@ def set_keys(bot: AbstractBot) -> None:
 
 
 @hook.command("spotify", "sptrack")
-def spotify(text, reply: EventReply):
+def spotify(text, reply: EventReply) -> str:
     """<song> - Search Spotify for <song>"""
     return _format_search(text, "track", reply)
 
 
 @hook.command("spalbum")
-def spalbum(text, reply: EventReply):
+def spalbum(text, reply: EventReply) -> str:
     """<album> - Search Spotify for <album>"""
     return _format_search(text, "album", reply)
 
 
 @hook.command("spartist", "artist")
-def spartist(text, reply: EventReply):
+def spartist(text, reply: EventReply) -> str:
     """<artist> - Search Spotify for <artist>"""
     return _format_search(text, "artist", reply)
 
 
 @hook.regex(http_re)
 @hook.regex(spotify_re)
-def spotify_url(match):
+def spotify_url(match) -> str:
     _type = match.group(2)
     spotify_id = match.group(3)
 

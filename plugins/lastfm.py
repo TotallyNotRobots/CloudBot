@@ -356,7 +356,9 @@ def lastfm(
 
 
 @hook.command("plays")
-def getuserartistplaycount(event: CommandEvent, text, nick, bot: AbstractBot):
+def getuserartistplaycount(
+    event: CommandEvent, text, nick, bot: AbstractBot
+) -> str | None:
     """[artist] - displays the current user's playcount for [artist]. You must have your username saved."""
     api_key = bot.config_manager.get_api_key("lastfm")
     if not api_key:
@@ -381,7 +383,7 @@ def getuserartistplaycount(event: CommandEvent, text, nick, bot: AbstractBot):
 
 
 @hook.command("band", "la")
-def displaybandinfo(text, bot: AbstractBot):
+def displaybandinfo(text, bot: AbstractBot) -> str:
     """[artist] - displays information about [artist]."""
     api_key = bot.config_manager.get_api_key("lastfm")
     if not api_key:
@@ -403,7 +405,7 @@ def displaybandinfo(text, bot: AbstractBot):
 
 
 @hook.command("lastfmcompare", "compare", "lc")
-def lastfmcompare(text, nick, bot: AbstractBot):
+def lastfmcompare(text, nick, bot: AbstractBot) -> str:
     """<user1> [user2] - displays the now playing (or last played) track of LastFM user [user]"""
     api_key = bot.config_manager.get_api_key("lastfm")
     if not api_key:
@@ -473,7 +475,7 @@ def lastfmcompare(text, nick, bot: AbstractBot):
 
 
 @hook.command("ltop", "ltt", autohelp=False)
-def toptrack(text, nick):
+def toptrack(text, nick) -> str:
     """[username] - Grabs a list of the top tracks for a last.fm username"""
     username, err = check_key_and_user(nick, text)
     if err:
@@ -495,28 +497,28 @@ def toptrack(text, nick):
 
 
 @hook.command("lta", "topartist", autohelp=False)
-def topartists(text, nick):
+def topartists(text, nick) -> str:
     """[username] - Grabs a list of the top artists for a last.fm username. You can set your lastfm username with
     .l username"""
     return _topartists(text, nick)
 
 
 @hook.command("ltw", "topweek", autohelp=False)
-def topweek(text, nick):
+def topweek(text, nick) -> str:
     """[username] - Grabs a list of the top artists in the last week for a last.fm username. You can set your lastfm
     username with .l username"""
     return _topartists(text, nick, "7day")
 
 
 @hook.command("ltm", "topmonth", autohelp=False)
-def topmonth(text, nick):
+def topmonth(text, nick) -> str:
     """[username] - Grabs a list of the top artists in the last month for a last.fm username. You can set your lastfm
     username with .l username"""
     return _topartists(text, nick, "1month")
 
 
 @hook.command("lty", "topyear", autohelp=False)
-def topall(text, nick):
+def topall(text, nick) -> str:
     """[username] - Grabs a list of the top artists in the last year for a last.fm username. You can set your lastfm
     username with .l username"""
     return _topartists(text, nick, "1year")

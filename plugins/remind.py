@@ -176,7 +176,7 @@ async def remind(
     conn: Client,
     event: CommandEvent,
     async_call: EventAsyncCall,
-):
+) -> str | None:
     """<1 minute, 30 seconds>: <do task> - reminds you to <do task> in <1 minute, 30 seconds>"""
 
     count = len(

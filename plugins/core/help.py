@@ -129,7 +129,7 @@ async def cmdinfo(text: str, bot: CloudBot, notice: EventNotice) -> None:
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
-def generatehelp(conn: Client, bot: AbstractBot):
+def generatehelp(conn: Client, bot: AbstractBot) -> str:
     """- Dumps a list of commands with their help text to the docs directory formatted using markdown."""
     message = f"{conn.nick} Command list\n"
     message += "------\n"

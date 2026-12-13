@@ -22,6 +22,6 @@ def load_quotes(bot: CloudBot) -> None:
 @hook.command(
     "smart", "verysmart", "vs", "iamverysmart", "iavs", autohelp=False
 )
-def verysmart():
+def verysmart() -> str:
     """- Return a random choice from the quote list."""
     return random.choice(vsquotes)

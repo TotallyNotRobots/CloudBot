@@ -372,7 +372,7 @@ def clean_data(bot: CloudBot) -> None:
 
 
 @hook.on_connect()
-def init_chan_data(conn: Client, _clear=True):
+def init_chan_data(conn: Client, _clear=True) -> None:
     chan_data = get_chans(conn)
     users = get_users(conn)
 
@@ -551,14 +551,14 @@ def perm_check(chan, conn: Client | None, nick) -> bool:
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
-def dumpchans(conn: Client):
+def dumpchans(conn: Client) -> str:
     """- Dumps all stored channel data for this connection to the console"""
     data = get_chans(conn)
     return web.paste(MappingSerializer().serialize(data, indent=2))
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
-def dumpusers(conn: Client):
+def dumpusers(conn: Client) -> str:
     """- Dumps all stored user data for this connection to the console"""
     data = get_users(conn)
     return web.paste(MappingSerializer().serialize(data, indent=2))
@@ -590,7 +590,7 @@ def clearusers(bot: CloudBot) -> str:
 
 
 @hook.command("getdata", permissions=["botcontrol"], autohelp=False)
-def getdata_cmd(conn: Client, chan, nick):
+def getdata_cmd(conn: Client, chan, nick) -> str:
     """- Get data for current user"""
     chan_data = get_chans(conn).getchan(chan)
     user_data = get_users(conn).getuser(nick)

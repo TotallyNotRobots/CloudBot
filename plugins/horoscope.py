@@ -134,7 +134,7 @@ def parse_page(content):
 
 
 @hook.command(autohelp=False)
-def horoscope(text, db, bot: CloudBot, nick, event: CommandEvent):
+def horoscope(text, db, bot: CloudBot, nick, event: CommandEvent) -> None:
     """[sign] - get your horoscope"""
 
     headers = {"User-Agent": bot.user_agent}

@@ -73,7 +73,7 @@ class Poll:
 @hook.command()
 def poll(
     text, conn: Client, nick, chan, message: EventMessage, reply: EventReply
-):
+) -> str | None:
     """{<question>[: <option1>, <option2>[, <option3>]...|close} - Creates a poll for [question] with the provided
     options (default: Yes, No), or closes the poll if the argument is 'close'"""
     # get poll ID
@@ -123,7 +123,7 @@ def poll(
 
 
 @hook.command(autohelp=True)
-def vote(text, nick, conn: Client, chan, notice: EventNotice):
+def vote(text, nick, conn: Client, chan, notice: EventNotice) -> str | None:
     """<poll> <choice> - Vote on a poll; responds on error and silently records on success."""
     split = text.split(None, 1)
     if len(split) != 2:
@@ -151,7 +151,7 @@ def vote(text, nick, conn: Client, chan, notice: EventNotice):
 @hook.command(autohelp=False)
 def results(
     text, conn: Client, chan, nick, message: EventMessage, reply: EventReply
-):
+) -> str | None:
     """[user] - Shows current results from [user]'s poll. If [user] is empty, it will show results for your poll."""
     if text:
         uid = f"{conn.name}:{chan}:{text}".lower()

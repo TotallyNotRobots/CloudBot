@@ -248,7 +248,7 @@ def format_attrib(attr_id):
 
 
 @hook.command("define", "dictionary")
-def define(text, event: Event):
+def define(text, event: Event) -> str:
     """<word> - Returns a dictionary definition from Wordnik for <word>."""
     lookup = DefinitionsLookupRequest(text)
     try:
@@ -270,7 +270,7 @@ def define(text, event: Event):
 
 
 @hook.command("wordusage", "wordexample", "usage")
-def word_usage(text, event: Event):
+def word_usage(text, event: Event) -> str:
     """<word> - Returns an example sentence showing the usage of <word>."""
     lookup = ExamplesLookupRequest(text)
     try:
@@ -289,7 +289,7 @@ def word_usage(text, event: Event):
 
 
 @hook.command("pronounce", "sounditout")
-def pronounce(text, event: Event):
+def pronounce(text, event: Event) -> str:
     """<word> - Returns instructions on how to pronounce <word> with an audio
     example."""
     lookup = PronounciationLookupRequest(text)
@@ -322,7 +322,7 @@ def pronounce(text, event: Event):
 
 
 @hook.command()
-def synonym(text, event: Event):
+def synonym(text, event: Event) -> str:
     """<word> - Returns a list of synonyms for <word>."""
     lookup = RelatedLookupRequest(text, "synonym")
     try:
@@ -342,7 +342,7 @@ def synonym(text, event: Event):
 
 
 @hook.command()
-def antonym(text, event: Event):
+def antonym(text, event: Event) -> str:
     """<word> - Returns a list of antonyms for <word>."""
     lookup = RelatedLookupRequest(text, "antonym")
     lookup.extra_params["useCanonical"] = "false"
@@ -364,7 +364,7 @@ def antonym(text, event: Event):
 
 # word of the day
 @hook.command("word", "wordoftheday", autohelp=False)
-def wordoftheday(text, event: Event):
+def wordoftheday(text, event: Event) -> str:
     """[date] - returns the word of the day. To see past word of the day
     enter use the format yyyy-MM-dd. The specified date must be after
     2009-08-10."""
@@ -404,7 +404,7 @@ def wordoftheday(text, event: Event):
 
 # random word
 @hook.command("wordrandom", "randomword", autohelp=False)
-def random_word(event: Event):
+def random_word(event: Event) -> str:
     """- Grabs a random word from wordnik.com"""
     try:
         json = api_request_single(

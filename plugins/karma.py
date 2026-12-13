@@ -102,7 +102,7 @@ def rmpoint(text, nick, chan, db) -> None:
 
 
 @hook.command("pluspts", autohelp=False)
-def pluspts(nick, chan, db):
+def pluspts(nick, chan, db) -> str:
     """- prints the things you have liked and their scores"""
     output = ""
     clause = and_(
@@ -125,7 +125,7 @@ def pluspts(nick, chan, db):
 
 
 @hook.command("minuspts", autohelp=False)
-def minuspts(nick, chan, db):
+def minuspts(nick, chan, db) -> str:
     """- prints the things you have disliked and their scores"""
     output = ""
     clause = and_(
@@ -230,14 +230,14 @@ def do_list(text, db, chan, loved=True):
 
 
 @hook.command("topten", "pointstop", "loved", autohelp=False)
-def pointstop(text, chan, db):
+def pointstop(text, chan, db) -> str | None:
     """- prints the top 10 things with the highest points in the channel. To see the top 10 items in all of the
     channels the bot sits in use .topten global."""
     return do_list(text, db, chan)
 
 
 @hook.command("bottomten", "pointsbottom", "hated", autohelp=False)
-def pointsbottom(text, chan, db):
+def pointsbottom(text, chan, db) -> str | None:
     """- prints the top 10 things with the lowest points in the channel. To see the bottom 10 items in all of the
     channels the bot sits in use .bottomten global."""
     return do_list(text, db, chan, False)
