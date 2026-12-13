@@ -13,7 +13,7 @@ types = ["trivia", "math", "date", "year"]
 
 
 @hook.command(autohelp=False)
-def fact(reply: EventReply):
+def fact(reply: EventReply) -> str:
     """- Gets a random fact about numbers or dates."""
     fact_type = random.choice(types)
     try:

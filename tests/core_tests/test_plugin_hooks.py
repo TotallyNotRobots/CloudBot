@@ -544,19 +544,24 @@ def test_hook_annotations(hook: Hook[Any, Any]) -> None:
     #         assert param in annotations, (
     #             f"Missing annotation for {param}, should match {expected[param]}"
     #         )
-    # assert "return" in annotations, "Missing return type annotation"
+    func_code = hook.function.__code__
+
+    hook_loc = f"{func_code.co_filename}:{func_code.co_firstlineno}"
+    assert "return" in annotations, (
+        f"Missing return type annotation ({hook_loc})"
+    )
     for k, v in annotations.items():
         # if k == 'return':
         # continue
         # if k not in expected:
         #     continue
-        assert k in expected, f"Unexpected parameter {k}"
+        assert k in expected, f"Unexpected parameter {k} ({hook_loc})"
         assert _match_annotation(
             v,
             expected[k],
             AnnotationType.RETURN if k == "return" else AnnotationType.PARAM,
         ), (
-            f"Unexpected annotation {v} ({type(v)}) for {k}, expected {expected[k]} {type(expected[k])}"
+            f"Unexpected annotation {v} ({type(v)}) for {k}, expected {expected[k]} {type(expected[k])} ({hook_loc})"
         )
 
 

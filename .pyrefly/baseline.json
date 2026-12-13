@@ -1795,13 +1795,6 @@
     {
       "column": 5,
       "path": "plugins/admin_bot.py",
-      "name": "unannotated-return",
-      "concise_description": "`get_group_permissions` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/admin_bot.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_group_permissions` is missing an annotation for parameter `text`",
       "severity": "error"
@@ -1842,13 +1835,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/admin_bot.py",
-      "name": "unannotated-return",
-      "concise_description": "`get_group_users` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "plugins/admin_bot.py",
       "name": "implicit-any-parameter",
@@ -1884,31 +1870,10 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/admin_bot.py",
-      "name": "unannotated-return",
-      "concise_description": "`parse_self` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/admin_bot.py",
-      "name": "unannotated-return",
-      "concise_description": "`get_user_permissions` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 26,
       "path": "plugins/admin_bot.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `permissions`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/admin_bot.py",
-      "name": "unannotated-return",
-      "concise_description": "`get_user_groups` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -2801,13 +2766,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/badwords.py",
-      "name": "unannotated-return",
-      "concise_description": "`list_bad` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "plugins/badwords.py",
       "name": "implicit-any-parameter",
@@ -3354,13 +3312,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/brainfuck.py",
-      "name": "unannotated-return",
-      "concise_description": "`bf` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 8,
       "path": "plugins/brainfuck.py",
       "name": "implicit-any-parameter",
@@ -3386,13 +3337,6 @@
       "path": "plugins/brew.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/brew.py",
-      "name": "unannotated-return",
-      "concise_description": "`brew` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -3494,13 +3438,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/cats.py",
-      "name": "unannotated-return",
-      "concise_description": "`cats` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 51,
       "path": "plugins/cats.py",
       "name": "partially-unknown-type",
@@ -3517,8 +3454,8 @@
     {
       "column": 12,
       "path": "plugins/cats.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of the returned value is an explicit `Any`",
+      "name": "no-any-return-explicit",
+      "concise_description": "Returning Any from function declared to return \"str\"",
       "severity": "error"
     },
     {
@@ -3585,13 +3522,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/chatbot.py",
-      "name": "unannotated-return",
-      "concise_description": "`chitchat` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "plugins/chatbot.py",
       "name": "implicit-any-parameter",
@@ -3601,8 +3531,8 @@
     {
       "column": 12,
       "path": "plugins/chatbot.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
+      "name": "no-any-return-implicit",
+      "concise_description": "Returning implicit Any from function declared to return \"str\"",
       "severity": "error"
     },
     {
@@ -5643,13 +5573,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/core/chan_track.py",
-      "name": "unannotated-return",
-      "concise_description": "`init_chan_data` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/core/chan_track.py",
       "name": "explicit-any-use",
@@ -6294,13 +6217,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/core/chan_track.py",
-      "name": "unannotated-return",
-      "concise_description": "`dumpchans` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 12,
       "path": "plugins/core/chan_track.py",
       "name": "explicit-any-use",
@@ -6319,13 +6235,6 @@
       "path": "plugins/core/chan_track.py",
       "name": "explicit-any-use",
       "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/chan_track.py",
-      "name": "unannotated-return",
-      "concise_description": "`dumpusers` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -6354,13 +6263,6 @@
       "path": "plugins/core/chan_track.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/chan_track.py",
-      "name": "unannotated-return",
-      "concise_description": "`getdata_cmd` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -7876,13 +7778,6 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/core/check_conn.py",
-      "name": "unannotated-return",
-      "concise_description": "`reconnect` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 35,
       "path": "plugins/core/check_conn.py",
       "name": "implicit-any-parameter",
@@ -8513,13 +8408,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/core/core_out.py",
-      "name": "unannotated-return",
-      "concise_description": "`encode_line` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/core/core_sieve.py",
       "name": "partially-unknown-type",
@@ -8923,13 +8811,6 @@
       "path": "plugins/core/help.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/help.py",
-      "name": "unannotated-return",
-      "concise_description": "`generatehelp` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -9717,13 +9598,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/core/hook_stats.py",
-      "name": "unannotated-return",
-      "concise_description": "`hookstats` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "plugins/core/hook_stats.py",
       "name": "implicit-any-parameter",
@@ -10179,13 +10053,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/core/ignore.py",
-      "name": "unannotated-return",
-      "concise_description": "`listignores` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
@@ -10354,13 +10221,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/core/ignore.py",
-      "name": "unannotated-return",
-      "concise_description": "`list_global_ignores` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 25,
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
@@ -10379,13 +10239,6 @@
       "path": "plugins/core/ignore.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/ignore.py",
-      "name": "unannotated-return",
-      "concise_description": "`list_all_ignores` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -11117,13 +10970,6 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/core/optout.py",
-      "name": "unannotated-return",
-      "concise_description": "`list_optout` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 29,
       "path": "plugins/core/optout.py",
       "name": "partially-unknown-type",
@@ -11142,13 +10988,6 @@
       "path": "plugins/core/optout.py",
       "name": "unknown-from-error",
       "concise_description": "The type of `count` is unknown because it comes from an error",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/plugin_control.py",
-      "name": "unannotated-return",
-      "concise_description": "`pluginlist` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -11334,13 +11173,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unannotated-return",
-      "concise_description": "`enableregex` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/core/regex_chans.py",
       "name": "implicit-any-parameter",
@@ -11359,13 +11191,6 @@
       "path": "plugins/core/regex_chans.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/regex_chans.py",
-      "name": "unannotated-return",
-      "concise_description": "`disableregex` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -11471,13 +11296,6 @@
       "path": "plugins/core/regex_chans.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/sasl.py",
-      "name": "unannotated-return",
-      "concise_description": "`sasl_available` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -12099,26 +11917,19 @@
     {
       "column": 5,
       "path": "plugins/correction.py",
-      "name": "unannotated-return",
-      "concise_description": "`correction` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/correction.py",
       "name": "implicit-any-parameter",
       "concise_description": "`correction` is missing an annotation for parameter `match`",
       "severity": "error"
     },
     {
-      "column": 37,
+      "column": 26,
       "path": "plugins/correction.py",
       "name": "implicit-any-parameter",
       "concise_description": "`correction` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 43,
+      "column": 32,
       "path": "plugins/correction.py",
       "name": "implicit-any-parameter",
       "concise_description": "`correction` is missing an annotation for parameter `chan`",
@@ -12272,13 +12083,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/cypher.py",
-      "name": "unannotated-return",
-      "concise_description": "`decode` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 12,
       "path": "plugins/cypher.py",
       "name": "implicit-any-parameter",
@@ -12290,13 +12094,6 @@
       "path": "plugins/cypher.py",
       "name": "implicit-any-parameter",
       "concise_description": "`decode` is missing an annotation for parameter `encoded`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/cypher.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -12328,45 +12125,10 @@
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "plugins/cypher.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `append` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/cypher.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/cypher.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/cypher.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/cypher.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/cypher.py",
-      "name": "unannotated-return",
-      "concise_description": "`cypher` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -12433,13 +12195,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/cypher.py",
-      "name": "unannotated-return",
-      "concise_description": "`decypher` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "plugins/cypher.py",
       "name": "implicit-any-parameter",
@@ -12479,13 +12234,6 @@
       "path": "plugins/cypher.py",
       "name": "unknown-variable-type",
       "concise_description": "The type of `encoded` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/cypher.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -12741,13 +12489,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/dragonvale.py",
-      "name": "unannotated-return",
-      "concise_description": "`egg_calculator` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "plugins/dragonvale.py",
       "name": "implicit-any-parameter",
@@ -12815,41 +12556,6 @@
       "path": "plugins/dragonvale.py",
       "name": "unknown-attribute-access",
       "concise_description": "The type of attribute `strip` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/dragonvale.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/dragonvale.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `append` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/dragonvale.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/dragonvale.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/dragonvale.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -13259,13 +12965,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/fact.py",
-      "name": "unannotated-return",
-      "concise_description": "`fact` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/fact.py",
       "name": "explicit-any-use",
@@ -13275,8 +12974,8 @@
     {
       "column": 12,
       "path": "plugins/fact.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of the returned value is an explicit `Any`",
+      "name": "no-any-return-explicit",
+      "concise_description": "Returning Any from function declared to return \"str\"",
       "severity": "error"
     },
     {
@@ -13567,7 +13266,7 @@
       "severity": "error"
     },
     {
-      "column": 37,
+      "column": 36,
       "path": "plugins/factoids.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
@@ -14120,13 +13819,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/factoids.py",
-      "name": "unannotated-return",
-      "concise_description": "`listdetailedfactoids` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 26,
       "path": "plugins/factoids.py",
       "name": "implicit-any-parameter",
@@ -14491,13 +14183,6 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/fortune.py",
-      "name": "unannotated-return",
-      "concise_description": "`fortune` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/gaming.py",
       "name": "unannotated-return",
@@ -14687,13 +14372,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/gaming.py",
-      "name": "unannotated-return",
-      "concise_description": "`dice` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 10,
       "path": "plugins/gaming.py",
       "name": "implicit-any-parameter",
@@ -14799,83 +14477,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/gaming.py",
-      "name": "unannotated-return",
-      "concise_description": "`choose` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/gaming.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`choose` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "plugins/gaming.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "plugins/gaming.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `strip` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/gaming.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of `choices` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/gaming.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `split` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/gaming.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/gaming.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of the returned value is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/gaming.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of attribute `strip` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "plugins/gaming.py",
-      "name": "explicit-any-use",
-      "concise_description": "The type of `choice` is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/gaming.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 10,
       "path": "plugins/gaming.py",
       "name": "implicit-any-parameter",
@@ -14922,13 +14523,6 @@
       "path": "plugins/giphy.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/giphy.py",
-      "name": "unannotated-return",
-      "concise_description": "`giphy` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -15184,13 +14778,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/gnomeagainsthumanity.py",
-      "name": "unannotated-return",
-      "concise_description": "`CAHwhitecard` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 18,
       "path": "plugins/gnomeagainsthumanity.py",
       "name": "implicit-any-parameter",
@@ -15209,13 +14796,6 @@
       "path": "plugins/gnomeagainsthumanity.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/gnomeagainsthumanity.py",
-      "name": "unannotated-return",
-      "concise_description": "`CAHblackcard` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -15552,13 +15132,6 @@
       "path": "plugins/googleurlparse.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/googleurlparse.py",
-      "name": "unannotated-return",
-      "concise_description": "`google_url` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -16052,13 +15625,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/grab.py",
-      "name": "unannotated-return",
-      "concise_description": "`lastgrab` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "plugins/grab.py",
       "name": "implicit-any-parameter",
@@ -16112,13 +15678,6 @@
       "path": "plugins/grab.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/grab.py",
-      "name": "unannotated-return",
-      "concise_description": "`grabrandom` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -16182,13 +15741,6 @@
       "path": "plugins/grab.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/grab.py",
-      "name": "unannotated-return",
-      "concise_description": "`grabsearch` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -16434,13 +15986,6 @@
       "path": "plugins/herald.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/herald.py",
-      "name": "unannotated-return",
-      "concise_description": "`herald` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -17270,13 +16815,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/horoscope.py",
-      "name": "unannotated-return",
-      "concise_description": "`horoscope` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "plugins/horoscope.py",
       "name": "implicit-any-parameter",
@@ -17515,13 +17053,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/imgur.py",
-      "name": "unannotated-return",
-      "concise_description": "`imgur` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 11,
       "path": "plugins/imgur.py",
       "name": "implicit-any-parameter",
@@ -17550,14 +17081,14 @@
       "severity": "error"
     },
     {
-      "column": 16,
+      "column": 20,
       "path": "plugins/imgur.py",
       "name": "explicit-any-use",
-      "concise_description": "The type of the returned value is an explicit `Any`",
+      "concise_description": "The type of this argument is an explicit `Any`",
       "severity": "error"
     },
     {
-      "column": 30,
+      "column": 34,
       "path": "plugins/imgur.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `credits` is an explicit `Any`",
@@ -17781,13 +17312,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/imgur.py",
-      "name": "unannotated-return",
-      "concise_description": "`imguralbum` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/imgur.py",
       "name": "implicit-any-parameter",
@@ -17816,14 +17340,14 @@
       "severity": "error"
     },
     {
-      "column": 16,
+      "column": 20,
       "path": "plugins/imgur.py",
       "name": "explicit-any-use",
-      "concise_description": "The type of the returned value is an explicit `Any`",
+      "concise_description": "The type of this argument is an explicit `Any`",
       "severity": "error"
     },
     {
-      "column": 30,
+      "column": 34,
       "path": "plugins/imgur.py",
       "name": "explicit-any-use",
       "concise_description": "The type of attribute `credits` is an explicit `Any`",
@@ -17932,13 +17456,6 @@
       "path": "plugins/issafe.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/issafe.py",
-      "name": "unannotated-return",
-      "concise_description": "`issafe` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -18180,83 +17697,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/jokes.py",
-      "name": "unannotated-return",
-      "concise_description": "`boobies` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/jokes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`boobies` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/jokes.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `out` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/jokes.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `strip` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/jokes.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `out` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/jokes.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `replace` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/jokes.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `replace` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 53,
-      "path": "plugins/jokes.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `replace` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/jokes.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `strip` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/jokes.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 1,
-      "path": "plugins/jokes.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/jokes.py",
       "name": "implicit-any-parameter",
@@ -18289,13 +17729,6 @@
       "path": "plugins/jokes.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/jokes.py",
-      "name": "unannotated-return",
-      "concise_description": "`kero` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -18789,13 +18222,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/karma.py",
-      "name": "unannotated-return",
-      "concise_description": "`pluspts` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
@@ -18863,13 +18289,6 @@
       "path": "plugins/karma.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/karma.py",
-      "name": "unannotated-return",
-      "concise_description": "`minuspts` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -19391,13 +18810,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/karma.py",
-      "name": "unannotated-return",
-      "concise_description": "`pointstop` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
@@ -19444,13 +18856,6 @@
       "path": "plugins/karma.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/karma.py",
-      "name": "unannotated-return",
-      "concise_description": "`pointsbottom` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -20567,21 +19972,14 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/lastfm.py",
-      "name": "unannotated-return",
-      "concise_description": "`getuserartistplaycount` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 49,
+      "column": 26,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`getuserartistplaycount` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
-      "column": 55,
+      "column": 32,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`getuserartistplaycount` is missing an annotation for parameter `nick`",
@@ -20658,13 +20056,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/lastfm.py",
-      "name": "unannotated-return",
-      "concise_description": "`displaybandinfo` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
@@ -20732,13 +20123,6 @@
       "path": "plugins/lastfm.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/lastfm.py",
-      "name": "unannotated-return",
-      "concise_description": "`lastfmcompare` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -20938,13 +20322,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/lastfm.py",
-      "name": "unannotated-return",
-      "concise_description": "`toptrack` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
@@ -21043,13 +20420,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/lastfm.py",
-      "name": "unannotated-return",
-      "concise_description": "`topartists` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
@@ -21082,13 +20452,6 @@
       "path": "plugins/lastfm.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/lastfm.py",
-      "name": "unannotated-return",
-      "concise_description": "`topweek` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -21127,13 +20490,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/lastfm.py",
-      "name": "unannotated-return",
-      "concise_description": "`topmonth` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
@@ -21166,13 +20522,6 @@
       "path": "plugins/lastfm.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/lastfm.py",
-      "name": "unannotated-return",
-      "concise_description": "`topall` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -21568,20 +20917,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/librefm.py",
-      "name": "unannotated-return",
-      "concise_description": "`getuserartistplaycount` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/librefm.py",
-      "name": "unannotated-return",
-      "concise_description": "`displaybandinfo` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 8,
       "path": "plugins/librefm.py",
       "name": "not-iterable",
@@ -21673,24 +21008,10 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/librefm.py",
-      "name": "unannotated-return",
-      "concise_description": "`librefmcompare` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/librefm.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/librefm.py",
-      "name": "unannotated-return",
-      "concise_description": "`toptrack` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -21792,13 +21113,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/librefm.py",
-      "name": "unannotated-return",
-      "concise_description": "`libretopartists` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "plugins/librefm.py",
       "name": "implicit-any-parameter",
@@ -21883,13 +21197,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/librefm.py",
-      "name": "unannotated-return",
-      "concise_description": "`topweek` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/librefm.py",
       "name": "implicit-any-parameter",
@@ -21922,13 +21229,6 @@
       "path": "plugins/librefm.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/librefm.py",
-      "name": "unannotated-return",
-      "concise_description": "`topmonth` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -21967,13 +21267,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/librefm.py",
-      "name": "unannotated-return",
-      "concise_description": "`topall` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 12,
       "path": "plugins/librefm.py",
       "name": "implicit-any-parameter",
@@ -21999,13 +21292,6 @@
       "path": "plugins/librefm.py",
       "name": "unknown-argument-type",
       "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/librefm.py",
-      "name": "unannotated-return",
-      "concise_description": "`topartists` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -22069,6 +21355,13 @@
       "path": "plugins/librefm.py",
       "name": "not-iterable",
       "concise_description": "`in` is not supported between `Literal['error']` and `None`",
+      "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "plugins/librefm.py",
+      "name": "unsupported-operation",
+      "concise_description": "`None` is not subscriptable",
       "severity": "error"
     },
     {
@@ -22261,13 +21554,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/lmgtfy.py",
-      "name": "unannotated-return",
-      "concise_description": "`lmgtfy` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 12,
       "path": "plugins/lmgtfy.py",
       "name": "implicit-any-parameter",
@@ -22394,13 +21680,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/lyricsnmusic.py",
-      "name": "unannotated-return",
-      "concise_description": "`lyricsnmusic` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 18,
       "path": "plugins/lyricsnmusic.py",
       "name": "implicit-any-parameter",
@@ -22520,13 +21799,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/minecraft_ping.py",
-      "name": "unannotated-return",
-      "concise_description": "`mcping` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 12,
       "path": "plugins/minecraft_ping.py",
       "name": "implicit-any-parameter",
@@ -22604,13 +21876,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/mock.py",
-      "name": "unannotated-return",
-      "concise_description": "`mock` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 10,
       "path": "plugins/mock.py",
       "name": "implicit-any-parameter",
@@ -22664,13 +21929,6 @@
       "path": "plugins/myfitnesspal.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/myfitnesspal.py",
-      "name": "unannotated-return",
-      "concise_description": "`mfp` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -23042,13 +22300,6 @@
       "path": "plugins/name_generator.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/name_generator.py",
-      "name": "unannotated-return",
-      "concise_description": "`namegen` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -23574,13 +22825,6 @@
       "path": "plugins/notes.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/notes.py",
-      "name": "unannotated-return",
-      "concise_description": "`note` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -24123,13 +23367,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/octopart.py",
-      "name": "unannotated-return",
-      "concise_description": "`octopart` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "plugins/octopart.py",
       "name": "implicit-any-parameter",
@@ -24571,13 +23808,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/plpaste.py",
-      "name": "unannotated-return",
-      "concise_description": "`plpaste` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/plpaste.py",
       "name": "implicit-any-parameter",
@@ -24902,13 +24132,6 @@
     {
       "column": 5,
       "path": "plugins/poll.py",
-      "name": "unannotated-return",
-      "concise_description": "`poll` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/poll.py",
       "name": "implicit-any-parameter",
       "concise_description": "`poll` is missing an annotation for parameter `text`",
       "severity": "error"
@@ -25131,13 +24354,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/poll.py",
-      "name": "unannotated-return",
-      "concise_description": "`vote` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 10,
       "path": "plugins/poll.py",
       "name": "implicit-any-parameter",
@@ -25233,13 +24449,6 @@
       "path": "plugins/poll.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/poll.py",
-      "name": "unannotated-return",
-      "concise_description": "`results` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -26685,13 +25894,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/reddit_info.py",
-      "name": "unannotated-return",
-      "concise_description": "`moremod` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/reddit_info.py",
       "name": "implicit-any-parameter",
@@ -26738,13 +25940,6 @@
       "path": "plugins/reddit_info.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/reddit_info.py",
-      "name": "unannotated-return",
-      "concise_description": "`reddit_post_url` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -26857,13 +26052,6 @@
       "path": "plugins/reddit_info.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/reddit_info.py",
-      "name": "unannotated-return",
-      "concise_description": "`moderates` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -27149,19 +26337,12 @@
     {
       "column": 5,
       "path": "plugins/reddit_info.py",
-      "name": "unannotated-return",
-      "concise_description": "`submods` is missing a return annotation",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`submods` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
-      "column": 19,
+      "column": 11,
       "path": "plugins/reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`submods` is missing an annotation for parameter `chan`",
@@ -27249,13 +26430,6 @@
       "path": "plugins/reddit_info.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/reddit_info.py",
-      "name": "unannotated-return",
-      "concise_description": "`subinfo` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -27826,13 +27000,6 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/remind.py",
-      "name": "unannotated-return",
-      "concise_description": "`remind` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
@@ -28225,13 +27392,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/shorten.py",
-      "name": "unannotated-return",
-      "concise_description": "`shorten` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/shorten.py",
       "name": "implicit-any-parameter",
@@ -28295,13 +27455,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/shorten.py",
-      "name": "unannotated-return",
-      "concise_description": "`expand` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 12,
       "path": "plugins/shorten.py",
       "name": "implicit-any-parameter",
@@ -28341,13 +27494,6 @@
       "path": "plugins/shorten.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/shorten.py",
-      "name": "unannotated-return",
-      "concise_description": "`isgd` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -28428,13 +27574,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/shorten.py",
-      "name": "unannotated-return",
-      "concise_description": "`googl` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 11,
       "path": "plugins/shorten.py",
       "name": "implicit-any-parameter",
@@ -28509,13 +27648,6 @@
       "path": "plugins/shorten.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/shorten.py",
-      "name": "unannotated-return",
-      "concise_description": "`gitio` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -29128,38 +28260,10 @@
       "severity": "error"
     },
     {
-      "column": 26,
-      "path": "plugins/spotify.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/spotify.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/spotify.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
-      "severity": "error"
-    },
-    {
       "column": 29,
       "path": "plugins/spotify.py",
       "name": "explicit-any-use",
       "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "plugins/spotify.py",
-      "name": "unknown-argument-type",
-      "concise_description": "The type of this argument is unknown",
       "severity": "error"
     },
     {
@@ -29177,24 +28281,10 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/spotify.py",
-      "name": "unannotated-return",
-      "concise_description": "`spotify` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/spotify.py",
       "name": "implicit-any-parameter",
       "concise_description": "`spotify` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/spotify.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -29209,13 +28299,6 @@
       "path": "plugins/spotify.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/spotify.py",
-      "name": "unannotated-return",
-      "concise_description": "`spalbum` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -29226,13 +28309,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/spotify.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "plugins/spotify.py",
       "name": "unknown-argument-type",
@@ -29244,13 +28320,6 @@
       "path": "plugins/spotify.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/spotify.py",
-      "name": "unannotated-return",
-      "concise_description": "`spartist` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -29261,13 +28330,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/spotify.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of the returned value is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "plugins/spotify.py",
       "name": "unknown-argument-type",
@@ -29286,13 +28348,6 @@
       "path": "plugins/spotify.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/spotify.py",
-      "name": "unannotated-return",
-      "concise_description": "`spotify_url` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -29569,13 +28624,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/steam_store.py",
-      "name": "unannotated-return",
-      "concise_description": "`steam` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 11,
       "path": "plugins/steam_store.py",
       "name": "implicit-any-parameter",
@@ -29615,13 +28663,6 @@
       "path": "plugins/steam_store.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/steam_store.py",
-      "name": "unannotated-return",
-      "concise_description": "`steam_url` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -30101,13 +29142,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/stock.py",
-      "name": "unannotated-return",
-      "concise_description": "`stock` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 11,
       "path": "plugins/stock.py",
       "name": "implicit-any-parameter",
@@ -30175,13 +29209,6 @@
       "path": "plugins/suggest.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/suggest.py",
-      "name": "unannotated-return",
-      "concise_description": "`suggest` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -31557,13 +30584,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/tell.py",
-      "name": "unannotated-return",
-      "concise_description": "`tell_disable` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "plugins/tell.py",
       "name": "implicit-any-parameter",
@@ -31655,13 +30675,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/tell.py",
-      "name": "unannotated-return",
-      "concise_description": "`tell_enable` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 31,
       "path": "plugins/tell.py",
       "name": "implicit-any-parameter",
@@ -31743,13 +30756,6 @@
       "path": "plugins/tell.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/tell.py",
-      "name": "unannotated-return",
-      "concise_description": "`list_tell_disabled` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -32411,13 +31417,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/urban.py",
-      "name": "unannotated-return",
-      "concise_description": "`urban` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 11,
       "path": "plugins/urban.py",
       "name": "implicit-any-parameter",
@@ -32733,24 +31732,10 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/verysmart.py",
-      "name": "unannotated-return",
-      "concise_description": "`verysmart` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 1,
       "path": "plugins/vimeo.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/vimeo.py",
-      "name": "unannotated-return",
-      "concise_description": "`vimeo_url` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -34224,13 +33209,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/wordnik.py",
-      "name": "unannotated-return",
-      "concise_description": "`define` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 12,
       "path": "plugins/wordnik.py",
       "name": "implicit-any-parameter",
@@ -34280,13 +33258,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/wordnik.py",
-      "name": "unannotated-return",
-      "concise_description": "`word_usage` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/wordnik.py",
       "name": "implicit-any-parameter",
@@ -34326,13 +33297,6 @@
       "path": "plugins/wordnik.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/wordnik.py",
-      "name": "unannotated-return",
-      "concise_description": "`pronounce` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -34380,8 +33344,8 @@
     {
       "column": 12,
       "path": "plugins/wordnik.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
+      "name": "no-any-return-implicit",
+      "concise_description": "Returning implicit Any from function declared to return \"str\"",
       "severity": "error"
     },
     {
@@ -34389,13 +33353,6 @@
       "path": "plugins/wordnik.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/wordnik.py",
-      "name": "unannotated-return",
-      "concise_description": "`synonym` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -34436,8 +33393,8 @@
     {
       "column": 12,
       "path": "plugins/wordnik.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
+      "name": "no-any-return-implicit",
+      "concise_description": "Returning implicit Any from function declared to return \"str\"",
       "severity": "error"
     },
     {
@@ -34445,13 +33402,6 @@
       "path": "plugins/wordnik.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/wordnik.py",
-      "name": "unannotated-return",
-      "concise_description": "`antonym` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -34492,8 +33442,8 @@
     {
       "column": 12,
       "path": "plugins/wordnik.py",
-      "name": "unknown-return-type",
-      "concise_description": "The type of the returned value is unknown; it is inferred as an implicit `Any`",
+      "name": "no-any-return-implicit",
+      "concise_description": "Returning implicit Any from function declared to return \"str\"",
       "severity": "error"
     },
     {
@@ -34501,13 +33451,6 @@
       "path": "plugins/wordnik.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/wordnik.py",
-      "name": "unannotated-return",
-      "concise_description": "`wordoftheday` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -34592,13 +33535,6 @@
       "path": "plugins/wordnik.py",
       "name": "explicit-any-use",
       "concise_description": "The type of this argument is an explicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/wordnik.py",
-      "name": "unannotated-return",
-      "concise_description": "`random_word` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -34714,13 +33650,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/xkcd.py",
-      "name": "unannotated-return",
-      "concise_description": "`xkcd_url` is missing a return annotation",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "plugins/xkcd.py",
       "name": "implicit-any-parameter",
@@ -34767,13 +33696,6 @@
       "path": "plugins/xkcd.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/xkcd.py",
-      "name": "unannotated-return",
-      "concise_description": "`xkcd` is missing a return annotation",
       "severity": "error"
     },
     {
@@ -43121,13 +42043,6 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "tests/plugin_tests/test_gaming.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `choose` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 26,
       "path": "tests/plugin_tests/test_gaming.py",
       "name": "unknown-argument-type",
@@ -45358,13 +44273,6 @@
       "path": "tests/plugin_tests/test_jokes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_boobies` is missing an annotation for parameter `out`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "tests/plugin_tests/test_jokes.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `boobies` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {
@@ -50916,13 +49824,6 @@
       "path": "tests/plugin_tests/test_tvdb.py",
       "name": "partially-unknown-type",
       "concise_description": "The type of attribute `tv_last` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "tests/plugin_tests/test_utility.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `length` is partially unknown; it contains an implicit `Any`",
       "severity": "error"
     },
     {

@@ -17,7 +17,7 @@ scrape_url = "http://www.myfitnesspal.com/food/diary/{}"
 
 
 @hook.command("mfp", "myfitnesspal")
-def mfp(text, reply: EventReply):
+def mfp(text, reply: EventReply) -> str:
     """<user> - returns macros from the MyFitnessPal food diary of <user>"""
     request = requests.get(scrape_url.format(text))
 

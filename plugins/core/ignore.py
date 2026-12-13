@@ -107,7 +107,7 @@ def is_ignored(conn: str, chan, mask) -> bool:
 
 
 @hook.sieve(priority=50)
-async def ignore_sieve(bot: AbstractBot, event: Event, _hook):  # pyrefly: ignore[unused-parameter, unannotated-return]  # noqa: ARG001
+async def ignore_sieve(bot: AbstractBot, event: Event, _hook) -> Event | None:  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
     # don't block event hooks
     if _hook.type in (HookType.IRC_RAW, HookType.EVENT):
         return event
@@ -192,7 +192,7 @@ def unignore(
 
 
 @hook.command(permissions=["ignore", "chanop"], autohelp=False)
-def listignores(db, conn: Client, chan):
+def listignores(db, conn: Client, chan) -> str:
     """- List all active ignores for the current channel"""
 
     rows = db.execute(
@@ -245,13 +245,13 @@ def global_unignore(
 
 
 @hook.command(permissions=["botcontrol", "snoonetstaff"], autohelp=False)
-def list_global_ignores(db, conn: Client):
+def list_global_ignores(db, conn: Client) -> str:
     """- List all global ignores for the current network"""
     return listignores(db, conn, "*")
 
 
 @hook.command(permissions=["botcontrol", "snoonetstaff"], autohelp=False)
-def list_all_ignores(db, conn: Client, text):
+def list_all_ignores(db, conn: Client, text) -> str:
     """<chan> - List all ignores for <chan>, requires elevated permissions"""
     whereclause = Ignored.connection == conn.name.lower()
 

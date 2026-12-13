@@ -359,7 +359,7 @@ def check_permissions(event: Event, *perms):
 
 
 @hook.command("telldisable", autohelp=False)
-def tell_disable(conn: Client, db, text, nick, event: Event):
+def tell_disable(conn: Client, db, text, nick, event: Event) -> str | None:
     """[nick] - Disable the sending of tells to [nick]"""
     is_self = False
     if not text or text.casefold() == nick.casefold():
@@ -380,7 +380,7 @@ def tell_disable(conn: Client, db, text, nick, event: Event):
 
 
 @hook.command("tellenable", autohelp=False)
-def tell_enable(conn: Client, db, text, event: Event, nick):
+def tell_enable(conn: Client, db, text, event: Event, nick) -> str | None:
     """[nick] - Enable the sending of tells to [nick]"""
     is_self = False
     if not text or text.casefold() == nick.casefold():
@@ -401,7 +401,7 @@ def tell_enable(conn: Client, db, text, event: Event, nick):
 @hook.command(
     "listtelldisabled", permissions=["botcontrol", "ignore"], autohelp=False
 )
-def list_tell_disabled(conn: Client, db):
+def list_tell_disabled(conn: Client, db) -> str:
     """- Returns the current list of people who are not able to receive tells"""
     ignores = list(list_disabled(db, conn))
     md = gen_markdown_table(

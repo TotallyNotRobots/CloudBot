@@ -60,12 +60,12 @@ def xkcd_search(term):
 
 
 @hook.regex(xkcd_re)
-def xkcd_url(match):
+def xkcd_url(match) -> str:
     xkcd_id = match.group(3).split(" ")[0].split("/")[1]
     return xkcd_info(xkcd_id)
 
 
 @hook.command()
-def xkcd(text):
+def xkcd(text) -> str:
     """<search term> - Search for xkcd comic matching <search term>"""
     return xkcd_search(text)

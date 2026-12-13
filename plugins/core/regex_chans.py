@@ -156,13 +156,13 @@ def sieve_regex(
 
 
 @hook.command(autohelp=False, permissions=["botcontrol"])
-def enableregex(db, event: CommandEvent):
+def enableregex(db, event: CommandEvent) -> None:
     """[chan] - Enable regex hooks in [chan] (default: current channel)"""
     return change_status(db, event, True)
 
 
 @hook.command(autohelp=False, permissions=["botcontrol"])
-def disableregex(db, event: CommandEvent):
+def disableregex(db, event: CommandEvent) -> None:
     """[chan] - Disable regex hooks in [chan] (default: current channel)"""
     return change_status(db, event, False)
 

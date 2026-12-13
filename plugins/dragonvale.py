@@ -44,7 +44,7 @@ def dragonsearch(text, reply: EventReply) -> str:
 
 
 @hook.command("eggcalc", "dragoncalc", "dc")
-def egg_calculator(text):
+def egg_calculator(text) -> str:
     """<time> - Parses dragonvalebreedingguide.com for a list of possible dragons based on the incubation time.
     Enter the time as 5 hours, 30 minutes. For upgraded incubation times put 'upgrade' at the front of the time length
     """
@@ -66,7 +66,7 @@ def egg_calculator(text):
 
     r = requests.get(egg_calc_url, params=params, timeout=5)
     soup = parse_soup(r.text)
-    dragons = []
+    dragons: list[str] = []
     for line in soup.find_all("td", {"class": "views-field views-field-title"}):
         dragons.append(line.text.replace("\n", "").strip())
 

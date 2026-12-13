@@ -17,7 +17,9 @@ unescape_re = re.compile(r"\\(.)")
 
 
 @hook.regex(correction_re)
-def correction(match, conn: Client, nick, chan, message: EventMessage):
+def correction(
+    match, conn: Client, nick, chan, message: EventMessage
+) -> str | None:
     groups = [unescape_re.sub(r"\1", group or "") for group in match.groups()]
     find = groups[0]
     replace = groups[1]

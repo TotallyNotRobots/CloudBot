@@ -81,7 +81,7 @@ def get_items(text, api: CustomImgurClient):
 
 
 @hook.command(autohelp=False)
-def imgur(text):
+def imgur(text) -> str:
     """[search term] / [/r/subreddit] / [/user/username] / memes / random - returns a link to a random imgur image based
     on your input. if no input is given the bot will get an image from the imgur frontpage
     """
@@ -91,7 +91,7 @@ def imgur(text):
         return "No imgur API details"
 
     if text == "apicredits":
-        return container.api.credits
+        return str(container.api.credits)
 
     items, is_reddit = get_items(text, container.api)
 
@@ -139,7 +139,7 @@ def imgur(text):
 
 
 @hook.command("imguralbum", "multiimgur", "imgalbum", "album", autohelp=False)
-def imguralbum(text, conn: Client):
+def imguralbum(text, conn: Client) -> str:
     """[search term] / [/r/subreddit] / [/user/username] / memes / random - returns a link to lots of random images
     based on your input. if no input is given the bot will get images from the imgur frontpage
     """
@@ -149,7 +149,7 @@ def imguralbum(text, conn: Client):
         return "No imgur API details"
 
     if text == "apicredits":
-        return container.api.credits
+        return str(container.api.credits)
 
     items, _ = get_items(text, container.api)
 

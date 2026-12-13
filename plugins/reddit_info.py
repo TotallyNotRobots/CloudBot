@@ -121,7 +121,7 @@ def statuscheck(status, item):
 
 
 @hook.command("moremod", autohelp=False)
-def moremod(text, chan, conn: Client):
+def moremod(text, chan, conn: Client) -> str | list[str]:
     """[page] - if a sub or mod list has lots of results the results are pagintated. If the most recent search is
     paginated the pages are stored for retrieval. If no argument is given the next page will be returned else a page
     number can be specified."""
@@ -134,7 +134,7 @@ def moremod(text, chan, conn: Client):
 
 
 @hook.regex(post_re, singlethread=True)
-def reddit_post_url(match):
+def reddit_post_url(match) -> str | None:
     post_id = match.group(1)
     try:
         data = get_post(post_id)
@@ -196,7 +196,7 @@ def reddit(text: str, reply: EventReply) -> str:
 
 
 @hook.command("subs", "moderates", singlethread=True)
-def moderates(text, chan, conn: Client, reply: EventReply):
+def moderates(text, chan, conn: Client, reply: EventReply) -> str | list[str]:
     """<username> - This plugin prints the list of subreddits a user moderates listed in a reddit users profile.
     Private subreddits will not be listed."""
     user = get_user(text)
@@ -322,7 +322,9 @@ def get_sub_data(url, sub, reply: EventReply):
 
 
 @hook.command("submods", "mods", "rmods", singlethread=True)
-def submods(text, chan, conn: Client, reply: EventReply):
+def submods(
+    text, chan, conn: Client, reply: EventReply
+) -> str | list[str] | None:
     """<subreddit> - prints the moderators of the specified subreddit."""
     sub = get_sub(text)
     url = f"{subreddit_url}about/moderators.json"
@@ -355,7 +357,7 @@ def submods(text, chan, conn: Client, reply: EventReply):
 
 
 @hook.command("subinfo", "subreddit", "sub", "rinfo", singlethread=True)
-def subinfo(text, reply: EventReply):
+def subinfo(text, reply: EventReply) -> str | None:
     """<subreddit> - fetches information about the specified subreddit."""
     sub = get_sub(text)
     url = f"{subreddit_url}about.json"

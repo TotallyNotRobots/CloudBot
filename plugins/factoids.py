@@ -248,6 +248,6 @@ def listfactoids(notice: EventNotice, chan) -> None:
 
 
 @hook.command("listdetailedfacts", autohelp=False)
-def listdetailedfactoids(chan):
+def listdetailedfactoids(chan) -> str:
     """- lists all available factoids with their respective data"""
     return paste_facts(factoid_cache[chan])

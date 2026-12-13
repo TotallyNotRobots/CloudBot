@@ -122,7 +122,7 @@ def format_note(data) -> str:
 
 
 @hook.command("note", "notes", "todo")
-def note(text, db, event: Event):
+def note(text, db, event: Event) -> str | None:
     """<add|list|get|del|clear> args - manipulates your list of notes"""
     notice = event.notice
     args, cmd = parse_args(text)

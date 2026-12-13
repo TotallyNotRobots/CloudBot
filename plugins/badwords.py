@@ -103,7 +103,7 @@ def del_bad(text, db: Session) -> str:
 
 
 @hook.command("listbad", permissions=["badwords"])
-def list_bad(text):
+def list_bad(text) -> str:
     """<channel> - Returns a list of bad words specify a channel to see words for a particular channel"""
     text = text.split(" ")[0].lower()
     if not text.startswith("#"):

@@ -33,7 +33,9 @@ def get_permission_groups(conn: Client) -> str:
 
 
 @hook.command("gperms", permissions=["permissions_users"])
-def get_group_permissions(text, conn: Client, notice: EventNotice):
+def get_group_permissions(
+    text, conn: Client, notice: EventNotice
+) -> str | None:
     """<group> - lists permissions given to <group>"""
     group = text.strip()
     permission_manager = conn.permissions
@@ -48,7 +50,7 @@ def get_group_permissions(text, conn: Client, notice: EventNotice):
 
 
 @hook.command("gusers", permissions=["permissions_users"])
-def get_group_users(text, conn: Client, notice: EventNotice):
+def get_group_users(text, conn: Client, notice: EventNotice) -> str | None:
     """<group> - lists users in <group>"""
     group = text.strip()
     permission_manager = conn.permissions
@@ -62,7 +64,7 @@ def get_group_users(text, conn: Client, notice: EventNotice):
     return f"Group {group} exists, but has no members"
 
 
-def parse_self(event: CommandEvent):
+def parse_self(event: CommandEvent) -> str | None:
     if event.text:
         if not event.has_permission("permissions_users"):
             event.notice(
@@ -76,7 +78,7 @@ def parse_self(event: CommandEvent):
 
 
 @hook.command("uperms", autohelp=False)
-def get_user_permissions(event: CommandEvent):
+def get_user_permissions(event: CommandEvent) -> str | None:
     """[user] - lists all permissions given to [user], or the caller if no user is specified"""
     user = parse_self(event)
     if not user:
@@ -91,7 +93,7 @@ def get_user_permissions(event: CommandEvent):
 
 
 @hook.command("ugroups", autohelp=False)
-def get_user_groups(event: CommandEvent):
+def get_user_groups(event: CommandEvent) -> str | None:
     """[user] - lists all permissions given to [user], or the caller if no user is specified"""
     user = parse_self(event)
     if not user:

@@ -23,7 +23,7 @@ def make_api(bot: AbstractBot) -> None:
 
 
 @hook.command("ask", "gonzo", "gonzobot", "cleverbot", "cb")
-def chitchat(text):
+def chitchat(text) -> str:
     """<text> - chat with cleverbot.com"""
     if not container.api:
         return "Please add an API key from http://www.cleverbot.com/api to enable this feature."

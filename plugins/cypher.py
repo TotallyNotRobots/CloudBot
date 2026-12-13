@@ -36,8 +36,8 @@ def encode(password, text):
     return base64.urlsafe_b64encode("".join(enc).encode()).decode()
 
 
-def decode(password, encoded, event: Event):
-    dec = []
+def decode(password, encoded, event: Event) -> str | None:
+    dec: list[str] = []
     try:
         encoded_bytes = base64.urlsafe_b64decode(encoded.encode()).decode()
     except ValueError:
@@ -53,7 +53,7 @@ def decode(password, encoded, event: Event):
 
 
 @hook.command("cypher", "cipher")
-def cypher(text, event: CommandEvent):
+def cypher(text, event: CommandEvent) -> str | None:
     """<pass> <string> - cyphers <string> with <password>"""
     split = text.split(None, 1)
     if len(split) < 2:
@@ -66,7 +66,7 @@ def cypher(text, event: CommandEvent):
 
 
 @hook.command("decypher", "decipher")
-def decypher(text, event: CommandEvent):
+def decypher(text, event: CommandEvent) -> str | None:
     """<pass> <string> - decyphers <string> with <password>"""
     split = text.split(None, 1)
     if len(split) < 2:
