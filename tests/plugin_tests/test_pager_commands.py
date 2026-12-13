@@ -84,7 +84,13 @@ def test_profile_pager() -> None:
             triggered_command="moreprofile",
             cmd_prefix=".",
             hook=MagicMock(),
-            base_event=Event(conn=conn, bot=conn.bot, nick=nick, channel=chan),
+            base_event=Event(
+                conn=conn,
+                bot=conn.bot,
+                nick=nick,
+                channel=chan,
+                hook=MagicMock(),
+            ),
         )
         return wrap_hook_response(profile.moreprofile, event)
 

@@ -161,6 +161,7 @@ async def test_ignore_sieve_allows_non_user(
             channel="#chan",
             mask=None,
             bot=bot,
+            hook=MagicMock(),
         ),
     )
 
@@ -196,6 +197,7 @@ async def test_ignore_sieve_block(
             channel="#chan",
             mask="nick!user@host",
             bot=bot,
+            hook=MagicMock(),
         ),
     )
 
@@ -231,6 +233,7 @@ async def test_ignore_sieve_allows_unignore(
             channel="#chan",
             mask="nick!user@host",
             bot=bot,
+            hook=MagicMock(),
         ),
     )
 
@@ -266,6 +269,7 @@ async def test_ignore_sieve_no_match(
             channel="#chan",
             mask="nick!user@host",
             bot=bot,
+            hook=MagicMock(),
         ),
     )
 
