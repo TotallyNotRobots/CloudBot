@@ -27546,69 +27546,6 @@
       "severity": "error"
     },
     {
-      "column": 25,
-      "path": "plugins/sportscores.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `cmds`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "plugins/sportscores.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `name`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/sportscores.py",
-      "name": "partially-unknown-type",
-      "concise_description": "This expression's type is partially unknown; it contains an implicit `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/sportscores.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/sportscores.py",
-      "name": "unknown-variable-type",
-      "concise_description": "The type of `name` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/sportscores.py",
-      "name": "unknown-attribute-type",
-      "concise_description": "This expression is implicitly inferred to be `Any`. Please provide an explicit type annotation.",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "plugins/sportscores.py",
-      "name": "unknown-attribute-access",
-      "concise_description": "The type of attribute `name` is unknown; it is inferred as an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 49,
-      "path": "plugins/sportscores.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of this argument is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 55,
-      "path": "plugins/sportscores.py",
-      "name": "partially-unknown-type",
-      "concise_description": "The type of attribute `cmds` is partially unknown; it contains an implicit `Any`",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "plugins/spotify.py",
       "name": "implicit-any-parameter",

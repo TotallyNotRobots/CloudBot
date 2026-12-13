@@ -33,9 +33,3 @@ def cats(reply: EventReply, bot: CloudBot) -> str:
     )
     json = r.json()
     return json["fact"]
-
-
-@hook.command(autohelp=False)
-def catgifs() -> str:  # pragma: no cover
-    """- Cat gif API has been shut down."""
-    return "Cat gif API has been shut down."
