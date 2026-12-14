@@ -7246,14 +7246,7 @@
       "severity": "error"
     },
     {
-      "column": 31,
-      "path": "tests/plugin_tests/test_minecraft_ping.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_mcping_lookup_errors` is missing an annotation for parameter `error`",
-      "severity": "error"
-    },
-    {
-      "column": 57,
+      "column": 35,
       "path": "tests/plugin_tests/test_minecraft_ping.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_mcping_lookup_errors` is missing an annotation for parameter `mock_mcserver`",

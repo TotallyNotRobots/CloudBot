@@ -13,8 +13,6 @@ from plugins import minecraft_ping
 if TYPE_CHECKING:
     from collections.abc import Generator
 
-    from cloudbot.event_functions import EventReply
-
 
 @pytest.fixture
 def mock_mcserver() -> Generator[MagicMock]:
@@ -46,7 +44,9 @@ def test_mcping(mock_mcserver) -> None:
         (ValueError("Some other ValueError"), "Some other ValueError"),
     ],
 )
-def test_mcping_lookup_errors(error, reply: EventReply, mock_mcserver) -> None:
+def test_mcping_lookup_errors(
+    error: Exception, reply: str, mock_mcserver
+) -> None:
     mock_mcserver.side_effect = error
     res = minecraft_ping.mcping("host.invalid")
 
