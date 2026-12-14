@@ -39,7 +39,7 @@ if TYPE_CHECKING:
     from sqlalchemy.engine import Engine
 
     from cloudbot.client import Client
-    from cloudbot.plugin_hooks import CommandHook, Hook
+    from cloudbot.plugin_hooks import Hook
 
 __all__ = ["bot", "bot_instance", "AbstractBot", "CloudBot"]
 
@@ -546,51 +546,32 @@ class CloudBot(AbstractBot):
                 prefix: str = cmd_match.group("prefix") or command_prefix[0]
                 command: str = cmd_match.group("command").lower()
                 text: str = cmd_match.group("text").strip()
-                if command in self.plugin_manager.commands:
-                    command_hook = self.plugin_manager.commands[command]
-                    command_event = CommandEvent(
-                        hook=command_hook,
-                        text=text,
-                        triggered_command=command,
-                        base_event=Event.from_incoming_event(
-                            hook=command_hook, incoming_event=event
-                        ),
-                        cmd_prefix=prefix,
-                    )
-                    add_hook(command_hook, command_event)
-                    matched_command = True
-                else:
-                    potential_matches: list[tuple[str, CommandHook]] = []
-                    for (
-                        potential_match,
-                        plugin,
-                    ) in self.plugin_manager.commands.items():
-                        if potential_match.startswith(command):
-                            potential_matches.append((potential_match, plugin))
 
-                    if potential_matches:
-                        matched_command = True
-                        if len(potential_matches) == 1:
-                            command_hook = potential_matches[0][1]
-                            command_event = CommandEvent(
-                                hook=command_hook,
-                                text=text,
-                                triggered_command=command,
-                                base_event=Event.from_incoming_event(
-                                    hook=command_hook, incoming_event=event
-                                ),
-                                cmd_prefix=prefix,
-                            )
-                            add_hook(command_hook, command_event)
-                        else:
-                            commands = sorted(
-                                command for command, plugin in potential_matches
-                            )
-                            txt_list = formatting.get_text_list(commands)
-                            event.conn.notice_or_pm(
-                                message=f"Possible matches: {txt_list}",
-                                target=event.nick,
-                            )
+                potential_matches = event.conn.match_command(command)
+
+                if potential_matches:
+                    matched_command = True
+                    if len(potential_matches) == 1:
+                        command_hook = potential_matches[0][1]
+                        command_event = CommandEvent(
+                            hook=command_hook,
+                            text=text,
+                            triggered_command=command,
+                            base_event=Event.from_incoming_event(
+                                hook=command_hook, incoming_event=event
+                            ),
+                            cmd_prefix=prefix,
+                        )
+                        add_hook(command_hook, command_event)
+                    else:
+                        commands = sorted(
+                            command for command, plugin in potential_matches
+                        )
+                        txt_list = formatting.get_text_list(commands)
+                        event.conn.notice_or_pm(
+                            message=f"Possible matches: {txt_list}",
+                            target=event.nick,
+                        )
 
         if event.type in (EventType.message, EventType.action):
             # Regex hooks
