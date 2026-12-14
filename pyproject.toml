@@ -217,7 +217,8 @@ prepend_sys_path = ["."]
 [tool.pyrefly]
 python-platform = "all"
 python-version = "3.11.0"
-preset = "all"
+# moved down to `strict` from `all` because pyrefly marks every coroutine as partially unknown in 1.5 with preset=all
+preset = "strict"
 infer-with-first-use = false
 baseline = ".pyrefly/baseline.json"
 enabled-ignores = ["pyrefly", "type", "pyright"]
