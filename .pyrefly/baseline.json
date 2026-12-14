@@ -57,6 +57,20 @@
       "severity": "error"
     },
     {
+      "column": 30,
+      "path": "cloudbot/clients/irc.py",
+      "name": "unreachable-except-clause",
+      "concise_description": "`gaierror` is already caught earlier in this `try` statement, so it never matches here",
+      "severity": "warn"
+    },
+    {
+      "column": 47,
+      "path": "cloudbot/clients/irc.py",
+      "name": "unreachable-except-clause",
+      "concise_description": "`SSLError` is already caught earlier in this `try` statement, so it never matches here",
+      "severity": "warn"
+    },
+    {
       "column": 27,
       "path": "cloudbot/clients/irc.py",
       "name": "bad-assignment",
@@ -69,6 +83,20 @@
       "name": "missing-attribute",
       "concise_description": "Object of class `Hook` has no attribute `doc`",
       "severity": "error"
+    },
+    {
+      "column": 20,
+      "path": "cloudbot/permissions.py",
+      "name": "unnecessary-type-conversion",
+      "concise_description": "Unnecessary `bool()` call; argument is already of type `bool`",
+      "severity": "warn"
+    },
+    {
+      "column": 20,
+      "path": "cloudbot/permissions.py",
+      "name": "redundant-cast",
+      "concise_description": "Redundant cast: `Group | None` is the same type as `Group | None`",
+      "severity": "warn"
     },
     {
       "column": 14,
@@ -104,6 +132,13 @@
       "name": "bad-override-param-name",
       "concise_description": "Class member `HTMLTextExtractor.handle_data` overrides parent class `HTMLParser` in an inconsistent manner",
       "severity": "error"
+    },
+    {
+      "column": 21,
+      "path": "cloudbot/util/http.py",
+      "name": "unnecessary-type-conversion",
+      "concise_description": "Unnecessary `bytes()` call; argument is already of type `bytes`",
+      "severity": "warn"
     },
     {
       "column": 17,
@@ -419,6 +454,13 @@
       "name": "method-assign",
       "concise_description": "Cannot assign to method `action`",
       "severity": "error"
+    },
+    {
+      "column": 24,
+      "path": "plugins/chain.py",
+      "name": "redundant-condition",
+      "concise_description": "String literal used as condition. It's equivalent to `False`",
+      "severity": "warn"
     },
     {
       "column": 11,
@@ -2185,6 +2227,13 @@
       "severity": "error"
     },
     {
+      "column": 23,
+      "path": "plugins/domainr.py",
+      "name": "unreachable-except-clause",
+      "concise_description": "`HTTPError` is already caught earlier in this `try` statement, so it never matches here",
+      "severity": "warn"
+    },
+    {
       "column": 15,
       "path": "plugins/dragonvale.py",
       "name": "implicit-any-parameter",
@@ -2897,6 +2946,13 @@
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
+    },
+    {
+      "column": 26,
+      "path": "plugins/issafe.py",
+      "name": "unnecessary-type-conversion",
+      "concise_description": "Unnecessary `str()` call; argument is already of type `str`",
+      "severity": "warn"
     },
     {
       "column": 14,
@@ -5762,6 +5818,13 @@
       "severity": "error"
     },
     {
+      "column": 16,
+      "path": "plugins/youtube.py",
+      "name": "unnecessary-type-conversion",
+      "concise_description": "Unnecessary `int()` call; argument is already of type `int`",
+      "severity": "warn"
+    },
+    {
       "column": 20,
       "path": "tests/conftest.py",
       "name": "implicit-any-parameter",
@@ -5909,6 +5972,27 @@
       "severity": "error"
     },
     {
+      "column": 32,
+      "path": "tests/core_tests/test_client.py",
+      "name": "unnecessary-comparison",
+      "concise_description": "Identity comparison `False is False` is always True",
+      "severity": "warn"
+    },
+    {
+      "column": 32,
+      "path": "tests/core_tests/test_client.py",
+      "name": "unnecessary-comparison",
+      "concise_description": "Identity comparison `False is False` is always True",
+      "severity": "warn"
+    },
+    {
+      "column": 32,
+      "path": "tests/core_tests/test_client.py",
+      "name": "unnecessary-comparison",
+      "concise_description": "Identity comparison `False is True` is always False",
+      "severity": "warn"
+    },
+    {
       "column": 5,
       "path": "tests/core_tests/test_event.py",
       "name": "missing-attribute",
@@ -5942,6 +6026,20 @@
       "name": "method-assign",
       "concise_description": "Cannot assign to method `_connect`",
       "severity": "error"
+    },
+    {
+      "column": 36,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "unnecessary-comparison",
+      "concise_description": "Identity comparison `True is False` is always False",
+      "severity": "warn"
+    },
+    {
+      "column": 37,
+      "path": "tests/core_tests/test_irc_client.py",
+      "name": "unnecessary-comparison",
+      "concise_description": "Identity comparison `True is True` is always True",
+      "severity": "warn"
     },
     {
       "column": 11,
