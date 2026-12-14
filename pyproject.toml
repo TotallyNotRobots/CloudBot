@@ -155,7 +155,6 @@ ignore = [
     "PTH123", # use Path.open()
     "PTH201", # don't pass current dir to path
     "PTH208", # use pathlib iterdir
-    "RSE102", # unnecessary parentheses
     "RUF005", # list star instead of concat
     "RUF006", # store result from asyncio.ensure_future
     "RUF022", # unsorted __all__

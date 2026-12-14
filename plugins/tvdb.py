@@ -235,7 +235,7 @@ class Holder(Generic[_T]):
 
     def get(self) -> _T:
         if not self._set:
-            raise MissingItem()
+            raise MissingItem
 
         # if self._set is True, then set() was called, so return the value
         return cast("_T", self._item)

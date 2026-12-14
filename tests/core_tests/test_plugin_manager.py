@@ -713,7 +713,7 @@ async def test_launch(
         nonlocal sieve_called
         sieve_called = True
         if sieve_error:
-            raise Exception()
+            raise Exception
 
         if sieve_allow:
             return _event
@@ -808,7 +808,7 @@ async def test_launch_async(
         nonlocal sieve_called
         sieve_called = True
         if sieve_error:
-            raise Exception()
+            raise Exception
 
         if sieve_allow:
             return _event

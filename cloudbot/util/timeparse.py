@@ -160,7 +160,7 @@ def time_parse(
     """
     match = re.match(r"\s*" + SIGN + r"\s*(?P<unsigned>.*)$", string)
     if not match:
-        raise ShouldBeUnreachable()
+        raise ShouldBeUnreachable
 
     sign = -1 if match.groupdict()["sign"] == "-" else 1
     string = match.groupdict()["unsigned"]
