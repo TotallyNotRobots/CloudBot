@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     ("text", "item_type", "item_id"),
     [("open.spotify.com/user/foobar", "user", "foobar")],
 )
-def test_http_re(text, item_type, item_id) -> None:
+def test_http_re(text: str, item_type, item_id) -> None:
     match = spotify.http_re.search(text)
     assert match
     assert match.group(2) == item_type
@@ -31,7 +31,7 @@ def test_http_re(text, item_type, item_id) -> None:
     ("text", "item_type", "item_id"),
     [("spotify:user:foobar", "user", "foobar")],
 )
-def test_spotify_re(text, item_type, item_id) -> None:
+def test_spotify_re(text: str, item_type, item_id) -> None:
     match = spotify.spotify_re.search(text)
     assert match
     assert match.group(2) == item_type

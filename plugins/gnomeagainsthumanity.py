@@ -21,13 +21,13 @@ def shuffle_deck(bot: CloudBot) -> None:
 
 
 @hook.command("cah")
-def CAHwhitecard(text) -> str:
+def CAHwhitecard(text: str) -> str:
     """<text> - Submit text to be used as a CAH whitecard"""
     return random.choice(gnomecards["black"]).format(text)
 
 
 @hook.command("cahb")
-def CAHblackcard(text) -> str:
+def CAHblackcard(text: str) -> str:
     """<text> - Submit text with _ for the bot to fill in the rest. You can submit text with multiple _"""
     CardText = text.strip()
 

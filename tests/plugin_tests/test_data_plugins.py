@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import importlib
 import random
+from asyncio import AbstractEventLoop
 from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
@@ -30,7 +31,7 @@ async def _do_test(
     loader,
     data_name,
     cmd,
-    loop,
+    loop: AbstractEventLoop,
     mock_bot_factory: MockBotFactory,
     text: str | None = "test _ data",
     *,

@@ -61,14 +61,14 @@
       "path": "cloudbot/clients/irc.py",
       "name": "unreachable-except-clause",
       "concise_description": "`gaierror` is already caught earlier in this `try` statement, so it never matches here",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 47,
       "path": "cloudbot/clients/irc.py",
       "name": "unreachable-except-clause",
       "concise_description": "`SSLError` is already caught earlier in this `try` statement, so it never matches here",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 27,
@@ -89,14 +89,14 @@
       "path": "cloudbot/permissions.py",
       "name": "unnecessary-type-conversion",
       "concise_description": "Unnecessary `bool()` call; argument is already of type `bool`",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 20,
       "path": "cloudbot/permissions.py",
       "name": "redundant-cast",
       "concise_description": "Redundant cast: `Group | None` is the same type as `Group | None`",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 14,
@@ -138,7 +138,7 @@
       "path": "cloudbot/util/http.py",
       "name": "unnecessary-type-conversion",
       "concise_description": "Unnecessary `bytes()` call; argument is already of type `bytes`",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 17,
@@ -288,20 +288,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_group_permissions` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_group_users` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 26,
       "path": "plugins/admin_bot.py",
       "name": "missing-attribute",
@@ -337,38 +323,10 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`stop` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`restart` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_targets` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
+      "column": 30,
       "path": "plugins/admin_bot.py",
       "name": "implicit-any-parameter",
       "concise_description": "`parse_targets` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`part` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -386,31 +344,10 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`cycle` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
+      "column": 36,
       "path": "plugins/admin_bot.py",
       "name": "implicit-any-parameter",
       "concise_description": "`cycle` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`change_nick` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`raw` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -421,42 +358,21 @@
       "severity": "error"
     },
     {
-      "column": 20,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_chan` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`say` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
+      "column": 34,
       "path": "plugins/admin_bot.py",
       "name": "implicit-any-parameter",
       "concise_description": "`say` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 35,
+      "column": 40,
       "path": "plugins/admin_bot.py",
       "name": "implicit-any-parameter",
       "concise_description": "`say` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "plugins/admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`send_message` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
+      "column": 30,
       "path": "plugins/admin_bot.py",
       "name": "implicit-any-parameter",
       "concise_description": "`send_message` is missing an annotation for parameter `nick`",
@@ -477,31 +393,10 @@
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "plugins/badwords.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`add_bad` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
+      "column": 24,
       "path": "plugins/badwords.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_bad` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/badwords.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`del_bad` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/badwords.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`list_bad` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -523,27 +418,6 @@
       "path": "plugins/badwords.py",
       "name": "implicit-any-parameter",
       "concise_description": "`check_badwords` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/bible.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`bible` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/books.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`books` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "plugins/brew.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`brew` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -586,14 +460,7 @@
       "path": "plugins/chain.py",
       "name": "redundant-condition",
       "concise_description": "String literal used as condition. It's equivalent to `False`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/chatbot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`chitchat` is missing an annotation for parameter `text`",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 11,
@@ -1317,13 +1184,6 @@
       "severity": "error"
     },
     {
-      "column": 35,
-      "path": "plugins/core/check_conn.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`reconnect` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/core/check_conn.py",
       "name": "missing-attribute",
@@ -1447,13 +1307,6 @@
       "path": "plugins/core/core_tracker.py",
       "name": "implicit-any-parameter",
       "concise_description": "`on_kick` is missing an annotation for parameter `target`",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "plugins/core/core_tracker.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`on_kick` is missing an annotation for parameter `loop`",
       "severity": "error"
     },
     {
@@ -1702,13 +1555,6 @@
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "plugins/core/hook_stats.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`hookstats` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-empty-container",
@@ -1782,13 +1628,6 @@
       "column": 5,
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
-      "concise_description": "`ignore` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-parameter",
       "concise_description": "`ignore` is missing an annotation for parameter `db`",
       "severity": "error"
     },
@@ -1804,13 +1643,6 @@
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
       "concise_description": "`ignore` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`unignore` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -1852,18 +1684,11 @@
       "column": 5,
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
-      "concise_description": "`global_ignore` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-parameter",
       "concise_description": "`global_ignore` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
-      "column": 50,
+      "column": 5,
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
       "concise_description": "`global_ignore` is missing an annotation for parameter `nick`",
@@ -1873,18 +1698,11 @@
       "column": 5,
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
-      "concise_description": "`global_unignore` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-parameter",
       "concise_description": "`global_unignore` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
-      "column": 50,
+      "column": 5,
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
       "concise_description": "`global_unignore` is missing an annotation for parameter `nick`",
@@ -1902,13 +1720,6 @@
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
       "concise_description": "`list_all_ignores` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`list_all_ignores` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -2129,20 +1940,6 @@
       "severity": "error"
     },
     {
-      "column": 40,
-      "path": "plugins/core/plugin_control.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`pluginload` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "plugins/core/plugin_control.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`pluginunload` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/core/regex_chans.py",
       "name": "implicit-any-empty-container",
@@ -2224,13 +2021,6 @@
       "path": "plugins/core/regex_chans.py",
       "name": "implicit-any-parameter",
       "concise_description": "`disableregex` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/regex_chans.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`resetregex` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -2395,13 +2185,6 @@
       "severity": "error"
     },
     {
-      "column": 22,
-      "path": "plugins/cypher.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`encode` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 11,
       "path": "plugins/cypher.py",
       "name": "implicit-any-empty-container",
@@ -2420,20 +2203,6 @@
       "path": "plugins/cypher.py",
       "name": "implicit-any-parameter",
       "concise_description": "`decode` is missing an annotation for parameter `encoded`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/cypher.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`cypher` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/cypher.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`decypher` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -2458,18 +2227,11 @@
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "plugins/domainr.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`domainr` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "plugins/domainr.py",
       "name": "unreachable-except-clause",
       "concise_description": "`HTTPError` is already caught earlier in this `try` statement, so it never matches here",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 15,
@@ -2479,35 +2241,7 @@
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "plugins/dragonvale.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`dragonsearch` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/dragonvale.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`egg_calculator` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/dramatica.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`drama` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/drinks.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`drink_cmd` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
+      "column": 26,
       "path": "plugins/drinks.py",
       "name": "implicit-any-parameter",
       "concise_description": "`drink_cmd` is missing an annotation for parameter `chan`",
@@ -2661,21 +2395,14 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/factoids.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`forget` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
+      "column": 23,
       "path": "plugins/factoids.py",
       "name": "implicit-any-parameter",
       "concise_description": "`forget` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 24,
+      "column": 29,
       "path": "plugins/factoids.py",
       "name": "implicit-any-parameter",
       "concise_description": "`forget` is missing an annotation for parameter `db`",
@@ -2696,14 +2423,7 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "plugins/factoids.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`info` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
+      "column": 21,
       "path": "plugins/factoids.py",
       "name": "implicit-any-parameter",
       "concise_description": "`info` is missing an annotation for parameter `chan`",
@@ -2780,45 +2500,17 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "plugins/flip.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`flip` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
+      "column": 44,
       "path": "plugins/flip.py",
       "name": "implicit-any-parameter",
       "concise_description": "`flip` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/flip.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`table` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/flip.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`fix` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
+      "column": 43,
       "path": "plugins/flip.py",
       "name": "implicit-any-parameter",
       "concise_description": "`fix` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/fmk.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`fmk` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -2871,31 +2563,10 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "plugins/gaming.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`dice` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/gaming.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "plugins/gaming.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`coin` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/giphy.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`giphy` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -2913,13 +2584,6 @@
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "plugins/github.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`issue_cmd` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/github.py",
       "name": "missing-attribute",
@@ -2927,49 +2591,14 @@
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "plugins/gnomeagainsthumanity.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`CAHwhitecard` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/gnomeagainsthumanity.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`CAHblackcard` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/google_cse.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`gse` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/google_cse.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`gse_gis` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/google_translate.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`goog_trans` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
+      "column": 27,
       "path": "plugins/google_translate.py",
       "name": "implicit-any-parameter",
       "concise_description": "`goog_trans` is missing an annotation for parameter `source`",
       "severity": "error"
     },
     {
-      "column": 30,
+      "column": 35,
       "path": "plugins/google_translate.py",
       "name": "implicit-any-parameter",
       "concise_description": "`goog_trans` is missing an annotation for parameter `target`",
@@ -2980,13 +2609,6 @@
       "path": "plugins/google_translate.py",
       "name": "implicit-any-parameter",
       "concise_description": "`match_language` is missing an annotation for parameter `fragment`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/google_translate.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`translate` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -3004,14 +2626,7 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/grab.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`moregrab` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
+      "column": 25,
       "path": "plugins/grab.py",
       "name": "implicit-any-parameter",
       "concise_description": "`moregrab` is missing an annotation for parameter `chan`",
@@ -3074,28 +2689,21 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "plugins/grab.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`grab` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
+      "column": 21,
       "path": "plugins/grab.py",
       "name": "implicit-any-parameter",
       "concise_description": "`grab` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 22,
+      "column": 27,
       "path": "plugins/grab.py",
       "name": "implicit-any-parameter",
       "concise_description": "`grab` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 28,
+      "column": 33,
       "path": "plugins/grab.py",
       "name": "implicit-any-parameter",
       "concise_description": "`grab` is missing an annotation for parameter `db`",
@@ -3130,42 +2738,21 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/grab.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`lastgrab` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
+      "column": 25,
       "path": "plugins/grab.py",
       "name": "implicit-any-parameter",
       "concise_description": "`lastgrab` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/grab.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`grabrandom` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
+      "column": 27,
       "path": "plugins/grab.py",
       "name": "implicit-any-parameter",
       "concise_description": "`grabrandom` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/grab.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`grabsearch` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
+      "column": 27,
       "path": "plugins/grab.py",
       "name": "implicit-any-parameter",
       "concise_description": "`grabsearch` is missing an annotation for parameter `chan`",
@@ -3200,49 +2787,35 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/herald.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`herald` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
+      "column": 23,
       "path": "plugins/herald.py",
       "name": "implicit-any-parameter",
       "concise_description": "`herald` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 24,
+      "column": 29,
       "path": "plugins/herald.py",
       "name": "implicit-any-parameter",
       "concise_description": "`herald` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 30,
+      "column": 35,
       "path": "plugins/herald.py",
       "name": "implicit-any-parameter",
       "concise_description": "`herald` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "plugins/herald.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`deleteherald` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
+      "column": 29,
       "path": "plugins/herald.py",
       "name": "implicit-any-parameter",
       "concise_description": "`deleteherald` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 30,
+      "column": 35,
       "path": "plugins/herald.py",
       "name": "implicit-any-parameter",
       "concise_description": "`deleteherald` is missing an annotation for parameter `db`",
@@ -3305,28 +2878,14 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "plugins/horoscope.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_input` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/horoscope.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_or_lookup` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
+      "column": 32,
       "path": "plugins/horoscope.py",
       "name": "implicit-any-parameter",
       "concise_description": "`parse_or_lookup` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
-      "column": 31,
+      "column": 36,
       "path": "plugins/horoscope.py",
       "name": "implicit-any-parameter",
       "concise_description": "`parse_or_lookup` is missing an annotation for parameter `nick`",
@@ -3354,31 +2913,17 @@
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "plugins/horoscope.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`horoscope` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
+      "column": 26,
       "path": "plugins/horoscope.py",
       "name": "implicit-any-parameter",
       "concise_description": "`horoscope` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
-      "column": 40,
+      "column": 45,
       "path": "plugins/horoscope.py",
       "name": "implicit-any-parameter",
       "concise_description": "`horoscope` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/imgur.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_items` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -3396,13 +2941,6 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/imgur.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`imgur` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 12,
       "path": "plugins/imgur.py",
       "name": "implicit-any-empty-container",
@@ -3410,25 +2948,11 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/imgur.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`imguralbum` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/issafe.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`issafe` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 26,
       "path": "plugins/issafe.py",
       "name": "unnecessary-type-conversion",
       "concise_description": "Unnecessary `str()` call; argument is already of type `str`",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 14,
@@ -3438,31 +2962,10 @@
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "plugins/jokes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`yomomma` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
+      "column": 16,
       "path": "plugins/jokes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`yomomma` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/jokes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`awesome` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "plugins/jokes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`kero` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -3508,28 +3011,21 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/karma.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`addpoint` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
+      "column": 25,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`addpoint` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 26,
+      "column": 31,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`addpoint` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 32,
+      "column": 37,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`addpoint` is missing an annotation for parameter `db`",
@@ -3564,28 +3060,21 @@
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "plugins/karma.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`rmpoint` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
+      "column": 24,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`rmpoint` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 25,
+      "column": 30,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`rmpoint` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 31,
+      "column": 36,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`rmpoint` is missing an annotation for parameter `db`",
@@ -3662,119 +3151,84 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/karma.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`points_cmd` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
+      "column": 27,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`points_cmd` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 28,
+      "column": 33,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`points_cmd` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "plugins/karma.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_lookup` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
+      "column": 29,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`parse_lookup` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
-      "column": 28,
+      "column": 33,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`parse_lookup` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 34,
+      "column": 39,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`parse_lookup` is missing an annotation for parameter `name`",
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "plugins/karma.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`do_list` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
+      "column": 24,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`do_list` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
-      "column": 23,
+      "column": 28,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`do_list` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 29,
+      "column": 34,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`do_list` is missing an annotation for parameter `loved`",
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "plugins/karma.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`pointstop` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
+      "column": 26,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`pointstop` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 27,
+      "column": 32,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`pointstop` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "plugins/karma.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`pointsbottom` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
+      "column": 29,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`pointsbottom` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 30,
+      "column": 35,
       "path": "plugins/karma.py",
       "name": "implicit-any-parameter",
       "concise_description": "`pointsbottom` is missing an annotation for parameter `db`",
@@ -3977,35 +3431,21 @@
       "severity": "error"
     },
     {
-      "column": 30,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`check_key_and_user` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_topartists` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
+      "column": 28,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`_topartists` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 29,
+      "column": 34,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`_topartists` is missing an annotation for parameter `period`",
       "severity": "error"
     },
     {
-      "column": 42,
+      "column": 47,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`_topartists` is missing an annotation for parameter `limit`",
@@ -4019,35 +3459,14 @@
       "severity": "error"
     },
     {
-      "column": 26,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`getuserartistplaycount` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
+      "column": 37,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`getuserartistplaycount` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 21,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`displaybandinfo` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`lastfmcompare` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
+      "column": 30,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`lastfmcompare` is missing an annotation for parameter `nick`",
@@ -4061,70 +3480,35 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`toptrack` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
+      "column": 25,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`toptrack` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`topartists` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
+      "column": 27,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`topartists` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`topweek` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
+      "column": 24,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`topweek` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`topmonth` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
+      "column": 25,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`topmonth` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`topall` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
+      "column": 23,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`topall` is missing an annotation for parameter `nick`",
@@ -4243,14 +3627,7 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/librefm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`toptrack` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
+      "column": 25,
       "path": "plugins/librefm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`toptrack` is missing an annotation for parameter `nick`",
@@ -4299,14 +3676,7 @@
       "severity": "error"
     },
     {
-      "column": 21,
-      "path": "plugins/librefm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`libretopartists` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
+      "column": 32,
       "path": "plugins/librefm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`libretopartists` is missing an annotation for parameter `nick`",
@@ -4341,63 +3711,35 @@
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "plugins/librefm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`topweek` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
+      "column": 24,
       "path": "plugins/librefm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`topweek` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/librefm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`topmonth` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
+      "column": 25,
       "path": "plugins/librefm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`topmonth` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/librefm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`topall` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
+      "column": 23,
       "path": "plugins/librefm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`topall` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/librefm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`topartists` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
+      "column": 27,
       "path": "plugins/librefm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`topartists` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 28,
+      "column": 33,
       "path": "plugins/librefm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`topartists` is missing an annotation for parameter `period`",
@@ -4488,13 +3830,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/lmgtfy.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`lmgtfy` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 18,
       "path": "plugins/locate.py",
       "name": "implicit-any-parameter",
@@ -4502,24 +3837,10 @@
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "plugins/lyricsnmusic.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`lyricsnmusic` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "plugins/minecraft_ping.py",
       "name": "implicit-any-parameter",
       "concise_description": "`format_colors` is missing an annotation for parameter `description`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/minecraft_ping.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mcping` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -4537,24 +3858,10 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "plugins/mock.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mock` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
+      "column": 21,
       "path": "plugins/mock.py",
       "name": "implicit-any-parameter",
       "concise_description": "`mock` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "plugins/myfitnesspal.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`mfp` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -4590,13 +3897,6 @@
       "path": "plugins/myfitnesspal.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/name_generator.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`namegen` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -4740,13 +4040,6 @@
       "severity": "error"
     },
     {
-      "column": 32,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`add_note` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
@@ -4754,24 +4047,10 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`note` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
+      "column": 21,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`note` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_args` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -4901,20 +4180,6 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/octopart.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`octopart` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/password.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`password` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/password.py",
       "name": "implicit-any-empty-container",
@@ -4922,24 +4187,10 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "plugins/password.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`word_password` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/password.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/penis.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`penis` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -4968,20 +4219,6 @@
       "path": "plugins/piglatin.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "plugins/ping.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`ping` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/plpaste.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`plpaste` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -5037,18 +4274,11 @@
       "column": 5,
       "path": "plugins/poll.py",
       "name": "implicit-any-parameter",
-      "concise_description": "`poll` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "plugins/poll.py",
-      "name": "implicit-any-parameter",
       "concise_description": "`poll` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 31,
+      "column": 5,
       "path": "plugins/poll.py",
       "name": "implicit-any-parameter",
       "concise_description": "`poll` is missing an annotation for parameter `chan`",
@@ -5059,13 +4289,6 @@
       "path": "plugins/poll.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "plugins/poll.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`vote` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -5086,18 +4309,11 @@
       "column": 5,
       "path": "plugins/poll.py",
       "name": "implicit-any-parameter",
-      "concise_description": "`results` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "plugins/poll.py",
-      "name": "implicit-any-parameter",
       "concise_description": "`results` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 31,
+      "column": 5,
       "path": "plugins/poll.py",
       "name": "implicit-any-parameter",
       "concise_description": "`results` is missing an annotation for parameter `nick`",
@@ -5122,13 +4338,6 @@
       "path": "plugins/profile.py",
       "name": "implicit-any-parameter",
       "concise_description": "`format_profile` is missing an annotation for parameter `category`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "plugins/profile.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`format_profile` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -5192,13 +4401,6 @@
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_quote` is missing an annotation for parameter `sender`",
-      "severity": "error"
-    },
-    {
-      "column": 41,
-      "path": "plugins/quote.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`add_quote` is missing an annotation for parameter `message`",
       "severity": "error"
     },
     {
@@ -5293,73 +4495,24 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/quote.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`quote` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
+      "column": 22,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`quote` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 23,
+      "column": 28,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`quote` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 29,
+      "column": 34,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`quote` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/reactions.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`deal_with_it` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/reactions.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`face_palm` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/reactions.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`head_desk` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/reactions.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`my_fetish` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/reddit_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_user` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/reddit_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_sub` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -5405,14 +4558,7 @@
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "plugins/reddit_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`moremod` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
+      "column": 24,
       "path": "plugins/reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`moremod` is missing an annotation for parameter `chan`",
@@ -5433,14 +4579,7 @@
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "plugins/reddit_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`moderates` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
+      "column": 16,
       "path": "plugins/reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`moderates` is missing an annotation for parameter `chan`",
@@ -5503,14 +4642,7 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/reddit_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`submods` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
+      "column": 16,
       "path": "plugins/reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`submods` is missing an annotation for parameter `chan`",
@@ -5521,13 +4653,6 @@
       "path": "plugins/reddit_info.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/reddit_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`subinfo` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -5583,13 +4708,6 @@
       "column": 5,
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
-      "concise_description": "`add_reminder` is missing an annotation for parameter `async_call`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/remind.py",
-      "name": "implicit-any-parameter",
       "concise_description": "`add_reminder` is missing an annotation for parameter `db`",
       "severity": "error"
     },
@@ -5612,13 +4730,6 @@
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_reminder` is missing an annotation for parameter `added_chan`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/remind.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`add_reminder` is missing an annotation for parameter `message`",
       "severity": "error"
     },
     {
@@ -5661,13 +4772,6 @@
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
       "concise_description": "`check_reminders` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/remind.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`remind` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -5734,28 +4838,21 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "plugins/seen.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`seen` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
+      "column": 21,
       "path": "plugins/seen.py",
       "name": "implicit-any-parameter",
       "concise_description": "`seen` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 22,
+      "column": 27,
       "path": "plugins/seen.py",
       "name": "implicit-any-parameter",
       "concise_description": "`seen` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 28,
+      "column": 33,
       "path": "plugins/seen.py",
       "name": "implicit-any-parameter",
       "concise_description": "`seen` is missing an annotation for parameter `db`",
@@ -5766,41 +4863,6 @@
       "path": "plugins/seen.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/shorten.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`shorten` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/shorten.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`expand` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 10,
-      "path": "plugins/shorten.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`isgd` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/shorten.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`googl` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/shorten.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`gitio` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -5874,13 +4936,6 @@
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "plugins/spotify.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_search` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 51,
       "path": "plugins/spotify.py",
       "name": "missing-attribute",
@@ -5923,34 +4978,6 @@
       "severity": "error"
     },
     {
-      "column": 20,
-      "path": "plugins/spotify.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_format_search` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/spotify.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`spotify` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/spotify.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`spalbum` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/spotify.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`spartist` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/spotify.py",
       "name": "implicit-any-parameter",
@@ -5972,13 +4999,6 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/steam_store.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`steam` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "plugins/steam_store.py",
       "name": "implicit-any-parameter",
@@ -5997,13 +5017,6 @@
       "path": "plugins/steam_user.py",
       "name": "implicit-any-parameter",
       "concise_description": "`convert_id3` is missing an annotation for parameter `id_64`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/steam_user.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`steamid` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -6091,13 +5104,6 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/stock.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`stock` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "plugins/stock.py",
       "name": "unsupported-operation",
@@ -6109,20 +5115,6 @@
       "path": "plugins/stock.py",
       "name": "unsupported-operation",
       "concise_description": "Cannot set item in `dict[Any, Decimal]`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/suggest.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`suggest` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 11,
-      "path": "plugins/system.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`about` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -6392,28 +5384,21 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/tell.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`tell_cmd` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
+      "column": 16,
       "path": "plugins/tell.py",
       "name": "implicit-any-parameter",
       "concise_description": "`tell_cmd` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 26,
+      "column": 22,
       "path": "plugins/tell.py",
       "name": "implicit-any-parameter",
       "concise_description": "`tell_cmd` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
-      "column": 44,
+      "column": 40,
       "path": "plugins/tell.py",
       "name": "implicit-any-parameter",
       "concise_description": "`tell_cmd` is missing an annotation for parameter `mask`",
@@ -6434,14 +5419,7 @@
       "severity": "error"
     },
     {
-      "column": 36,
-      "path": "plugins/tell.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`tell_disable` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
+      "column": 47,
       "path": "plugins/tell.py",
       "name": "implicit-any-parameter",
       "concise_description": "`tell_disable` is missing an annotation for parameter `nick`",
@@ -6455,14 +5433,7 @@
       "severity": "error"
     },
     {
-      "column": 35,
-      "path": "plugins/tell.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`tell_enable` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 55,
+      "column": 60,
       "path": "plugins/tell.py",
       "name": "implicit-any-parameter",
       "concise_description": "`tell_enable` is missing an annotation for parameter `nick`",
@@ -6490,31 +5461,17 @@
       "severity": "error"
     },
     {
-      "column": 41,
-      "path": "plugins/tell.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`tell_ignore` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
+      "column": 5,
       "path": "plugins/tell.py",
       "name": "implicit-any-parameter",
       "concise_description": "`tell_unignore` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
-      "column": 37,
+      "column": 23,
       "path": "plugins/tell.py",
       "name": "implicit-any-parameter",
       "concise_description": "`tell_unignore` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "plugins/tell.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`tell_unignore` is missing an annotation for parameter `text`",
       "severity": "error"
     },
     {
@@ -6602,20 +5559,6 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/urban.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`urban` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/validate.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`validate` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "plugins/vimeo.py",
       "name": "implicit-any-parameter",
@@ -6693,13 +5636,6 @@
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "plugins/wolframalpha.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`wolframalpha` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 39,
       "path": "plugins/wolframalpha.py",
       "name": "missing-attribute",
@@ -6718,13 +5654,6 @@
       "path": "plugins/wolframalpha.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `message`",
       "severity": "error"
     },
     {
@@ -6833,48 +5762,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`define` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`word_usage` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`pronounce` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`synonym` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`antonym` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`wordoftheday` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 18,
       "path": "plugins/wordnik.py",
       "name": "implicit-any-empty-container",
@@ -6910,13 +5797,6 @@
       "severity": "error"
     },
     {
-      "column": 10,
-      "path": "plugins/xkcd.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`xkcd` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
       "column": 33,
       "path": "plugins/yelling.py",
       "name": "implicit-any-parameter",
@@ -6942,7 +5822,7 @@
       "path": "plugins/youtube.py",
       "name": "unnecessary-type-conversion",
       "concise_description": "Unnecessary `int()` call; argument is already of type `int`",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 20,
@@ -7096,21 +5976,21 @@
       "path": "tests/core_tests/test_client.py",
       "name": "unnecessary-comparison",
       "concise_description": "Identity comparison `False is False` is always True",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 32,
       "path": "tests/core_tests/test_client.py",
       "name": "unnecessary-comparison",
       "concise_description": "Identity comparison `False is False` is always True",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 32,
       "path": "tests/core_tests/test_client.py",
       "name": "unnecessary-comparison",
       "concise_description": "Identity comparison `False is True` is always False",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 5,
@@ -7152,14 +6032,14 @@
       "path": "tests/core_tests/test_irc_client.py",
       "name": "unnecessary-comparison",
       "concise_description": "Identity comparison `True is False` is always False",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 37,
       "path": "tests/core_tests/test_irc_client.py",
       "name": "unnecessary-comparison",
       "concise_description": "Identity comparison `True is True` is always True",
-      "severity": "error"
+      "severity": "warn"
     },
     {
       "column": 11,
@@ -7393,35 +6273,21 @@
       "severity": "error"
     },
     {
-      "column": 25,
-      "path": "tests/plugin_tests/test_admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_get_chan` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
+      "column": 36,
       "path": "tests/plugin_tests/test_admin_bot.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_get_chan` is missing an annotation for parameter `result`",
       "severity": "error"
     },
     {
-      "column": 24,
-      "path": "tests/plugin_tests/test_admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_parse_targets` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
+      "column": 35,
       "path": "tests/plugin_tests/test_admin_bot.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_parse_targets` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 36,
+      "column": 41,
       "path": "tests/plugin_tests/test_admin_bot.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_parse_targets` is missing an annotation for parameter `out`",
@@ -7785,14 +6651,7 @@
       "severity": "error"
     },
     {
-      "column": 29,
-      "path": "tests/plugin_tests/test_ctcp.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_ctcp_handler` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
+      "column": 40,
       "path": "tests/plugin_tests/test_ctcp.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_ctcp_handler` is missing an annotation for parameter `out`",
@@ -7873,13 +6732,6 @@
       "path": "tests/plugin_tests/test_data_plugins.py",
       "name": "implicit-any-parameter",
       "concise_description": "`_do_test` is missing an annotation for parameter `cmd`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_do_test` is missing an annotation for parameter `loop`",
       "severity": "error"
     },
     {
@@ -8219,98 +7071,56 @@
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "tests/plugin_tests/test_flip.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_flip` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
+      "column": 26,
       "path": "tests/plugin_tests/test_flip.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_flip` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 27,
+      "column": 32,
       "path": "tests/plugin_tests/test_flip.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_flip` is missing an annotation for parameter `calls`",
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "tests/plugin_tests/test_flip.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_table` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
+      "column": 27,
       "path": "tests/plugin_tests/test_flip.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_table` is missing an annotation for parameter `calls`",
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "tests/plugin_tests/test_gaming.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_dice` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
+      "column": 26,
       "path": "tests/plugin_tests/test_gaming.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_dice` is missing an annotation for parameter `out`",
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "tests/plugin_tests/test_gaming.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_choose` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
+      "column": 28,
       "path": "tests/plugin_tests/test_gaming.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_choose` is missing an annotation for parameter `out`",
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "tests/plugin_tests/test_gaming.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_coin` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
+      "column": 26,
       "path": "tests/plugin_tests/test_gaming.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_coin` is missing an annotation for parameter `out`",
       "severity": "error"
     },
     {
-      "column": 26,
+      "column": 31,
       "path": "tests/plugin_tests/test_gaming.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_coin` is missing an annotation for parameter `seed`",
       "severity": "error"
     },
     {
-      "column": 21,
-      "path": "tests/plugin_tests/test_googleurlparse.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_google_url` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
+      "column": 32,
       "path": "tests/plugin_tests/test_googleurlparse.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_google_url` is missing an annotation for parameter `url`",
@@ -8387,14 +7197,7 @@
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "tests/plugin_tests/test_jokes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_boobies` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
+      "column": 29,
       "path": "tests/plugin_tests/test_jokes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_boobies` is missing an annotation for parameter `out`",
@@ -8443,21 +7246,7 @@
       "severity": "error"
     },
     {
-      "column": 31,
-      "path": "tests/plugin_tests/test_minecraft_ping.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_mcping_lookup_errors` is missing an annotation for parameter `error`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "tests/plugin_tests/test_minecraft_ping.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_mcping_lookup_errors` is missing an annotation for parameter `reply`",
-      "severity": "error"
-    },
-    {
-      "column": 45,
+      "column": 35,
       "path": "tests/plugin_tests/test_minecraft_ping.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_mcping_lookup_errors` is missing an annotation for parameter `mock_mcserver`",
@@ -8471,14 +7260,7 @@
       "severity": "error"
     },
     {
-      "column": 38,
-      "path": "tests/plugin_tests/test_minecraft_ping.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_mcping_status_errors` is missing an annotation for parameter `reply`",
-      "severity": "error"
-    },
-    {
-      "column": 45,
+      "column": 50,
       "path": "tests/plugin_tests/test_minecraft_ping.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_mcping_status_errors` is missing an annotation for parameter `mock_mcserver`",
@@ -8548,49 +7330,21 @@
       "severity": "error"
     },
     {
-      "column": 24,
-      "path": "tests/plugin_tests/test_reddit_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_post_re_match` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
+      "column": 35,
       "path": "tests/plugin_tests/test_reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_post_re_match` is missing an annotation for parameter `post_id`",
       "severity": "error"
     },
     {
-      "column": 27,
-      "path": "tests/plugin_tests/test_reddit_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_post_re_no_match` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "tests/plugin_tests/test_reddit_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_get_sub` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
+      "column": 29,
       "path": "tests/plugin_tests/test_reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_get_sub` is missing an annotation for parameter `output`",
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "tests/plugin_tests/test_reddit_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_get_user` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
+      "column": 30,
       "path": "tests/plugin_tests/test_reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_get_user` is missing an annotation for parameter `output`",
@@ -8793,42 +7547,28 @@
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "tests/plugin_tests/test_spotify.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_http_re` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
+      "column": 29,
       "path": "tests/plugin_tests/test_spotify.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_http_re` is missing an annotation for parameter `item_type`",
       "severity": "error"
     },
     {
-      "column": 35,
+      "column": 40,
       "path": "tests/plugin_tests/test_spotify.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_http_re` is missing an annotation for parameter `item_id`",
       "severity": "error"
     },
     {
-      "column": 21,
-      "path": "tests/plugin_tests/test_spotify.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_spotify_re` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
+      "column": 32,
       "path": "tests/plugin_tests/test_spotify.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_spotify_re` is missing an annotation for parameter `item_type`",
       "severity": "error"
     },
     {
-      "column": 38,
+      "column": 43,
       "path": "tests/plugin_tests/test_spotify.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_spotify_re` is missing an annotation for parameter `item_id`",
@@ -8884,14 +7624,7 @@
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "tests/plugin_tests/test_tell.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_test` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
+      "column": 26,
       "path": "tests/plugin_tests/test_tell.py",
       "name": "implicit-any-parameter",
       "concise_description": "`_test` is missing an annotation for parameter `output`",
@@ -9073,14 +7806,7 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`call` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
+      "column": 30,
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "implicit-any-parameter",
       "concise_description": "`call` is missing an annotation for parameter `event`",
@@ -9185,14 +7911,7 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "tests/plugin_tests/test_wordnik.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`call` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
+      "column": 44,
       "path": "tests/plugin_tests/test_wordnik.py",
       "name": "implicit-any-parameter",
       "concise_description": "`call` is missing an annotation for parameter `event`",

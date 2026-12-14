@@ -34,7 +34,7 @@ def get_permission_groups(conn: Client) -> str:
 
 @hook.command("gperms", permissions=["permissions_users"])
 def get_group_permissions(
-    text, conn: Client, notice: EventNotice
+    text: str, conn: Client, notice: EventNotice
 ) -> str | None:
     """<group> - lists permissions given to <group>"""
     group = text.strip()
@@ -50,7 +50,7 @@ def get_group_permissions(
 
 
 @hook.command("gusers", permissions=["permissions_users"])
-def get_group_users(text, conn: Client, notice: EventNotice) -> str | None:
+def get_group_users(text: str, conn: Client, notice: EventNotice) -> str | None:
     """<group> - lists users in <group>"""
     group = text.strip()
     permission_manager = conn.permissions
@@ -201,7 +201,7 @@ def add_permissions_user(
 
 
 @hook.command("stopthebot", permissions=["botcontrol"])
-async def stop(text, bot: CloudBot) -> None:
+async def stop(text: str, bot: CloudBot) -> None:
     """[reason] - stops me with [reason] as its quit message."""
     if text:
         await bot.stop(reason=text)
@@ -210,7 +210,7 @@ async def stop(text, bot: CloudBot) -> None:
 
 
 @hook.command(permissions=["botcontrol"])
-async def restart(text, bot: CloudBot) -> None:
+async def restart(text: str, bot: CloudBot) -> None:
     """[reason] - restarts me with [reason] as its quit message."""
     if text:
         await bot.restart(reason=text)
@@ -250,7 +250,7 @@ def join(
     conn.join(target, key)
 
 
-def parse_targets(text, chan):
+def parse_targets(text: str, chan):
     if text:
         targets = text
     else:
@@ -261,7 +261,7 @@ def parse_targets(text, chan):
 
 @hook.command(permissions=["botcontrol", "snoonetstaff"], autohelp=False)
 def part(
-    text,
+    text: str,
     conn: Client,
     nick,
     chan,
@@ -276,7 +276,7 @@ def part(
 
 
 @hook.command(autohelp=False, permissions=["botcontrol"])
-def cycle(text, conn: Client, chan, notice: EventNotice) -> None:
+def cycle(text: str, conn: Client, chan, notice: EventNotice) -> None:
     """[#channel] - cycles [#channel], or the caller's channel if no channel is specified"""
     for target in parse_targets(text, chan):
         notice(f"Attempting to cycle {target}...")
@@ -286,7 +286,10 @@ def cycle(text, conn: Client, chan, notice: EventNotice) -> None:
 
 @hook.command("nick", permissions=["botcontrol"], clients=["irc"])
 def change_nick(
-    text, conn: IrcClient, notice: EventNotice, is_nick_valid: EventIsNickValid
+    text: str,
+    conn: IrcClient,
+    notice: EventNotice,
+    is_nick_valid: EventIsNickValid,
 ) -> None:
     """<nick> - changes my nickname to <nick>"""
     if not is_nick_valid(text):
@@ -299,13 +302,13 @@ def change_nick(
 
 
 @hook.command(permissions=["botcontrol"], clients=["irc"])
-def raw(text, conn: IrcClient, notice: EventNotice) -> None:
+def raw(text: str, conn: IrcClient, notice: EventNotice) -> None:
     """<command> - sends <command> as a raw IRC command"""
     notice("Raw command sent.")
     conn.send(text)
 
 
-def get_chan(chan, text):
+def get_chan(chan, text: str):
     stripped_text = text.strip()
     if stripped_text.startswith("#") and " " in stripped_text:
         return tuple(stripped_text.split(None, 1))
@@ -314,7 +317,7 @@ def get_chan(chan, text):
 
 
 @hook.command(permissions=["botcontrol", "snoonetstaff"])
-def say(text, conn: Client, chan, nick, admin_log: EventAdminLog) -> None:
+def say(text: str, conn: Client, chan, nick, admin_log: EventAdminLog) -> None:
     """[#channel] <message> - says <message> to [#channel], or to the caller's channel if no channel is specified"""
     channel, text = get_chan(chan, text)
     admin_log(f'{nick} used SAY to make me SAY "{text}" in {channel}.')
@@ -322,7 +325,9 @@ def say(text, conn: Client, chan, nick, admin_log: EventAdminLog) -> None:
 
 
 @hook.command("message", "sayto", permissions=["botcontrol", "snoonetstaff"])
-def send_message(text, conn: Client, nick, admin_log: EventAdminLog) -> None:
+def send_message(
+    text: str, conn: Client, nick, admin_log: EventAdminLog
+) -> None:
     """<name> <message> - says <message> to <name>"""
     split = text.split(None, 1)
     channel = split[0]

@@ -67,7 +67,7 @@ class WordTestBase:
         raise NotImplementedError
 
     @classmethod
-    def call(cls, text, event=None):
+    def call(cls, text: str, event=None):
         if event is None:
             event = MagicMock()
 
@@ -777,7 +777,7 @@ class TestRandomWord(WordsTestBase):
 
     @classmethod
     @override
-    def call(cls, text=None, event=None):
+    def call(cls, text: str | None = None, event=None):
         if event is None:
             event = MagicMock()
 

@@ -89,7 +89,7 @@ class SpotifyAPI:
 api = SpotifyAPI()
 
 
-def _search(text, _type, reply: EventReply):
+def _search(text: str, _type, reply: EventReply):
     params = {"q": text.strip(), "offset": 0, "limit": 1, "type": _type}
 
     try:
@@ -160,7 +160,7 @@ def _format_response(
     return out
 
 
-def _format_search(text, _type: str, reply: EventReply):
+def _format_search(text: str, _type: str, reply: EventReply):
     data = _search(text, _type, reply)
     if data is None:
         return NO_RESULTS.format(type=_type)
@@ -177,19 +177,19 @@ def set_keys(bot: AbstractBot) -> None:
 
 
 @hook.command("spotify", "sptrack")
-def spotify(text, reply: EventReply) -> str:
+def spotify(text: str, reply: EventReply) -> str:
     """<song> - Search Spotify for <song>"""
     return _format_search(text, "track", reply)
 
 
 @hook.command("spalbum")
-def spalbum(text, reply: EventReply) -> str:
+def spalbum(text: str, reply: EventReply) -> str:
     """<album> - Search Spotify for <album>"""
     return _format_search(text, "album", reply)
 
 
 @hook.command("spartist", "artist")
-def spartist(text, reply: EventReply) -> str:
+def spartist(text: str, reply: EventReply) -> str:
     """<artist> - Search Spotify for <artist>"""
     return _format_search(text, "artist", reply)
 

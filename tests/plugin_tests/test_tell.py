@@ -40,7 +40,7 @@ def test_tellcmd(mock_db: MockDB) -> None:
     mock_conn.name = "MockConn"
     sender = Prefix("TestUser", "user", "example.com")
 
-    def _test(text, output) -> None:
+    def _test(text: str, output) -> None:
         tell.tell_cmd(
             text, sender.nick, session, mock_conn, sender.mask, mock_event
         )

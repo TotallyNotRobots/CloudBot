@@ -19,7 +19,7 @@ ed_url = "http://encyclopediadramatica.se/"
 
 
 @hook.command()
-def drama(text, reply: EventReply) -> str:
+def drama(text: str, reply: EventReply) -> str:
     """<phrase> - gets the first paragraph of the Encyclopedia Dramatica article on <phrase>"""
 
     search_response = requests.get(

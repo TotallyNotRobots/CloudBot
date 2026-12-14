@@ -30,7 +30,7 @@ def pluginlist(bot: CloudBot) -> str:
 
 
 @hook.command(permissions=["botcontrol"])
-async def pluginload(bot: AbstractBot, text, reply: EventReply) -> str:
+async def pluginload(bot: AbstractBot, text: str, reply: EventReply) -> str:
     """<plugin path> - (Re)load <plugin> manually"""
     manager = bot.plugin_manager
     path = str(Path(text.strip()).resolve())
@@ -47,7 +47,7 @@ async def pluginload(bot: AbstractBot, text, reply: EventReply) -> str:
 
 
 @hook.command(permissions=["botcontrol"])
-async def pluginunload(bot: AbstractBot, text) -> str:
+async def pluginunload(bot: AbstractBot, text: str) -> str:
     """<plugin path> - Unload <plugin> manually"""
     manager = bot.plugin_manager
     path = str(Path(text.strip()).resolve())

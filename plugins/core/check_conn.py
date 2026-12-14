@@ -38,7 +38,7 @@ async def do_reconnect(conn: Client, auto=True) -> str:
 
 
 @hook.command(autohelp=False, permissions=["botcontrol"], singlethread=True)
-async def reconnect(conn: Client, text, bot: CloudBot) -> str:
+async def reconnect(conn: Client, text: str, bot: CloudBot) -> str:
     """[connection] - Reconnects to [connection] or the current connection if not specified"""
     if not text:
         to_reconnect = conn

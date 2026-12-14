@@ -171,7 +171,7 @@ def remove_fact(chan, names, db, notice: EventNotice) -> None:
 
 
 @hook.command("f", "forget", permissions=["op", "chanop"])
-def forget(text, chan, db, notice: EventNotice) -> None:
+def forget(text: str, chan, db, notice: EventNotice) -> None:
     """<word>... - Remove factoids with the specified names"""
     remove_fact(chan, text.split(), db, notice)
 
@@ -186,7 +186,7 @@ def forget_all(chan, db) -> str:
 
 
 @hook.command()
-def info(text, chan, notice: EventNotice) -> None:
+def info(text: str, chan, notice: EventNotice) -> None:
     """<factoid> - shows the source of a factoid"""
 
     text = text.strip().lower()

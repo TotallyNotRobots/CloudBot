@@ -57,7 +57,7 @@ def load_bad(db: Session) -> None:
 
 
 @hook.command("addbad", permissions=["badwords"])
-def add_bad(text, nick, db: Session) -> str:
+def add_bad(text: str, nick, db: Session) -> str:
     """<word> <channel> - adds a bad word to the auto kick list must specify a channel with each word"""
     splt = text.lower().split(None, 1)
     word, channel = splt
@@ -83,7 +83,7 @@ def add_bad(text, nick, db: Session) -> str:
 
 
 @hook.command("rmbad", "delbad", permissions=["badwords"])
-def del_bad(text, db: Session) -> str:
+def del_bad(text: str, db: Session) -> str:
     """<word> <channel> - removes the specified word from the specified channels bad word list"""
     splt = text.lower().split(None, 1)
     word, channel = splt
@@ -102,9 +102,9 @@ def del_bad(text, db: Session) -> str:
 
 
 @hook.command("listbad", permissions=["badwords"])
-def list_bad(text) -> str:
+def list_bad(text: str) -> str:
     """<channel> - Returns a list of bad words specify a channel to see words for a particular channel"""
-    text = text.split(" ")[0].lower()
+    text = text.split(" ", maxsplit=1)[0].lower()
     if not text.startswith("#"):
         return "Please specify a valid channel name"
 

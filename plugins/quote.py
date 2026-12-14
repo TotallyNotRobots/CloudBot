@@ -44,7 +44,7 @@ def format_quote(q, num, n_quotes) -> str:
     return f"[{num}/{n_quotes}] <{nick[:1]}\u200b{nick[1:]}> {msg}"
 
 
-def add_quote(db, chan, target, sender, message) -> str:
+def add_quote(db, chan, target, sender, message: str) -> str:
     """Adds a quote to a nick, returns message string"""
     try:
         query = insert(qtable).values(
@@ -169,7 +169,7 @@ def get_quote_by_chan(db, chan, num=False) -> str:
 
 
 @hook.command("q", "quote")
-def quote(text, nick, chan, db, event: CommandEvent) -> str | None:
+def quote(text: str, nick, chan, db, event: CommandEvent) -> str | None:
     """[#chan] [nick] [#n] OR add <nick> <message> - gets the [#n]th quote by <nick> (defaulting to random)
     OR adds <message> as a quote for <nick> in the caller's channel"""
     add = re.match(r"add[^\w@]+(\S+?)>?\s+(.*)", text, re.I)

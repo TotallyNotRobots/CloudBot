@@ -69,7 +69,7 @@ def chat_tracker(event: Event, db) -> None:
 
 
 @hook.command()
-def seen(text, nick, chan, db, event: Event) -> str:
+def seen(text: str, nick, chan, db, event: Event) -> str:
     """<nick> <channel> - tells when a nickname was last in active in one of my channels"""
 
     if event.conn.nick.lower() == text.lower():

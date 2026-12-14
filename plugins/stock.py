@@ -112,7 +112,7 @@ def setup_api(bot: CloudBot) -> None:
 
 
 @hook.command()
-def stock(text) -> str:
+def stock(text: str) -> str:
     """<symbol> - Get stock information from the AlphaVantage API"""
     if not api:
         return "This command requires an AlphaVantage API key from https://alphavantage.co"

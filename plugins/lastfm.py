@@ -199,7 +199,7 @@ def getartistinfo(artist, user=""):
     return artist
 
 
-def check_key_and_user(nick, text):
+def check_key_and_user(nick, text: str):
     """
     Verify an API key is set and perform basic user lookups
 
@@ -224,7 +224,7 @@ def check_key_and_user(nick, text):
     return username, None
 
 
-def _topartists(text, nick, period=None, limit=10):
+def _topartists(text: str, nick, period=None, limit=10):
     username, err = check_key_and_user(nick, text)
     if err:
         return err
@@ -357,7 +357,7 @@ def lastfm(
 
 @hook.command("plays")
 def getuserartistplaycount(
-    event: CommandEvent, text, nick, bot: AbstractBot
+    event: CommandEvent, text: str, nick, bot: AbstractBot
 ) -> str | None:
     """[artist] - displays the current user's playcount for [artist]. You must have your username saved."""
     api_key = bot.config_manager.get_api_key("lastfm")
@@ -383,7 +383,7 @@ def getuserartistplaycount(
 
 
 @hook.command("band", "la")
-def displaybandinfo(text, bot: AbstractBot) -> str:
+def displaybandinfo(text: str, bot: AbstractBot) -> str:
     """[artist] - displays information about [artist]."""
     api_key = bot.config_manager.get_api_key("lastfm")
     if not api_key:
@@ -405,7 +405,7 @@ def displaybandinfo(text, bot: AbstractBot) -> str:
 
 
 @hook.command("lastfmcompare", "compare", "lc")
-def lastfmcompare(text, nick, bot: AbstractBot) -> str:
+def lastfmcompare(text: str, nick, bot: AbstractBot) -> str:
     """<user1> [user2] - displays the now playing (or last played) track of LastFM user [user]"""
     api_key = bot.config_manager.get_api_key("lastfm")
     if not api_key:
@@ -475,7 +475,7 @@ def lastfmcompare(text, nick, bot: AbstractBot) -> str:
 
 
 @hook.command("ltop", "ltt", autohelp=False)
-def toptrack(text, nick) -> str:
+def toptrack(text: str, nick) -> str:
     """[username] - Grabs a list of the top tracks for a last.fm username"""
     username, err = check_key_and_user(nick, text)
     if err:
@@ -497,28 +497,28 @@ def toptrack(text, nick) -> str:
 
 
 @hook.command("lta", "topartist", autohelp=False)
-def topartists(text, nick) -> str:
+def topartists(text: str, nick) -> str:
     """[username] - Grabs a list of the top artists for a last.fm username. You can set your lastfm username with
     .l username"""
     return _topartists(text, nick)
 
 
 @hook.command("ltw", "topweek", autohelp=False)
-def topweek(text, nick) -> str:
+def topweek(text: str, nick) -> str:
     """[username] - Grabs a list of the top artists in the last week for a last.fm username. You can set your lastfm
     username with .l username"""
     return _topartists(text, nick, "7day")
 
 
 @hook.command("ltm", "topmonth", autohelp=False)
-def topmonth(text, nick) -> str:
+def topmonth(text: str, nick) -> str:
     """[username] - Grabs a list of the top artists in the last month for a last.fm username. You can set your lastfm
     username with .l username"""
     return _topartists(text, nick, "1month")
 
 
 @hook.command("lty", "topyear", autohelp=False)
-def topall(text, nick) -> str:
+def topall(text: str, nick) -> str:
     """[username] - Grabs a list of the top artists in the last year for a last.fm username. You can set your lastfm
     username with .l username"""
     return _topartists(text, nick, "1year")

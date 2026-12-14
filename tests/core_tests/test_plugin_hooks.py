@@ -8,6 +8,7 @@ import importlib
 import inspect
 import re
 import typing
+from asyncio import AbstractEventLoop
 from enum import Enum, auto
 from functools import wraps
 from numbers import Number
@@ -339,6 +340,7 @@ EXPECTED_ANNOTATIONS: dict[str, TypeForm[Any]] = {
     "triggered_prefix": str,
     "target": str,
     "line": str | bytes,
+    "loop": AbstractEventLoop,
 }
 
 
@@ -501,6 +503,7 @@ def build_resolution_map(*targets: type) -> dict[str, type]:
 
 _forward_refs = build_resolution_map(
     AbstractBot,
+    AbstractEventLoop,
     Client,
     CloudBot,
     CommandEvent,

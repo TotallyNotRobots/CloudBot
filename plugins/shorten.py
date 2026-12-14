@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 
 @hook.command()
-def shorten(text, reply: EventReply) -> str:
+def shorten(text: str, reply: EventReply) -> str:
     """<url> [custom] - shortens a url with [custom] as an optional custom shortlink"""
     args = text.split()
     url = args[0]
@@ -26,7 +26,7 @@ def shorten(text, reply: EventReply) -> str:
 
 
 @hook.command()
-def expand(text, reply: EventReply) -> str:
+def expand(text: str, reply: EventReply) -> str:
     """<url> - unshortens <url>"""
     args = text.split()
     url = args[0]
@@ -39,7 +39,7 @@ def expand(text, reply: EventReply) -> str:
 
 
 @hook.command()
-def isgd(text, reply: EventReply) -> str:
+def isgd(text: str, reply: EventReply) -> str:
     """<url> [custom] - shortens a url using is.gd with [custom] as an optional custom shortlink,
     or unshortens <url> if already short"""
     args = text.split()
@@ -57,7 +57,7 @@ def isgd(text, reply: EventReply) -> str:
 
 
 @hook.command()
-def googl(text, reply: EventReply) -> str:
+def googl(text: str, reply: EventReply) -> str:
     """<url> [custom] - shorten <url> using goo.gl with [custom] as an option custom shortlink,
     or unshortens <url> if already short"""
     args = text.split()
@@ -75,7 +75,7 @@ def googl(text, reply: EventReply) -> str:
 
 
 @hook.command()
-def gitio(text, reply: EventReply) -> str:
+def gitio(text: str, reply: EventReply) -> str:
     """<url> [custom] - shortens a github URL <url> using git.io with [custom] as an optional custom shortlink,
     or unshortens <url> if already short"""
     args = text.split()

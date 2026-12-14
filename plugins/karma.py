@@ -79,7 +79,7 @@ def update_score(nick, chan, thing, score, db) -> None:
 
 
 @hook.command("pp", "addpoint")
-def addpoint(text, nick, chan, db) -> None:
+def addpoint(text: str, nick, chan, db) -> None:
     """<thing> - adds a point to the <thing>"""
     update_score(nick, chan, text, 1, db)
 
@@ -96,7 +96,7 @@ def re_addpt(match, nick, chan, db, notice: EventNotice) -> None:
 
 
 @hook.command("mm", "rmpoint")
-def rmpoint(text, nick, chan, db) -> None:
+def rmpoint(text: str, nick, chan, db) -> None:
     """<thing> - subtracts a point from the <thing>"""
     update_score(nick, chan, text, -1, db)
 
@@ -158,7 +158,7 @@ def re_rmpt(match, nick, chan, db, notice: EventNotice) -> None:
 
 
 @hook.command("points")
-def points_cmd(text, chan, db) -> str:
+def points_cmd(text: str, chan, db) -> str:
     """<thing> - will print the total points for <thing> in the channel."""
     score = 0
     thing = ""
@@ -194,7 +194,7 @@ def points_cmd(text, chan, db) -> str:
     return f"I couldn't find {text} in the database."
 
 
-def parse_lookup(text, db, chan, name):
+def parse_lookup(text: str, db, chan, name):
     if text in ("global", "-global"):
         items = db.execute(
             select(karma_table.c.thing, karma_table.c.score)
@@ -211,7 +211,7 @@ def parse_lookup(text, db, chan, name):
     return out, items
 
 
-def do_list(text, db, chan, loved=True):
+def do_list(text: str, db, chan, loved=True):
     counts: dict[str, int] = defaultdict(int)
     out, items = parse_lookup(text, db, chan, "loved" if loved else "hated")
     if not items:
@@ -230,14 +230,14 @@ def do_list(text, db, chan, loved=True):
 
 
 @hook.command("topten", "pointstop", "loved", autohelp=False)
-def pointstop(text, chan, db) -> str | None:
+def pointstop(text: str, chan, db) -> str | None:
     """- prints the top 10 things with the highest points in the channel. To see the top 10 items in all of the
     channels the bot sits in use .topten global."""
     return do_list(text, db, chan)
 
 
 @hook.command("bottomten", "pointsbottom", "hated", autohelp=False)
-def pointsbottom(text, chan, db) -> str | None:
+def pointsbottom(text: str, chan, db) -> str | None:
     """- prints the top 10 things with the lowest points in the channel. To see the bottom 10 items in all of the
     channels the bot sits in use .bottomten global."""
     return do_list(text, db, chan, False)

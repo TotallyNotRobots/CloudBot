@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
+    from asyncio import AbstractEventLoop
+
     from cloudbot.client import Client
 
 logger = logging.getLogger("cloudbot")
@@ -34,7 +36,7 @@ def bot_joined_channel(conn: Client, chan) -> None:
 
 
 @hook.irc_raw("KICK")
-async def on_kick(conn: Client, chan, target, loop) -> None:
+async def on_kick(conn: Client, chan, target, loop: AbstractEventLoop) -> None:
     # if the bot has been kicked, remove from the channel list
     if target == conn.nick:
         bot_left_channel(conn, chan)

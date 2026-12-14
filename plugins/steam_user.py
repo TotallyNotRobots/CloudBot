@@ -110,7 +110,7 @@ def set_headers(bot: CloudBot) -> None:
 
 
 @hook.command("steamid", "sid", "steamuser", "su")
-def steamid(text, reply: EventReply) -> str:
+def steamid(text: str, reply: EventReply) -> str:
     """<username> - gets the steam ID of <username>. Uses steamcommunity.com/id/<nickname>."""
 
     try:

@@ -34,7 +34,7 @@ IS_WINDOWS = os.name == "nt"
 
 
 @hook.command()
-def ping(text, reply: EventReply) -> str:
+def ping(text: str, reply: EventReply) -> str:
     """<host> [count] - pings <host> [count] times"""
 
     args = text.split(" ")

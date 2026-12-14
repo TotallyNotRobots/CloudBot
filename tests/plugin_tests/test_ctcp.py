@@ -20,7 +20,7 @@ from tests.util import with_frozen_time
     ],
 )
 @with_frozen_time()
-async def test_ctcp_handler(text, out) -> None:
+async def test_ctcp_handler(text: str, out) -> None:
     event = MagicMock()
     res = await core_ctcp.ctcp_version(event.notice, text)
     assert res is None

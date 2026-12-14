@@ -26,7 +26,7 @@ if TYPE_CHECKING:
     from cloudbot.event import CommandEvent, Event
 
 
-def encode(password, text):
+def encode(password, text: str):
     enc = []
     for i, c in enumerate(text):
         key_c = password[i % len(password)]
@@ -53,7 +53,7 @@ def decode(password, encoded, event: Event) -> str | None:
 
 
 @hook.command("cypher", "cipher")
-def cypher(text, event: CommandEvent) -> str | None:
+def cypher(text: str, event: CommandEvent) -> str | None:
     """<pass> <string> - cyphers <string> with <password>"""
     split = text.split(None, 1)
     if len(split) < 2:
@@ -66,7 +66,7 @@ def cypher(text, event: CommandEvent) -> str | None:
 
 
 @hook.command("decypher", "decipher")
-def decypher(text, event: CommandEvent) -> str | None:
+def decypher(text: str, event: CommandEvent) -> str | None:
     """<pass> <string> - decyphers <string> with <password>"""
     split = text.split(None, 1)
     if len(split) < 2:

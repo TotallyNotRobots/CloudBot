@@ -15,7 +15,7 @@ api_url = "http://api.brewerydb.com/v2/search?format=json"
 
 
 @hook.command("brew")
-def brew(text, reply: EventReply, bot: AbstractBot) -> str:
+def brew(text: str, reply: EventReply, bot: AbstractBot) -> str:
     """<query> - returns the first brewerydb search result for <query>"""
     api_key = bot.config_manager.get_api_key("brewerydb")
     if not api_key:

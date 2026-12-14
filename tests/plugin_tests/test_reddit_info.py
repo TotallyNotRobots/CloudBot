@@ -28,7 +28,7 @@ if TYPE_CHECKING:
         ),
     ],
 )
-def test_post_re_match(text, post_id) -> None:
+def test_post_re_match(text: str, post_id) -> None:
     match = reddit_info.post_re.search(text)
     assert match
     assert match.group(1) == post_id
@@ -43,7 +43,7 @@ def test_post_re_match(text, post_id) -> None:
         "fakereddit.com/r/foo/comments/bar",
     ],
 )
-def test_post_re_no_match(text) -> None:
+def test_post_re_no_match(text: str) -> None:
     assert not reddit_info.post_re.search(text)
 
 
@@ -60,7 +60,7 @@ def test_post_re_no_match(text) -> None:
         ("/r/test/", "test"),
     ],
 )
-def test_get_sub(text, output) -> None:
+def test_get_sub(text: str, output) -> None:
     assert reddit_info.get_sub(text) == output
 
 
@@ -87,7 +87,7 @@ def test_get_sub(text, output) -> None:
         ("/u/user", "user"),
     ],
 )
-def test_get_user(text, output) -> None:
+def test_get_user(text: str, output) -> None:
     assert reddit_info.get_user(text) == output
 
 

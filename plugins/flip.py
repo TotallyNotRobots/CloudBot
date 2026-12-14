@@ -90,7 +90,7 @@ table_flipper = "\u253b\u2501\u253b \ufe35\u30fd(`\u0414\xb4)\uff89\ufe35 \u253b
 
 
 @hook.command()
-def flip(text, message: EventMessage, chan) -> None:
+def flip(text: str, message: EventMessage, chan) -> None:
     """<text> - Flips <text> over."""
     if text in ["table", "tables"]:
         message(
@@ -117,7 +117,7 @@ def flip(text, message: EventMessage, chan) -> None:
 
 
 @hook.command()
-def table(text, message: EventMessage) -> None:
+def table(text: str, message: EventMessage) -> None:
     """<text> - Flip text"""
     message(
         random.choice(flippers)
@@ -127,7 +127,7 @@ def table(text, message: EventMessage) -> None:
 
 
 @hook.command()
-def fix(text, message: EventMessage, chan) -> None:
+def fix(text: str, message: EventMessage, chan) -> None:
     """<text> - fixes a flipped over table."""
     if text in ["table", "tables"]:
         if table_status.pop(chan, False) is True:

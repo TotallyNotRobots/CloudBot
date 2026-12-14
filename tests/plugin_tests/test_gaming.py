@@ -37,7 +37,7 @@ from plugins import gaming
         ),
     ],
 )
-def test_dice(text, out) -> None:
+def test_dice(text: str, out) -> None:
     random.seed(1)
     event = MagicMock()
     res = gaming.dice(text, event)
@@ -73,7 +73,7 @@ def test_dice_num_only() -> None:
 @pytest.mark.parametrize(
     ("text", "out"), [("a or b", "a"), ("a, b", "a"), ("a,b,c", "a")]
 )
-def test_choose(text, out) -> None:
+def test_choose(text: str, out) -> None:
     random.seed(1)
     event = MagicMock()
     assert gaming.choose(text, event) == out
@@ -102,7 +102,7 @@ def test_choose(text, out) -> None:
         ),
     ],
 )
-def test_coin(text, out, seed) -> None:
+def test_coin(text: str, out, seed) -> None:
     random.seed(seed)
     event = MagicMock()
     res = gaming.coin(text, event.notice, event.action)

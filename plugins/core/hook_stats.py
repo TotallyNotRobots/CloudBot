@@ -110,7 +110,9 @@ stats_funcs: dict[str, tuple[Handler, int]] = {
 
 
 @hook.command(permissions=["snoonetstaff", "botcontrol"])
-def hookstats(text, bot: CloudBot, notice_doc: EventNoticeDoc) -> str | None:
+def hookstats(
+    text: str, bot: CloudBot, notice_doc: EventNoticeDoc
+) -> str | None:
     """{global|network <name>|channel <network> <channel>|hook <hook>} - Get hook usage statistics"""
     args = text.split()
     stats_type = args.pop(0).lower()

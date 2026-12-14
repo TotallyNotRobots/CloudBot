@@ -150,7 +150,7 @@ def get_user(conn: Client, text: str) -> str:
 
 @hook.command(permissions=["ignore", "chanop"])
 def ignore(
-    text,
+    text: str,
     db,
     chan,
     conn: Client,
@@ -171,7 +171,7 @@ def ignore(
 
 @hook.command(permissions=["ignore", "chanop"])
 def unignore(
-    text,
+    text: str,
     db,
     chan,
     conn: Client,
@@ -212,7 +212,12 @@ def listignores(db, conn: Client, chan) -> str:
 
 @hook.command(permissions=["botcontrol"])
 def global_ignore(
-    text, db, conn: Client, notice: EventNotice, nick, admin_log: EventAdminLog
+    text: str,
+    db,
+    conn: Client,
+    notice: EventNotice,
+    nick,
+    admin_log: EventAdminLog,
 ) -> None:
     """<nick|mask> - ignores all input from <nick|mask> in ALL channels."""
     target = get_user(conn, text)
@@ -229,7 +234,12 @@ def global_ignore(
 
 @hook.command(permissions=["botcontrol"])
 def global_unignore(
-    text, db, conn: Client, notice: EventNotice, nick, admin_log: EventAdminLog
+    text: str,
+    db,
+    conn: Client,
+    notice: EventNotice,
+    nick,
+    admin_log: EventAdminLog,
 ) -> None:
     """<nick|mask> - un-ignores all input from <nick|mask> in ALL channels."""
     target = get_user(conn, text)
@@ -251,7 +261,7 @@ def list_global_ignores(db, conn: Client) -> str:
 
 
 @hook.command(permissions=["botcontrol", "snoonetstaff"], autohelp=False)
-def list_all_ignores(db, conn: Client, text) -> str:
+def list_all_ignores(db, conn: Client, text: str) -> str:
     """<chan> - List all ignores for <chan>, requires elevated permissions"""
     whereclause = Ignored.connection == conn.name.lower()
 

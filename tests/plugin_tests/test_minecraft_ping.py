@@ -44,7 +44,9 @@ def test_mcping(mock_mcserver) -> None:
         (ValueError("Some other ValueError"), "Some other ValueError"),
     ],
 )
-def test_mcping_lookup_errors(error, reply, mock_mcserver) -> None:
+def test_mcping_lookup_errors(
+    error: Exception, reply: str, mock_mcserver
+) -> None:
     mock_mcserver.side_effect = error
     res = minecraft_ping.mcping("host.invalid")
 
@@ -65,7 +67,7 @@ def test_mcping_lookup_errors(error, reply, mock_mcserver) -> None:
         ),
     ],
 )
-def test_mcping_status_errors(error, reply, mock_mcserver) -> None:
+def test_mcping_status_errors(error, reply: str, mock_mcserver) -> None:
     mock_mcserver.return_value = server = MagicMock()
     server.status.side_effect = error
     res = minecraft_ping.mcping("host.invalid")

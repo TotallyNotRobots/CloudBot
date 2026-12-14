@@ -17,7 +17,7 @@ random_url = f"{base_url}/random"
 
 
 @hook.command("urban", "u", "ud", autohelp=False)
-def urban(text, reply: EventReply) -> str:
+def urban(text: str, reply: EventReply) -> str:
     """<phrase> [id] - Looks up <phrase> on urbandictionary.com."""
 
     headers = {"Referer": "http://m.urbandictionary.com"}

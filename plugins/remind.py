@@ -80,12 +80,12 @@ async def delete_all(async_call: EventAsyncCall, db, network, user) -> None:
 
 
 async def add_reminder(
-    async_call,
+    async_call: EventAsyncCall,
     db,
     network,
     added_user,
     added_chan,
-    message,
+    message: str,
     remind_time,
     added_time,
 ) -> None:
@@ -169,7 +169,7 @@ async def check_reminders(
 
 @hook.command("remind", "reminder", "in")
 async def remind(
-    text,
+    text: str,
     nick,
     chan,
     db,

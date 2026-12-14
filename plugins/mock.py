@@ -18,7 +18,7 @@ def get_latest_line(conn: Client, chan, nick):
 
 
 @hook.command()
-def mock(text, chan, conn: Client, message: EventMessage) -> str | None:
+def mock(text: str, chan, conn: Client, message: EventMessage) -> str | None:
     """<nick> - turn <user>'s last message in to aLtErNaTiNg cApS"""
     nick = text.strip()
     line = get_latest_line(conn, chan, nick)
