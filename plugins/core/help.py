@@ -16,16 +16,6 @@ if TYPE_CHECKING:
     )
 
 
-def get_potential_commands(bot: AbstractBot, cmd_name):
-    cmd_name = cmd_name.lower().strip()
-    try:
-        yield cmd_name, bot.plugin_manager.commands[cmd_name]
-    except LookupError:
-        for name, _hook in bot.plugin_manager.commands.items():
-            if name.startswith(cmd_name):
-                yield name, _hook
-
-
 @hook.command("help", autohelp=False)
 def help_command(
     text: str,
@@ -35,6 +25,7 @@ def help_command(
     message: EventMessage,
     has_permission: EventHasPermission,
     triggered_prefix: str,
+    conn: Client,
 ) -> None:
     """[command] - gives help for [command], or lists all available commands if no command is specified"""
     if text:
@@ -43,7 +34,7 @@ def help_command(
         searching_for = None
 
     if text:
-        cmds = list(get_potential_commands(bot, text))
+        cmds = conn.match_command(text)
         if not cmds:
             notice(f"Unknown command '{text}'")
             return
@@ -61,7 +52,7 @@ def help_command(
         else:
             notice(f"Command {searching_for} has no additional documentation.")
     else:
-        commands = []
+        commands: list[str] = []
 
         for plugin in sorted(
             set(bot.plugin_manager.commands.values()), key=attrgetter("name")
@@ -103,10 +94,10 @@ def help_command(
 
 
 @hook.command()
-async def cmdinfo(text: str, bot: CloudBot, notice: EventNotice) -> None:
+async def cmdinfo(text: str, notice: EventNotice, conn: Client) -> None:
     """<command> - Gets various information about a command"""
     name = text.split(maxsplit=1)[0]
-    cmds = list(get_potential_commands(bot, name))
+    cmds = conn.match_command(name)
     if not cmds:
         notice(f"Unknown command: '{name}'")
         return

@@ -16,6 +16,7 @@ from cloudbot.util import CLIENT_ATTR
 if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
     from cloudbot.config import ConfigChannelList, ConnConfig
+    from cloudbot.plugin_hooks import CommandHook
 
 logger = logging.getLogger("cloudbot")
 
@@ -228,3 +229,29 @@ class Client(ABC):
 
     def reload(self) -> None:
         self.permissions.reload()
+
+    def match_command(self, command: str) -> list[tuple[str, CommandHook]]:
+        bot = self.bot
+        pm = bot.plugin_manager
+
+        command = command.strip().lower()
+        if command in pm.commands:
+            return [(command, pm.commands[command])]
+
+        bot_allow_partials = bot.settings.allow_partial_commands
+        if (
+            conn_allow_partials := self.config.allow_partial_commands
+        ) is not None:
+            allow_partials = conn_allow_partials
+        else:
+            allow_partials = bot_allow_partials
+
+        if not allow_partials:
+            return []
+
+        potential_matches: list[tuple[str, CommandHook]] = []
+        for potential_match, plugin in pm.commands.items():
+            if potential_match.startswith(command):
+                potential_matches.append((potential_match, plugin))
+
+        return potential_matches

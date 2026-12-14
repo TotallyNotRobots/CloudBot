@@ -162,6 +162,7 @@ class ConnConfig(ConfigBase):
     disabled_commands: list[str] = Field(default_factory=list)
     ratelimit: RatelimitConfig = Field(default_factory=RatelimitConfig)
     plugins: PluginConnConfig = Field(default_factory=PluginConnConfig)
+    allow_partial_commands: bool | None = None
 
 
 class ReloadingConfig(ConfigBase):
@@ -212,6 +213,7 @@ class CloudBotConfig(ConfigBase):
     logging: LoggingConfig = Field(default_factory=LoggingConfig)
     location_bias_cc: str | None = None
     plugins: PluginConfig = Field(default_factory=PluginConfig)
+    allow_partial_commands: bool = True
 
 
 class Config(Mapping[str, Any]):
