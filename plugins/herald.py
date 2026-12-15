@@ -4,18 +4,10 @@ import datetime as dt
 import random
 import re
 from collections import defaultdict
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, final
 
-from sqlalchemy import (
-    Column,
-    PrimaryKeyConstraint,
-    String,
-    Table,
-    delete,
-    insert,
-    select,
-    update,
-)
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import database
@@ -25,21 +17,21 @@ if TYPE_CHECKING:
     from cloudbot.client import Client
     from cloudbot.event_functions import EventMessage, EventReply
 
-table = Table(
-    "herald",
-    database.metadata,
-    Column("name", String),
-    Column("chan", String),
-    Column("quote", String),
-    PrimaryKeyConstraint("name", "chan"),
-)
+
+@final
+class Herald(database.Base):
+    __tablename__ = "herald"
+
+    name: Mapped[str] = mapped_column(primary_key=True)
+    chan: Mapped[str] = mapped_column(primary_key=True)
+    quote: Mapped[str | None]
 
 
 class ChannelData:
     def __init__(
         self,
-        chan_interval=dt.timedelta(seconds=10),
-        user_interval=dt.timedelta(minutes=5),
+        chan_interval: dt.timedelta = dt.timedelta(seconds=10),
+        user_interval: dt.timedelta = dt.timedelta(minutes=5),
     ) -> None:
         self.user_interval = user_interval
         self.chan_interval = chan_interval
@@ -68,10 +60,13 @@ herald_cache: dict[str, dict[str, str]] = defaultdict(dict)
 
 
 @hook.on_start()
-def load_cache(db) -> None:
+def load_cache(db: Session) -> None:
     new_cache = herald_cache.copy()
     new_cache.clear()
-    for row in db.execute(select(table)):
+    for row in db.scalars(select(Herald)):
+        if row.quote is None:
+            continue
+
         new_cache[row.chan][row.name] = row.quote
 
     herald_cache.clear()
@@ -79,7 +74,9 @@ def load_cache(db) -> None:
 
 
 @hook.command()
-def herald(text: str, nick, chan, db, reply: EventReply) -> str | None:
+def herald(
+    text: str, nick: str, chan: str, db: Session, reply: EventReply
+) -> str | None:
     """{<message>|show|delete|remove} - adds a greeting for your nick that will be announced every time you join the
     channel. Using .herald show will show your current herald and .herald delete will remove your greeting.
     """
@@ -96,9 +93,9 @@ def herald(text: str, nick, chan, db, reply: EventReply) -> str | None:
             return "no herald set, unable to delete."
 
         query = (
-            delete(table)
-            .where(table.c.name == nick.lower())
-            .where(table.c.chan == chan.lower())
+            delete(Herald)
+            .where(Herald.name == nick.lower())
+            .where(Herald.chan == chan.lower())
         )
         db.execute(query)
         db.commit()
@@ -108,18 +105,7 @@ def herald(text: str, nick, chan, db, reply: EventReply) -> str | None:
         load_cache(db)
         return None
 
-    res = db.execute(
-        update(table)
-        .where(table.c.name == nick.lower())
-        .where(table.c.chan == chan.lower())
-        .values(quote=text)
-    )
-    if res.rowcount == 0:
-        db.execute(
-            insert(table).values(
-                name=nick.lower(), chan=chan.lower(), quote=text
-            )
-        )
+    db.merge(Herald(name=nick.lower(), chan=chan.lower(), quote=text))
 
     db.commit()
     reply("greeting successfully added")
@@ -132,28 +118,30 @@ def herald(text: str, nick, chan, db, reply: EventReply) -> str | None:
 @hook.command(
     permissions=["botcontrol", "snoonetstaff", "deleteherald", "chanop"]
 )
-def deleteherald(text: str, chan, db, reply: EventReply) -> None:
+def deleteherald(
+    text: str, chan: str, db: Session, reply: EventReply
+) -> str | None:
     """<nickname> - Delete [nickname]'s herald."""
 
     nick = text.strip()
 
-    res = db.execute(
-        delete(table)
-        .where(table.c.name == nick.lower())
-        .where(table.c.chan == chan.lower())
-    )
+    res = db.get(Herald, {"name": nick.lower(), "chan": chan.lower()})
 
+    if res is None:
+        return f"{text.lower()} does not have a herald"
+
+    db.delete(res)
     db.commit()
 
-    if res.rowcount > 0:
-        reply(f"greeting for {text.lower()} has been removed")
-    else:
-        reply(f"{text.lower()} does not have a herald")
+    reply(f"greeting for {text.lower()} has been removed")
 
     load_cache(db)
+    return None
 
 
-def should_send(conn: str, chan, nick, join_time) -> bool:
+def should_send(
+    conn: str, chan: str, nick: str, join_time: dt.datetime
+) -> bool:
     chan_data = user_join[conn.lower()][chan.lower()]
     return chan_data.can_send(nick, join_time)
 

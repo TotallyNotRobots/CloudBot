@@ -8,7 +8,7 @@ import pytest
 
 from cloudbot.event import Event
 from plugins import herald
-from tests.util import wrap_hook_response
+from tests.util import HookResult, wrap_hook_response
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
@@ -30,7 +30,7 @@ def clear_cache() -> Generator[None]:
 
 
 class TestWelcome:
-    def _run(self):
+    def _run(self) -> list[HookResult]:
         conn = MagicMock()
         event = Event(
             hook=MagicMock(),
@@ -57,8 +57,8 @@ class TestWelcome:
     def test_char_strip(self, mock_db: MockDB, text: str, out: str) -> None:
         nick = "foobaruser"
         chan = "#foo"
-        mock_db.create_table(herald.table)
-        mock_db.add_row(herald.table, name=nick, chan=chan, quote=text)
+        mock_db.create_table(herald.Herald)
+        mock_db.add_row(herald.Herald, name=nick, chan=chan, quote=text)
         herald.load_cache(mock_db.session())
         result = self._run()
         assert result == [("message", (chan, out))]
@@ -73,16 +73,18 @@ class TestWelcome:
         nick = "foobaruser"
         nick1 = "foonick"
         chan1 = "#barchan"
-        mock_db.create_table(herald.table)
-        mock_db.add_row(herald.table, name=nick, chan=chan, quote="Some herald")
+        mock_db.create_table(herald.Herald)
         mock_db.add_row(
-            herald.table, name=nick1, chan=chan, quote="Other herald,"
+            herald.Herald, name=nick, chan=chan, quote="Some herald"
         )
         mock_db.add_row(
-            herald.table, name=nick, chan=chan1, quote="Someother herald"
+            herald.Herald, name=nick1, chan=chan, quote="Other herald,"
         )
         mock_db.add_row(
-            herald.table, name=nick1, chan=chan1, quote="Yet another herald"
+            herald.Herald, name=nick, chan=chan1, quote="Someother herald"
+        )
+        mock_db.add_row(
+            herald.Herald, name=nick1, chan=chan1, quote="Yet another herald"
         )
 
         herald.load_cache(mock_db.session())
@@ -100,7 +102,7 @@ class TestWelcome:
             conn=conn, bot=conn.bot, channel=chan1, nick=nick1, hook=MagicMock()
         )
 
-        def check(ev: Event):
+        def check(ev: Event) -> list[HookResult]:
             return wrap_hook_response(herald.welcome, ev)
 
         assert check(event) == [("message", ("#foo", "\u200b Some herald"))]
@@ -126,35 +128,35 @@ class TestWelcome:
 
 
 def test_add_herald(mock_db: MockDB) -> None:
-    mock_db.create_table(herald.table)
+    mock_db.create_table(herald.Herald)
     herald.load_cache(mock_db.session())
     reply = MagicMock()
     res = herald.herald("foobar baz", "nick", "#chan", mock_db.session(), reply)
-    assert mock_db.get_data(herald.table) == [("nick", "#chan", "foobar baz")]
+    assert mock_db.get_data(herald.Herald) == [("nick", "#chan", "foobar baz")]
 
     assert res is None
     assert reply.mock_calls == [call("greeting successfully added")]
 
 
 def test_update_herald(mock_db: MockDB) -> None:
-    mock_db.create_table(herald.table)
-    mock_db.add_row(herald.table, name="nick", chan="#chan", quote="foo baz")
+    mock_db.create_table(herald.Herald)
+    mock_db.add_row(herald.Herald, name="nick", chan="#chan", quote="foo baz")
     herald.load_cache(mock_db.session())
     reply = MagicMock()
     res = herald.herald("foobar baz", "nick", "#chan", mock_db.session(), reply)
-    assert mock_db.get_data(herald.table) == [("nick", "#chan", "foobar baz")]
+    assert mock_db.get_data(herald.Herald) == [("nick", "#chan", "foobar baz")]
 
     assert res is None
     assert reply.mock_calls == [call("greeting successfully added")]
 
 
 def test_delete_herald(mock_db: MockDB) -> None:
-    mock_db.create_table(herald.table)
-    mock_db.add_row(herald.table, name="nick", chan="#chan", quote="foo baz")
+    mock_db.create_table(herald.Herald)
+    mock_db.add_row(herald.Herald, name="nick", chan="#chan", quote="foo baz")
     herald.load_cache(mock_db.session())
     reply = MagicMock()
     res = herald.herald("delete", "nick", "#chan", mock_db.session(), reply)
-    assert mock_db.get_data(herald.table) == []
+    assert mock_db.get_data(herald.Herald) == []
 
     assert res is None
     assert reply.mock_calls == [
@@ -163,12 +165,12 @@ def test_delete_herald(mock_db: MockDB) -> None:
 
 
 def test_op_delete_herald(mock_db: MockDB) -> None:
-    mock_db.create_table(herald.table)
-    mock_db.add_row(herald.table, name="nick", chan="#chan", quote="foo baz")
+    mock_db.create_table(herald.Herald)
+    mock_db.add_row(herald.Herald, name="nick", chan="#chan", quote="foo baz")
     herald.load_cache(mock_db.session())
     reply = MagicMock()
     res = herald.deleteherald("nick", "#chan", mock_db.session(), reply)
-    assert mock_db.get_data(herald.table) == []
+    assert mock_db.get_data(herald.Herald) == []
 
     assert res is None
     assert reply.mock_calls == [call("greeting for nick has been removed")]
