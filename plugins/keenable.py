@@ -58,14 +58,14 @@ def _format_result(result: KeenableResult) -> str:
         content = "No description available."
     else:
         content = formatting.truncate_str(content.replace("\n", ""), 150)
+
     return f'{result.url} -- \x02{title}\x02: "{content}"'
 
 
 @hook.command("ks", "keenable")
 def keenable(text: str, bot: AbstractBot) -> str:
     """<query> - Returns first Keenable search result for <query>."""
-    api_key = bot.config_manager.get_api_key("keenable")
-    if api_key:
+    if api_key := bot.config_manager.get_api_key("keenable"):
         url = API_SEARCH
         headers = {**HEADERS, KEYED_HEADER: api_key}
     elif bot.settings.plugins.keenable.keyless:

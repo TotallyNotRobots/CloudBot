@@ -162,5 +162,4 @@ def test_invalid_json(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
 
 
 def test_google_cse_unchanged() -> None:
-
     assert google_cse.API_CS == "https://www.googleapis.com/customsearch/v1"
