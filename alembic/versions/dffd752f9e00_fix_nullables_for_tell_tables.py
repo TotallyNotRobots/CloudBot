@@ -36,7 +36,7 @@ def upgrade() -> None:
         sa.column("set_at", sa.DateTime),
     )
     ignore_table = sa.table(
-        "tell_ignores",
+        "tell_user_ignores",
         sa.column("conn", sa.String),
         sa.column("set_at", sa.DateTime),
         sa.column("nick", sa.String),
