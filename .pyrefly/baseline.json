@@ -610,13 +610,6 @@
       "severity": "error"
     },
     {
-      "column": 48,
-      "path": "plugins/core/chan_key_db.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`handle_modes` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/core/chan_log.py",
       "name": "implicit-any-parameter",
@@ -1590,21 +1583,14 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`remove_ignore` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
+      "column": 43,
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
       "concise_description": "`remove_ignore` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 40,
+      "column": 49,
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
       "concise_description": "`remove_ignore` is missing an annotation for parameter `mask`",
@@ -1628,13 +1614,6 @@
       "column": 5,
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
-      "concise_description": "`ignore` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-parameter",
       "concise_description": "`ignore` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
@@ -1643,13 +1622,6 @@
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
       "concise_description": "`ignore` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`unignore` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
@@ -1667,24 +1639,10 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`listignores` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
+      "column": 44,
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
       "concise_description": "`listignores` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`global_ignore` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
@@ -1698,28 +1656,7 @@
       "column": 5,
       "path": "plugins/core/ignore.py",
       "name": "implicit-any-parameter",
-      "concise_description": "`global_unignore` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-parameter",
       "concise_description": "`global_unignore` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`list_global_ignores` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`list_all_ignores` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
@@ -1947,14 +1884,7 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "plugins/core/regex_chans.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`change_status` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 44,
+      "column": 53,
       "path": "plugins/core/regex_chans.py",
       "name": "implicit-any-parameter",
       "concise_description": "`change_status` is missing an annotation for parameter `status`",
@@ -2007,27 +1937,6 @@
       "path": "plugins/core/regex_chans.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `name`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/core/regex_chans.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`enableregex` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/core/regex_chans.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`disableregex` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/regex_chans.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`resetregex` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
@@ -2290,63 +2199,42 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/factoids.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`load_cache` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/factoids.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`add_factoid` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
+      "column": 30,
       "path": "plugins/factoids.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_factoid` is missing an annotation for parameter `word`",
       "severity": "error"
     },
     {
-      "column": 27,
+      "column": 36,
       "path": "plugins/factoids.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_factoid` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 33,
+      "column": 42,
       "path": "plugins/factoids.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_factoid` is missing an annotation for parameter `data`",
       "severity": "error"
     },
     {
-      "column": 39,
+      "column": 48,
       "path": "plugins/factoids.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_factoid` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "plugins/factoids.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`del_factoid` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
+      "column": 30,
       "path": "plugins/factoids.py",
       "name": "implicit-any-parameter",
       "concise_description": "`del_factoid` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 27,
+      "column": 36,
       "path": "plugins/factoids.py",
       "name": "implicit-any-parameter",
       "concise_description": "`del_factoid` is missing an annotation for parameter `word`",
@@ -2374,13 +2262,6 @@
       "severity": "error"
     },
     {
-      "column": 30,
-      "path": "plugins/factoids.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`remove_fact` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/factoids.py",
       "name": "implicit-any-empty-container",
@@ -2402,24 +2283,10 @@
       "severity": "error"
     },
     {
-      "column": 29,
-      "path": "plugins/factoids.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`forget` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/factoids.py",
       "name": "implicit-any-parameter",
       "concise_description": "`forget_all` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/factoids.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`forget_all` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
@@ -2619,13 +2486,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/grab.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`load_cache` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
       "column": 25,
       "path": "plugins/grab.py",
       "name": "implicit-any-parameter",
@@ -2682,13 +2542,6 @@
       "severity": "error"
     },
     {
-      "column": 37,
-      "path": "plugins/grab.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`grab_add` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "plugins/grab.py",
       "name": "implicit-any-parameter",
@@ -2700,13 +2553,6 @@
       "path": "plugins/grab.py",
       "name": "implicit-any-parameter",
       "concise_description": "`grab` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "plugins/grab.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`grab` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
@@ -2847,13 +2693,6 @@
       "path": "plugins/lastfm.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`load_cache` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
@@ -3487,126 +3326,91 @@
       "severity": "error"
     },
     {
-      "column": 20,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`read_all_notes` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
+      "column": 33,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`read_all_notes` is missing an annotation for parameter `server`",
       "severity": "error"
     },
     {
-      "column": 32,
+      "column": 41,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`read_all_notes` is missing an annotation for parameter `user`",
       "severity": "error"
     },
     {
-      "column": 38,
+      "column": 47,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`read_all_notes` is missing an annotation for parameter `show_deleted`",
       "severity": "error"
     },
     {
-      "column": 22,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`delete_all_notes` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
+      "column": 35,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`delete_all_notes` is missing an annotation for parameter `server`",
       "severity": "error"
     },
     {
-      "column": 34,
+      "column": 43,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`delete_all_notes` is missing an annotation for parameter `user`",
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`read_note` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
+      "column": 28,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`read_note` is missing an annotation for parameter `server`",
       "severity": "error"
     },
     {
-      "column": 27,
+      "column": 36,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`read_note` is missing an annotation for parameter `user`",
       "severity": "error"
     },
     {
-      "column": 33,
+      "column": 42,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`read_note` is missing an annotation for parameter `note_id`",
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`delete_note` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
+      "column": 30,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`delete_note` is missing an annotation for parameter `server`",
       "severity": "error"
     },
     {
-      "column": 29,
+      "column": 38,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`delete_note` is missing an annotation for parameter `user`",
       "severity": "error"
     },
     {
-      "column": 35,
+      "column": 44,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`delete_note` is missing an annotation for parameter `note_id`",
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`add_note` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
+      "column": 27,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_note` is missing an annotation for parameter `server`",
       "severity": "error"
     },
     {
-      "column": 26,
+      "column": 35,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_note` is missing an annotation for parameter `user`",
@@ -3620,20 +3424,6 @@
       "severity": "error"
     },
     {
-      "column": 21,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`note` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`cmd_clear` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
       "column": 26,
       "path": "plugins/notes.py",
       "name": "missing-attribute",
@@ -3641,24 +3431,10 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`cmd_listall` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "plugins/notes.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `name`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`cmd_list` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
@@ -3676,13 +3452,6 @@
       "severity": "error"
     },
     {
-      "column": 20,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`cmd_show` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "plugins/notes.py",
       "name": "missing-attribute",
@@ -3697,24 +3466,10 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`cmd_get` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
       "column": 13,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`cmd_del` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`cmd_del` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
@@ -3736,13 +3491,6 @@
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
       "concise_description": "`cmd_add` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/notes.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`cmd_add` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
@@ -3893,13 +3641,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/profile.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`load_cache` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "plugins/profile.py",
       "name": "implicit-any-parameter",
@@ -3949,28 +3690,21 @@
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "plugins/quote.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`add_quote` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
+      "column": 28,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_quote` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 25,
+      "column": 34,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_quote` is missing an annotation for parameter `target`",
       "severity": "error"
     },
     {
-      "column": 33,
+      "column": 42,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_quote` is missing an annotation for parameter `sender`",
@@ -3998,94 +3732,66 @@
       "severity": "error"
     },
     {
-      "column": 23,
-      "path": "plugins/quote.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_quote_by_nick` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
+      "column": 36,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_quote_by_nick` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 33,
+      "column": 42,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_quote_by_nick` is missing an annotation for parameter `num`",
       "severity": "error"
     },
     {
-      "column": 28,
-      "path": "plugins/quote.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_quote_by_nick_chan` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
+      "column": 41,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_quote_by_nick_chan` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 38,
+      "column": 47,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_quote_by_nick_chan` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 44,
+      "column": 53,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_quote_by_nick_chan` is missing an annotation for parameter `num`",
       "severity": "error"
     },
     {
-      "column": 23,
-      "path": "plugins/quote.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_quote_by_chan` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
+      "column": 36,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_quote_by_chan` is missing an annotation for parameter `chan`",
       "severity": "error"
     },
     {
-      "column": 33,
+      "column": 42,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_quote_by_chan` is missing an annotation for parameter `num`",
       "severity": "error"
     },
     {
-      "column": 22,
+      "column": 16,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`quote` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
-      "column": 28,
+      "column": 22,
       "path": "plugins/quote.py",
       "name": "implicit-any-parameter",
       "concise_description": "`quote` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/quote.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`quote` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
@@ -4229,59 +3935,38 @@
       "severity": "error"
     },
     {
-      "column": 33,
-      "path": "plugins/remind.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`delete_reminder` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
+      "column": 46,
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
       "concise_description": "`delete_reminder` is missing an annotation for parameter `network`",
       "severity": "error"
     },
     {
-      "column": 46,
+      "column": 55,
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
       "concise_description": "`delete_reminder` is missing an annotation for parameter `remind_time`",
       "severity": "error"
     },
     {
-      "column": 59,
+      "column": 68,
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
       "concise_description": "`delete_reminder` is missing an annotation for parameter `user`",
       "severity": "error"
     },
     {
-      "column": 50,
-      "path": "plugins/remind.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`delete_all` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 54,
+      "column": 46,
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
       "concise_description": "`delete_all` is missing an annotation for parameter `network`",
       "severity": "error"
     },
     {
-      "column": 63,
+      "column": 55,
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
       "concise_description": "`delete_all` is missing an annotation for parameter `user`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/remind.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`add_reminder` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
@@ -4320,31 +4005,10 @@
       "severity": "error"
     },
     {
-      "column": 50,
-      "path": "plugins/remind.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`load_cache` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/remind.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/remind.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_load_cache_db` is missing an annotation for parameter `db`",
-      "severity": "error"
-    },
-    {
-      "column": 48,
-      "path": "plugins/remind.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`check_reminders` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {
@@ -4359,13 +4023,6 @@
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
       "concise_description": "`remind` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/remind.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`remind` is missing an annotation for parameter `db`",
       "severity": "error"
     },
     {

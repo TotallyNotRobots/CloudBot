@@ -49,7 +49,7 @@ def load_keys(conn: IrcClient, db: Session) -> None:
 
 @hook.irc_raw("MODE")
 def handle_modes(
-    irc_paramlist: ParamList, conn: IrcClient, db, chan: str
+    irc_paramlist: ParamList, conn: IrcClient, db: Session, chan: str
 ) -> None:
     """
     Handle mode changes

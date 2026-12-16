@@ -16,6 +16,7 @@ from sqlalchemy import (
     select,
     update,
 )
+from sqlalchemy.orm import Session
 
 from cloudbot import hook
 from cloudbot.bot import AbstractBot, CloudBot, bot_instance
@@ -96,7 +97,7 @@ last_cache: dict[str, str] = {}
 
 
 @hook.on_start()
-def load_cache(db) -> None:
+def load_cache(db: Session) -> None:
     new_cache = {}
     for row in db.execute(select(table)):
         new_cache[row.nick] = row.acc

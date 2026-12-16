@@ -34,6 +34,8 @@ from cloudbot.util.timeformat import format_time, time_since
 from cloudbot.util.timeparse import time_parse
 
 if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
     from cloudbot.bot import CloudBot
     from cloudbot.client import Client
     from cloudbot.event import CommandEvent
@@ -57,7 +59,7 @@ reminder_cache: list[ReminderCacheEntry] = []
 
 
 async def delete_reminder(
-    async_call: EventAsyncCall, db, network, remind_time, user
+    async_call: EventAsyncCall, db: Session, network, remind_time, user
 ) -> None:
     query = (
         delete(table)
@@ -69,7 +71,9 @@ async def delete_reminder(
     await async_call(db.commit)
 
 
-async def delete_all(async_call: EventAsyncCall, db, network, user) -> None:
+async def delete_all(
+    async_call: EventAsyncCall, db: Session, network, user
+) -> None:
     query = (
         delete(table)
         .where(table.c.network == network.lower())
@@ -81,7 +85,7 @@ async def delete_all(async_call: EventAsyncCall, db, network, user) -> None:
 
 async def add_reminder(
     async_call: EventAsyncCall,
-    db,
+    db: Session,
     network,
     added_user,
     added_chan,
@@ -102,7 +106,7 @@ async def add_reminder(
 
 
 @hook.on_start()
-async def load_cache(async_call: EventAsyncCall, db) -> None:
+async def load_cache(async_call: EventAsyncCall, db: Session) -> None:
     new_cache = []
 
     for network, remind_time, added_time, user, message in await async_call(
@@ -114,7 +118,7 @@ async def load_cache(async_call: EventAsyncCall, db) -> None:
     reminder_cache.extend(new_cache)
 
 
-def _load_cache_db(db):
+def _load_cache_db(db: Session):
     query = db.execute(select(table))
     return [
         (
@@ -130,7 +134,7 @@ def _load_cache_db(db):
 
 @hook.periodic(30, initial_interval=30)
 async def check_reminders(
-    bot: CloudBot, async_call: EventAsyncCall, db
+    bot: CloudBot, async_call: EventAsyncCall, db: Session
 ) -> None:
     current_time = datetime.now()
 
@@ -172,7 +176,7 @@ async def remind(
     text: str,
     nick,
     chan,
-    db,
+    db: Session,
     conn: Client,
     event: CommandEvent,
     async_call: EventAsyncCall,

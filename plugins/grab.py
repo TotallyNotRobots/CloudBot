@@ -14,6 +14,8 @@ from cloudbot.util import database
 from cloudbot.util.pager import CommandPager, paginated_list
 
 if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
     from cloudbot.client import Client
     from cloudbot.event_functions import EventMessage
 
@@ -37,7 +39,7 @@ logger = logging.getLogger("cloudbot")
 
 
 @hook.on_start()
-def load_cache(db) -> None:
+def load_cache(db: Session) -> None:
     new_cache = grab_cache.copy()
     new_cache.clear()
     for row in db.execute(select(table).order_by(table.c.time)):
@@ -73,7 +75,7 @@ def check_grabs(name, quote, chan) -> bool:
         return False
 
 
-def grab_add(nick, time, msg, chan, db) -> None:
+def grab_add(nick, time, msg, chan, db: Session) -> None:
     # Adds a quote to the grab table
     db.execute(insert(table).values(name=nick, time=time, quote=msg, chan=chan))
     db.commit()
@@ -90,7 +92,7 @@ def get_latest_line(conn: Client, chan: str, nick: str):
 
 
 @hook.command()
-def grab(text: str, nick, chan, db, conn: Client) -> str:
+def grab(text: str, nick, chan, db: Session, conn: Client) -> str:
     """<nick> - grabs the last message from the specified nick and adds it to the quote database"""
     if text.lower() == nick.lower():
         return "Didn't your mother teach you not to grab yourself?"

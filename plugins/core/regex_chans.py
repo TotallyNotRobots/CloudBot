@@ -111,7 +111,7 @@ def parse_args(text: str, chan: str) -> str:
     return channel
 
 
-def change_status(db, event: CommandEvent, status) -> None:
+def change_status(db: Session, event: CommandEvent, status) -> None:
     channel = parse_args(event.text, event.chan)
     action = "Enabling" if status else "Disabling"
     event.message(
@@ -154,13 +154,13 @@ def sieve_regex(
 
 
 @hook.command(autohelp=False, permissions=["botcontrol"])
-def enableregex(db, event: CommandEvent) -> None:
+def enableregex(db: Session, event: CommandEvent) -> None:
     """[chan] - Enable regex hooks in [chan] (default: current channel)"""
     return change_status(db, event, True)
 
 
 @hook.command(autohelp=False, permissions=["botcontrol"])
-def disableregex(db, event: CommandEvent) -> None:
+def disableregex(db: Session, event: CommandEvent) -> None:
     """[chan] - Disable regex hooks in [chan] (default: current channel)"""
     return change_status(db, event, False)
 
@@ -168,7 +168,7 @@ def disableregex(db, event: CommandEvent) -> None:
 @hook.command(autohelp=False, permissions=["botcontrol"])
 def resetregex(
     text: str,
-    db,
+    db: Session,
     conn: Client,
     chan,
     nick,
