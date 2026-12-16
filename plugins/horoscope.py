@@ -1,10 +1,11 @@
 # Plugin by Infinity - <https://github.com/infinitylabs/UguuBot>
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, final
 
 import requests
-from sqlalchemy import Column, String, Table, insert, select, update
+from sqlalchemy import select
+from sqlalchemy.orm import Mapped, Session, mapped_column
 from yarl import URL
 
 from cloudbot import hook
@@ -15,12 +16,14 @@ if TYPE_CHECKING:
     from cloudbot.bot import CloudBot
     from cloudbot.event import CommandEvent
 
-table = Table(
-    "horoscope",
-    database.metadata,
-    Column("nick", String, primary_key=True),
-    Column("sign", String),
-)
+
+@final
+class HoroscopeSign(database.Base):
+    __tablename__ = "horoscope"
+
+    nick: Mapped[str] = mapped_column(primary_key=True)
+    sign: Mapped[str | None]
+
 
 BASE_URL = URL("http://www.horoscope.com/us/horoscopes/general/")
 DAILY_URL = BASE_URL / "horoscope-general-daily-today.aspx"
@@ -41,29 +44,18 @@ SIGN_MAP = {
 }
 
 
-def get_sign(db, nick):
-    row = db.execute(
-        select(table.c.sign).where(table.c.nick == nick.lower())
-    ).fetchone()
-    if not row:
-        return None
-
-    return row[0]
-
-
-def set_sign(db, nick, sign) -> None:
-    res = db.execute(
-        update(table)
-        .values(sign=sign.lower())
-        .where(table.c.nick == nick.lower())
+def get_sign(db: Session, nick: str) -> str | None:
+    return db.scalar(
+        select(HoroscopeSign.sign).where(HoroscopeSign.nick == nick.lower())
     )
-    if res.rowcount == 0:
-        db.execute(insert(table).values(nick=nick.lower(), sign=sign.lower()))
 
+
+def set_sign(db: Session, nick: str, sign: str) -> None:
+    db.merge(HoroscopeSign(nick=nick.lower(), sign=sign.lower()))
     db.commit()
 
 
-def parse_input(text: str):
+def parse_input(text: str) -> tuple[str, bool] | tuple[None, Literal[False]]:
     """
     >>> parse_input("")
     (None, False)
@@ -83,7 +75,9 @@ def parse_input(text: str):
     return sign, dontsave
 
 
-def parse_or_lookup(text: str, db, nick, event: CommandEvent):
+def parse_or_lookup(
+    text: str, db: Session, nick: str, event: CommandEvent
+) -> tuple[str, bool] | tuple[None, None]:
     sign, dontsave = parse_input(text)
 
     if not sign:
@@ -102,12 +96,12 @@ def parse_or_lookup(text: str, db, nick, event: CommandEvent):
 
 
 class HoroscopeParseError(Exception):
-    def __init__(self, msg, content) -> None:
+    def __init__(self, msg: str, content: str) -> None:
         super().__init__(msg)
         self.content = content
 
 
-def parse_page(content):
+def parse_page(content: str) -> str:
     """Parse the horoscope page
 
     >>> parse_page("")
@@ -134,7 +128,9 @@ def parse_page(content):
 
 
 @hook.command(autohelp=False)
-def horoscope(text: str, db, bot: CloudBot, nick, event: CommandEvent) -> None:
+def horoscope(
+    text: str, db: Session, bot: CloudBot, nick: str, event: CommandEvent
+) -> None:
     """[sign] - get your horoscope"""
 
     headers = {"User-Agent": bot.user_agent}

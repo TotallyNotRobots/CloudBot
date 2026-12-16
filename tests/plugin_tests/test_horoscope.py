@@ -28,9 +28,9 @@ URL = (
 
 
 def setup_db(mock_db: MockDB) -> Session:
-    mock_db.create_table(horoscope.table)
+    mock_db.create_table(horoscope.HoroscopeSign)
     sess = mock_db.session()
-    sess.execute(delete(horoscope.table))
+    sess.execute(delete(horoscope.HoroscopeSign))
 
     return sess
 
@@ -59,7 +59,7 @@ def test_horoscope(mock_requests: RequestsMock, mock_db: MockDB) -> None:
 
     event.message.assert_called_once_with("\x02aries\x02 Some horoscope text")
 
-    assert mock_db.get_data(horoscope.table) == [("some_user", "aries")]
+    assert mock_db.get_data(horoscope.HoroscopeSign) == [("some_user", "aries")]
 
 
 def test_invalid_syntax(mock_db: MockDB) -> None:
@@ -91,7 +91,7 @@ def test_database_read(mock_requests: RequestsMock, mock_db: MockDB) -> None:
         match=[query_param_matcher({"sign": 4})],
     )
 
-    mock_db.add_row(horoscope.table, nick="some_user", sign="cancer")
+    mock_db.add_row(horoscope.HoroscopeSign, nick="some_user", sign="cancer")
 
     event = MagicMock()
     bot = MagicMock()
