@@ -10,85 +10,80 @@ if TYPE_CHECKING:
 
 
 def test_db_clean(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
-    mock_db.add_row(
-        karma.karma_table, name="foo", chan="bar", thing="baz", score=50
-    )
-    mock_db.add_row(
-        karma.karma_table, name="foo", chan="#bar", thing="baz", score=50
-    )
+    mock_db.create_table(karma.Karma)
+    mock_db.add_row(karma.Karma, name="foo", chan="bar", thing="baz", score=50)
+    mock_db.add_row(karma.Karma, name="foo", chan="#bar", thing="baz", score=50)
     db = mock_db.session()
     karma.remove_non_channel_points(db)
-    assert mock_db.get_data(karma.karma_table) == [("foo", "#bar", "baz", 50)]
+    assert mock_db.get_data(karma.Karma) == [("foo", "#bar", "baz", 50)]
 
 
 def test_update_score(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     karma.update_score("foo", "#bar", "thing", 1, db)
-    assert mock_db.get_data(karma.karma_table) == [("foo", "#bar", "thing", 1)]
+    assert mock_db.get_data(karma.Karma) == [("foo", "#bar", "thing", 1)]
     karma.update_score("foo", "#bar", "thing", 1, db)
-    assert mock_db.get_data(karma.karma_table) == [("foo", "#bar", "thing", 2)]
+    assert mock_db.get_data(karma.Karma) == [("foo", "#bar", "thing", 2)]
     karma.update_score("foo", "#bar", "thing", -1, db)
-    assert mock_db.get_data(karma.karma_table) == [("foo", "#bar", "thing", 1)]
+    assert mock_db.get_data(karma.Karma) == [("foo", "#bar", "thing", 1)]
 
 
 def test_update_score_in_pm(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     karma.update_score("foo", "foo", "thing", 1, db)
-    assert mock_db.get_data(karma.karma_table) == []
+    assert mock_db.get_data(karma.Karma) == []
 
 
 def test_addpoint(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     karma.addpoint("foo", "foo", "#bar", db)
-    assert mock_db.get_data(karma.karma_table) == [("foo", "#bar", "foo", 1)]
+    assert mock_db.get_data(karma.Karma) == [("foo", "#bar", "foo", 1)]
 
 
 def test_re_addpt(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     match = karma.karmaplus_re.search("foo++")
+    assert match
     notice = MagicMock()
     karma.re_addpt(match, "testnick", "#chan", db, notice)
     assert notice.mock_calls == []
-    assert mock_db.get_data(karma.karma_table) == [
-        ("testnick", "#chan", "foo", 1)
-    ]
+    assert mock_db.get_data(karma.Karma) == [("testnick", "#chan", "foo", 1)]
 
 
 def test_re_addpt_empty_get(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     match = karma.karmaplus_re.search("++")
+    assert match
     notice = MagicMock()
     karma.re_addpt(match, "testnick", "#chan", db, notice)
     assert notice.mock_calls == []
-    assert mock_db.get_data(karma.karma_table) == []
+    assert mock_db.get_data(karma.Karma) == []
 
 
 def test_re_addpt_single_get(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     mock_db.load_data(
-        karma.karma_table,
+        karma.Karma,
         [{"name": "testnick", "thing": "foo", "chan": "#chan", "score": 4}],
     )
     db = mock_db.session()
     match = karma.karmaplus_re.search("++")
+    assert match
     notice = MagicMock()
     karma.re_addpt(match, "testnick", "#chan", db, notice)
     assert notice.mock_calls == [call("foo has 4 points ")]
-    assert mock_db.get_data(karma.karma_table) == [
-        ("testnick", "#chan", "foo", 4)
-    ]
+    assert mock_db.get_data(karma.Karma) == [("testnick", "#chan", "foo", 4)]
 
 
 def test_re_addpt_multi_get(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     mock_db.load_data(
-        karma.karma_table,
+        karma.Karma,
         [
             {"name": "testnick", "thing": "foo", "chan": "#chan", "score": 4},
             {"name": "testnick2", "thing": "foo", "chan": "#chan", "score": 4},
@@ -100,51 +95,53 @@ def test_re_addpt_multi_get(mock_db: MockDB) -> None:
 
     db = mock_db.session()
     match = karma.karmaplus_re.search("++")
+    assert match
     notice = MagicMock()
     karma.re_addpt(match, "testnick", "#chan", db, notice)
     assert notice.mock_calls == [call("foo has 4 points foo2 has 4 points ")]
 
 
 def test_re_rmpt(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     match = karma.karmaminus_re.search("foo--")
+    assert match
     notice = MagicMock()
     karma.re_rmpt(match, "testnick", "#chan", db, notice)
     assert notice.mock_calls == []
-    assert mock_db.get_data(karma.karma_table) == [
-        ("testnick", "#chan", "foo", -1)
-    ]
+    assert mock_db.get_data(karma.Karma) == [("testnick", "#chan", "foo", -1)]
 
 
 def test_re_rmpt_empty_get(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     match = karma.karmaminus_re.search("--")
+    assert match
     notice = MagicMock()
     karma.re_rmpt(match, "testnick", "#chan", db, notice)
     assert notice.mock_calls == []
-    assert mock_db.get_data(karma.karma_table) == []
+    assert mock_db.get_data(karma.Karma) == []
 
 
 def test_re_rmpt_single_get(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     mock_db.load_data(
-        karma.karma_table,
+        karma.Karma,
         [{"name": "testnick", "thing": "foo", "chan": "#chan", "score": -4}],
     )
 
     db = mock_db.session()
     match = karma.karmaminus_re.search("--")
+    assert match
     notice = MagicMock()
     karma.re_rmpt(match, "testnick", "#chan", db, notice)
     assert notice.mock_calls == [call("foo has -4 points ")]
 
 
 def test_re_rmpt_multi_get(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     mock_db.load_data(
-        karma.karma_table,
+        karma.Karma,
         [
             {"name": "testnick", "thing": "foo", "chan": "#chan", "score": -4},
             {"name": "testnick2", "thing": "foo", "chan": "#chan", "score": -4},
@@ -155,13 +152,14 @@ def test_re_rmpt_multi_get(mock_db: MockDB) -> None:
     )
     db = mock_db.session()
     match = karma.karmaminus_re.search("--")
+    assert match
     notice = MagicMock()
     karma.re_rmpt(match, "testnick", "#chan", db, notice)
     assert notice.mock_calls == [call("foo has -4 points foo2 has -4 points ")]
 
 
 def test_pointstop(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     chan = "#bar"
     karma.update_score("foo", chan, "thing", 1, db)
@@ -170,7 +168,7 @@ def test_pointstop(mock_db: MockDB) -> None:
 
 
 def test_pointstop_empty(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     chan = "#bar"
     res = karma.pointstop("", chan, db)
@@ -178,7 +176,7 @@ def test_pointstop_empty(mock_db: MockDB) -> None:
 
 
 def test_pointstop_global_multi(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     chan = "#bar"
     karma.update_score("foo", chan, "thing", 1, db)
@@ -192,7 +190,7 @@ def test_pointstop_global_multi(mock_db: MockDB) -> None:
 
 
 def test_pointstop_global(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     chan = "#bar"
     karma.update_score("foo", chan, "thing", 1, db)
@@ -204,7 +202,7 @@ def test_pointstop_global(mock_db: MockDB) -> None:
 
 
 def test_pointstop_global_other_chan(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     chan = "#bar"
     karma.update_score("foo", chan, "thing", 1, db)
@@ -216,7 +214,7 @@ def test_pointstop_global_other_chan(mock_db: MockDB) -> None:
 
 
 def test_pointstop_global_empty(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     chan = "#bar"
     res = karma.pointstop("global", chan, db)
@@ -224,7 +222,7 @@ def test_pointstop_global_empty(mock_db: MockDB) -> None:
 
 
 def test_pointsbottom(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     chan = "#bar"
     karma.update_score("foo", chan, "thing", 1, db)
@@ -233,7 +231,7 @@ def test_pointsbottom(mock_db: MockDB) -> None:
 
 
 def test_pointsbottom_empty(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     chan = "#bar"
     res = karma.pointsbottom("", chan, db)
@@ -241,7 +239,7 @@ def test_pointsbottom_empty(mock_db: MockDB) -> None:
 
 
 def test_pointsbottom_global_multi(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     chan = "#bar"
     karma.update_score("foo", chan, "thing", 1, db)
@@ -254,7 +252,7 @@ def test_pointsbottom_global_multi(mock_db: MockDB) -> None:
 
 
 def test_pointsbottom_global(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     chan = "#bar"
     karma.update_score("foo", chan, "thing", 1, db)
@@ -266,7 +264,7 @@ def test_pointsbottom_global(mock_db: MockDB) -> None:
 
 
 def test_pointsbottom_global_other_chan(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     chan = "#bar"
     karma.update_score("foo", chan, "thing", 1, db)
@@ -278,7 +276,7 @@ def test_pointsbottom_global_other_chan(mock_db: MockDB) -> None:
 
 
 def test_pointsbottom_global_empty(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     db = mock_db.session()
     chan = "#bar"
     res = karma.pointsbottom("global", chan, db)
@@ -286,9 +284,9 @@ def test_pointsbottom_global_empty(mock_db: MockDB) -> None:
 
 
 def test_points_cmd_unknown(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     mock_db.load_data(
-        karma.karma_table,
+        karma.Karma,
         [
             {"name": "testnick", "thing": "foo", "chan": "#chan", "score": -4},
             {"name": "testnick2", "thing": "foo", "chan": "#chan", "score": -4},
@@ -304,9 +302,9 @@ def test_points_cmd_unknown(mock_db: MockDB) -> None:
 
 
 def test_points_cmd_basic(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     mock_db.load_data(
-        karma.karma_table,
+        karma.Karma,
         [
             {"name": "testnick", "thing": "foo", "chan": "#chan", "score": -4},
             {"name": "testnick2", "thing": "foo", "chan": "#chan", "score": -4},
@@ -322,9 +320,9 @@ def test_points_cmd_basic(mock_db: MockDB) -> None:
 
 
 def test_points_cmd_global(mock_db: MockDB) -> None:
-    mock_db.create_table(karma.karma_table)
+    mock_db.create_table(karma.Karma)
     mock_db.load_data(
-        karma.karma_table,
+        karma.Karma,
         [
             {"name": "testnick", "thing": "foo", "chan": "#chan", "score": -4},
             {"name": "testnick2", "thing": "foo", "chan": "#chan", "score": -4},
