@@ -68,7 +68,7 @@ def add_ignore(db: Session, conn: str, chan: str, mask: str) -> None:
     load_cache(db)
 
 
-def remove_ignore(db, conn: str, chan, mask) -> bool:
+def remove_ignore(db: Session, conn: str, chan, mask) -> bool:
     item = find_ignore(conn, chan, mask)
     if not item:
         return False
@@ -151,7 +151,7 @@ def get_user(conn: Client, text: str) -> str:
 @hook.command(permissions=["ignore", "chanop"])
 def ignore(
     text: str,
-    db,
+    db: Session,
     chan,
     conn: Client,
     notice: EventNotice,
@@ -172,7 +172,7 @@ def ignore(
 @hook.command(permissions=["ignore", "chanop"])
 def unignore(
     text: str,
-    db,
+    db: Session,
     chan,
     conn: Client,
     notice: EventNotice,
@@ -192,7 +192,7 @@ def unignore(
 
 
 @hook.command(permissions=["ignore", "chanop"], autohelp=False)
-def listignores(db, conn: Client, chan) -> str:
+def listignores(db: Session, conn: Client, chan) -> str:
     """- List all active ignores for the current channel"""
 
     rows = db.execute(
@@ -213,7 +213,7 @@ def listignores(db, conn: Client, chan) -> str:
 @hook.command(permissions=["botcontrol"])
 def global_ignore(
     text: str,
-    db,
+    db: Session,
     conn: Client,
     notice: EventNotice,
     nick,
@@ -235,7 +235,7 @@ def global_ignore(
 @hook.command(permissions=["botcontrol"])
 def global_unignore(
     text: str,
-    db,
+    db: Session,
     conn: Client,
     notice: EventNotice,
     nick,
@@ -255,13 +255,13 @@ def global_unignore(
 
 
 @hook.command(permissions=["botcontrol", "snoonetstaff"], autohelp=False)
-def list_global_ignores(db, conn: Client) -> str:
+def list_global_ignores(db: Session, conn: Client) -> str:
     """- List all global ignores for the current network"""
     return listignores(db, conn, "*")
 
 
 @hook.command(permissions=["botcontrol", "snoonetstaff"], autohelp=False)
-def list_all_ignores(db, conn: Client, text: str) -> str:
+def list_all_ignores(db: Session, conn: Client, text: str) -> str:
     """<chan> - List all ignores for <chan>, requires elevated permissions"""
     whereclause = Ignored.connection == conn.name.lower()
 

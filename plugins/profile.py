@@ -16,6 +16,7 @@ from sqlalchemy import (
     select,
     update,
 )
+from sqlalchemy.orm import Session
 
 from cloudbot import hook
 from cloudbot.util import database
@@ -46,7 +47,7 @@ profile_cache: dict[str, dict[str, dict[str, str]]] = {}
 
 
 @hook.on_start()
-def load_cache(db) -> None:
+def load_cache(db: Session) -> None:
     new_cache = profile_cache.copy()
     new_cache.clear()
     for row in db.execute(select(table).order_by(table.c.category)):

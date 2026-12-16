@@ -27,6 +27,8 @@ from cloudbot import hook
 from cloudbot.util import database
 
 if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
     from cloudbot.event import Event
 
 table = Table(
@@ -50,7 +52,7 @@ def where_user(server, user):
     )
 
 
-def read_all_notes(db, server, user, show_deleted=False):
+def read_all_notes(db: Session, server, user, show_deleted=False):
     query = select(table.c.note_id, table.c.text, table.c.added).where(
         where_user(server, user)
     )
@@ -62,14 +64,14 @@ def read_all_notes(db, server, user, show_deleted=False):
     return db.execute(query).fetchall()
 
 
-def delete_all_notes(db, server, user) -> None:
+def delete_all_notes(db: Session, server, user) -> None:
     query = update(table).where(where_user(server, user)).values(deleted=True)
 
     db.execute(query)
     db.commit()
 
 
-def read_note(db, server, user, note_id):
+def read_note(db: Session, server, user, note_id):
     query = (
         select(table.c.note_id, table.c.text, table.c.added)
         .where(where_user(server, user))
@@ -78,7 +80,7 @@ def read_note(db, server, user, note_id):
     return db.execute(query).fetchone()
 
 
-def delete_note(db, server, user, note_id) -> None:
+def delete_note(db: Session, server, user, note_id) -> None:
     query = (
         update(table)
         .where(where_user(server, user))
@@ -89,7 +91,7 @@ def delete_note(db, server, user, note_id) -> None:
     db.commit()
 
 
-def add_note(db, server, user, text: str) -> None:
+def add_note(db: Session, server, user, text: str) -> None:
     id_query = select(func.max(table.c.note_id).label("maxid")).where(
         where_user(server, user)
     )
@@ -122,7 +124,7 @@ def format_note(data) -> str:
 
 
 @hook.command("note", "notes", "todo")
-def note(text: str, db, event: Event) -> str | None:
+def note(text: str, db: Session, event: Event) -> str | None:
     """<add|list|get|del|clear> args - manipulates your list of notes"""
     notice = event.notice
     args, cmd = parse_args(text)
@@ -165,13 +167,13 @@ def parse_args(text: str):
     return args, cmd
 
 
-def cmd_clear(db, event: Event) -> None:
+def cmd_clear(db: Session, event: Event) -> None:
     # user is deleting all notes
     delete_all_notes(db, event.conn.name, event.nick)
     event.notice("All notes deleted!")
 
 
-def cmd_listall(db, event: Event) -> None:
+def cmd_listall(db: Session, event: Event) -> None:
     # user is getting all notes including deleted ones
     notes = read_all_notes(db, event.conn.name, event.nick, show_deleted=True)
     if not notes:
@@ -187,7 +189,7 @@ def cmd_listall(db, event: Event) -> None:
     return
 
 
-def cmd_list(db, event: Event) -> None:
+def cmd_list(db: Session, event: Event) -> None:
     # user is getting all notes
     notes = read_all_notes(db, event.conn.name, event.nick)
     if not notes:
@@ -203,7 +205,7 @@ def cmd_list(db, event: Event) -> None:
     return
 
 
-def cmd_show(args, db, event: Event):
+def cmd_show(args, db: Session, event: Event):
     # user is sharing a single note
     if not args:
         event.notice("No note ID provided!")
@@ -219,14 +221,14 @@ def cmd_show(args, db, event: Event):
     return format_note(n)
 
 
-def cmd_get(args, db, event: Event) -> None:
+def cmd_get(args, db: Session, event: Event) -> None:
     # user is getting a single note
     # show the note
     if (text := cmd_show(args, db, event)) is not None:
         event.notice(text)
 
 
-def cmd_del(args, db, event: Event):
+def cmd_del(args, db: Session, event: Event):
     # user is deleting a note
     if not args:
         return "No note ID provided!"
@@ -244,7 +246,7 @@ def cmd_del(args, db, event: Event):
     return None
 
 
-def cmd_add(args, db, event: Event):
+def cmd_add(args, db: Session, event: Event):
     """user is adding a note"""
     if not args:
         return "No text provided!"

@@ -16,6 +16,7 @@ from sqlalchemy import (
     select,
     update,
 )
+from sqlalchemy.orm import Session
 
 from cloudbot import hook
 from cloudbot.util import colors, database, web
@@ -46,7 +47,7 @@ table = Table(
 
 
 @hook.on_start()
-def load_cache(db) -> None:
+def load_cache(db: Session) -> None:
     new_cache = factoid_cache.copy()
     new_cache.clear()
     for row in db.execute(select(table)):
@@ -60,7 +61,7 @@ def load_cache(db) -> None:
     factoid_cache.update(new_cache)
 
 
-def add_factoid(db, word, chan, data, nick) -> None:
+def add_factoid(db: Session, word, chan, data, nick) -> None:
     if word in factoid_cache[chan]:
         # if we have a set value, update
         db.execute(
@@ -80,7 +81,7 @@ def add_factoid(db, word, chan, data, nick) -> None:
     load_cache(db)
 
 
-def del_factoid(db, chan, word=None) -> None:
+def del_factoid(db: Session, chan, word=None) -> None:
     clause = table.c.chan == chan
 
     if word is not None:
@@ -145,7 +146,7 @@ def paste_facts(facts, raise_on_no_paste: bool = False):
     )
 
 
-def remove_fact(chan, names, db, notice: EventNotice) -> None:
+def remove_fact(chan, names, db: Session, notice: EventNotice) -> None:
     found = {}
     missing = []
     for name in names:
@@ -171,7 +172,7 @@ def remove_fact(chan, names, db, notice: EventNotice) -> None:
 
 
 @hook.command("f", "forget", permissions=["op", "chanop"])
-def forget(text: str, chan, db, notice: EventNotice) -> None:
+def forget(text: str, chan, db: Session, notice: EventNotice) -> None:
     """<word>... - Remove factoids with the specified names"""
     remove_fact(chan, text.split(), db, notice)
 
@@ -179,7 +180,7 @@ def forget(text: str, chan, db, notice: EventNotice) -> None:
 @hook.command(
     "forgetall", "clearfacts", autohelp=False, permissions=["op", "chanop"]
 )
-def forget_all(chan, db) -> str:
+def forget_all(chan, db: Session) -> str:
     """- Remove all factoids in the current channel"""
     del_factoid(db, chan)
     return "Facts cleared."
