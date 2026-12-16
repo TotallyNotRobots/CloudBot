@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from cloudbot.util import database
+from cloudbot.util.database import get_table
 from cloudbot.util.textgen import TemplateConfig
 from plugins import hookup, seen
 
@@ -43,9 +44,10 @@ def test_hookup_no_data(mock_db: MockDB) -> None:
     hookup.data.hookups = TemplateConfig(
         templates=["{user1} : {user2}"], parts={}
     )
+    tbl = get_table(seen.SeenUser)
 
-    database.metadata._add_table(seen.table.name, seen.table.schema, seen.table)
-    mock_db.create_table(seen.table)
+    database.metadata._add_table(tbl.name, tbl.schema, tbl)
+    mock_db.create_table(seen.SeenUser)
     db = mock_db.session()
     res = hookup.hookup(db, "#chan")
     assert res == "something went wrong"
@@ -57,12 +59,13 @@ def test_hookup_one_user(
     hookup.data.hookups = TemplateConfig(
         templates=["{user1} : {user2}"], parts={}
     )
+    tbl = get_table(seen.SeenUser)
 
-    database.metadata._add_table(seen.table.name, seen.table.schema, seen.table)
-    mock_db.create_table(seen.table)
+    database.metadata._add_table(tbl.name, tbl.schema, tbl)
+    mock_db.create_table(seen.SeenUser)
 
     mock_db.load_data(
-        seen.table,
+        seen.SeenUser,
         [
             {
                 "name": "testnick",
@@ -87,11 +90,12 @@ def test_hookup_basic(
     hookup.data.hookups = TemplateConfig(
         templates=["{user1} : {user2}"], parts={}
     )
+    tbl = get_table(seen.SeenUser)
 
-    database.metadata._add_table(seen.table.name, seen.table.schema, seen.table)
-    mock_db.create_table(seen.table)
+    database.metadata._add_table(tbl.name, tbl.schema, tbl)
+    mock_db.create_table(seen.SeenUser)
     mock_db.load_data(
-        seen.table,
+        seen.SeenUser,
         [
             {
                 "name": "testnick",
@@ -126,11 +130,12 @@ def test_hookup_active_time(
     hookup.data.hookups = TemplateConfig(
         templates=["{user1} : {user2}"], parts={}
     )
+    tbl = get_table(seen.SeenUser)
 
-    database.metadata._add_table(seen.table.name, seen.table.schema, seen.table)
-    mock_db.create_table(seen.table)
+    database.metadata._add_table(tbl.name, tbl.schema, tbl)
+    mock_db.create_table(seen.SeenUser)
     mock_db.load_data(
-        seen.table,
+        seen.SeenUser,
         [
             {
                 "name": "testnick",

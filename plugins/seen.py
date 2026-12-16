@@ -1,67 +1,57 @@
+from __future__ import annotations
+
 import re
 import time
+from typing import TYPE_CHECKING, final
 
-from sqlalchemy import (
-    Column,
-    Float,
-    PrimaryKeyConstraint,
-    String,
-    Table,
-    and_,
-    insert,
-    select,
-    update,
-)
+from sqlalchemy import and_, select
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
 from cloudbot.event import Event, EventType
 from cloudbot.util import database, timeformat
 
-table = Table(
-    "seen_user",
-    database.metadata,
-    Column("name", String),
-    Column("time", Float),
-    Column("quote", String),
-    Column("chan", String),
-    Column("host", String),
-    PrimaryKeyConstraint("name", "chan"),
-)
+if TYPE_CHECKING:
+    from cloudbot.client import Client
 
 
-def track_seen(event: Event, db) -> None:
+@final
+class SeenUser(database.Base):
+    __tablename__ = "seen_user"
+
+    name: Mapped[str] = mapped_column(primary_key=True)
+    time: Mapped[float]
+    quote: Mapped[str]
+    chan: Mapped[str] = mapped_column(primary_key=True)
+    host: Mapped[str]
+
+
+def track_seen(event: Event, db: Session) -> None:
     """Tracks messages for the .seen command"""
     # keep private messages private
     now = time.time()
-    if event.chan[:1] == "#" and not re.findall(
-        "^s/.*/.*/$", event.content.lower()
+    if (
+        event.content is not None
+        and event.nick is not None
+        and event.chan is not None
+        and event.chan[:1] == "#"
+        and not re.findall("^s/.*/.*/$", event.content.lower())
     ):
-        res = db.execute(
-            update(table)
-            .where(
-                and_(
-                    table.c.name == event.nick.lower(),
-                    table.c.chan == event.chan,
-                )
+        db.merge(
+            SeenUser(
+                name=event.nick.lower(),
+                time=now,
+                quote=event.content,
+                chan=event.chan,
+                host=str(event.mask),
             )
-            .values(time=now, quote=event.content, host=str(event.mask))
         )
-        if res.rowcount == 0:
-            db.execute(
-                insert(table).values(
-                    name=event.nick.lower(),
-                    time=now,
-                    quote=event.content,
-                    chan=event.chan,
-                    host=str(event.mask),
-                )
-            )
 
         db.commit()
 
 
 @hook.event([EventType.message, EventType.action], singlethread=True)
-def chat_tracker(event: Event, db) -> None:
+def chat_tracker(event: Event, db: Session) -> None:
     if event.type is EventType.action:
         event.content = f"\x01ACTION {event.content}\x01"
 
@@ -69,10 +59,12 @@ def chat_tracker(event: Event, db) -> None:
 
 
 @hook.command()
-def seen(text: str, nick, chan, db, event: Event) -> str:
+def seen(
+    text: str, nick: str, chan: str, db: Session, event: Event, conn: Client
+) -> str:
     """<nick> <channel> - tells when a nickname was last in active in one of my channels"""
 
-    if event.conn.nick.lower() == text.lower():
+    if conn.nick.lower() == text.lower():
         return "You need to get your eyes checked."
 
     if text.lower() == nick.lower():
@@ -82,8 +74,8 @@ def seen(text: str, nick, chan, db, event: Event) -> str:
         return "I can't look up that name, its impossible to use!"
 
     last_seen = db.execute(
-        select(table.c.name, table.c.time, table.c.quote).where(
-            and_(table.c.name == text.lower(), table.c.chan == chan)
+        select(SeenUser.name, SeenUser.time, SeenUser.quote).where(
+            and_(SeenUser.name == text.lower(), SeenUser.chan == chan)
         )
     ).fetchone()
 
