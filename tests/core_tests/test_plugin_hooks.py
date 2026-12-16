@@ -341,6 +341,8 @@ EXPECTED_ANNOTATIONS: dict[str, TypeForm[Any]] = {
     "target": str,
     "line": str | bytes,
     "loop": AbstractEventLoop,
+    "content": str,
+    "mask": str,
 }
 
 

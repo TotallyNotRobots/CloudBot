@@ -1,23 +1,12 @@
 from __future__ import annotations
 
+import datetime as dt
 from collections import defaultdict
-from datetime import datetime
 from fnmatch import fnmatch
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, final
 
 import sqlalchemy as sa
-from sqlalchemy import (
-    Column,
-    DateTime,
-    PrimaryKeyConstraint,
-    String,
-    Table,
-    and_,
-    delete,
-    insert,
-    not_,
-    update,
-)
+from sqlalchemy import and_, delete, not_, update
 from sqlalchemy.orm import Mapped, Session, mapped_column
 from sqlalchemy.sql import select
 
@@ -28,12 +17,13 @@ from cloudbot.util.formatting import gen_markdown_table
 from cloudbot.util.web import Syntax
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Generator, Iterable, Sequence
 
     from cloudbot.client import Client
     from cloudbot.event_functions import EventNotice
 
 
+@final
 class TellMessage(database.Base):
     __tablename__ = "tell_messages"
 
@@ -45,8 +35,8 @@ class TellMessage(database.Base):
     target: Mapped[str | None] = mapped_column(index=True)
     message: Mapped[str | None]
     is_read: Mapped[bool] = mapped_column(default=False, index=True)
-    time_sent: Mapped[datetime | None] = mapped_column(default=None)
-    time_read: Mapped[datetime | None] = mapped_column(default=None)
+    time_sent: Mapped[dt.datetime | None] = mapped_column(default=None)
+    time_read: Mapped[dt.datetime | None] = mapped_column(default=None)
 
     def format_for_message(self) -> str:
         if self.time_sent is None:
@@ -56,33 +46,33 @@ class TellMessage(database.Base):
 
         return f"{self.sender} sent you a message {reltime} ago: {self.message}"
 
-    def mark_read(self, now=None) -> None:
+    def mark_read(self, now: dt.datetime | None = None) -> None:
         if now is None:
-            now = datetime.now()
+            now = dt.datetime.now()
 
         self.is_read = True
         self.time_read = now
 
 
-disable_table = Table(
-    "tell_ignores",
-    database.metadata,
-    Column("conn", String),
-    Column("target", String),
-    Column("setter", String),
-    Column("set_at", DateTime),
-    PrimaryKeyConstraint("conn", "target"),
-)
+@final
+class TellDisable(database.Base):
+    __tablename__ = "tell_ignores"
 
-ignore_table = Table(
-    "tell_user_ignores",
-    database.metadata,
-    Column("conn", String),
-    Column("set_at", DateTime),
-    Column("nick", String),
-    Column("mask", String),
-    PrimaryKeyConstraint("conn", "nick", "mask"),
-)
+    conn: Mapped[str] = mapped_column(primary_key=True)
+    target: Mapped[str] = mapped_column(primary_key=True)
+    setter: Mapped[str]
+    set_at: Mapped[dt.datetime]
+
+
+@final
+class TellIgnore(database.Base):
+    __tablename__ = "tell_user_ignores"
+
+    conn: Mapped[str] = mapped_column(primary_key=True)
+    set_at: Mapped[dt.datetime]
+    nick: Mapped[str] = mapped_column(primary_key=True)
+    mask: Mapped[str] = mapped_column(primary_key=True)
+
 
 disable_cache: dict[str, set[str]] = defaultdict(set)
 ignore_cache: dict[str, dict[str, list[str]]] = defaultdict(
@@ -92,13 +82,16 @@ tell_cache: list[tuple[str, str]] = []
 
 
 @hook.on_start()
-def load_cache(db) -> None:
-    new_cache = []
+def load_cache(db: Session) -> None:
+    new_cache: list[tuple[str, str]] = []
     for conn, target in db.execute(
         select(TellMessage.conn, TellMessage.target).where(
             not_(TellMessage.is_read)
         )
     ):
+        if conn is None or target is None:
+            continue
+
         new_cache.append((conn, target))
 
     tell_cache.clear()
@@ -106,9 +99,9 @@ def load_cache(db) -> None:
 
 
 @hook.on_start()
-def load_disabled(db) -> None:
-    new_cache = defaultdict(set)
-    for row in db.execute(select(disable_table)):
+def load_disabled(db: Session) -> None:
+    new_cache = defaultdict[str, set[str]](set)
+    for row in db.scalars(select(TellDisable)):
         new_cache[row.conn].add(row.target.lower())
 
     disable_cache.clear()
@@ -116,25 +109,25 @@ def load_disabled(db) -> None:
 
 
 @hook.on_start()
-def load_ignores(db) -> None:
+def load_ignores(db: Session) -> None:
     new_cache = ignore_cache.copy()
     new_cache.clear()
-    for row in db.execute(select(ignore_table)):
+    for row in db.scalars(select(TellIgnore)):
         new_cache[row.conn.lower()][row.nick.lower()].append(row.mask)
 
     ignore_cache.clear()
     ignore_cache.update(new_cache)
 
 
-def is_disable(conn: Client, target) -> bool:
+def is_disable(conn: Client, target: str) -> bool:
     return target.lower() in disable_cache[conn.name.lower()]
 
 
-def ignore_exists(conn: Client, nick, mask) -> bool:
+def ignore_exists(conn: Client, nick: str, mask: str) -> bool:
     return mask in ignore_cache[conn.name.lower()][nick.lower()]
 
 
-def can_send_to_user(conn: Client, sender, target) -> bool:
+def can_send_to_user(conn: Client, sender: str, target: str) -> bool:
     if target.lower() in disable_cache[conn.name.lower()]:
         return False
 
@@ -145,12 +138,18 @@ def can_send_to_user(conn: Client, sender, target) -> bool:
     return True
 
 
-def add_disable(db, conn: Client, setter, target, now=None) -> None:
+def add_disable(
+    db: Session,
+    conn: Client,
+    setter: str,
+    target: str,
+    now: dt.datetime | None = None,
+) -> None:
     if now is None:
-        now = datetime.now()
+        now = dt.datetime.now()
 
-    db.execute(
-        insert(disable_table).values(
+    db.add(
+        TellDisable(
             conn=conn.name.lower(),
             setter=setter,
             set_at=now,
@@ -161,12 +160,12 @@ def add_disable(db, conn: Client, setter, target, now=None) -> None:
     load_disabled(db)
 
 
-def del_disable(db, conn: Client, target) -> None:
+def del_disable(db: Session, conn: Client, target: str) -> None:
     db.execute(
-        delete(disable_table).where(
+        delete(TellDisable).where(
             and_(
-                disable_table.c.conn == conn.name.lower(),
-                disable_table.c.target == target.lower(),
+                TellDisable.conn == conn.name.lower(),
+                TellDisable.target == target.lower(),
             )
         )
     )
@@ -174,19 +173,27 @@ def del_disable(db, conn: Client, target) -> None:
     load_disabled(db)
 
 
-def list_disabled(db, conn: Client):
-    for row in db.execute(
-        select(disable_table).where(disable_table.c.conn == conn.name.lower())
+def list_disabled(
+    db: Session, conn: Client
+) -> Generator[tuple[str, str, str, str]]:
+    for row in db.scalars(
+        select(TellDisable).where(TellDisable.conn == conn.name.lower())
     ):
         yield (row.conn, row.target, row.setter, row.set_at.ctime())
 
 
-def add_ignore(db, conn: Client, nick, mask, now=None) -> None:
+def add_ignore(
+    db: Session,
+    conn: Client,
+    nick: str,
+    mask: str,
+    now: dt.datetime | None = None,
+) -> None:
     if now is None:
-        now = datetime.now()
+        now = dt.datetime.now()
 
-    db.execute(
-        insert(ignore_table).values(
+    db.add(
+        TellIgnore(
             conn=conn.name.lower(),
             set_at=now,
             nick=nick.lower(),
@@ -197,13 +204,13 @@ def add_ignore(db, conn: Client, nick, mask, now=None) -> None:
     load_ignores(db)
 
 
-def del_ignore(db, conn: Client, nick, mask) -> None:
+def del_ignore(db: Session, conn: Client, nick: str, mask: str) -> None:
     db.execute(
-        delete(ignore_table).where(
+        delete(TellIgnore).where(
             and_(
-                ignore_table.c.conn == conn.name.lower(),
-                ignore_table.c.nick == nick.lower(),
-                ignore_table.c.mask == mask.lower(),
+                TellIgnore.conn == conn.name.lower(),
+                TellIgnore.nick == nick.lower(),
+                TellIgnore.mask == mask.lower(),
             )
         )
     )
@@ -215,7 +222,7 @@ def list_ignores(conn: Client, nick: str) -> Iterable[str]:
     yield from ignore_cache[conn.name.lower()][nick.lower()]
 
 
-def get_unread(db, server, target) -> list[TellMessage]:
+def get_unread(db: Session, server: str, target: str) -> Sequence[TellMessage]:
     query = (
         select(TellMessage)
         .where(not_(TellMessage.is_read))
@@ -224,10 +231,10 @@ def get_unread(db, server, target) -> list[TellMessage]:
         .order_by(TellMessage.time_sent)
     )
 
-    return db.execute(query).scalars().all()
+    return db.scalars(query).all()
 
 
-def count_unread(db, server, target):
+def count_unread(db: Session, server: str, target: str) -> int:
     query = (
         select(sa.func.count(TellMessage.msg_id))
         .where(TellMessage.conn == server.lower())
@@ -235,10 +242,10 @@ def count_unread(db, server, target):
         .where(not_(TellMessage.is_read))
     )
 
-    return db.execute(query).fetchone()[0]
+    return db.scalar(query) or 0
 
 
-def read_all_tells(db, server, target) -> None:
+def read_all_tells(db: Session, server: str, target: str) -> None:
     query = (
         update(TellMessage)
         .where(TellMessage.conn == server.lower())
@@ -259,7 +266,7 @@ def add_tell(
         sender=sender.lower(),
         target=target.lower(),
         message=message,
-        time_sent=datetime.now(),
+        time_sent=dt.datetime.now(),
     )
     db.add(new_tell)
     db.commit()
@@ -275,7 +282,9 @@ def tell_check(conn: str, nick: str) -> bool:
 
 
 @hook.event([EventType.message, EventType.action], singlethread=True)
-def tellinput(conn: Client, db, nick, notice: EventNotice, content) -> None:
+def tellinput(
+    conn: Client, db: Session, nick: str, notice: EventNotice, content: str
+) -> None:
     if "showtells" in content.lower():
         return
 
@@ -301,7 +310,9 @@ def tellinput(conn: Client, db, nick, notice: EventNotice, content) -> None:
 
 
 @hook.command(autohelp=False)
-def showtells(nick, notice: EventNotice, db, conn: Client) -> None:
+def showtells(
+    nick: str, notice: EventNotice, db: Session, conn: Client
+) -> None:
     """- View all pending tell messages (sent in a notice)."""
 
     tells = get_unread(db, conn.name, nick)
@@ -318,7 +329,12 @@ def showtells(nick, notice: EventNotice, db, conn: Client) -> None:
 
 @hook.command("tell")
 def tell_cmd(
-    text: str, nick, db, conn: Client, mask, event: CommandEvent
+    text: str,
+    nick: str,
+    db: Session,
+    conn: Client,
+    mask: str,
+    event: CommandEvent,
 ) -> None:
     """<nick> <message> - Relay <message> to <nick> when <nick> is around."""
     query = text.split(" ", 1)
@@ -356,12 +372,14 @@ def tell_cmd(
     )
 
 
-def check_permissions(event: Event, *perms):
+def check_permissions(event: Event, *perms: str) -> bool:
     return any(event.has_permission(perm) for perm in perms)
 
 
 @hook.command("telldisable", autohelp=False)
-def tell_disable(conn: Client, db, text: str, nick, event: Event) -> str | None:
+def tell_disable(
+    conn: Client, db: Session, text: str, nick: str, event: Event
+) -> str | None:
     """[nick] - Disable the sending of tells to [nick]"""
     is_self = False
     if not text or text.casefold() == nick.casefold():
@@ -382,7 +400,9 @@ def tell_disable(conn: Client, db, text: str, nick, event: Event) -> str | None:
 
 
 @hook.command("tellenable", autohelp=False)
-def tell_enable(conn: Client, db, text: str, event: Event, nick) -> str | None:
+def tell_enable(
+    conn: Client, db: Session, text: str, event: Event, nick: str
+) -> str | None:
     """[nick] - Enable the sending of tells to [nick]"""
     is_self = False
     if not text or text.casefold() == nick.casefold():
@@ -403,7 +423,7 @@ def tell_enable(conn: Client, db, text: str, event: Event, nick) -> str | None:
 @hook.command(
     "listtelldisabled", permissions=["botcontrol", "ignore"], autohelp=False
 )
-def list_tell_disabled(conn: Client, db) -> str:
+def list_tell_disabled(conn: Client, db: Session) -> str:
     """- Returns the current list of people who are not able to receive tells"""
     ignores = list(list_disabled(db, conn))
     md = gen_markdown_table(
@@ -413,7 +433,9 @@ def list_tell_disabled(conn: Client, db) -> str:
 
 
 @hook.command("tellignore")
-def tell_ignore(db, conn: Client, nick, text: str, notice: EventNotice) -> None:
+def tell_ignore(
+    db: Session, conn: Client, nick: str, text: str, notice: EventNotice
+) -> None:
     """<mask> - Disallow users matching <mask> from sending you tells"""
     mask = text.split(maxsplit=1)[0].lower()
     if ignore_exists(conn, nick, mask):
@@ -426,7 +448,7 @@ def tell_ignore(db, conn: Client, nick, text: str, notice: EventNotice) -> None:
 
 @hook.command("tellunignore")
 def tell_unignore(
-    db, conn: Client, nick, text: str, notice: EventNotice
+    db: Session, conn: Client, nick: str, text: str, notice: EventNotice
 ) -> None:
     """<mask> - Remove a tell ignore"""
     mask = text.split(maxsplit=1)[0].lower()
@@ -441,7 +463,7 @@ def tell_unignore(
 @hook.command(
     "listtellignores", permissions=["botcontrol", "ignore"], autohelp=False
 )
-def list_tell_ignores(conn: Client, nick) -> str:
+def list_tell_ignores(conn: Client, nick: str) -> str:
     """- Returns the current list of masks who may not send you tells"""
     ignores = list(list_ignores(conn, nick))
     if not ignores:
