@@ -15,7 +15,7 @@ License:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 import requests
 from pydantic import BaseModel, ValidationError
@@ -25,19 +25,22 @@ from cloudbot.util import formatting
 
 if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
+    from cloudbot.event_functions import EventReply
 
-API_SEARCH = "https://api.keenable.ai/v1/search"
-API_SEARCH_PUBLIC = "https://api.keenable.ai/v1/search/public"
-TIMEOUT = 15
+API_SEARCH: Final = "https://api.keenable.ai/v1/search"
+API_SEARCH_PUBLIC: Final = "https://api.keenable.ai/v1/search/public"
+TIMEOUT: Final = 15
 
-HEADERS = {"Content-Type": "application/json"}
-KEYED_HEADER = "X-API-Key"
-KEYLESS_HEADERS = {**HEADERS, "X-Keenable-Title": "CloudBot"}
+HEADERS: Final = {"Content-Type": "application/json"}
+KEYED_HEADER: Final = "X-API-Key"
+KEYLESS_HEADERS: Final = {**HEADERS, "X-Keenable-Title": "CloudBot"}
 
-NO_KEY = (
+NO_KEY: Final = (
     "This command requires a Keenable API key (api_keys.keenable). "
     "To use Keenable without a key instead, set plugins.keenable.keyless to true."
 )
+NO_RESULTS: Final = "No results found."
+ERROR_PERFORMING_SEARCH: Final = "Error performing search."
 
 
 class KeenableResult(BaseModel):
@@ -63,7 +66,7 @@ def _format_result(result: KeenableResult) -> str:
 
 
 @hook.command("ks", "keenable")
-def keenable(text: str, bot: AbstractBot) -> str:
+def keenable(text: str, reply: EventReply, bot: AbstractBot) -> str:
     """<query> - Returns first Keenable search result for <query>."""
     if api_key := bot.config_manager.get_api_key("keenable"):
         url = API_SEARCH
@@ -81,9 +84,10 @@ def keenable(text: str, bot: AbstractBot) -> str:
             response.raise_for_status()
             parsed = KeenableResponse.model_validate_json(response.text)
     except (requests.RequestException, ValidationError):
-        return "Error performing search."
+        reply(ERROR_PERFORMING_SEARCH)
+        raise
 
     if not parsed.results:
-        return "No results found."
+        return NO_RESULTS
 
     return _format_result(parsed.results[0])

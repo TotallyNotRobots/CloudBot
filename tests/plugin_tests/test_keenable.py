@@ -1,15 +1,37 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from unittest.mock import MagicMock
 
 import pytest
+from pydantic import ValidationError
+from requests import RequestException
 
+from cloudbot.event import CommandEvent, Event
 from plugins import google_cse, keenable
+from tests.util import HookResult, wrap_hook_response
+from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
     from responses import RequestsMock
 
     from tests.util.mock_bot import MockBot
+
+
+def do_keenable(
+    query: str, mock_bot: MockBot, results: list[HookResult] | None = None
+) -> list[HookResult]:
+    conn = MockClient(bot=mock_bot)
+    event = CommandEvent(
+        text=query,
+        cmd_prefix=".",
+        triggered_command="ks",
+        hook=MagicMock(),
+        base_event=Event(
+            bot=mock_bot, conn=conn, channel="#foo", nick="foobaruser"
+        ),
+    )
+    return wrap_hook_response(keenable.keenable, event, results=results)
 
 
 def _add_result(mock_requests: RequestsMock, url: str) -> None:
@@ -30,7 +52,7 @@ def _add_result(mock_requests: RequestsMock, url: str) -> None:
 
 
 def test_not_configured(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
-    assert keenable.keenable("foo", mock_bot) == keenable.NO_KEY
+    assert do_keenable("foo", mock_bot) == [("return", keenable.NO_KEY)]
     assert len(mock_requests.calls) == 0
 
 
@@ -40,9 +62,14 @@ def test_keyed_from_config(
     mock_bot.config_manager.update({"api_keys": {"keenable": "k"}})
     _add_result(mock_requests, keenable.API_SEARCH)
 
-    res = keenable.keenable("foo", mock_bot)
+    res = do_keenable("foo", mock_bot)
 
-    assert res == 'https://example.com/foo -- \x02Foo title\x02: "A foosnippet"'
+    assert res == [
+        (
+            "return",
+            'https://example.com/foo -- \x02Foo title\x02: "A foosnippet"',
+        )
+    ]
     request = mock_requests.calls[0].request
     assert request.headers["X-API-Key"] == "k"
     assert "X-Keenable-Title" not in request.headers
@@ -55,7 +82,7 @@ def test_env_key_ignored(
 ) -> None:
     monkeypatch.setenv("KEENABLE_API_KEY", "env-key")
 
-    assert keenable.keenable("foo", mock_bot) == keenable.NO_KEY
+    assert do_keenable("foo", mock_bot) == [("return", keenable.NO_KEY)]
     assert len(mock_requests.calls) == 0
 
 
@@ -65,7 +92,7 @@ def test_keyless_requires_explicit_opt_in(
     mock_bot.config_manager.update(
         {"plugins": {"keenable": {"keyless": False}}}
     )
-    assert keenable.keenable("foo", mock_bot) == keenable.NO_KEY
+    assert do_keenable("foo", mock_bot) == [("return", keenable.NO_KEY)]
     assert len(mock_requests.calls) == 0
 
 
@@ -73,9 +100,14 @@ def test_keyless_opt_in(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
     mock_bot.config_manager.update({"plugins": {"keenable": {"keyless": True}}})
     _add_result(mock_requests, keenable.API_SEARCH_PUBLIC)
 
-    res = keenable.keenable("foo", mock_bot)
+    res = do_keenable("foo", mock_bot)
 
-    assert res.startswith("https://example.com/foo -- ")
+    assert res == [
+        (
+            "return",
+            'https://example.com/foo -- \x02Foo title\x02: "A foosnippet"',
+        )
+    ]
     request = mock_requests.calls[0].request
     assert request.headers["X-Keenable-Title"] == "CloudBot"
     assert "X-API-Key" not in request.headers
@@ -92,7 +124,7 @@ def test_key_preferred_over_keyless(
     )
     _add_result(mock_requests, keenable.API_SEARCH)
 
-    keenable.keenable("foo", mock_bot)
+    do_keenable("foo", mock_bot)
 
     assert mock_requests.calls[0].request.url == keenable.API_SEARCH
 
@@ -101,14 +133,20 @@ def test_no_results(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
     mock_bot.config_manager.update({"api_keys": {"keenable": "k"}})
     mock_requests.add("POST", keenable.API_SEARCH, json={"results": []})
 
-    assert keenable.keenable("foo", mock_bot) == "No results found."
+    assert do_keenable("foo", mock_bot) == [("return", keenable.NO_RESULTS)]
 
 
 def test_http_error(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
     mock_bot.config_manager.update({"api_keys": {"keenable": "k"}})
     mock_requests.add("POST", keenable.API_SEARCH, status=500)
 
-    assert keenable.keenable("foo", mock_bot) == "Error performing search."
+    err_results: list[HookResult] = []
+    with pytest.raises(RequestException):
+        do_keenable("foo", mock_bot, results=err_results)
+
+    assert err_results == [
+        ("message", ("#foo", "(foobaruser) Error performing search."))
+    ]
 
 
 def test_missing_snippet(
@@ -121,10 +159,12 @@ def test_missing_snippet(
         json={"results": [{"title": "T", "url": "https://example.com"}]},
     )
 
-    assert (
-        keenable.keenable("foo", mock_bot)
-        == 'https://example.com -- \x02T\x02: "No description available."'
-    )
+    assert do_keenable("foo", mock_bot) == [
+        (
+            "return",
+            'https://example.com -- \x02T\x02: "No description available."',
+        )
+    ]
 
 
 def test_keyless_api_key_entry_ignored(
@@ -132,7 +172,7 @@ def test_keyless_api_key_entry_ignored(
 ) -> None:
     mock_bot.config_manager.update({"api_keys": {"keenable_keyless": "true"}})
 
-    assert keenable.keenable("foo", mock_bot) == keenable.NO_KEY
+    assert do_keenable("foo", mock_bot) == [("return", keenable.NO_KEY)]
     assert len(mock_requests.calls) == 0
 
 
@@ -151,14 +191,26 @@ def test_response_schema_drift(
     mock_bot.config_manager.update({"api_keys": {"keenable": "k"}})
     mock_requests.add("POST", keenable.API_SEARCH, json=body)
 
-    assert keenable.keenable("foo", mock_bot) == "Error performing search."
+    err_results: list[HookResult] = []
+    with pytest.raises(ValidationError):
+        do_keenable("foo", mock_bot, results=err_results)
+
+    assert err_results == [
+        ("message", ("#foo", "(foobaruser) Error performing search."))
+    ]
 
 
 def test_invalid_json(mock_bot: MockBot, mock_requests: RequestsMock) -> None:
     mock_bot.config_manager.update({"api_keys": {"keenable": "k"}})
     mock_requests.add("POST", keenable.API_SEARCH, body="<html>")
 
-    assert keenable.keenable("foo", mock_bot) == "Error performing search."
+    err_results: list[HookResult] = []
+    with pytest.raises(ValidationError):
+        do_keenable("foo", mock_bot, results=err_results)
+
+    assert err_results == [
+        ("message", ("#foo", "(foobaruser) Error performing search."))
+    ]
 
 
 def test_google_cse_unchanged() -> None:
