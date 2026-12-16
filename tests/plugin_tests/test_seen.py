@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 from cloudbot.event import CommandEvent, Event, EventType
 from plugins import seen
-from tests.util import with_frozen_time
+from tests.util import with_frozen_time, wrap_hook_response
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 @with_frozen_time()
 def test_seen_track_correction(mock_db: MockDB, mock_bot: MockBot) -> None:
-    mock_db.create_table(seen.table)
+    mock_db.create_table(seen.SeenUser)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = Event(
@@ -29,12 +29,12 @@ def test_seen_track_correction(mock_db: MockDB, mock_bot: MockBot) -> None:
     )
     res = seen.chat_tracker(event, db)
     assert res is None
-    assert mock_db.get_data(seen.table) == []
+    assert mock_db.get_data(seen.SeenUser) == []
 
 
 @with_frozen_time()
 def test_seen_track_pm(mock_db: MockDB, mock_bot: MockBot) -> None:
-    mock_db.create_table(seen.table)
+    mock_db.create_table(seen.SeenUser)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = Event(
@@ -48,12 +48,12 @@ def test_seen_track_pm(mock_db: MockDB, mock_bot: MockBot) -> None:
     )
     res = seen.chat_tracker(event, db)
     assert res is None
-    assert mock_db.get_data(seen.table) == []
+    assert mock_db.get_data(seen.SeenUser) == []
 
 
 @with_frozen_time()
 def test_seen_track(mock_db: MockDB, mock_bot: MockBot) -> None:
-    mock_db.create_table(seen.table)
+    mock_db.create_table(seen.SeenUser)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = Event(
@@ -67,20 +67,25 @@ def test_seen_track(mock_db: MockDB, mock_bot: MockBot) -> None:
     )
     res = seen.chat_tracker(event, db)
     assert res is None
-    assert mock_db.get_data(seen.table) == [
+    assert mock_db.get_data(seen.SeenUser) == [
         ("bar", 1566497676.0, "foo", "#foo", "None")
     ]
 
 
 @with_frozen_time()
 def test_seen_track_update(mock_db: MockDB, mock_bot: MockBot) -> None:
-    mock_db.create_table(seen.table)
+    mock_db.create_table(seen.SeenUser)
     nick = "bar"
     chan = "#foo"
     mock_db.add_row(
-        seen.table, name=nick, time=123, quote="foo", chan=chan, host="foo.bar"
+        seen.SeenUser,
+        name=nick,
+        time=123,
+        quote="foo",
+        chan=chan,
+        host="foo.bar",
     )
-    assert mock_db.get_data(seen.table) == [
+    assert mock_db.get_data(seen.SeenUser) == [
         ("bar", 123.0, "foo", "#foo", "foo.bar")
     ]
     db = mock_db.session()
@@ -96,14 +101,14 @@ def test_seen_track_update(mock_db: MockDB, mock_bot: MockBot) -> None:
     )
     res = seen.chat_tracker(event, db)
     assert res is None
-    assert mock_db.get_data(seen.table) == [
+    assert mock_db.get_data(seen.SeenUser) == [
         ("bar", 1566497676.0, "foo", "#foo", "None")
     ]
 
 
 @with_frozen_time()
 def test_seen_track_action(mock_db: MockDB, mock_bot: MockBot) -> None:
-    mock_db.create_table(seen.table)
+    mock_db.create_table(seen.SeenUser)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     event = Event(
@@ -117,7 +122,7 @@ def test_seen_track_action(mock_db: MockDB, mock_bot: MockBot) -> None:
     )
     res = seen.chat_tracker(event, db)
     assert res is None
-    assert mock_db.get_data(seen.table) == [
+    assert mock_db.get_data(seen.SeenUser) == [
         ("bar", 1566497676.0, "\x01ACTION foo\x01", "#foo", "None")
     ]
 
@@ -140,8 +145,9 @@ def test_seen_bot(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="seen",
         cmd_prefix=".",
     )
-    res = seen.seen(event.text, event.nick, event.chan, db, event)
-    assert res == "You need to get your eyes checked."
+    event.db = db
+    res = wrap_hook_response(seen.seen, event)
+    assert res == [("return", "You need to get your eyes checked.")]
 
 
 @with_frozen_time()
@@ -163,13 +169,14 @@ def test_seen_self(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="seen",
         cmd_prefix=".",
     )
-    res = seen.seen(event.text, event.nick, event.chan, db, event)
-    assert res == "Have you looked in a mirror lately?"
+    event.db = db
+    res = wrap_hook_response(seen.seen, event)
+    assert res == [("return", "Have you looked in a mirror lately?")]
 
 
 @with_frozen_time()
 def test_seen_not_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
-    mock_db.create_table(seen.table)
+    mock_db.create_table(seen.SeenUser)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
     nick = "bar"
@@ -187,16 +194,17 @@ def test_seen_not_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="seen",
         cmd_prefix=".",
     )
-    res = seen.seen(event.text, event.nick, event.chan, db, event)
-    assert res == "I've never seen other talking in this channel."
+    event.db = db
+    res = wrap_hook_response(seen.seen, event)
+    assert res == [("return", "I've never seen other talking in this channel.")]
 
 
 @with_frozen_time()
 def test_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
-    mock_db.create_table(seen.table)
+    mock_db.create_table(seen.SeenUser)
     chan = "#foo"
     mock_db.add_row(
-        seen.table,
+        seen.SeenUser,
         name="other",
         time=123,
         quote="foo",
@@ -221,16 +229,19 @@ def test_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="seen",
         cmd_prefix=".",
     )
-    res = seen.seen(event.text, event.nick, event.chan, db, event)
-    assert res == "other was last seen 49 years and 8 months ago saying: foo"
+    event.db = db
+    res = wrap_hook_response(seen.seen, event)
+    assert res == [
+        ("return", "other was last seen 49 years and 8 months ago saying: foo")
+    ]
 
 
 @with_frozen_time()
 def test_seen_bad_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
-    mock_db.create_table(seen.table)
+    mock_db.create_table(seen.SeenUser)
     chan = "#foo"
     mock_db.add_row(
-        seen.table,
+        seen.SeenUser,
         name="other",
         time=123,
         quote="foo",
@@ -256,16 +267,19 @@ def test_seen_bad_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
         cmd_prefix=".",
     )
 
-    res = seen.seen(event.text, event.nick, event.chan, db, event)
-    assert res == "I can't look up that name, its impossible to use!"
+    event.db = db
+    res = wrap_hook_response(seen.seen, event)
+    assert res == [
+        ("return", "I can't look up that name, its impossible to use!")
+    ]
 
 
 @with_frozen_time()
 def test_seen_action(mock_db: MockDB, mock_bot: MockBot) -> None:
-    mock_db.create_table(seen.table)
+    mock_db.create_table(seen.SeenUser)
     chan = "#foo"
     mock_db.add_row(
-        seen.table,
+        seen.SeenUser,
         name="other",
         time=123,
         quote="\1ACTION foobar\1",
@@ -290,7 +304,11 @@ def test_seen_action(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="seen",
         cmd_prefix=".",
     )
-    res = seen.seen(event.text, event.nick, event.chan, db, event)
-    assert (
-        res == "other was last seen 49 years and 8 months ago: * other foobar"
-    )
+    event.db = db
+    res = wrap_hook_response(seen.seen, event)
+    assert res == [
+        (
+            "return",
+            "other was last seen 49 years and 8 months ago: * other foobar",
+        )
+    ]
