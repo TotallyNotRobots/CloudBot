@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from json import JSONDecodeError
-from typing import Final
+from typing import TYPE_CHECKING, Any, Final
 
 import requests
 from sqlalchemy import select
@@ -16,6 +16,11 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import database, timeformat
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
+    from cloudbot.event import CommandEvent
 
 API_URL: Final[str] = "https://api.listenbrainz.org/1"
 
@@ -27,33 +32,33 @@ class ListenbrainzAccount(database.Base):
     acc: Mapped[str | None]
 
 
-listen_cache: dict[str, str] = {}
+listen_cache: dict[str, str | None] = {}
 
 
 def format_user(user: str) -> str:
     """
-    >>> format_user('someuser')
+    >>> format_user("someuser")
     's\u200bomeuser'
     """
     return f"{user[:1]}\u200b{user[1:]}"
 
 
 @hook.on_start()
-def load_cache(db) -> None:
-    new_cache = {}
-    for row in db.execute(select(ListenbrainzAccount)).scalars():
+def load_cache(db: Session) -> None:
+    new_cache: dict[str, str | None] = {}
+    for row in db.scalars(select(ListenbrainzAccount)):
         new_cache[row.nick] = row.acc
 
     listen_cache.clear()
     listen_cache.update(new_cache)
 
 
-def get_account(nick, text=None):
+def get_account(nick: str, text: str | None = None) -> str | None:
     """look in listen_cache for the ListenBrainz account name"""
     return listen_cache.get(nick.lower(), text)
 
 
-def api_request(path, **params):
+def api_request(path: str, **params: Any) -> tuple[Any, str | None]:
     """Make a GET request to the ListenBrainz API.
 
     Returns the parsed JSON along with an error message if the API responded
@@ -77,19 +82,23 @@ def api_request(path, **params):
     return data, None
 
 
-def _track_info(track) -> str:
+def _track_info(track: dict[str, Any]) -> str:
     """Format a ListenBrainz track entry into the "by artist from the album" tail."""
     meta = track.get("track_metadata", {})
     out = ""
     if artist := meta.get("artist_name"):
         out += f" by \x02{artist}\x0f"
+
     if album := meta.get("release_name"):
         out += f" from the album \x02{album}\x0f"
+
     return out
 
 
 @hook.command("listenbrainz", "lb", autohelp=False)
-def listenbrainz(event, db, text, nick, bot):
+def listenbrainz(
+    event: CommandEvent, db: Session, text: str, nick: str
+) -> str | None:
     """[user] [dontsave] - displays the now playing (or last played) track of ListenBrainz user [user]"""
     # check if the user asked us not to save his details
     dontsave = text.endswith(" dontsave")
@@ -116,6 +125,7 @@ def listenbrainz(event, db, text, nick, bot):
         data, err = api_request(f"/user/{user}/listens", limit=1)
         if err:
             return err
+
         payload = data.get("payload", {})
 
     listens = payload.get("listens") or []
@@ -139,6 +149,7 @@ def listenbrainz(event, db, text, nick, bot):
     out = f"{format_user(user)} {status}"
     if title := listen.get("track_metadata", {}).get("track_name"):
         out += f' "{title}"'
+
     out += _track_info(listen)
     out += ending
 
@@ -147,4 +158,5 @@ def listenbrainz(event, db, text, nick, bot):
         db.merge(ListenbrainzAccount(nick=nick.lower(), acc=user))
         db.commit()
         load_cache(db)
+
     return out
