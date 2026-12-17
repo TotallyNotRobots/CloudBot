@@ -141,9 +141,7 @@ def paste_facts(facts, raise_on_no_paste: bool = False):
     headers = ("Command", "Output")
     data = [(FACTOID_CHAR + fact[0], fact[1]) for fact in sorted(facts.items())]
     tbl = gen_markdown_table(headers, data)
-    return web.paste(
-        tbl, Syntax.MARKDOWN, "hastebin", raise_on_no_paste=raise_on_no_paste
-    )
+    return web.paste(tbl, Syntax.MARKDOWN, raise_on_no_paste=raise_on_no_paste)
 
 
 def remove_fact(chan, names, db: Session, notice: EventNotice) -> None:

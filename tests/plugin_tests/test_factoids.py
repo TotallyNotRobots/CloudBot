@@ -174,7 +174,6 @@ def test_remove_fact(patch_paste, mock_db: MockDB) -> None:
     patch_paste.assert_called_with(
         "| Command | Output |\n| ------- | ------ |\n| ?foo    | things |",
         Syntax.MARKDOWN,
-        "hastebin",
         raise_on_no_paste=True,
     )
 

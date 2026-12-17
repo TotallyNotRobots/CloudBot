@@ -808,7 +808,6 @@ async def test_tell_list_disabled(
             "| ---------- | ------ | ------ | ------------------------ |\n"
             "| testconn   | other  | foo    | Thu Aug 22 13:14:36 2019 |",
             Syntax.MARKDOWN,
-            "hastebin",
         )
     ]
 

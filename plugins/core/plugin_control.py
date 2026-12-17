@@ -26,7 +26,7 @@ def pluginlist(bot: CloudBot) -> str:
     ]
     plugins.sort(key=itemgetter(0))
     table = gen_markdown_table(["Plugin", "Path"], plugins)
-    return web.paste(table, service="hastebin")
+    return web.paste(table)
 
 
 @hook.command(permissions=["botcontrol"])

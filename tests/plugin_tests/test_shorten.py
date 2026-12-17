@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
 import pytest
-import requests
 
 from cloudbot.util import web
 from plugins import shorten
@@ -68,61 +67,3 @@ def test_isgd(mock_requests: RequestsMock) -> None:
         json={"shorturl": "https://is.gd/foobar"},
     )
     assert shorten.isgd("https://example.com", reply) == "https://is.gd/foobar"
-
-
-def test_googl(mock_requests: RequestsMock) -> None:
-    reply = MagicMock()
-
-    with pytest.raises(web.ServiceError):
-        shorten.googl("https://goo.gl/foobar", reply)
-
-    with pytest.raises(web.ServiceError):
-        shorten.googl("https://example.com/page", reply)
-
-    mock_requests.add(
-        "GET",
-        "https://www.googleapis.com/urlshortener/v1/url?shortUrl=https%3A%2F%2Fgoo.gl%2Ffoobar",
-        json={"longUrl": "https://example.com"},
-    )
-    assert (
-        shorten.googl("https://goo.gl/foobar", reply) == "https://example.com"
-    )
-
-    mock_requests.add(
-        "POST",
-        "https://www.googleapis.com/urlshortener/v1/url",
-        json={"id": "https://goo.gl/foobar"},
-    )
-    assert (
-        shorten.googl("https://example.com", reply) == "https://goo.gl/foobar"
-    )
-
-
-def test_gitio(mock_requests: RequestsMock) -> None:
-    reply = MagicMock()
-
-    with pytest.raises(web.ServiceError):
-        shorten.gitio("https://git.io/foobar", reply)
-
-    with pytest.raises(web.ServiceError):
-        shorten.gitio("https://example.com/page", reply)
-
-    mock_requests.add(
-        "GET",
-        "https://git.io/foobar",
-        status=301,
-        headers={"Location": "https://example.com"},
-    )
-    assert (
-        shorten.gitio("https://git.io/foobar", reply) == "https://example.com"
-    )
-
-    mock_requests.add(
-        "POST",
-        "https://git.io",
-        headers={"Location": "https://git.io/foobar"},
-        status=requests.codes.created,
-    )
-    assert (
-        shorten.gitio("https://example.com", reply) == "https://git.io/foobar"
-    )

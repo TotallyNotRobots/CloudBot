@@ -15,7 +15,6 @@ License:
 
 from __future__ import annotations
 
-import json
 import logging
 import time
 from abc import ABC, abstractmethod
@@ -38,7 +37,6 @@ if TYPE_CHECKING:
 
 # Constants
 DEFAULT_SHORTENER = "is.gd"
-HASTEBIN_SERVER = "https://hastebin.com"
 
 logger = logging.getLogger("cloudbot")
 
@@ -315,121 +313,4 @@ class Isgd(Shortener):
         raise ServiceHTTPError(j["errormessage"], r)
 
 
-class Googl(Shortener):
-    @override
-    def shorten(
-        self, url: str, custom: str | None = None, key: str | None = None
-    ) -> str:
-        h = {"content-type": "application/json"}
-        k = {"key": key}
-        p = {"longUrl": url}
-        try:
-            r = requests.post(
-                "https://www.googleapis.com/urlshortener/v1/url",
-                params=k,
-                data=json.dumps(p),
-                headers=h,
-            )
-            r.raise_for_status()
-        except HTTPError as e:
-            r = e.response
-            raise ServiceHTTPError(r.reason, r) from e
-        except RequestException as e:
-            raise ServiceError(e.request, "Connection error occurred") from e
-
-        j = r.json()
-
-        if "error" not in j:
-            return str(j["id"])
-
-        raise ServiceHTTPError(j["error"]["message"], r)
-
-    @override
-    def expand(self, url: str) -> str:
-        p = {"shortUrl": url}
-        try:
-            r = requests.get(
-                "https://www.googleapis.com/urlshortener/v1/url", params=p
-            )
-            r.raise_for_status()
-        except HTTPError as e:
-            r = e.response
-            raise ServiceHTTPError(r.reason, r) from e
-        except RequestException as e:
-            raise ServiceError(e.request, "Connection error occurred") from e
-
-        j = r.json()
-
-        if "error" not in j:
-            return str(j["longUrl"])
-
-        raise ServiceHTTPError(j["error"]["message"], r)
-
-
-class Gitio(Shortener):
-    @override
-    def shorten(
-        self, url: str, custom: str | None = None, key: str | None = None
-    ) -> str:
-        p = {"url": url, "code": custom}
-        try:
-            r = requests.post("https://git.io", data=p)
-            r.raise_for_status()
-        except HTTPError as e:
-            r = e.response
-            raise ServiceHTTPError(r.reason, r) from e
-        except RequestException as e:
-            raise ServiceError(e.request, "Connection error occurred") from e
-
-        if r.status_code == requests.codes.created:
-            s = r.headers["location"]
-            if custom and custom not in s:
-                raise ServiceHTTPError("That URL is already in use", r)
-
-            return s
-
-        raise ServiceHTTPError(r.text, r)
-
-
-_hastebin_syntax_to_ext: dict[Syntax, str] = {
-    Syntax.PYTHON: "py",
-    Syntax.TEXT: "txt",
-    Syntax.MARKDOWN: "md",
-}
-
-
-class Hastebin(Pastebin):
-    def __init__(self, base_url: str) -> None:
-        super().__init__()
-        self.url = base_url
-
-    @override
-    def paste(self, data: str | bytes, syntax: Syntax) -> str:
-        if isinstance(data, str):
-            encoded = data.encode()
-        else:
-            encoded = data
-
-        try:
-            r = requests.post(f"{self.url}/documents", data=encoded)
-            r.raise_for_status()
-        except HTTPError as e:
-            r = e.response
-            raise ServiceHTTPError(r.reason, r) from e
-        except RequestException as e:
-            raise ServiceError(e.request, "Connection error occurred") from e
-        else:
-            j = r.json()
-
-            if r.status_code is requests.codes.ok:
-                ext = _hastebin_syntax_to_ext.get(syntax, "txt")
-                return f"{self.url}/{j['key']}.{ext}"
-
-            raise ServiceHTTPError(j["message"], r)
-
-
-pastebins.register("hastebin", Hastebin(HASTEBIN_SERVER))
-
-shorteners.register("git.io", Gitio())
-shorteners.register("goo.gl", Googl())
 shorteners.register("is.gd", Isgd())

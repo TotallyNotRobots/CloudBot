@@ -429,7 +429,7 @@ def list_tell_disabled(conn: Client, db: Session) -> str:
     md = gen_markdown_table(
         ["Connection", "Target", "Setter", "Set At"], ignores
     )
-    return web.paste(md, Syntax.MARKDOWN, "hastebin")
+    return web.paste(md, Syntax.MARKDOWN)
 
 
 @hook.command("tellignore")
