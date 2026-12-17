@@ -28,7 +28,11 @@ def do_keenable(
         triggered_command="ks",
         hook=MagicMock(),
         base_event=Event(
-            bot=mock_bot, conn=conn, channel="#foo", nick="foobaruser"
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=MagicMock(),
         ),
     )
     return wrap_hook_response(keenable.keenable, event, results=results)
