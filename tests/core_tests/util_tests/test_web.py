@@ -2,52 +2,50 @@ from __future__ import annotations
 
 import datetime as dt
 from typing import TYPE_CHECKING
+from unittest.mock import MagicMock
 
 import pytest
-import requests
 
 from cloudbot.util import web
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
+
     from freezegun.api import FrozenDateTimeFactory
     from responses import RequestsMock
 
 
-def test_paste(mock_requests: RequestsMock) -> None:
-    mock_requests.add(
-        "POST", "https://hastebin.com/documents", json={"key": "foobar"}
-    )
-    assert (
-        web.paste("test data", service="hastebin")
-        == "https://hastebin.com/foobar.txt"
-    )
-
-    assert web.paste("test data", service="none") == "Unable to paste data"
+@pytest.fixture
+def my_paster() -> Generator[MagicMock]:
+    paster = MagicMock(spec=web.Pastebin)
+    paster.paste.return_value = "https://foobar"
+    web.pastebins.register("my_paster", paster)
+    yield paster
+    web.pastebins.remove("my_paster")
 
 
-def test_paste_try(mock_requests: RequestsMock) -> None:
+def test_paste(my_paster: MagicMock) -> None:
     web.pastebins.set_working()
-    mock_requests.add(
-        "POST", "https://hastebin.com/documents", json={"key": "foobar"}
-    )
 
-    expected = "https://hastebin.com/foobar.txt"
-    assert web.paste("test data") == expected
+    assert web.paste("test data") == "https://foobar"
+
+    assert my_paster.mock_calls == [("paste", ("test data", web.Syntax.TEXT))]
 
 
-def test_paste_error(mock_requests: RequestsMock) -> None:
+def test_paste_try(my_paster: MagicMock) -> None:
+    web.pastebins.set_working()
+
+    assert web.paste("test data") == "https://foobar"
+    assert my_paster.mock_calls == [("paste", ("test data", web.Syntax.TEXT))]
+
+
+def test_paste_error(my_paster: MagicMock) -> None:
+    web.pastebins.set_working()
+
+    my_paster.paste.side_effect = web.ServiceError(MagicMock(), "my error")
     assert web.paste("test data") == "Unable to paste data"
 
-    mock_requests.add("POST", "https://hastebin.com/documents", status=502)
-    assert web.paste("test data") == "Unable to paste data"
-
-    mock_requests.replace(
-        "POST",
-        "https://hastebin.com/documents",
-        json={"message": "Error"},
-        status=201,
-    )
-    assert web.paste("test data") == "Unable to paste data"
+    assert my_paster.mock_calls == [("paste", ("test data", web.Syntax.TEXT))]
 
 
 def test_registry_items() -> None:
@@ -89,65 +87,6 @@ def test_shorten(mock_requests: RequestsMock) -> None:
     assert (
         web.Shortener().shorten("https://example.com") == "https://example.com"
     )
-
-    with pytest.raises(web.ServiceError):
-        web.shorten("https://example.com", service="goo.gl")
-
-    mock_requests.add(
-        "POST",
-        "https://www.googleapis.com/urlshortener/v1/url",
-        json={},
-        status=requests.codes.bad_request,
-    )
-    with pytest.raises(web.ServiceHTTPError):
-        web.shorten("https://example.com", service="goo.gl")
-
-    mock_requests.replace(
-        "POST",
-        "https://www.googleapis.com/urlshortener/v1/url",
-        json={"error": {"message": "Error"}},
-    )
-    with pytest.raises(web.ServiceHTTPError):
-        web.shorten("https://example.com", service="goo.gl")
-
-    mock_requests.replace(
-        "POST",
-        "https://www.googleapis.com/urlshortener/v1/url",
-        json={"id": "https://goo.gl/foobar"},
-    )
-    assert (
-        web.shorten("https://example.com", service="goo.gl")
-        == "https://goo.gl/foobar"
-    )
-
-    with pytest.raises(web.ServiceError):
-        web.shorten("https://example.com", service="git.io")
-
-    mock_requests.add("POST", "https://git.io", status=400)
-    with pytest.raises(web.ServiceHTTPError):
-        web.shorten("https://example.com", service="git.io")
-
-    mock_requests.replace("POST", "https://git.io", body="error")
-    with pytest.raises(web.ServiceHTTPError):
-        web.shorten("https://example.com", service="git.io")
-
-    mock_requests.replace("POST", "https://git.io", body="error")
-    with pytest.raises(web.ServiceHTTPError):
-        web.shorten("https://example.com", service="git.io")
-
-    mock_requests.replace(
-        "POST",
-        "https://git.io",
-        headers={"Location": "https://git.io/foobar123"},
-        status=requests.codes.created,
-    )
-    assert (
-        web.shorten("https://example.com", service="git.io")
-        == "https://git.io/foobar123"
-    )
-
-    with pytest.raises(web.ServiceHTTPError):
-        web.shorten("https://example.com", service="git.io", custom="test")
 
 
 def test_isgd_errors(mock_requests: RequestsMock) -> None:
@@ -237,33 +176,6 @@ def test_expand(mock_requests: RequestsMock) -> None:
     mock_requests.replace("GET", "http://my.shortener/foobar")
     with pytest.raises(web.ServiceHTTPError):
         web.expand("http://my.shortener/foobar")
-
-    with pytest.raises(web.ServiceError):
-        web.expand("http://goo.gl/foobar")
-
-    mock_requests.add(
-        "GET", "https://www.googleapis.com/urlshortener/v1/url", status=404
-    )
-
-    with pytest.raises(web.ServiceHTTPError):
-        web.expand("http://goo.gl/foobar")
-
-    mock_requests.replace(
-        "GET",
-        "https://www.googleapis.com/urlshortener/v1/url",
-        json={"error": {"message": "Error"}},
-    )
-
-    with pytest.raises(web.ServiceHTTPError):
-        web.expand("http://goo.gl/foobar")
-
-    mock_requests.replace(
-        "GET",
-        "https://www.googleapis.com/urlshortener/v1/url",
-        json={"longUrl": "https://example.com"},
-    )
-
-    assert web.expand("http://goo.gl/foobar") == "https://example.com"
 
 
 def test_register_duplicate_paste() -> None:

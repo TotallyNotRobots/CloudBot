@@ -294,7 +294,7 @@ async def list_optout(
     opts = await async_call(get_channel_optouts, conn.name, chan)
     table = await async_call(format_optout_list, opts)
 
-    return await async_call(web.paste, table, Syntax.MARKDOWN, "hastebin")
+    return await async_call(web.paste, table, Syntax.MARKDOWN)
 
 
 @hook.command("clearoptout", autohelp=False)

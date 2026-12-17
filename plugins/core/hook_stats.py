@@ -136,4 +136,4 @@ def hookstats(
 
     table = gen_markdown_table(headers, data)
 
-    return web.paste(table, Syntax.MARKDOWN, "hastebin")
+    return web.paste(table, Syntax.MARKDOWN)
