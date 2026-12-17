@@ -34,7 +34,7 @@ def test_event_copy() -> None:
     assert event.conn is new_event.conn
     assert event.hook is new_event.hook
     assert event.nick == new_event.nick
-    assert len(event) == 20
+    assert len(event) == 19
     assert len(new_event) == len(event)
 
 

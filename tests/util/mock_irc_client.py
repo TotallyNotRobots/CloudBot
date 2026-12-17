@@ -55,6 +55,10 @@ class MockIrcClient(IrcClient):
         await self._client.try_connect()
 
     @override
+    def admin_log(self, text: str, console: bool = True) -> None:
+        self._client.admin_log(text, console)
+
+    @override
     def is_nick_valid(self, nick: str | None) -> bool:
         return True
 
@@ -65,6 +69,10 @@ class MockIrcClient(IrcClient):
     @override
     def send(self, line: str, log: bool = True) -> None:
         self._client.send(line, log)
+
+    @override
+    def ctcp(self, target: str, ctcp_type: str, text: str) -> None:
+        self._client.ctcp(target, ctcp_type, text)
 
     @property
     def mock_calls(self) -> list[tuple[str, tuple[Any, ...], dict[str, Any]]]:

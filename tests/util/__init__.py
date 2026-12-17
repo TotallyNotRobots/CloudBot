@@ -100,7 +100,12 @@ def wrap_hook_response(
     patch_action = patch.object(event.conn, "action", action)
 
     with patch_action, patch_message, patch_notice, patch_notice_or_pm:
-        res = call_with_args(func, event)  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything
+        event.prepare_threaded()
+        try:
+            res = call_with_args(func, event)  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything
+        finally:
+            event.close_threaded()
+
         if res is not None:
             add_result("return", res)  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything
 
@@ -158,9 +163,13 @@ async def wrap_hook_response_async(
         patch_notice_or_pm,
         patch_async_call,
     ):
-        res = call_with_args(func, event)  # pyrefly: ignore[explicit-any-use] Hook functions can return anything
-        if inspect.isawaitable(res):  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything
-            res = await res
+        await event.prepare()
+        try:
+            res = call_with_args(func, event)  # pyrefly: ignore[explicit-any-use] Hook functions can return anything
+            if inspect.isawaitable(res):
+                res = await res
+        finally:
+            await event.close()
 
         if res is not None:
             add_result("return", res)  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything

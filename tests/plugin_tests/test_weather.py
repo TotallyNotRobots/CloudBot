@@ -130,7 +130,7 @@ async def test_rounding(
         text="",
         cmd_prefix=".",
         triggered_command="we",
-        hook=MagicMock(),
+        hook=MagicMock(required_args=["db"]),
         base_event=Event(
             bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
         ),
