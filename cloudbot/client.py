@@ -12,6 +12,7 @@ from typing_extensions import TypeVar
 
 from cloudbot.permissions import PermissionManager
 from cloudbot.util import CLIENT_ATTR
+from cloudbot.util.extensible_data import Extensible
 
 if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
@@ -45,7 +46,7 @@ class ClientConnectError(Exception):
         self.server = server
 
 
-class Client(ABC):
+class Client(Extensible, ABC):
     """
     A Client representing each connection the bot makes to a single server
     """
@@ -60,6 +61,7 @@ class Client(ABC):
         channels: ConfigChannelList | None = None,
         config: ConnConfig,
     ) -> None:
+        super().__init__()
         self.bot = bot
         self.loop = bot.loop
         self.name = name
