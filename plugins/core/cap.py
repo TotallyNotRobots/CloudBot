@@ -3,19 +3,24 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections import ChainMap
+from dataclasses import dataclass
 from functools import partial
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, overload
 
 from irclib.parser import CapList
+from typing_extensions import ParamSpec
 
 from cloudbot import hook
 from cloudbot.event import CapEvent, Event
 from cloudbot.util import async_util
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
     from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.clients.irc import IrcClient
+    from cloudbot.typedefs import AsyncCallable
 
 logger = logging.getLogger("cloudbot")
 
@@ -54,17 +59,32 @@ async def handle_available_caps(
         conn.send("CAP END")
 
 
-HANDLERS = {}
+HANDLERS: dict[str, Callable[..., None] | AsyncCallable[..., None]] = {}
+_P = ParamSpec("_P")
 
 
-def _subcmd_handler(*types):
-    def _decorate(func):
-        for subcmd in types:
+@dataclass
+class _Decorator:
+    types: Sequence[str]
+
+    @overload
+    def __call__(
+        self, func: AsyncCallable[_P, None], /
+    ) -> AsyncCallable[_P, None]: ...
+    @overload
+    def __call__(self, func: Callable[_P, None], /) -> Callable[_P, None]: ...
+
+    def __call__(
+        self, func: Callable[_P, None] | AsyncCallable[_P, None], /
+    ) -> Callable[_P, None] | AsyncCallable[_P, None]:
+        for subcmd in self.types:
             HANDLERS[subcmd.upper()] = func
 
         return func
 
-    return _decorate
+
+def _subcmd_handler(*types: str) -> _Decorator:
+    return _Decorator(types)
 
 
 async def _launch_handler(subcmd, event: Event, **kwargs) -> None:
@@ -148,7 +168,7 @@ def cap_del(conn: Client, caplist) -> None:
 
 @hook.irc_raw("CAP")
 async def on_cap(irc_paramlist, event: Event) -> None:
-    args = {}
+    args: dict[str, Any] = {}
     if len(irc_paramlist) > 2:
         args["caplist"] = CapList.parse(irc_paramlist[-1])
 

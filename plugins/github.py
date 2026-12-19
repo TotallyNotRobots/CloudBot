@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from cloudbot.bot import CloudBot
     from cloudbot.event import Event
 
-shortcuts = {}
+shortcuts: dict[str, tuple[str, str]] = {}
 url_re = re.compile(
     r"(?:https?://github\.com/)?(?P<owner>[^/]+)/(?P<repo>[^/]+)"
 )

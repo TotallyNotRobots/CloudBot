@@ -83,7 +83,7 @@ def get_values(soup, row_class):
     """get values from a specific summary row based on the row class"""
     locale.setlocale(locale.LC_ALL, "en_US.UTF-8")  # for number parsing
 
-    values = []
+    values: list[int] = []
 
     cells = soup.find("tr", {"class": row_class}).find_all("td")
 

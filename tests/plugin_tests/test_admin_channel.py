@@ -1,3 +1,4 @@
+from typing import Any
 from unittest.mock import MagicMock, call
 
 from plugins import admin_channel
@@ -5,7 +6,8 @@ from plugins import admin_channel
 
 def test_ban_no_char() -> None:
     event = MagicMock(chan="#bar")
-    event.conn.memory = {"server_info": {}}
+    memory: dict[str, Any] = {"server_info": {}}
+    event.conn.memory = memory
     admin_channel.ban("foo", event, event.conn)
     assert event.mock_calls == [
         call.notice(

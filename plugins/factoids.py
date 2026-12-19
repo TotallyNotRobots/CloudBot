@@ -145,8 +145,8 @@ def paste_facts(facts, raise_on_no_paste: bool = False):
 
 
 def remove_fact(chan, names, db: Session, notice: EventNotice) -> None:
-    found = {}
-    missing = []
+    found: dict[str, str] = {}
+    missing: list[str] = []
     for name in names:
         data = factoid_cache[chan].get(name.lower())
         if data:

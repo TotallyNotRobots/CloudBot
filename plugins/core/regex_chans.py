@@ -40,7 +40,7 @@ logger = logging.getLogger("cloudbot")
 
 @hook.on_start()
 def load_cache(db: Session) -> None:
-    new_cache = {}
+    new_cache: dict[tuple[str, str], bool] = {}
     for row in db.query(RegexChans).all():
         conn = row.connection
         chan = row.channel
@@ -200,7 +200,7 @@ def regexstatus(text: str, conn: Client, chan: str) -> str:
 @hook.command(autohelp=False, permissions=["botcontrol"])
 def listregex(conn: Client) -> str:
     """- List non-default regex statuses for channels"""
-    values = []
+    values: list[str] = []
     for (conn_name, chan), status in status_cache.items():
         if conn_name != conn.name:
             continue

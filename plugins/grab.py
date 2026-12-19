@@ -213,7 +213,7 @@ def grabsearch(text: str, chan, conn: Client) -> list[str] | str:
     if not result:
         return f"I couldn't find any matches for {text}."
 
-    grabs = []
+    grabs: list[str] = []
     for name, quote in result:
         if lower_text == name:
             name = text

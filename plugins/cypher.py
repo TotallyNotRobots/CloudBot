@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 
 
 def encode(password, text: str):
-    enc = []
+    enc: list[str] = []
     for i, c in enumerate(text):
         key_c = password[i % len(password)]
         enc_c = chr((ord(c) + ord(key_c)) % 256)

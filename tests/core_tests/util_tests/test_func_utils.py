@@ -1,10 +1,12 @@
+from typing import Any
+
 import pytest
 
 from cloudbot.util import func_utils
 
 
 def test_call_with_args() -> None:
-    args = []
+    args: list[Any] = []
 
     def func(
         arg1: int, arg2: int | None = None, _arg3: int | None = None

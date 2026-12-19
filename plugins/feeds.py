@@ -72,7 +72,7 @@ def rss(text: str) -> str:
     if not feed.entries:
         return "Feed not found."
 
-    out = []
+    out: list[str] = []
     for item in feed.entries[:limit]:
         out.append(format_item(item))
 

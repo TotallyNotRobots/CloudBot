@@ -96,7 +96,7 @@ def find_hooks(parent: Plugin, module: ModuleType) -> PluginHooks:
 
 
 def find_tables(code: ModuleType) -> list[Table]:
-    tables = []
+    tables: list[Table] = []
     for obj in code.__dict__.values():
         if isinstance(obj, Table) and obj.metadata == database.metadata:
             # if it's a Table, and it's using our metadata, append it to the list
@@ -114,7 +114,7 @@ def safe_resolve(path_obj: Path) -> Path:
     :param path_obj: The `Path` object to resolve
     :return: The safely resolved `Path`
     """
-    unresolved = []
+    unresolved: list[str] = []
     while not path_obj.exists():
         unresolved.append(path_obj.name)
         path_obj = path_obj.parent

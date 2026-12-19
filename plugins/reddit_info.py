@@ -334,7 +334,7 @@ def submods(
     if data is None:
         return None
 
-    moderators = []
+    moderators: list[str] = []
     for mod in data["data"]["children"]:
         username = mod["name"]
         # Showing the modtime makes the message too long for larger subs

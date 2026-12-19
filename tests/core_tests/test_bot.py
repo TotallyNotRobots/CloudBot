@@ -19,6 +19,7 @@ from cloudbot.bot import (
     clean_name,
     get_cmd_regex,
 )
+from cloudbot.client import Client
 from cloudbot.config import ConnConfig
 from cloudbot.event import EventType, IncomingEvent
 from cloudbot.hook import (
@@ -178,7 +179,7 @@ async def test_start_plugin_reload(tmp_path: Path) -> None:
     bot.running = True
     bot.plugin_reloading_enabled = True
     bot.config_reloading_enabled = True
-    bot.connections = {}
+    bot.connections = dict[str, Client]()
     bot.plugin_dir = plugin_dir = tmp_path / "plugins"
     await CloudBot._init_routine(bot)
     assert bot.mock_calls == [
@@ -218,7 +219,7 @@ class TestProcessing:
 
         plugin = MagicMock()
 
-        run_hooks = []
+        run_hooks: list[Hook[Any, Any]] = []
 
         @hook.irc_raw("*")
         async def coro(hook: Hook[Any, Any]) -> None:
@@ -398,7 +399,7 @@ class TestProcessing:
 
         plugin = MagicMock()
 
-        run_hooks = []
+        run_hooks: list[Hook[Any, Any]] = []
 
         @hook.event(EventType.message)
         async def coro(hook: Hook[Any, Any]) -> None:
@@ -443,7 +444,7 @@ class TestProcessing:
 
         plugin = MagicMock()
 
-        run_hooks = []
+        run_hooks: list[Hook[Any, Any]] = []
 
         @hook.event(
             EventType.message, action=Action.HALTTYPE, priority=Priority.HIGH
@@ -500,7 +501,7 @@ class TestProcessing:
 
         plugin = MagicMock()
 
-        run_hooks = []
+        run_hooks: list[Hook[Any, Any]] = []
 
         @hook.irc_raw("PRIVMSG")
         async def coro(hook: Hook[Any, Any]) -> None:
@@ -541,7 +542,7 @@ class TestProcessing:
 
         plugin = MagicMock()
 
-        run_hooks = []
+        run_hooks: list[Hook[Any, Any]] = []
 
         @hook.irc_raw("PRIVMSG", priority=Priority.HIGH, action=Action.HALTTYPE)
         async def coro(hook: Hook[Any, Any]) -> None:
@@ -570,7 +571,7 @@ async def test_reload_config(mock_bot_factory: MockBotFactory) -> None:
     conn = MockClient(bot=bot)
     bot.connections = {"foo": conn}
     bot.config_manager.load_config = MagicMock()
-    runs = []
+    runs: list[Hook[Any, Any]] = []
 
     @hook.config()
     @hook.config()

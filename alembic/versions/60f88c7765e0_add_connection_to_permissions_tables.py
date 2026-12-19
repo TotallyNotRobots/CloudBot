@@ -8,7 +8,7 @@ Create Date: 2025-10-14 18:25:56.029663
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import sqlalchemy as sa
 from alembic import op
@@ -206,14 +206,14 @@ def downgrade() -> None:
             "group_member_group_fk", group_table.name, ["group_id"], ["name"]
         )
 
-    existing_groups = {}
+    existing_groups: dict[str, dict[str, Any]] = {}
     for group in bind.execute(sa.select(old_group_table)).all():
         key = group.name
         if key not in existing_groups:
             existing_groups[key] = {"name": group.name, "config": group.config}
 
-    existing_members = {}
-    existing_perms = {}
+    existing_members: dict[tuple[str, str], dict[str, Any]] = {}
+    existing_perms: dict[tuple[str, str], dict[str, Any]] = {}
     for member in bind.execute(sa.select(old_member_table)).all():
         key = (member.group_id, member.mask)
         if key not in existing_members:

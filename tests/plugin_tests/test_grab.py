@@ -124,7 +124,7 @@ def test_grabrandom_no_data() -> None:
 def test_grabrandom_no_data_no_text() -> None:
     chan = "#foo"
     grab.grab_cache.clear()
-    grab.grab_cache[chan] = {"foo": []}
+    grab.grab_cache[chan] = {"foo": list[str]()}
     event = MagicMock()
     res = grab.grabrandom("", chan, event.message)
     assert res == "I couldn't find any grabs in #foo."
@@ -157,7 +157,7 @@ def test_last_grab_none() -> None:
     chan = "#foo"
     text = "bar"
     grab.grab_cache.clear()
-    grab.grab_cache[chan] = {text: []}
+    grab.grab_cache[chan] = {text: list[str]()}
     event = MagicMock()
     res = grab.lastgrab(text, chan, event.message)
     assert res == "bar has never been grabbed."

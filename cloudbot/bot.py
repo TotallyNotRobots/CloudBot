@@ -36,6 +36,8 @@ from cloudbot.util.database import create_table
 from cloudbot.util.mapping import KeyFoldDict
 
 if TYPE_CHECKING:
+    from collections.abc import Coroutine
+
     from sqlalchemy.engine import Engine
 
     from cloudbot.client import Client
@@ -465,8 +467,8 @@ class CloudBot(AbstractBot):
 
     @override
     async def process(self, event: IncomingEvent) -> None:
-        run_before_tasks = []
-        tasks = []
+        run_before_tasks: list[Coroutine[None, None, bool]] = []
+        tasks: list[Coroutine[None, None, bool]] = []
         halted = False
 
         def add_hook(

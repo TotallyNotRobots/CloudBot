@@ -77,7 +77,7 @@ def piglatin(text: str) -> str:
     if not pronunciations:
         return "Please wait, getting NLTK ready!"
 
-    words = []
+    words: list[str] = []
     for word in text.split():
         if word[-1] in string.punctuation:
             end = word[-1]
