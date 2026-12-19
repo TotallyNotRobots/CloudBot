@@ -347,6 +347,7 @@ EXPECTED_ANNOTATIONS: dict[str, TypeForm[Any]] = {
     "loop": AbstractEventLoop,
     "content": str,
     "mask": str,
+    "irc_command": str,
 }
 
 

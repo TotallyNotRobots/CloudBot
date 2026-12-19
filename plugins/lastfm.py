@@ -4,7 +4,7 @@ import math
 import string
 from datetime import datetime
 from json import JSONDecodeError
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import requests
 from sqlalchemy import (
@@ -46,7 +46,7 @@ def format_user(user: str) -> str:
     return f"{user[:1]}\u200b{user[1:]}"
 
 
-def filter_tags(tags, artist, limit=4):
+def filter_tags(tags, artist, limit=4) -> list[str]:
     """
     Takes a list of tags (strings) and an artist name.
     returns a new list of N tags with the following changes:
@@ -82,7 +82,7 @@ def filter_tags(tags, artist, limit=4):
     artist = artist.translate(translator).lower()
 
     # Perform the actual filtering, stop when we reach the desired number of tags
-    filtered_tags = []
+    filtered_tags: list[str] = []
     for tag in tags:
         if not tag == artist and tag not in blacklist:
             filtered_tags.append(tag)
@@ -98,7 +98,7 @@ last_cache: dict[str, str] = {}
 
 @hook.on_start()
 def load_cache(db: Session) -> None:
-    new_cache = {}
+    new_cache: dict[str, str] = {}
     for row in db.execute(select(table)):
         new_cache[row.nick] = row.acc
 
@@ -134,7 +134,7 @@ def api_request(api_key: str, method: str, /, **params: str | int):
 def get_tags(
     api_key: str, method: str, artist: str, /, **params: str | int
 ) -> str:
-    tag_list = []
+    tag_list: list[str] = []
     tags, _ = api_request(
         api_key, f"{method}.getTopTags", artist=artist, autocorrect=1, **params
     )
@@ -163,7 +163,7 @@ def gettracktags(api_key: str, artist: str, title: str) -> str:
 
 
 def getsimilarartists(api_key: str, artist: str):
-    artist_list = []
+    artist_list: list[str] = []
     similar, _ = api_request(
         api_key, "artist.getsimilar", artist=artist, autocorrect=1
     )
@@ -193,7 +193,7 @@ def getusertrackplaycount(api_key: str, artist: str, track: str, user: str):
 
 
 def getartistinfo(api_key: str, artist: str, user: str = ""):
-    params = {}
+    params: dict[str, str] = {}
     if user:
         params["username"] = user
 
@@ -244,7 +244,7 @@ def _topartists(
 
     username, api_key = res[0]
 
-    params = {}
+    params: dict[str, str] = {}
     if period:
         params["period"] = period
 
@@ -477,7 +477,7 @@ def lastfmcompare(text: str, nick, bot: AbstractBot) -> str:
             level = name
             break
 
-    artists = []
+    artists: list[Any] = []
     if isinstance(data["comparison"]["result"]["artists"]["artist"], list):
         artists = data["comparison"]["result"]["artists"]["artist"]
     elif "artist" in data["comparison"]["result"]["artists"]:

@@ -481,7 +481,7 @@ def tv_next(text: str) -> str:
     if series.ended:
         return f"{series.name} has ended."
 
-    next_eps = []
+    next_eps: list[str] = []
     today = dt.date.today()
 
     for episode in series.episodes:

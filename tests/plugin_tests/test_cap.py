@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -56,7 +56,7 @@ async def test_cap_req(
 
     conn.reset_mock()
 
-    calls = []
+    calls: list[Any] = []
 
     def cmd(cmd, subcmd, *args) -> None:
         calls.append((cmd, subcmd) + args)

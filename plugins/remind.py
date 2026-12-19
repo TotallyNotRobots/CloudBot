@@ -13,6 +13,7 @@ License:
 
 from __future__ import annotations
 
+import datetime as dt
 import time
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
@@ -107,7 +108,7 @@ async def add_reminder(
 
 @hook.on_start()
 async def load_cache(async_call: EventAsyncCall, db: Session) -> None:
-    new_cache = []
+    new_cache: list[tuple[str, dt.datetime, dt.datetime, str, str]] = []
 
     for network, remind_time, added_time, user, message in await async_call(
         _load_cache_db, db

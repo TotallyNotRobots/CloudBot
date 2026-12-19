@@ -1,27 +1,6 @@
 {
   "errors": [
     {
-      "column": 23,
-      "path": "alembic/versions/60f88c7765e0_add_connection_to_permissions_tables.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "alembic/versions/60f88c7765e0_add_connection_to_permissions_tables.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "alembic/versions/60f88c7765e0_add_connection_to_permissions_tables.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 18,
       "path": "cloudbot/bot.py",
       "name": "possibly-uninitialized-attribute",
@@ -33,20 +12,6 @@
       "path": "cloudbot/bot.py",
       "name": "possibly-uninitialized-attribute",
       "concise_description": "Attribute `config_reloader` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "cloudbot/bot.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -99,20 +64,6 @@
       "severity": "warn"
     },
     {
-      "column": 14,
-      "path": "cloudbot/plugin.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "cloudbot/plugin.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 37,
       "path": "cloudbot/reloader.py",
       "name": "bad-argument-type",
@@ -141,13 +92,6 @@
       "severity": "warn"
     },
     {
-      "column": 17,
-      "path": "cloudbot/util/irc.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "cloudbot/util/mapping.py",
       "name": "bad-override-param-name",
@@ -166,13 +110,6 @@
       "path": "cloudbot/util/mapping.py",
       "name": "bad-override",
       "concise_description": "Class member `KeyFoldWeakValueDict.pop` overrides parent class `WeakValueDictionary` in an inconsistent manner",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "cloudbot/util/pager.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -484,13 +421,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/core/cap.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 22,
       "path": "plugins/core/cap.py",
       "name": "implicit-any-parameter",
@@ -600,13 +530,6 @@
       "path": "plugins/core/cap.py",
       "name": "implicit-any-parameter",
       "concise_description": "`on_cap` is missing an annotation for parameter `irc_paramlist`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/core/cap.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -862,13 +785,6 @@
       "severity": "error"
     },
     {
-      "column": 22,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_names_item` is missing an annotation for parameter `item`",
-      "severity": "error"
-    },
-    {
       "column": 28,
       "path": "plugins/core/chan_track.py",
       "name": "implicit-any-parameter",
@@ -880,20 +796,6 @@
       "path": "plugins/core/chan_track.py",
       "name": "implicit-any-parameter",
       "concise_description": "`parse_names_item` is missing an annotation for parameter `has_multi_prefix`",
-      "severity": "error"
-    },
-    {
-      "column": 56,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_names_item` is missing an annotation for parameter `has_userhost`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -1027,13 +929,6 @@
       "path": "plugins/core/chan_track.py",
       "name": "implicit-any-parameter",
       "concise_description": "`on_mode` is missing an annotation for parameter `irc_paramlist`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -1251,20 +1146,6 @@
       "path": "plugins/core/core_misc.py",
       "name": "implicit-any-parameter",
       "concise_description": "`check_mode` is missing an annotation for parameter `irc_paramlist`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/core/core_misc.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`on_mode_change` is missing an annotation for parameter `irc_paramlist`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/core/core_misc.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -1545,13 +1426,6 @@
       "path": "plugins/core/hook_stats.py",
       "name": "bad-assignment",
       "concise_description": "`tuple[(data: Unknown, hook_name: Unknown) -> tuple[tuple[Literal['Network'], Literal['Channel'], Literal['Uses - Success'], Literal['Uses - Errored']], list[tuple[Unknown, Unknown, Unknown, Unknown]]], Literal[1]]` is not assignable to dict value type `tuple[(...) -> tuple[tuple[str, ...], list[tuple[str, ...]]], int]`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/core/ignore.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -1877,13 +1751,6 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "plugins/core/regex_chans.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 53,
       "path": "plugins/core/regex_chans.py",
       "name": "implicit-any-parameter",
@@ -1951,13 +1818,6 @@
       "path": "plugins/core/regex_chans.py",
       "name": "implicit-any-parameter",
       "concise_description": "`resetregex` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/core/regex_chans.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -2094,13 +1954,6 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/cypher.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 12,
       "path": "plugins/cypher.py",
       "name": "implicit-any-parameter",
@@ -2171,13 +2024,6 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/duckhunt.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 25,
       "path": "plugins/duckhunt.py",
       "name": "bad-assignment",
@@ -2189,13 +2035,6 @@
       "path": "plugins/duckhunt.py",
       "name": "unsupported-operation",
       "concise_description": "`None` is not subscriptable",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/duckhunt.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -2259,20 +2098,6 @@
       "path": "plugins/factoids.py",
       "name": "implicit-any-parameter",
       "concise_description": "`remove_fact` is missing an annotation for parameter `names`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/factoids.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/factoids.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -2353,13 +2178,6 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "plugins/feeds.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "plugins/feeds.py",
       "name": "missing-attribute",
@@ -2427,20 +2245,6 @@
       "path": "plugins/gaming.py",
       "name": "implicit-any-parameter",
       "concise_description": "`approximate` is missing an annotation for parameter `n`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/gaming.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/github.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -2591,13 +2395,6 @@
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "plugins/grab.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 35,
       "path": "plugins/imgur.py",
       "name": "not-iterable",
@@ -2612,25 +2409,11 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/imgur.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 26,
       "path": "plugins/issafe.py",
       "name": "unnecessary-type-conversion",
       "concise_description": "Unnecessary `str()` call; argument is already of type `str`",
       "severity": "warn"
-    },
-    {
-      "column": 14,
-      "path": "plugins/jokes.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
     },
     {
       "column": 16,
@@ -2675,20 +2458,6 @@
       "severity": "error"
     },
     {
-      "column": 21,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
@@ -2717,24 +2486,10 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`getsimilarartists` is missing an annotation for parameter `artist`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -2752,24 +2507,10 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`check_key_and_user` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -2784,13 +2525,6 @@
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`lastfmcompare` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 15,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -2845,13 +2579,6 @@
     {
       "column": 17,
       "path": "plugins/librefm.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/librefm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_account` is missing an annotation for parameter `nick`",
       "severity": "error"
@@ -2899,13 +2626,6 @@
       "severity": "error"
     },
     {
-      "column": 20,
-      "path": "plugins/librefm.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 8,
       "path": "plugins/librefm.py",
       "name": "not-iterable",
@@ -2931,13 +2651,6 @@
       "path": "plugins/librefm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`getartistinfo` is missing an annotation for parameter `user`",
-      "severity": "error"
-    },
-    {
-      "column": 14,
-      "path": "plugins/librefm.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -3207,13 +2920,6 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/myfitnesspal.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/notes.py",
       "name": "implicit-any-parameter",
@@ -3403,20 +3109,6 @@
       "severity": "error"
     },
     {
-      "column": 13,
-      "path": "plugins/password.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/password.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "plugins/piglatin.py",
       "name": "implicit-any-parameter",
@@ -3435,13 +3127,6 @@
       "path": "plugins/piglatin.py",
       "name": "implicit-any-parameter",
       "concise_description": "`translate_basic` is missing an annotation for parameter `start`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/piglatin.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -3487,13 +3172,6 @@
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "plugins/poll.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/poll.py",
       "name": "implicit-any-parameter",
@@ -3505,13 +3183,6 @@
       "path": "plugins/poll.py",
       "name": "implicit-any-parameter",
       "concise_description": "`poll` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/poll.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -3561,13 +3232,6 @@
       "path": "plugins/profiling.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_name` is missing an annotation for parameter `thread_id`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "plugins/profiling.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -3830,13 +3494,6 @@
       "severity": "error"
     },
     {
-      "column": 18,
-      "path": "plugins/reddit_info.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 46,
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
@@ -3904,13 +3561,6 @@
       "path": "plugins/remind.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_reminder` is missing an annotation for parameter `added_time`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/remind.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -4250,13 +3900,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/tvdb.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "plugins/vimeo.py",
       "name": "implicit-any-parameter",
@@ -4341,20 +3984,6 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "plugins/wolframalpha.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/wolframalpha.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "plugins/wordnik.py",
       "name": "implicit-any-parameter",
@@ -4404,13 +4033,6 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "plugins/wordnik.py",
       "name": "implicit-any-parameter",
@@ -4457,13 +4079,6 @@
       "path": "plugins/wordnik.py",
       "name": "implicit-any-parameter",
       "concise_description": "`format_attrib` is missing an annotation for parameter `attr_id`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/wordnik.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -4551,20 +4166,6 @@
       "severity": "error"
     },
     {
-      "column": 23,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "tests/core_tests/test_bot.py",
       "name": "bad-argument-type",
@@ -4593,10 +4194,10 @@
       "severity": "error"
     },
     {
-      "column": 21,
+      "column": 32,
       "path": "tests/core_tests/test_bot.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `MockBot` is not assignable to parameter `self` with type `CloudBot` in function `cloudbot.bot.CloudBot.process`",
       "severity": "error"
     },
     {
@@ -4607,38 +4208,10 @@
       "severity": "error"
     },
     {
-      "column": 21,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "tests/core_tests/test_bot.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `MockBot` is not assignable to parameter `self` with type `CloudBot` in function `cloudbot.bot.CloudBot.process`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `self` with type `CloudBot` in function `cloudbot.bot.CloudBot.process`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -4653,13 +4226,6 @@
       "path": "tests/core_tests/test_bot.py",
       "name": "method-assign",
       "concise_description": "Cannot assign to method `load_config`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -4738,13 +4304,6 @@
       "name": "unnecessary-comparison",
       "concise_description": "Identity comparison `True is True` is always True",
       "severity": "warn"
-    },
-    {
-      "column": 11,
-      "path": "tests/core_tests/test_permission_manager.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
     },
     {
       "column": 13,
@@ -4929,13 +4488,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/core_tests/util_tests/test_func_utils.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 50,
       "path": "tests/core_tests/util_tests/test_http.py",
       "name": "implicit-any-lambda",
@@ -5013,24 +4565,10 @@
       "severity": "error"
     },
     {
-      "column": 41,
-      "path": "tests/plugin_tests/test_admin_channel.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "tests/plugin_tests/test_cap.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Client | None` is not assignable to parameter `conn` with type `IrcClient` in function `plugins.core.cap.send_cap_ls`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -5832,20 +5370,6 @@
       "severity": "error"
     },
     {
-      "column": 37,
-      "path": "tests/plugin_tests/test_grab.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "tests/plugin_tests/test_grab.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
       "column": 22,
       "path": "tests/plugin_tests/test_hookup.py",
       "name": "bad-argument-type",
@@ -5857,27 +5381,6 @@
       "path": "tests/plugin_tests/test_ignore.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_ignore` is missing an annotation for parameter `patch_paste`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_ignore.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_ignore.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "tests/plugin_tests/test_ignore.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {
@@ -6347,13 +5850,6 @@
       "path": "tests/plugin_tests/test_tvdb.py",
       "name": "bad-assignment",
       "concise_description": "`None` is not assignable to dict key `next` with type `int`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "tests/plugin_tests/test_vimeo.py",
-      "name": "implicit-any-empty-container",
-      "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
       "severity": "error"
     },
     {

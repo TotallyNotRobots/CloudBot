@@ -193,7 +193,7 @@ def paginated_list(
         else:
             lines[-1] += get_delim() + item
 
-    formatted_lines = []
+    formatted_lines: list[str] = []
     lines = [line for line in lines if line]
     while lines:
         line = lines.pop(0)

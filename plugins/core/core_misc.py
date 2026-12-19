@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
+    from irclib.parser import ParamList
+
     from cloudbot.client import Client
     from cloudbot.clients.irc import IrcClient
     from cloudbot.event_functions import EventMessage
@@ -44,11 +46,13 @@ def check_mode(irc_paramlist, conn: Client, message: EventMessage) -> None:
 
 
 @hook.irc_raw("MODE")
-def on_mode_change(conn: Client, irc_paramlist, message: EventMessage) -> None:
+def on_mode_change(
+    conn: Client, irc_paramlist: ParamList, message: EventMessage
+) -> None:
     require_reg = conn.config.require_registered_channels
     chan = irc_paramlist[0]
     modes = irc_paramlist[1]
-    new_modes = {}
+    new_modes: dict[str, bool] = {}
     adding = True
     for c in modes:
         if c == "+":

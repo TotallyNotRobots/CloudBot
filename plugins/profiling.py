@@ -65,7 +65,7 @@ def get_name(thread_id) -> str:
 
 
 def get_thread_dump() -> str:
-    code = []
+    code: list[str] = []
     threads = [
         (get_name(thread_id), traceback.extract_stack(stack))
         for thread_id, stack in sys._current_frames().items()

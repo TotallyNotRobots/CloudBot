@@ -404,7 +404,7 @@ def dbupdate(
     nick: str, chan: str, db: Session, conn: Client, shoot: int, friend: int
 ) -> None:
     """update a db row"""
-    values = {}
+    values: dict[str, int] = {}
     if shoot:
         values["shot"] = shoot
 
@@ -859,7 +859,7 @@ def duck_merge(
     if not oldnickscore:
         return f"There are no duck scores to migrate from {oldnick}"
 
-    new_chans = []
+    new_chans: list[str] = []
 
     for row in newnickscore:
         new_chans.append(row.chan)

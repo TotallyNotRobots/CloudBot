@@ -1,4 +1,5 @@
 from copy import deepcopy
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -36,7 +37,7 @@ DATA = [
 
 
 def test_no_data(patch_get_json: MagicMock) -> None:
-    patch_get_json.return_value = []
+    patch_get_json.return_value = list[Any]()
 
     result = vimeo.vimeo_url(vimeo.url_re.search("https://vimeo.com/1125483"))
 

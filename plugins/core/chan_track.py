@@ -18,7 +18,7 @@ from numbers import Number
 from operator import attrgetter
 from typing import TYPE_CHECKING, Any
 
-from irclib.parser import Prefix, TagList
+from irclib.parser import ParamList, Prefix, TagList
 from typing_extensions import override
 
 from cloudbot import hook
@@ -279,11 +279,11 @@ class User(MappingAttributeAdapter):
 # region util functions
 
 
-def get_users(conn: Client):
+def get_users(conn: Client) -> UsersDict:
     return conn.memory.setdefault("users", UsersDict(conn))
 
 
-def get_chans(conn: Client):
+def get_chans(conn: Client) -> ChanDict:
     return conn.memory.setdefault("chan_data", ChanDict(conn))
 
 
@@ -345,12 +345,12 @@ def get_chan_data(bot: CloudBot) -> None:
             update_conn_data(conn)
 
 
-def clean_user_data(user) -> None:
+def clean_user_data(user: User) -> None:
     for memb in user.channels.values():
         memb.sort_status()
 
 
-def clean_chan_data(chan) -> None:
+def clean_chan_data(chan: Channel) -> None:
     with suppress(KeyError):
         del chan.data["new_users"]
 
@@ -369,7 +369,11 @@ def clean_data(bot: CloudBot) -> None:
 
 
 @hook.on_connect()
-def init_chan_data(conn: Client, _clear=True) -> None:
+def reset_chan_data(conn: Client) -> None:
+    init_chan_data(conn)
+
+
+def init_chan_data(conn: Client, _clear: bool = True) -> None:
     chan_data = get_chans(conn)
     users = get_users(conn)
 
@@ -386,7 +390,12 @@ def init_chan_data(conn: Client, _clear=True) -> None:
     return None
 
 
-def parse_names_item(item, statuses, has_multi_prefix, has_userhost):
+def parse_names_item(
+    item: str,
+    statuses: dict[str, StatusMode],
+    has_multi_prefix: bool,
+    has_userhost: bool,
+) -> tuple[str, str, str, list[StatusMode]]:
     """
     Parse an entry from /NAMES
     :param item: The entry to parse
@@ -395,7 +404,7 @@ def parse_names_item(item, statuses, has_multi_prefix, has_userhost):
     :param has_userhost: Whether userhost-in-names CAP is enabled
     :return: The parsed data
     """
-    user_status = []
+    user_status: list[StatusMode] = []
     while item[:1] in statuses:
         status, item = item[:1], item[1:]
         user_status.append(statuses[status])
@@ -414,10 +423,12 @@ def parse_names_item(item, statuses, has_multi_prefix, has_userhost):
     return prefix.nick, prefix.user, prefix.host, user_status
 
 
-def replace_user_data(conn: Client, chan_data) -> None:
-    statuses = {
+def replace_user_data(conn: Client, chan_data: Channel) -> None:
+    statuses: dict[str, StatusMode] = {
         status.prefix: status
-        for status in set(conn.memory["server_info"]["statuses"].values())
+        for status in set[StatusMode](
+            conn.memory["server_info"]["statuses"].values()
+        )
     }
     new_data = chan_data.data.pop("new_users", [])
     has_uh_i_n = is_cap_available(conn, "userhost-in-names")
@@ -449,7 +460,7 @@ def replace_user_data(conn: Client, chan_data) -> None:
 
 
 @hook.irc_raw(["353", "366"], singlethread=True, do_sieve=False)
-def on_names(conn: Client, irc_paramlist, irc_command) -> None:
+def on_names(conn: Client, irc_paramlist: ParamList, irc_command: str) -> None:
     chan = irc_paramlist[2 if irc_command == "353" else 1]
     chan_data = get_chans(conn).getchan(chan)
     if irc_command == "366":
@@ -457,7 +468,7 @@ def on_names(conn: Client, irc_paramlist, irc_command) -> None:
         replace_user_data(conn, chan_data)
         return
 
-    users = chan_data.data.setdefault("new_users", [])
+    users: list[str] = chan_data.data.setdefault("new_users", [])
     if not chan_data.receiving_names:
         chan_data.data["old_users"] = old = ChannelMembersDict(chan_data)
         old.update(chan_data.users)
@@ -683,7 +694,7 @@ def on_mode(chan, irc_paramlist, conn: Client) -> None:
     mode_params = list(irc_paramlist[2:]).copy()
     new_modes = parse_mode_string(modes, mode_params, mode_types)
     new_statuses = [change for change in new_modes if change.is_status]
-    to_sort = {}
+    to_sort: dict[str, Channel.Member] = {}
     for change in new_statuses:
         status_char = change.char
         nick = change.param

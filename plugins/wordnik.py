@@ -165,7 +165,7 @@ class WordLookupRequest:
     ) -> Generator[dict[str, Any]]:
         count = 0
         tries = 0
-        results = []
+        results: list[dict[str, Any]] = []
         while tries < self.max_tries:
             tries += 1
             for result in self.get_results():
@@ -370,10 +370,10 @@ def wordoftheday(text: str, event: Event) -> str:
     2009-08-10."""
     date = ""
     if match := re.search(r"(\d\d\d\d-\d\d-\d\d)", text):
-        date = match.group(1)
+        date: str = match.group(1)
 
     if date:
-        params = {"date": date}
+        params: dict[str, str] = {"date": date}
         day = date
     else:
         params = {}

@@ -62,7 +62,7 @@ class Poll:
         options = list(self.options.values())
         options.sort(key=lambda x: x.votes)
 
-        output = []
+        output: list[str] = []
         for o in self.options.values():
             string = f"{o.title}: {o.votes}"
             output.append(string)
@@ -100,12 +100,12 @@ def poll(
         return "You already have an active poll in this channel, you must close it before you can create a new one."
 
     if ":" in text:
-        question, options = text.strip().split(":")
-        c = findall(r"([^,]+)", options)
+        question, options_text = text.strip().split(":")
+        c = findall(r"([^,]+)", options_text)
         if len(c) == 1:
-            c = findall(r"(\S+)", options)
+            c = findall(r"(\S+)", options_text)
 
-        options = []
+        options: list[str] = []
         for o in c:
             o = o.strip()
             if o not in options:

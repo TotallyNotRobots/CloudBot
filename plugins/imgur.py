@@ -103,7 +103,7 @@ def imgur(text: str) -> str:
     random.shuffle(items)
     item = random.choice(items)
 
-    tags = []
+    tags: list[str] = []
 
     # remove unslightly full stops
     if item.title.endswith("."):

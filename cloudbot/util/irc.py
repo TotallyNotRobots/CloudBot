@@ -75,7 +75,7 @@ class StatusMode(ChannelMode):
 def parse_mode_string(
     modes: str, params: list[str], server_modes: Mapping[str, ChannelMode]
 ) -> list[ModeChange]:
-    new_modes = []
+    new_modes: list[ModeChange] = []
     params = params.copy()
     adding = True
     for c in modes:

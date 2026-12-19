@@ -24,9 +24,9 @@ if TYPE_CHECKING:
 
 def model_to_dict(obj: Base) -> dict[str, Any]:
     cls = type(obj)
-    out = {}
+    out: dict[str, Any] = {}
     for column in cls.__table__.c:
-        out[column.name] = getattr(obj, column.name)  # pyrefly: ignore[explicit-any-use, partially-unknown-type] # Columns can be anything
+        out[column.name] = getattr(obj, column.name)  # pyrefly: ignore[explicit-any-use] # Columns can be anything
 
     return out
 

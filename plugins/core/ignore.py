@@ -32,7 +32,7 @@ ignore_cache: list[tuple[str, str, str]] = []
 
 @hook.on_start()
 def load_cache(db: Session) -> None:
-    new_cache = []
+    new_cache: list[tuple[str, str, str]] = []
     for row in db.query(Ignored).all():
         conn = row.connection
         chan = row.channel

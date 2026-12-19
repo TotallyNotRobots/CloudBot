@@ -51,7 +51,7 @@ def api_request(method, **params):
 
 @hook.on_start()
 def load_cache(db: Session) -> None:
-    new_cache = []
+    new_cache: list[tuple[str, str]] = []
     for row in db.execute(select(table)):
         new_cache.append((row.nick, row.acc))
 
@@ -178,7 +178,7 @@ def getartisttags(artist) -> str:
     if isinstance(tag, dict):
         tag_list = tag["name"]
     elif isinstance(tag, list):
-        tag_list = []
+        tag_list: list[str] = []
         for item in tag:
             tag_list.append(item["name"])
     else:
@@ -222,7 +222,7 @@ def displaybandinfo(text: str) -> str:
 
 
 def getartistinfo(artist, user=""):
-    params = {}
+    params: dict[str, str] = {}
     if user:
         params["username"] = user
 

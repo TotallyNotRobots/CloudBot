@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -279,7 +279,7 @@ async def test_ignore_sieve_no_match(
 def test_get_user() -> None:
     conn = MagicMock()
 
-    conn.memory = {}
+    conn.memory = dict[str, Any]()
 
     assert ignore.get_user(conn, "nick") == "nick!*@*"
     assert ignore.get_user(conn, "nick!user@host") == "nick!user@host"
@@ -299,7 +299,7 @@ def test_ignore_command(mock_db: MockDB) -> None:
     conn = MagicMock()
 
     conn.name = "testconn"
-    conn.memory = {}
+    conn.memory = dict[str, Any]()
 
     event = MagicMock()
 
@@ -350,7 +350,7 @@ def test_unignore_command(mock_db: MockDB) -> None:
     conn = MagicMock()
 
     conn.name = "testconn"
-    conn.memory = {}
+    conn.memory = dict[str, Any]()
 
     event = MagicMock()
 

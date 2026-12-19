@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from cloudbot.client import Client
     from cloudbot.event_functions import EventIsNickValid, EventMessage
 
-joke_lines = {}
+joke_lines: dict[str, list[str]] = {}
 
 
 def load_joke_file(path: Path) -> list[str]:

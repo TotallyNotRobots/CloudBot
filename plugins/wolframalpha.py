@@ -43,13 +43,13 @@ def wolframalpha(text: str, bot: AbstractBot, reply: EventReply) -> str:
     # get the URL for a user to view this query in a browser
     short_url = web.try_shorten(query_url.format(urllib.parse.quote_plus(text)))
 
-    pod_texts = []
+    pod_texts: list[str] = []
     for pod in result.xpath("//pod[@primary='true']"):
         title = pod.attrib["title"]
         if pod.attrib["id"] == "Input":
             continue
 
-        results = []
+        results: list[str] = []
         for subpod in pod.xpath("subpod/plaintext/text()"):
             subpod = subpod.strip().replace("\\n", "; ")
             subpod = re.sub(r"\s+", " ", subpod)

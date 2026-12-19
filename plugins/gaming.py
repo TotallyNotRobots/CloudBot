@@ -80,7 +80,7 @@ def dice(text: str, event: Event) -> str | None:
     groups = sign_re.findall(spec)
 
     total = 0
-    rolls = []
+    rolls: list[str] = []
 
     for roll in groups:
         match = split_re.match(roll)
