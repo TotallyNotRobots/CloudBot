@@ -61,7 +61,7 @@ def handle_modes(
     mode_params = list(irc_paramlist[2:])
     serv_info = server_info.get_server_info(conn)
     mode_changes = parse_mode_string(
-        modes, mode_params, server_info.get_channel_modes(serv_info)
+        modes, mode_params, serv_info.channel_modes
     )
     updated = False
     for change in mode_changes:

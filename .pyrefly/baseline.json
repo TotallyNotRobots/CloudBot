@@ -596,13 +596,6 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "plugins/core/chan_track.py",
-      "name": "bad-override-param-name",
-      "concise_description": "Class member `ChannelMembersDict.__delitem__` overrides parent class `KeyFoldDict` in an inconsistent manner",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "plugins/core/chan_track.py",
       "name": "implicit-any-parameter",
@@ -645,24 +638,10 @@
       "severity": "error"
     },
     {
-      "column": 34,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `channel`",
-      "severity": "error"
-    },
-    {
       "column": 30,
       "path": "plugins/core/chan_track.py",
       "name": "implicit-any-parameter",
       "concise_description": "`add_status` is missing an annotation for parameter `status`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`add_status` is missing an annotation for parameter `sort`",
       "severity": "error"
     },
     {
@@ -789,13 +768,6 @@
       "path": "plugins/core/chan_track.py",
       "name": "implicit-any-parameter",
       "concise_description": "`parse_names_item` is missing an annotation for parameter `statuses`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_names_item` is missing an annotation for parameter `has_multi_prefix`",
       "severity": "error"
     },
     {
@@ -1846,76 +1818,6 @@
       "path": "plugins/core/server_info.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `Client` has no attribute `send`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/server_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_status_modes` is missing an annotation for parameter `serv_info`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/server_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_channel_modes` is missing an annotation for parameter `serv_info`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/core/server_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`sync_statuses` is missing an annotation for parameter `serv_info`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/core/server_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`handle_prefixes` is missing an annotation for parameter `data`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/core/server_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`handle_prefixes` is missing an annotation for parameter `serv_info`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/core/server_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`handle_chan_modes` is missing an annotation for parameter `value`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/core/server_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`handle_chan_modes` is missing an annotation for parameter `serv_info`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/core/server_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`handle_extbans` is missing an annotation for parameter `value`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/core/server_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`handle_extbans` is missing an annotation for parameter `serv_info`",
-      "severity": "error"
-    },
-    {
-      "column": 31,
-      "path": "plugins/core/server_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`on_isupport` is missing an annotation for parameter `irc_paramlist`",
       "severity": "error"
     },
     {
