@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
 import pytest
-from irclib.parser import Prefix, TagList
+from irclib.parser import ParamList, Prefix, TagList
 
 from cloudbot.clients.irc import _IrcProtocol
 from cloudbot.event import Event
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 
 def get_statuses(conn: Client, chars: str) -> list[StatusMode]:
-    return [conn.memory["server_info"]["statuses"][c] for c in chars]
+    return [server_info.get_server_info(conn).status_modes[c] for c in chars]
 
 
 @pytest.mark.asyncio
@@ -31,12 +31,9 @@ async def test_replace_user_data(
     bot = mock_bot_factory(db=mock_db)
     conn = MockClient(bot=bot)
     conn.memory.update(
-        {
-            "server_info": {"statuses": {}},
-            "server_caps": {"userhost-in-names": True, "multi-prefix": True},
-        }
+        {"server_caps": {"userhost-in-names": True, "multi-prefix": True}}
     )
-    serv_info = conn.memory["server_info"]
+    serv_info = server_info.get_server_info(conn)
     server_info.handle_prefixes("(YohvV)!@%+-", serv_info)
     users = chan_track.UsersDict(conn)
     conn.memory["users"] = users
@@ -85,12 +82,9 @@ async def test_channel_members(
     bot = mock_bot_factory(db=mock_db)
     conn = MockClient(bot=bot)
     conn.memory.update(
-        {
-            "server_info": {"statuses": {}},
-            "server_caps": {"userhost-in-names": True, "multi-prefix": True},
-        }
+        {"server_caps": {"userhost-in-names": True, "multi-prefix": True}}
     )
-    serv_info = conn.memory["server_info"]
+    serv_info = server_info.get_server_info(conn)
     server_info.handle_prefixes("(YohvV)!@%+-", serv_info)
     server_info.handle_chan_modes(
         "IXZbegw,k,FHJLWdfjlx,ABCDKMNOPQRSTcimnprstuz", serv_info
@@ -112,7 +106,7 @@ async def test_channel_members(
     assert users["exampleuser"].host == "baz"
 
     test_user = users["exampleuser2"]
-    chan_track.on_nick("exampleuser2", ["ExampleUserFoo"], conn)
+    chan_track.on_nick("exampleuser2", ParamList("ExampleUserFoo"), conn)
 
     assert test_user.nick == "ExampleUserFoo"
     assert "exampleuserfoo" in chan.users
@@ -121,13 +115,15 @@ async def test_channel_members(
 
     assert chan.get_member(user).status == get_statuses(conn, "-")
 
-    chan_track.on_join("nick1", "user", "host", conn, ["#bar"])
+    chan_track.on_join("nick1", "user", "host", conn, ParamList("#bar"))
 
     assert users["Nick1"].host == "host"
 
     assert chans["#Bar"].users["Nick1"].status == get_statuses(conn, "")
 
-    chan_track.on_mode(chan.name, [chan.name, "+sop", test_user.nick], conn)
+    chan_track.on_mode(
+        chan.name, ParamList(chan.name, "+sop", test_user.nick), conn
+    )
 
     assert chan.get_member(test_user).status == get_statuses(conn, "@-")
 
@@ -174,12 +170,9 @@ async def test_names_handling(
 
     conn = MockIrcClient(bot=bot, name="testconn", nick="BotFoo")
     conn.memory.update(
-        {
-            "server_info": {"statuses": {}},
-            "server_caps": {"userhost-in-names": True, "multi-prefix": True},
-        }
+        {"server_caps": {"userhost-in-names": True, "multi-prefix": True}}
     )
-    serv_info = conn.memory["server_info"]
+    serv_info = server_info.get_server_info(conn)
     server_info.handle_prefixes("(YohvV)!@%+-", serv_info)
     server_info.handle_chan_modes(
         "IXZbegw,k,FHJLWdfjlx,ABCDKMNOPQRSTcimnprstuz", serv_info
