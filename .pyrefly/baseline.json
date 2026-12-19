@@ -2458,20 +2458,6 @@
       "severity": "error"
     },
     {
-      "column": 27,
-      "path": "plugins/google_translate.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`goog_trans` is missing an annotation for parameter `source`",
-      "severity": "error"
-    },
-    {
-      "column": 35,
-      "path": "plugins/google_translate.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`goog_trans` is missing an annotation for parameter `target`",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "plugins/google_translate.py",
       "name": "implicit-any-parameter",
@@ -2731,52 +2717,10 @@
       "severity": "error"
     },
     {
-      "column": 14,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_tags` is missing an annotation for parameter `method`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_tags` is missing an annotation for parameter `artist`",
-      "severity": "error"
-    },
-    {
-      "column": 32,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_tags` is missing an annotation for parameter `params`",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-empty-container",
       "concise_description": "Cannot infer type of empty container; it will be treated as containing `Any`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`getartisttags` is missing an annotation for parameter `artist`",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`gettracktags` is missing an annotation for parameter `artist`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`gettracktags` is missing an annotation for parameter `title`",
       "severity": "error"
     },
     {
@@ -2801,27 +2745,6 @@
       "severity": "error"
     },
     {
-      "column": 35,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`getusertrackplaycount` is missing an annotation for parameter `track`",
-      "severity": "error"
-    },
-    {
-      "column": 42,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`getusertrackplaycount` is missing an annotation for parameter `user`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`getartistinfo` is missing an annotation for parameter `artist`",
-      "severity": "error"
-    },
-    {
       "column": 27,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
@@ -2840,27 +2763,6 @@
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`check_key_and_user` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_topartists` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_topartists` is missing an annotation for parameter `period`",
-      "severity": "error"
-    },
-    {
-      "column": 47,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_topartists` is missing an annotation for parameter `limit`",
       "severity": "error"
     },
     {

@@ -1,13 +1,18 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import requests
 
 from cloudbot import hook
-from cloudbot.bot import AbstractBot, bot_instance
+
+if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
 
 max_length = 100
 
 
-def goog_trans(text: str, source, target) -> str:
-    api_key = bot_instance.config_manager.get_api_key("google_dev_key")
+def goog_trans(*, api_key: str, text: str, source: str, target: str) -> str:
     url = "https://www.googleapis.com/language/translate/v2"
 
     if len(text) > max_length:
@@ -61,10 +66,14 @@ def translate(text: str, bot: AbstractBot) -> str:
         if len(args) >= 2:
             sl = match_language(args[0])
             if not sl:
-                return goog_trans(text, "", "en")
+                return goog_trans(
+                    api_key=api_key, text=text, source="", target="en"
+                )
 
             if len(args) == 2:
-                return goog_trans(args[1], sl, "en")
+                return goog_trans(
+                    api_key=api_key, text=args[1], source=sl, target="en"
+                )
 
             if len(args) >= 3:
                 tl = match_language(args[1])
@@ -72,11 +81,18 @@ def translate(text: str, bot: AbstractBot) -> str:
                     if sl == "en":
                         return "unable to determine desired target language"
 
-                    return goog_trans(f"{args[1]} {args[2]}", sl, "en")
+                    return goog_trans(
+                        api_key=api_key,
+                        text=f"{args[1]} {args[2]}",
+                        source=sl,
+                        target="en",
+                    )
 
-                return goog_trans(args[2], sl, tl)
+                return goog_trans(
+                    api_key=api_key, text=args[2], source=sl, target=tl
+                )
 
-        return goog_trans(text, "", "en")
+        return goog_trans(api_key=api_key, text=text, source="", target="en")
     except OSError as e:
         return str(e)
 
