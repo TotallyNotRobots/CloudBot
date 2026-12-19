@@ -13,10 +13,10 @@ from cloudbot.permissions import (
     GroupPermission,
     PermissionManager,
 )
-from cloudbot.util import func_utils
 from plugins import admin_bot
 from tests.util import wrap_hook_response
 from tests.util.mock_conn import MockClient
+from tests.util.mock_irc_client import MockIrcClient
 
 if TYPE_CHECKING:
     import sqlalchemy.orm as sa_orm
@@ -84,7 +84,10 @@ def test_join(input_text, chan, key, mock_bot: MockBot) -> None:
         ),
     )
 
-    func_utils.call_with_args(admin_bot.join, event)
+    res = wrap_hook_response(admin_bot.join, event)
+    assert res == [
+        ("notice_or_pm", ("foobaruser", f"Attempting to join {chan}..."))
+    ]
 
     assert conn.mock_calls == [
         (
@@ -92,27 +95,33 @@ def test_join(input_text, chan, key, mock_bot: MockBot) -> None:
             (f"foobaruser used JOIN to make me join {chan}.",),
             {"console": True},
         ),
-        ("notice", ("foobaruser", f"Attempting to join {chan}..."), {}),
         ("join", (chan, key), {}),
     ]
 
 
-def test_me() -> None:
-    event = MagicMock()
-    event.chan = "#foo"
-    event.nick = "bar"
-    event.text = "do thing"
+def test_me(mock_bot: MockBot) -> None:
+    conn = MockIrcClient(bot=mock_bot)
+    hook = MagicMock(required_args=[])
+    event = CommandEvent(
+        text="do thing",
+        cmd_prefix=".",
+        triggered_command="me",
+        hook=hook,
+        base_event=Event(
+            conn=conn, bot=mock_bot, hook=hook, channel="#foo", nick="bar"
+        ),
+    )
 
-    def f(self, attr):
-        return getattr(self, attr)
+    res = wrap_hook_response(admin_bot.me, event)
+    assert res == []
 
-    event.__getitem__ = f
-    event.event = event
-
-    func_utils.call_with_args(admin_bot.me, event)
-    assert event.mock_calls == [
-        call.admin_log('bar used ME to make me ACT "do thing" in #foo.'),
-        call.conn.ctcp("#foo", "ACTION", "do thing"),
+    assert conn.mock_calls == [
+        (
+            "admin_log",
+            ('bar used ME to make me ACT "do thing" in #foo.', True),
+            {},
+        ),
+        ("ctcp", ("#foo", "ACTION", "do thing"), {}),
     ]
 
 

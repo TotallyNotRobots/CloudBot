@@ -22,15 +22,11 @@ if TYPE_CHECKING:
 async def test_add_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(factoids.table)
     factoids.load_cache(mock_db.session())
-    hook = MagicMock()
+    hook = MagicMock(required_args=["db"])
     conn = MockClient(bot=mock_bot, name="net")
     event = CommandEvent(
         base_event=Event(
-            bot=mock_bot,
-            conn=conn,
-            channel="#chan",
-            nick="nick",
-            hook=MagicMock(),
+            bot=mock_bot, conn=conn, channel="#chan", nick="nick", hook=hook
         ),
         hook=hook,
         text="foo bar baz",
@@ -38,7 +34,6 @@ async def test_add_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
         cmd_prefix=".",
     )
 
-    event.db = mock_db.session()
     res = await wrap_hook_response_async(factoids.remember, event)
     assert res == [
         (
@@ -65,15 +60,11 @@ async def test_update_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
         [{"word": "foo", "data": "data", "nick": "nick", "chan": "#chan"}],
     )
     factoids.load_cache(mock_db.session())
-    hook = MagicMock()
+    hook = MagicMock(required_args=["db"])
     conn = MockClient(bot=mock_bot, name="net")
     event = CommandEvent(
         base_event=Event(
-            bot=mock_bot,
-            conn=conn,
-            channel="#chan",
-            nick="nick",
-            hook=MagicMock(),
+            bot=mock_bot, conn=conn, channel="#chan", nick="nick", hook=hook
         ),
         hook=hook,
         text="foo bar baz",
@@ -81,7 +72,6 @@ async def test_update_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
         cmd_prefix=".",
     )
 
-    event.db = mock_db.session()
     res = await wrap_hook_response_async(factoids.remember, event)
     assert res == [
         (

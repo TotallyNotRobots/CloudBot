@@ -5111,20 +5111,6 @@
       "severity": "error"
     },
     {
-      "column": 11,
-      "path": "tests/plugin_tests/test_admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`f` is missing an annotation for parameter `self`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "tests/plugin_tests/test_admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`f` is missing an annotation for parameter `attr`",
-      "severity": "error"
-    },
-    {
       "column": 41,
       "path": "tests/plugin_tests/test_admin_channel.py",
       "name": "implicit-any-empty-container",

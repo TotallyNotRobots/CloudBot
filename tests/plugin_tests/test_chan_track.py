@@ -8,8 +8,8 @@ from irclib.parser import Prefix, TagList
 
 from cloudbot.clients.irc import _IrcProtocol
 from cloudbot.event import Event
-from cloudbot.util.func_utils import call_with_args
 from plugins.core import chan_track, server_info
+from tests.util import wrap_hook_response
 from tests.util.mock_conn import MockClient
 from tests.util.mock_irc_client import MockIrcClient
 
@@ -187,10 +187,11 @@ async def test_names_handling(
 
     for line in NAMES_MOCK_TRAFFIC:
         event = _IrcProtocol(conn=conn).parse_line(line)
-        call_with_args(
+        res = wrap_hook_response(
             handlers[event.irc_command],
             Event.from_incoming_event(incoming_event=event, hook=MagicMock()),
         )
+        assert res == []
 
 
 @pytest.mark.asyncio
@@ -199,25 +200,30 @@ async def test_account_tag(
 ) -> None:
     bot = mock_bot_factory(db=mock_db)
     conn = MockClient(bot=bot)
-    data = {
-        "conn": conn,
-        "irc_tags": TagList.from_dict({"account": "foo"}),
-        "nick": "bar",
-    }
     user = chan_track.get_users(conn).getuser("bar")
     assert user.account is None
-    res = call_with_args(chan_track.handle_tags, data)
-    assert res is None
+    event = Event(
+        bot=bot,
+        conn=conn,
+        hook=MagicMock(required_args=[]),
+        irc_tags=TagList.from_dict({"account": "foo"}),
+        nick="bar",
+    )
+    res = wrap_hook_response(chan_track.handle_tags, event)
+    assert res == []
     assert dict(chan_track.get_users(conn)) == {"bar": user}
     assert user.account == "foo"
 
-    data = {
-        "conn": conn,
-        "irc_tags": TagList.from_dict({"account": "*"}),
-        "nick": "bar",
-    }
-    res = call_with_args(chan_track.handle_tags, data)
-    assert res is None
+    event = Event(
+        bot=bot,
+        conn=conn,
+        hook=MagicMock(required_args=[]),
+        irc_tags=TagList.from_dict({"account": "*"}),
+        nick="bar",
+    )
+
+    res = wrap_hook_response(chan_track.handle_tags, event)
+    assert res == []
     assert dict(chan_track.get_users(conn)) == {"bar": user}
     assert user.account is None
 

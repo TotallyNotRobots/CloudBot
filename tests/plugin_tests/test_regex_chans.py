@@ -584,6 +584,7 @@ class SetStatusBase:
             plugin=plugin,
             function_name="my_func",
             doc="foo",
+            required_args=["db"],
         )
         hook.mock_add_spec(spec=CommandHook, spec_set=True)
 

@@ -156,7 +156,7 @@ class Event(Mapping[str, Any]):
                                 should be removed from the front.
         :param irc_ctcp_text: CTCP text if this message is a CTCP command
         """
-        self.db: sa_orm.Session | None = None
+        self._db: sa_orm.Session | None = None
         self.db_executor: concurrent.futures.Executor | None = None
         if bot is None:
             if base_event is None:
@@ -288,7 +288,7 @@ class Event(Mapping[str, Any]):
             # we're running a coroutine hook with a db, so initialise an executor pool
             self.db_executor = concurrent.futures.ThreadPoolExecutor(1)
             # be sure to initialize the db in the database executor, so it will be accessible in that thread.
-            self.db = await self.async_call(Session)
+            self._db = await self.async_call(Session)
 
     def prepare_threaded(self) -> None:
         """
@@ -306,7 +306,7 @@ class Event(Mapping[str, Any]):
         if "db" in self.hook.required_args:
             # logger.debug("Opening database session for {}:threaded=True".format(self.hook.description))
 
-            self.db = Session()
+            self._db = Session()
 
     async def close(self) -> None:
         """
@@ -320,11 +320,11 @@ class Event(Mapping[str, Any]):
         if self.hook is None:
             raise ValueError("event.hook is required to close an event")
 
-        if self.db is not None:
+        if self._db is not None:
             # logger.debug("Closing database session for {}:threaded=False".format(self.hook.description))
             # be sure the close the database in the database executor, as it is only accessible in that one thread
-            await self.async_call(self.db.close)
-            self.db = None
+            await self.async_call(self._db.close)
+            self._db = None
 
     def close_threaded(self) -> None:
         """
@@ -338,10 +338,21 @@ class Event(Mapping[str, Any]):
         if self.hook is None:
             raise ValueError("event.hook is required to close an event")
 
-        if self.db is not None:
+        if self._db is not None:
             # logger.debug("Closing database session for {}:threaded=True".format(self.hook.description))
-            self.db.close()
-            self.db = None
+            self._db.close()
+            self._db = None
+
+    @property
+    def db(self) -> sa_orm.Session:
+        if self._db is None:
+            raise ValueError("DB not initialized")
+
+        return self._db
+
+    @db.setter
+    def db(self, value: sa_orm.Session) -> None:
+        self._db = value
 
     @property
     def event(self) -> Self:

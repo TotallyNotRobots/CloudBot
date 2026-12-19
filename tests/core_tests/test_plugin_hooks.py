@@ -16,7 +16,7 @@ from pathlib import Path
 from re import Match
 from types import GenericAlias, NoneType, UnionType
 from typing import Any, assert_never, get_type_hints
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 import typing_extensions
@@ -272,7 +272,7 @@ def test_hook_args(hook: Hook[Any, Any], mock_bot: MockBot) -> None:
     re_match = re.match(".", "a")
     assert re_match is not None
     bot = mock_bot
-    base_event = Event(bot=bot, hook=MagicMock())
+    base_event = Event(bot=bot, hook=hook)
     if hook.type in (
         HookType.IRC_RAW,
         HookType.PERMISSION,
@@ -310,9 +310,13 @@ def test_hook_args(hook: Hook[Any, Any], mock_bot: MockBot) -> None:
         assert False, f"Unhandled hook type '{hook.type}' in tests"  # noqa: PT015
 
     assert isinstance(event, _hook_type_to_event_type(hook.type))
-    for arg in hook.required_args:
-        has = hasattr(event, arg)
-        assert has, f"Undefined parameter '{arg}' for hook function"
+    event.prepare_threaded()
+    try:
+        for arg in hook.required_args:
+            has = hasattr(event, arg)
+            assert has, f"Undefined parameter '{arg}' for hook function"
+    finally:
+        event.close_threaded()
 
 
 EXPECTED_ANNOTATIONS: dict[str, TypeForm[Any]] = {
