@@ -12,11 +12,11 @@ from responses.matchers import query_param_matcher
 
 from cloudbot.event import CommandEvent, Event
 from plugins import lastfm
-from tests.util import with_frozen_time, with_mock_api_keys, wrap_hook_response
+from tests.util import with_frozen_time, wrap_hook_response
 from tests.util.mock_db import MockDB, with_mock_db
 
 if TYPE_CHECKING:
-    from tests.util.mock_bot import MockApiKeys, MockBotFactory
+    from tests.util.mock_bot import MockBot, MockBotFactory
 
 
 def test_get_account(mock_db: MockDB) -> None:
@@ -36,13 +36,13 @@ async def test_api(mock_bot_factory: MockBotFactory) -> None:
 
     with RequestsMock() as reqs:
         with pytest.raises(requests.ConnectionError):
-            lastfm.api_request("track.getTopTags")
+            lastfm.api_request("hunter20", "track.getTopTags")
 
         reqs.add(
             "GET", "http://ws.audioscrobbler.com/2.0/", json={"data": "thing"}
         )
 
-        res, _ = lastfm.api_request("track.getTopTags")
+        res, _ = lastfm.api_request("hunter20", "track.getTopTags")
 
         assert res["data"] == "thing"
 
@@ -52,7 +52,7 @@ async def test_api(mock_bot_factory: MockBotFactory) -> None:
         )
 
         with pytest.raises(JSONDecodeError):
-            lastfm.api_request("track.getTopTags")
+            lastfm.api_request("hunter20", "track.getTopTags")
 
     with RequestsMock() as reqs:
         reqs.add(
@@ -63,10 +63,9 @@ async def test_api(mock_bot_factory: MockBotFactory) -> None:
         )
 
         with pytest.raises(HTTPError):
-            lastfm.api_request("track.getTopTags")
+            lastfm.api_request("hunter20", "track.getTopTags")
 
 
-@with_mock_api_keys()
 def test_api_error_message(mock_requests: RequestsMock) -> None:
     mock_requests.add(
         "GET",
@@ -74,12 +73,11 @@ def test_api_error_message(mock_requests: RequestsMock) -> None:
         json={"error": 10, "message": "Invalid API Key"},
     )
 
-    _, error = lastfm.api_request("track.getTopTags")
+    _, error = lastfm.api_request("hunter20", "track.getTopTags")
 
     assert error == "Error: Invalid API Key."
 
 
-@with_mock_api_keys()
 def test_getartisttags(mock_requests: RequestsMock) -> None:
     url = "http://ws.audioscrobbler.com/2.0/"
     mock_requests.add(
@@ -98,7 +96,7 @@ def test_getartisttags(mock_requests: RequestsMock) -> None:
             )
         ],
     )
-    res = lastfm.getartisttags("foobar")
+    res = lastfm.getartisttags("APIKEY", "foobar")
     assert res == "no tags"
 
 
@@ -115,9 +113,8 @@ class TestGetArtistTags:
         }
 
     def get_tags(self) -> str:
-        return lastfm.getartisttags("foobar")
+        return lastfm.getartisttags("APIKEY", "foobar")
 
-    @with_mock_api_keys()
     def test_missing_tags(self, mock_requests: RequestsMock) -> None:
         mock_requests.add(
             "GET",
@@ -128,7 +125,6 @@ class TestGetArtistTags:
         res = self.get_tags()
         assert res == "no tags"
 
-    @with_mock_api_keys()
     def test_no_tags(self, mock_requests: RequestsMock) -> None:
         mock_requests.add(
             "GET",
@@ -139,7 +135,6 @@ class TestGetArtistTags:
         res = self.get_tags()
         assert res == "no tags"
 
-    @with_mock_api_keys()
     def test_non_existent_artist(self, mock_requests: RequestsMock) -> None:
         mock_requests.add(
             "GET",
@@ -150,7 +145,6 @@ class TestGetArtistTags:
         res = self.get_tags()
         assert res == "no tags"
 
-    @with_mock_api_keys()
     def test_tags(self, mock_requests: RequestsMock) -> None:
         mock_requests.add(
             "GET",
@@ -177,7 +171,6 @@ class TestGetArtistTags:
         assert res == "tag2, tag4, tag5, tag6"
 
 
-@with_mock_api_keys()
 def test_gettracktags(mock_requests: RequestsMock) -> None:
     url = "http://ws.audioscrobbler.com/2.0/"
     mock_requests.add(
@@ -197,58 +190,57 @@ def test_gettracktags(mock_requests: RequestsMock) -> None:
             )
         ],
     )
-    res = lastfm.gettracktags("foobar", "foobaz")
+    res = lastfm.gettracktags("APIKEY", "foobar", "foobaz")
     assert res == "no tags"
 
 
 class TestCheckKeyAndUser:
-    @with_mock_api_keys()
-    def test_text(self, mock_db: MockDB) -> None:
+    def test_text(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         mock_db.create_table(lastfm.table)
         mock_db.add_row(lastfm.table, nick="foo", acc="bar")
+        mock_bot.config_manager.update({"api_keys": {"lastfm": "APIKEY"}})
         lastfm.load_cache(mock_db.session())
 
-        res, err = lastfm.check_key_and_user("foo", "baz")
+        res, err = lastfm.check_key_and_user(mock_bot, "foo", "baz")
         assert err is None
-        assert res == "baz"
+        assert res == ("baz", "APIKEY")
 
-    @with_mock_api_keys()
-    def test_db_lookup(self, mock_db: MockDB) -> None:
+    def test_db_lookup(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         mock_db.create_table(lastfm.table)
         mock_db.add_row(lastfm.table, nick="foo", acc="bar")
+        mock_bot.config_manager.update({"api_keys": {"lastfm": "APIKEY"}})
         lastfm.load_cache(mock_db.session())
 
-        res, err = lastfm.check_key_and_user("foo", "")
+        res, err = lastfm.check_key_and_user(mock_bot, "foo", "")
         assert err is None
-        assert res == "bar"
+        assert res == ("bar", "APIKEY")
 
-    @with_mock_api_keys()
-    def test_missing_user(self, mock_db: MockDB) -> None:
+    def test_missing_user(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         mock_db.create_table(lastfm.table)
         mock_db.add_row(lastfm.table, nick="foo", acc="bar")
+        mock_bot.config_manager.update({"api_keys": {"lastfm": "APIKEY"}})
         lastfm.load_cache(mock_db.session())
 
-        res, err = lastfm.check_key_and_user("foo1", "")
-        assert res is None
+        res, err = lastfm.check_key_and_user(mock_bot, "foo1", "")
+        assert res == (None, None)
         expected = "No last.fm username specified and no last.fm username is set in the database."
         assert err == expected
 
     @with_mock_db()
-    def test_no_key(self, mock_api_keys: MockApiKeys) -> None:
-        # pyrefly: ignore[missing-attribute]
-        mock_api_keys.config_manager.get_api_key.return_value = None
-        res, err = lastfm.check_key_and_user("foo", "baz")
-        assert res is None
+    def test_no_key(self, mock_bot: MockBot) -> None:
+        res, err = lastfm.check_key_and_user(mock_bot, "foo", "baz")
+        assert res == (None, None)
         assert err == "Error: No API key set."
 
 
 class TestTopArtists:
-    @with_mock_api_keys()
     def test_topweek_self(
-        self, mock_requests: RequestsMock, mock_db: MockDB
+        self, mock_requests: RequestsMock, mock_db: MockDB, mock_bot: MockBot
     ) -> None:
         mock_db.create_table(lastfm.table)
         mock_db.add_row(lastfm.table, nick="foo", acc="bar")
+        mock_bot.config_manager.update({"api_keys": {"lastfm": "APIKEY"}})
+
         lastfm.load_cache(mock_db.session())
 
         mock_requests.add(
@@ -276,18 +268,18 @@ class TestTopArtists:
             },
         )
 
-        out = lastfm.topweek("", "foo")
+        out = lastfm.topweek("", "foo", mock_bot)
 
         assert out == "b\u200bar's favorite artists: foo [5] bar [2] "
 
 
 class TestTopTrack:
-    @with_mock_api_keys()
     def test_toptrack_self(
-        self, mock_requests: RequestsMock, mock_db: MockDB
+        self, mock_requests: RequestsMock, mock_db: MockDB, mock_bot: MockBot
     ) -> None:
         mock_db.create_table(lastfm.table)
         mock_db.add_row(lastfm.table, nick="foo", acc="bar")
+        mock_bot.config_manager.update({"api_keys": {"lastfm": "APIKEY"}})
         lastfm.load_cache(mock_db.session())
 
         mock_requests.add(
@@ -317,7 +309,7 @@ class TestTopTrack:
             },
         )
 
-        out = lastfm.toptrack("", "foo")
+        out = lastfm.toptrack("", "foo", mock_bot)
 
         expected = "b\u200bar's favorite songs: some song by some artist listened to 10 times. "
 

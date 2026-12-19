@@ -19,12 +19,12 @@ from sqlalchemy import (
 from sqlalchemy.orm import Session
 
 from cloudbot import hook
-from cloudbot.bot import AbstractBot, CloudBot, bot_instance
 from cloudbot.util import database, timeformat, web
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
 
+    from cloudbot.bot import AbstractBot, CloudBot
     from cloudbot.event import CommandEvent
 
 api_url = "http://ws.audioscrobbler.com/2.0/?format=json"
@@ -38,7 +38,7 @@ table = Table(
 )
 
 
-def format_user(user) -> str:
+def format_user(user: str) -> str:
     """
     >>> format_user("someuser")
     's\u200bomeuser'
@@ -111,8 +111,7 @@ def get_account(nick, text=None):
     return last_cache.get(nick.lower(), text)
 
 
-def api_request(method, **params):
-    api_key = bot_instance.config_manager.get_api_key("lastfm")
+def api_request(api_key: str, method: str, /, **params: str | int):
     params.update({"method": method, "api_key": api_key})
     request = requests.get(api_url, params=params)
 
@@ -132,10 +131,12 @@ def api_request(method, **params):
     return data, None
 
 
-def get_tags(method, artist, **params) -> str:
+def get_tags(
+    api_key: str, method: str, artist: str, /, **params: str | int
+) -> str:
     tag_list = []
     tags, _ = api_request(
-        f"{method}.getTopTags", artist=artist, autocorrect=1, **params
+        api_key, f"{method}.getTopTags", artist=artist, autocorrect=1, **params
     )
 
     # if artist doesn't exist return no tags
@@ -151,19 +152,21 @@ def get_tags(method, artist, **params) -> str:
     return ", ".join(tag_list) if tag_list else "no tags"
 
 
-def getartisttags(artist):
+def getartisttags(api_key: str, artist: str) -> str:
     """Get tags for [artist]"""
-    return get_tags("artist", artist)
+    return get_tags(api_key, "artist", artist)
 
 
-def gettracktags(artist, title):
+def gettracktags(api_key: str, artist: str, title: str) -> str:
     """Get tags for [title] by [artist]"""
-    return get_tags("track", artist, track=title)
+    return get_tags(api_key, "track", artist, track=title)
 
 
-def getsimilarartists(artist):
+def getsimilarartists(api_key: str, artist: str):
     artist_list = []
-    similar, _ = api_request("artist.getsimilar", artist=artist, autocorrect=1)
+    similar, _ = api_request(
+        api_key, "artist.getsimilar", artist=artist, autocorrect=1
+    )
 
     # check it's a list
     if isinstance(similar["similarartists"]["artist"], list):
@@ -175,9 +178,9 @@ def getsimilarartists(artist):
     return ", ".join(artist_list) if artist_list else "no similar artists"
 
 
-def getusertrackplaycount(artist, track, user):
+def getusertrackplaycount(api_key: str, artist: str, track: str, user: str):
     track_info, err = api_request(
-        "track.getInfo", artist=artist, track=track, username=user
+        api_key, "track.getInfo", artist=artist, track=track, username=user
     )
     if err and not track_info:
         return err
@@ -189,53 +192,64 @@ def getusertrackplaycount(artist, track, user):
     return track_info["track"].get("userplaycount")
 
 
-def getartistinfo(artist, user=""):
+def getartistinfo(api_key: str, artist: str, user: str = ""):
     params = {}
     if user:
         params["username"] = user
 
     artist, _ = api_request(
-        "artist.getInfo", artist=artist, autocorrect=1, **params
+        api_key, "artist.getInfo", artist=artist, autocorrect=1, **params
     )
     return artist
 
 
-def check_key_and_user(nick, text: str):
+def check_key_and_user(
+    bot: AbstractBot, nick: str, text: str
+) -> tuple[tuple[str, str], None] | tuple[tuple[None, None], str]:
     """
     Verify an API key is set and perform basic user lookups
 
     Used as a prerequisite for multiple API commands
 
+    :param bot: Bot instance
     :param nick: The nick of the calling user
     :param text: The text passed to the command, possibly a different username to use
     :return: The parsed username and any error message that occurred
     """
-    api_key = bot_instance.config_manager.get_api_key("lastfm")
+    api_key = bot.config_manager.get_api_key("lastfm")
     if not api_key:
-        return None, "Error: No API key set."
+        return (None, None), "Error: No API key set."
 
     username = text or get_account(nick)
 
     if not username:
         return (
-            None,
+            (None, None),
             "No last.fm username specified and no last.fm username is set in the database.",
         )
 
-    return username, None
+    return (username, api_key), None
 
 
-def _topartists(text: str, nick, period=None, limit=10):
-    username, err = check_key_and_user(nick, text)
-    if err:
-        return err
+def _topartists(
+    bot: AbstractBot,
+    text: str,
+    nick: str,
+    period: str | None = None,
+    limit: int = 10,
+) -> str:
+    res = check_key_and_user(bot, nick, text)
+    if res[1] is not None:
+        return res[1]
+
+    username, api_key = res[0]
 
     params = {}
     if period:
         params["period"] = period
 
     data, err = api_request(
-        "user.gettopartists", user=username, limit=limit, **params
+        api_key, "user.gettopartists", user=username, limit=limit, **params
     )
     if err:
         return err
@@ -273,7 +287,9 @@ def lastfm(
             event.notice_doc()
             return None
 
-    response, err = api_request("user.getrecenttracks", user=user, limit=1)
+    response, err = api_request(
+        api_key, "user.getrecenttracks", user=user, limit=1
+    )
     if err:
         return err
 
@@ -313,11 +329,11 @@ def lastfm(
     album = track["album"]["#text"]
     artist = track["artist"]["#text"]
 
-    tags = gettracktags(artist, title)
+    tags = gettracktags(api_key, artist, title)
     if tags == "no tags":
-        tags = getartisttags(artist)
+        tags = getartisttags(api_key, artist)
 
-    playcount = getusertrackplaycount(artist, title, user)
+    playcount = getusertrackplaycount(api_key, artist, title, user)
 
     out = f'{format_user(user)} {status} "{title}"'
     if artist:
@@ -370,7 +386,7 @@ def getuserartistplaycount(
         event.notice_doc()
         return None
 
-    artist_info = getartistinfo(text, user)
+    artist_info = getartistinfo(api_key, text, user)
 
     if "error" in artist_info:
         return "No such artist."
@@ -390,14 +406,14 @@ def displaybandinfo(text: str, bot: AbstractBot) -> str:
     if not api_key:
         return "error: no api key set"
 
-    artist = getartistinfo(text)
+    artist = getartistinfo(api_key, text)
 
     if "error" in artist:
         return "No such artist."
 
     a = artist["artist"]
-    similar = getsimilarartists(text)
-    tags = getartisttags(text)
+    similar = getsimilarartists(api_key, text)
+    tags = getartisttags(api_key, text)
 
     out = f"{text} has {int(a['stats']['playcount']):,} plays and {int(a['stats']['listeners']):,} listeners."
     out += f" Similar artists include {similar}. Tags: ({tags})."
@@ -431,6 +447,7 @@ def lastfmcompare(text: str, nick, bot: AbstractBot) -> str:
         user1 = user1_check
 
     data, err = api_request(
+        api_key,
         "tasteometer.compare",
         type1="user",
         value1=user1,
@@ -476,13 +493,17 @@ def lastfmcompare(text: str, nick, bot: AbstractBot) -> str:
 
 
 @hook.command("ltop", "ltt", autohelp=False)
-def toptrack(text: str, nick) -> str:
+def toptrack(text: str, nick, bot: AbstractBot) -> str:
     """[username] - Grabs a list of the top tracks for a last.fm username"""
-    username, err = check_key_and_user(nick, text)
-    if err:
-        return err
+    res = check_key_and_user(bot, nick, text)
+    if res[1] is not None:
+        return res[1]
 
-    data, err = api_request("user.gettoptracks", user=username, limit=5)
+    username, api_key = res[0]
+
+    data, err = api_request(
+        api_key, "user.gettoptracks", user=username, limit=5
+    )
     if err:
         return err
 
@@ -498,28 +519,28 @@ def toptrack(text: str, nick) -> str:
 
 
 @hook.command("lta", "topartist", autohelp=False)
-def topartists(text: str, nick) -> str:
+def topartists(text: str, nick, bot: AbstractBot) -> str:
     """[username] - Grabs a list of the top artists for a last.fm username. You can set your lastfm username with
     .l username"""
-    return _topartists(text, nick)
+    return _topartists(bot, text, nick)
 
 
 @hook.command("ltw", "topweek", autohelp=False)
-def topweek(text: str, nick) -> str:
+def topweek(text: str, nick, bot: AbstractBot) -> str:
     """[username] - Grabs a list of the top artists in the last week for a last.fm username. You can set your lastfm
     username with .l username"""
-    return _topartists(text, nick, "7day")
+    return _topartists(bot, text, nick, "7day")
 
 
 @hook.command("ltm", "topmonth", autohelp=False)
-def topmonth(text: str, nick) -> str:
+def topmonth(text: str, nick, bot: AbstractBot) -> str:
     """[username] - Grabs a list of the top artists in the last month for a last.fm username. You can set your lastfm
     username with .l username"""
-    return _topartists(text, nick, "1month")
+    return _topartists(bot, text, nick, "1month")
 
 
 @hook.command("lty", "topyear", autohelp=False)
-def topall(text: str, nick) -> str:
+def topall(text: str, nick, bot: AbstractBot) -> str:
     """[username] - Grabs a list of the top artists in the last year for a last.fm username. You can set your lastfm
     username with .l username"""
-    return _topartists(text, nick, "1year")
+    return _topartists(bot, text, nick, "1year")
