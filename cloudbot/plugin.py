@@ -299,12 +299,8 @@ class DependencyMap:
 
     def rem_dep(self, name: str) -> None:
         dependencies = self._plugin_to_dependencies.pop(name, [])
-        plugins = self._dependency_to_plugins.pop(name, [])
         for dependency in dependencies:
             self._dependency_to_plugins[dependency].remove(name)
-
-        for plugin in plugins:
-            self._plugin_to_dependencies[plugin].remove(name)
 
 
 class PluginManager:
