@@ -219,6 +219,10 @@ class ImportTracker:
         elif parent in plugin_packages:
             # importing from a plugin directly
             required_plugins = [name]
+            if fromlist:
+                raise ImportError(
+                    "When importing a plugin inside a plugin, do not import individual names, import the whole module"
+                )
 
         required_plugins = [
             req for req in required_plugins if req != self._name

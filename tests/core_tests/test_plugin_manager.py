@@ -228,6 +228,26 @@ async def test_track_plugin_imports(
 
 @pytest.mark.asyncio
 @pytest.mark.usefixtures("reset_sys_modules")
+async def test_track_plugin_imports_disallow_importing_individual_names(
+    monkeypatch: pytest.MonkeyPatch, mock_bot_factory: MockBotFactory
+) -> None:
+    mock_bot = mock_bot_factory(plugin_folder="mock_plugins_invalid")
+    shutil.copytree(
+        get_data_path() / "mock_plugins_invalid", mock_bot.plugin_dir
+    )
+    monkeypatch.syspath_prepend(mock_bot.plugin_dir.parent)
+    manager = mock_bot.plugin_manager
+    manager._set_plugin_dir(mock_bot.plugin_dir)
+
+    with pytest.raises(
+        ImportError,
+        match="When importing a plugin inside a plugin, do not import individual names, import the whole module",
+    ):
+        mock_bot.plugin_manager._load_mod("mock_plugins_invalid.plugin1")
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("reset_sys_modules")
 async def test_plugin_deps(
     monkeypatch: pytest.MonkeyPatch, mock_bot_factory: MockBotFactory
 ) -> None:
