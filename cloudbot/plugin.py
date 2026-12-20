@@ -477,6 +477,8 @@ class PluginManager:
             # if this plugin was loaded before, reload it
             if hasattr(plugin_module, LOADED_ATTR) and reload:
                 plugin_module = importlib.reload(plugin_module)
+                # pyrefly: ignore[missing-attribute]
+                plugin_module.__deps__ = []
 
         try:
             deps: list[str] = plugin_module.__deps__
