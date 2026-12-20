@@ -526,8 +526,6 @@ class PluginManager:
             [dep.removeprefix("plugins.") for dep in plugin_deps],
         )
 
-        logger.info("Loaded plugin %s, deps=%s", plugin.title, plugin.deps)
-
         # proceed to register hooks
 
         # create database tables
