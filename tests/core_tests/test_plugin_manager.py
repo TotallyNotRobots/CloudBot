@@ -168,6 +168,39 @@ def test_plugin_load(
     assert plugin.code is newmod
 
 
+def test_plugin_load_with_deps(
+    mock_manager: PluginManager,
+    patch_import_module: MagicMock,
+    patch_import_reload: MagicMock,
+) -> None:
+    patch_import_module.return_value = mod = MockModule()
+    mod.__deps__ = ["mod_a", "mod_b"]
+    mock_manager.bot.loop.run_until_complete(
+        mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")
+    )
+    patch_import_module.assert_called_once_with("plugins.test")
+    patch_import_reload.assert_not_called()
+    plugin = mock_manager.get_plugin(mock_manager.bot.plugin_dir / "test.py")
+    assert plugin is not None
+    assert plugin.code is mod
+    assert plugin.deps == ["mod_a", "mod_b"]
+
+    patch_import_module.reset_mock()
+
+    patch_import_reload.return_value = newmod = MockModule()
+
+    mock_manager.bot.loop.run_until_complete(
+        mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")
+    )
+
+    patch_import_module.assert_called_once_with("plugins.test")
+    patch_import_reload.assert_called_once_with(mod)
+
+    plugin = mock_manager.get_plugin(mock_manager.bot.plugin_dir / "test.py")
+    assert plugin is not None
+    assert plugin.code is newmod
+
+
 @pytest.mark.asyncio
 async def test_get_plugin_tables_reentrant(
     mock_bot_factory: MockBotFactory,

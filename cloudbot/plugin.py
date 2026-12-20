@@ -222,12 +222,6 @@ class ImportTracker:
         ]
 
         for plugin_name in required_plugins:
-            logger.info(
-                "Importing sub-plugin %s for %s (packages=%s)",
-                plugin_name,
-                self._name,
-                self._plugin_manager.get_plugin_packages(),
-            )
             self._plugin_manager._load_mod(
                 name=plugin_name, reload=False, mark_loaded=False
             )
@@ -251,6 +245,57 @@ def _get_packages(path: Path, *, root: Path | None = None) -> Generator[str]:
         if p.is_dir() and (p / "__init__.py").exists():
             yield ".".join(p.relative_to(root.parent).parts)
             yield from _get_packages(p, root=root)
+
+
+@dataclass
+class DependencyMap:
+    _plugin_to_dependencies: defaultdict[str, list[str]] = field(
+        default_factory=lambda: defaultdict(list)
+    )
+    _dependency_to_plugins: defaultdict[str, list[str]] = field(
+        default_factory=lambda: defaultdict(list)
+    )
+
+    def get_plugins(self, name: str) -> list[str]:
+        stack: list[str] = [name]
+        out: list[str] = []
+        while stack:
+            item = stack.pop(0)
+            for plugin in self._dependency_to_plugins[item]:
+                if plugin in out:
+                    continue
+
+                stack.append(plugin)
+                out.append(plugin)
+
+        return out
+
+    def get_dependencies(self, name: str) -> list[str]:
+        stack: list[str] = [name]
+        out: list[str] = []
+        while stack:
+            item = stack.pop(0)
+            for plugin in self._plugin_to_dependencies[item]:
+                if plugin in out:
+                    continue
+
+                stack.append(plugin)
+                out.append(plugin)
+
+        return out
+
+    def add_dep(self, plugin: str, dependency: str) -> None:
+        self._plugin_to_dependencies[plugin].append(dependency)
+        self._dependency_to_plugins[dependency].append(plugin)
+
+    def rem_dep(self, name: str) -> None:
+        dependencies = self._plugin_to_dependencies.pop(name, [])
+        plugins = self._dependency_to_plugins.pop(name, [])
+        for dependency in dependencies:
+            self._dependency_to_plugins[dependency].remove(name)
+
+        for plugin in plugins:
+            self._plugin_to_dependencies[plugin].remove(name)
 
 
 class PluginManager:
@@ -297,14 +342,18 @@ class PluginManager:
         self.config_hooks: list[ConfigHook] = []
         self._plugin_dir = bot.plugin_dir
         self._plugin_packages = list(_get_packages(bot.plugin_dir))
+        self._dependency_map: DependencyMap = DependencyMap()
 
     def _add_plugin(self, plugin: Plugin) -> None:
         self.plugins[plugin.file_path] = plugin
         self._plugin_name_map[plugin.title] = plugin
+        for name in plugin.deps:
+            self._dependency_map.add_dep(plugin.title, name)
 
     def _rem_plugin(self, plugin: Plugin) -> None:
         del self.plugins[plugin.file_path]
         del self._plugin_name_map[plugin.title]
+        self._dependency_map.rem_dep(plugin.title)
 
     def find_plugin(self, title: str) -> Plugin | None:
         """
@@ -470,8 +519,14 @@ class PluginManager:
 
         # create the plugin
         plugin = Plugin(
-            str(file_path), file_name, title, plugin_module, plugin_deps
+            str(file_path),
+            file_name,
+            title,
+            plugin_module,
+            [dep.removeprefix("plugins.") for dep in plugin_deps],
         )
+
+        logger.info("Loaded plugin %s, deps=%s", plugin.title, plugin.deps)
 
         # proceed to register hooks
 
@@ -621,16 +676,15 @@ class PluginManager:
             return
 
         deps: list[str] = []
-        if plugin.deps:
-            for dep in plugin.deps:
-                dep_plugin = self.find_plugin(dep)
-                if dep_plugin is None:
-                    raise ValueError(f"Can't unload dependent plugins: {dep}")
+        for dep in self._dependency_map.get_plugins(plugin.title):
+            dep_plugin = self.find_plugin(dep)
+            if dep_plugin is None:
+                raise ValueError(f"Can't unload dependent plugins: {dep}")
 
-                deps.append(dep_plugin.file_path)
+            deps.append(dep_plugin.file_path)
 
         del plugin
-        stack = [path, *deps]
+        stack = [*deps, path]
         for p in stack:
             await self.unload_plugin(p)
 
