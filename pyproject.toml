@@ -14,6 +14,7 @@ addopts = [
     "--ignore=.*",
     "--ignore=tools",
     "--ignore=alembic",
+    "--ignore=tests/data",
     "--cov=.",
     "--cov-report=xml",
     "--cov-report=html",

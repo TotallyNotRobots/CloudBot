@@ -208,7 +208,8 @@ def test_plugin_load_with_deps(
 def reset_sys_modules():
     old_mods = sys.modules.copy()
     yield
-    sys.modules = old_mods
+    sys.modules.clear()
+    sys.modules.update(old_mods)
 
 
 @pytest.mark.asyncio
