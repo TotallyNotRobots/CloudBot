@@ -232,9 +232,6 @@ async def test_plugin_deps(
     monkeypatch: pytest.MonkeyPatch, mock_bot_factory: MockBotFactory
 ) -> None:
     mock_bot = mock_bot_factory(plugin_folder="mock_plugins")
-    if mock_bot.plugin_dir.exists():
-        shutil.rmtree(mock_bot.plugin_dir)
-
     shutil.copytree(get_data_path() / "mock_plugins", mock_bot.plugin_dir)
     monkeypatch.syspath_prepend(mock_bot.plugin_dir.parent)
     manager = mock_bot.plugin_manager
@@ -277,9 +274,6 @@ async def test_plugin_reload(
     caplog_bot: CloudBotLogCaptureFixture,
 ) -> None:
     mock_bot = mock_bot_factory(plugin_folder="mock_plugins")
-    if mock_bot.plugin_dir.exists():
-        shutil.rmtree(mock_bot.plugin_dir)
-
     shutil.copytree(get_data_path() / "mock_plugins", mock_bot.plugin_dir)
     monkeypatch.syspath_prepend(mock_bot.plugin_dir.parent)
     manager = mock_bot.plugin_manager
@@ -341,9 +335,6 @@ async def test_plugin_reload_child(
     caplog_bot: CloudBotLogCaptureFixture,
 ) -> None:
     mock_bot = mock_bot_factory(plugin_folder="mock_plugins")
-    if mock_bot.plugin_dir.exists():
-        shutil.rmtree(mock_bot.plugin_dir)
-
     shutil.copytree(get_data_path() / "mock_plugins", mock_bot.plugin_dir)
     monkeypatch.syspath_prepend(mock_bot.plugin_dir.parent)
     manager = mock_bot.plugin_manager
