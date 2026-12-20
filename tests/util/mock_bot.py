@@ -31,13 +31,14 @@ class MockBot(AbstractBot):
         loop: AbstractEventLoop | None = None,
         db: MockDB,
         base_dir: Path,
+        plugin_folder: str = "plugins",
     ) -> None:
         self.old_db: str | None = None
         self.do_db_migrate = False
         self.base_dir = base_dir
         self.data_path = self.base_dir / "data"
         self.data_dir = str(self.data_path)
-        self.plugin_dir = self.base_dir / "plugins"
+        self.plugin_dir = self.base_dir / plugin_folder
         if loop:
             self.stopped_future: Awaitable[bool] | None = loop.create_future()
         else:

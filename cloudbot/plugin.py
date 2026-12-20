@@ -175,6 +175,9 @@ class ImportTracker:
 
     def __enter__(self) -> Self:
         self._old_import = builtins.__import__
+        if isinstance(self._old_import, type(self)):
+            self._old_import = self._old_import._old_import
+
         builtins.__import__ = self
         return self
 
@@ -510,7 +513,8 @@ class PluginManager:
             await self.reload_plugin(file_path)
             return
 
-        module_name = f"plugins.{title}"
+        plugin_pkg = next(iter(self.get_plugin_packages()), "plugins")
+        module_name = f"{plugin_pkg}.{title}"
         try:
             plugin_module, plugin_deps = self._load_mod(module_name)
         except Exception:
@@ -523,7 +527,7 @@ class PluginManager:
             file_name,
             title,
             plugin_module,
-            [dep.removeprefix("plugins.") for dep in plugin_deps],
+            [dep.removeprefix(f"{plugin_pkg}.") for dep in plugin_deps],
         )
 
         # proceed to register hooks
