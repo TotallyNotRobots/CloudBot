@@ -167,7 +167,8 @@ class ImportTracker:
     ) -> None:
         super().__init__()
         self._lookups: list[str] = []
-        self._old_import: Import | None = None
+        self._old_import: Import = builtins.__import__
+        self._wrapped_import: Import = self._old_import
         self._name = name
         self._reload = reload
         self._mark_loaded = mark_loaded
@@ -175,8 +176,9 @@ class ImportTracker:
 
     def __enter__(self) -> Self:
         self._old_import = builtins.__import__
-        if isinstance(self._old_import, type(self)):
-            self._old_import = self._old_import._old_import
+        self._wrapped_import = self._old_import
+        if isinstance(self._wrapped_import, type(self)):
+            self._wrapped_import = self._wrapped_import._wrapped_import
 
         builtins.__import__ = self
         return self
@@ -187,8 +189,7 @@ class ImportTracker:
         exc: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> None:
-        if self._old_import is not None:
-            builtins.__import__ = self._old_import
+        builtins.__import__ = self._old_import
 
     def get_imported_modules(self) -> list[str]:
         return self._lookups
@@ -233,11 +234,8 @@ class ImportTracker:
                 name=plugin_name, reload=False, mark_loaded=False
             )
 
-        if self._old_import is None:
-            raise TypeError("Missing old __import__")
-
         self._lookups.extend(required_plugins)
-        return self._old_import(name, globals, locals, fromlist, level)
+        return self._wrapped_import(name, globals, locals, fromlist, level)
 
 
 def _get_packages(path: Path, *, root: Path | None = None) -> Generator[str]:
