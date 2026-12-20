@@ -210,24 +210,41 @@ class ImportTracker:
         fromlist: Sequence[str] | None = None,
         level: int = 0,
     ) -> ModuleType:
-        if "." in name:
-            parent = name.rsplit(".", maxsplit=1)[0]
+        if globals:
+            # pyrefly: ignore[bad-assignment]
+            pkg: str = globals["__package__"]
+        else:
+            pkg = ""
+
+        names: list[str] = []
+        if level:
+            names = pkg.split(".")
+            if level > 1:
+                names = names[: -(level - 1)]
+
+        if name:
+            names.append(name)
+
+        full_name = ".".join(names)
+
+        if "." in full_name:
+            parent = full_name.rsplit(".", maxsplit=1)[0]
         else:
             parent = None
 
         required_plugins: list[str] = []
         plugin_packages = self._plugin_manager.get_plugin_packages()
-        if name in plugin_packages:
+        if full_name in plugin_packages:
             if not fromlist:
                 raise ImportError(
                     "Importing plugin package directly, that's weird!"
                 )
 
             # importing from a package, so check the fromlist
-            required_plugins = [f"{name}.{item}" for item in fromlist]
+            required_plugins = [f"{full_name}.{item}" for item in fromlist]
         elif parent in plugin_packages:
             # importing from a plugin directly
-            required_plugins = [name]
+            required_plugins = [full_name]
 
         required_plugins = [
             req for req in required_plugins if req != self._name

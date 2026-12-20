@@ -271,6 +271,41 @@ async def test_plugin_deps(
 
 
 @pytest.mark.asyncio
+@pytest.mark.usefixtures("reset_sys_modules")
+async def test_plugin_deps_relative(
+    monkeypatch: pytest.MonkeyPatch,
+    mock_bot_factory: MockBotFactory,
+    caplog_bot: CloudBotLogCaptureFixture,
+) -> None:
+    mock_bot = mock_bot_factory(plugin_folder="mock_plugins_relative")
+    shutil.copytree(
+        get_data_path() / "mock_plugins_relative", mock_bot.plugin_dir
+    )
+    monkeypatch.syspath_prepend(mock_bot.plugin_dir.parent)
+    manager = mock_bot.plugin_manager
+    await manager.load_all(mock_bot.plugin_dir)
+    assert caplog_bot.record_tuples == []
+    assert {plugin.title for plugin in manager.plugins.values()} == {
+        "plugin2",
+        "plugin3",
+        "plugin4",
+        "plugin_pkg.plugin1",
+    }
+    plugin1 = manager.find_plugin("plugin_pkg.plugin1")
+    plugin2 = manager.find_plugin("plugin2")
+    plugin3 = manager.find_plugin("plugin3")
+    plugin4 = manager.find_plugin("plugin4")
+    assert plugin1 is not None
+    assert plugin2 is not None
+    assert plugin3 is not None
+    assert plugin4 is not None
+    assert plugin1.deps == ["plugin2", "plugin3"]
+    assert plugin2.deps == ["plugin3"]
+    assert plugin3.deps == ["plugin4"]
+    assert plugin4.deps == []
+
+
+@pytest.mark.asyncio
 @pytest.mark.usefixtures("reset_sys_modules", "temp_metadata")
 async def test_plugin_deps_dupe_tables(
     monkeypatch: pytest.MonkeyPatch, mock_bot_factory: MockBotFactory
