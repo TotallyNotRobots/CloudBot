@@ -277,6 +277,11 @@ def _get_packages(path: Path, *, root: Path | None = None) -> Generator[str]:
             yield from _get_packages(p, root=root)
 
 
+class CircularDependencyError(Exception):
+    def __init__(self, deps: list[str]) -> None:
+        super().__init__(f"Circular dependency: {deps}")
+
+
 @dataclass
 class DependencyMap:
     _plugin_to_dependencies: defaultdict[str, list[str]] = field(
@@ -322,6 +327,13 @@ class DependencyMap:
         dependencies = self._plugin_to_dependencies.pop(name, [])
         for dependency in dependencies:
             self._dependency_to_plugins[dependency].remove(name)
+
+    def validate_no_circular_deps(self, name: str) -> None:
+        if name in (deps := self.get_dependencies(name)):
+            raise CircularDependencyError(deps)
+
+        if name in (deps := self.get_plugins(name)):
+            raise CircularDependencyError(deps)
 
 
 class PluginManager:
@@ -376,6 +388,8 @@ class PluginManager:
         self._plugin_name_map[plugin.title] = plugin
         for name in plugin.deps:
             self._dependency_map.add_dep(plugin.title, name)
+
+        self._dependency_map.validate_no_circular_deps(plugin.title)
 
     def _rem_plugin(self, plugin: Plugin) -> None:
         del self.plugins[plugin.file_path]
