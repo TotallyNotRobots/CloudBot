@@ -6,6 +6,7 @@ import importlib
 import inspect
 import logging
 import sys
+import threading
 from asyncio import Task
 from collections import defaultdict
 from contextlib import contextmanager
@@ -162,6 +163,9 @@ class Import(Protocol):
         fromlist: Sequence[str] | None = None,
         level: int = 0,
     ) -> ModuleType: ...
+
+
+_import_lock = threading.RLock()
 
 
 class ImportTracker:
@@ -485,12 +489,15 @@ class PluginManager:
     def _load_mod(
         self, name: str, *, reload: bool = True, mark_loaded: bool = True
     ) -> tuple[ModuleType, list[str]]:
-        with ImportTracker(
-            name=name,
-            reload=reload,
-            mark_loaded=mark_loaded,
-            plugin_manager=self,
-        ) as import_tracker:
+        with (
+            _import_lock,
+            ImportTracker(
+                name=name,
+                reload=reload,
+                mark_loaded=mark_loaded,
+                plugin_manager=self,
+            ) as import_tracker,
+        ):
             plugin_module = importlib.import_module(name)
             # if this plugin was loaded before, reload it
             if hasattr(plugin_module, LOADED_ATTR) and reload:
@@ -538,7 +545,9 @@ class PluginManager:
         plugin_pkg = next(iter(self.get_plugin_packages()), "plugins")
         module_name = f"{plugin_pkg}.{title}"
         try:
-            plugin_module, plugin_deps = self._load_mod(module_name)
+            plugin_module, plugin_deps = await self.bot.loop.run_in_executor(
+                None, self._load_mod, module_name
+            )
         except Exception:
             logger.exception("Error loading %s:", title)
             return
