@@ -688,7 +688,7 @@ class PluginManager:
             deps.append(dep_plugin.file_path)
 
         del plugin
-        stack = [*deps, path]
+        stack = [*reversed(deps), path]
         for p in stack:
             await self.unload_plugin(p)
 

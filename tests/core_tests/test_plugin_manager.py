@@ -328,20 +328,20 @@ def mycmd1() -> str:
 
     await manager.reload_plugin(plugin3_file_path)
     assert caplog_bot.record_tuples == [
-        ("cloudbot", 20, "Unloaded all plugins from plugin2"),
         ("cloudbot", 20, "Unloaded all plugins from plugin1"),
+        ("cloudbot", 20, "Unloaded all plugins from plugin2"),
         ("cloudbot", 20, "Unloaded all plugins from plugin3"),
-        ("cloudbot", 20, "Loaded command mycmd1 from plugin1.py"),
-        (
-            "cloudbot",
-            10,
-            "Loaded Command[name: mycmd1, aliases: [], type: command, plugin: plugin1, permissions: [], single_thread: False, threaded: True]",
-        ),
         ("cloudbot", 20, "Loaded command mycmd from plugin2.py"),
         (
             "cloudbot",
             10,
             "Loaded Command[name: mycmd, aliases: [], type: command, plugin: plugin2, permissions: [], single_thread: False, threaded: True]",
+        ),
+        ("cloudbot", 20, "Loaded command mycmd1 from plugin1.py"),
+        (
+            "cloudbot",
+            10,
+            "Loaded Command[name: mycmd1, aliases: [], type: command, plugin: plugin1, permissions: [], single_thread: False, threaded: True]",
         ),
     ]
     assert set(manager.commands) == {"mycmd", "mycmd1"}
