@@ -112,7 +112,7 @@ repos:
     - -e
     - -p
 - repo: https://github.com/commitizen-tools/commitizen
-  rev: 6d3654b55fa88e4204fae7c33d9d348331d96930  # frozen: v4.20.2
+  rev: 8e12cbd6699989c4697de4b10e1fea59b783e97e  # frozen: v4.20.5
   hooks:
   - id: commitizen
 - repo: https://github.com/andreoliwa/nitpick
