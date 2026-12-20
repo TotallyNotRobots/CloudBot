@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import builtins
 import importlib
 import inspect
 import logging
@@ -11,7 +12,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from operator import attrgetter
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, cast
+from typing import TYPE_CHECKING, Any, Literal, Protocol, Self, cast
 from weakref import WeakValueDictionary
 
 from sqlalchemy import Table
@@ -50,9 +51,10 @@ if TYPE_CHECKING:
         Iterable,
         Mapping,
         MutableMapping,
+        Sequence,
     )
     from re import Pattern
-    from types import ModuleType
+    from types import ModuleType, TracebackType
 
     from cloudbot.bot import CloudBot
     from cloudbot.typedefs import AsyncCallable, OptExcInfo, StrPath
@@ -143,6 +145,114 @@ def _validate_hook_return(val: _T | Awaitable[_T]) -> _T:
     return val
 
 
+class Import(Protocol):
+    def __call__(
+        self,
+        name: str,
+        globals: Mapping[str, object] | None = None,  # noqa: A002
+        locals: Mapping[str, object] | None = None,  # noqa: A002
+        fromlist: Sequence[str] | None = None,
+        level: int = 0,
+    ) -> ModuleType: ...
+
+
+class ImportTracker:
+    def __init__(
+        self,
+        *,
+        name: str,
+        reload: bool,
+        mark_loaded: bool,
+        plugin_manager: PluginManager,
+    ) -> None:
+        super().__init__()
+        self._lookups: list[str] = []
+        self._old_import: Import | None = None
+        self._name = name
+        self._reload = reload
+        self._mark_loaded = mark_loaded
+        self._plugin_manager = plugin_manager
+
+    def __enter__(self) -> Self:
+        self._old_import = builtins.__import__
+        builtins.__import__ = self
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        if self._old_import is not None:
+            builtins.__import__ = self._old_import
+
+    def get_imported_modules(self) -> list[str]:
+        return self._lookups
+
+    def __call__(
+        self,
+        name: str,
+        globals: Mapping[str, object] | None = None,  # noqa: A002
+        locals: Mapping[str, object] | None = None,  # noqa: A002
+        fromlist: Sequence[str] | None = None,
+        level: int = 0,
+    ) -> ModuleType:
+        if "." in name:
+            parent = name.rsplit(".", maxsplit=1)[0]
+        else:
+            parent = None
+
+        required_plugins: list[str] = []
+        plugin_packages = self._plugin_manager.get_plugin_packages()
+        if name in plugin_packages:
+            if not fromlist:
+                raise ImportError(
+                    "Importing plugin package directly, that's weird!"
+                )
+
+            # importing from a package, so check the fromlist
+            required_plugins = [f"{name}.{item}" for item in fromlist]
+        elif parent in plugin_packages:
+            # importing from a plugin directly
+            required_plugins = [name]
+
+        required_plugins = [
+            req for req in required_plugins if req != self._name
+        ]
+
+        for plugin_name in required_plugins:
+            logger.info(
+                "Importing sub-plugin %s for %s (packages=%s)",
+                plugin_name,
+                self._name,
+                self._plugin_manager.get_plugin_packages(),
+            )
+            self._plugin_manager._load_mod(
+                name=plugin_name, reload=False, mark_loaded=False
+            )
+
+        if self._old_import is None:
+            raise TypeError("Missing old __import__")
+
+        self._lookups.extend(required_plugins)
+        return self._old_import(name, globals, locals, fromlist, level)
+
+
+def _get_packages(path: Path, *, root: Path | None = None) -> Generator[str]:
+    if root is None:
+        root = path
+        if path.is_dir() and (path / "__init__.py").exists():
+            yield ".".join(path.relative_to(root.parent).parts)
+        else:
+            return
+
+    for p in path.iterdir():
+        if p.is_dir() and (p / "__init__.py").exists():
+            yield ".".join(p.relative_to(root.parent).parts)
+            yield from _get_packages(p, root=root)
+
+
 class PluginManager:
     """
     PluginManager is the core of CloudBot plugin loading.
@@ -185,6 +295,8 @@ class PluginManager:
         self.hook_hooks = HookHookDict({"post": []})
         self.perm_hooks: dict[str, list[PermHook]] = defaultdict(list)
         self.config_hooks: list[ConfigHook] = []
+        self._plugin_dir = bot.plugin_dir
+        self._plugin_packages = list(_get_packages(bot.plugin_dir))
 
     def _add_plugin(self, plugin: Plugin) -> None:
         self.plugins[plugin.file_path] = plugin
@@ -255,6 +367,10 @@ class PluginManager:
 
         return True
 
+    def _set_plugin_dir(self, plugin_dir: Path) -> None:
+        self._plugin_dir = plugin_dir
+        self._plugin_packages = list(_get_packages(plugin_dir))
+
     def get_plugin_tables(
         self, plugin_dir: Path, *, reload: bool = False
     ) -> None:
@@ -262,6 +378,8 @@ class PluginManager:
 
         Used by alembic/env.py
         """
+        self._set_plugin_dir(plugin_dir)
+
         for path in plugin_dir.rglob("[!_]*.py"):
             self._load_mod(
                 self.file_path_to_import(path.resolve()),
@@ -277,11 +395,15 @@ class PluginManager:
         Won't load any plugins listed in "disabled_plugins".
         """
         plugin_dir = Path(plugin_dir)
+        self._set_plugin_dir(plugin_dir)
         # Load all .py files in the plugins directory and any subdirectory
         # But ignore files starting with _
         path_list = plugin_dir.rglob("[!_]*.py")
         # Load plugins asynchronously :O
         await asyncio.gather(*[self.load_plugin(path) for path in path_list])
+
+    def get_plugin_packages(self) -> list[str]:
+        return self._plugin_packages
 
     async def unload_all(self) -> None:
         await asyncio.gather(
@@ -290,16 +412,33 @@ class PluginManager:
 
     def _load_mod(
         self, name: str, *, reload: bool = True, mark_loaded: bool = True
-    ) -> ModuleType:
-        plugin_module = importlib.import_module(name)
-        # if this plugin was loaded before, reload it
-        if hasattr(plugin_module, LOADED_ATTR) and reload:
-            plugin_module = importlib.reload(plugin_module)
+    ) -> tuple[ModuleType, list[str]]:
+        with ImportTracker(
+            name=name,
+            reload=reload,
+            mark_loaded=mark_loaded,
+            plugin_manager=self,
+        ) as import_tracker:
+            plugin_module = importlib.import_module(name)
+            # if this plugin was loaded before, reload it
+            if hasattr(plugin_module, LOADED_ATTR) and reload:
+                plugin_module = importlib.reload(plugin_module)
+
+        try:
+            deps: list[str] = plugin_module.__deps__
+        except AttributeError:
+            deps = []
+            # pyrefly: ignore[missing-attribute]
+            plugin_module.__deps__ = deps
+
+        for dep in import_tracker.get_imported_modules():
+            if dep not in deps:
+                deps.append(dep)
 
         if mark_loaded:
             setattr(plugin_module, LOADED_ATTR, True)
 
-        return plugin_module
+        return plugin_module, deps
 
     async def load_plugin(self, path: StrPath) -> None:
         """
@@ -319,17 +458,20 @@ class PluginManager:
 
         # make sure to unload the previously loaded plugin from this path, if it was loaded.
         if self.get_plugin(file_path):
-            await self.unload_plugin(file_path)
+            await self.reload_plugin(file_path)
+            return
 
         module_name = f"plugins.{title}"
         try:
-            plugin_module = self._load_mod(module_name)
+            plugin_module, plugin_deps = self._load_mod(module_name)
         except Exception:
             logger.exception("Error loading %s:", title)
             return
 
         # create the plugin
-        plugin = Plugin(str(file_path), file_name, title, plugin_module)
+        plugin = Plugin(
+            str(file_path), file_name, title, plugin_module, plugin_deps
+        )
 
         # proceed to register hooks
 
@@ -472,6 +614,28 @@ class PluginManager:
         _sort_list(self.hook_hooks["post"])
         _sort_dict(self.perm_hooks)
         _sort_list(self.config_hooks)
+
+    async def reload_plugin(self, path: StrPath) -> None:
+        plugin = self.get_plugin(path)
+        if plugin is None:
+            return
+
+        deps: list[str] = []
+        if plugin.deps:
+            for dep in plugin.deps:
+                dep_plugin = self.find_plugin(dep)
+                if dep_plugin is None:
+                    raise ValueError(f"Can't unload dependent plugins: {dep}")
+
+                deps.append(dep_plugin.file_path)
+
+        del plugin
+        stack = [path, *deps]
+        for p in stack:
+            await self.unload_plugin(p)
+
+        for p in reversed(stack):
+            await self.load_plugin(p)
 
     async def unload_plugin(self, path: StrPath) -> bool:
         """
@@ -776,19 +940,26 @@ class Plugin:
     """
 
     def __init__(
-        self, filepath: str, filename: str, title: str, code: ModuleType
+        self,
+        filepath: str,
+        filename: str,
+        title: str,
+        code: ModuleType,
+        deps: list[str] | None = None,
     ) -> None:
         """ """
         self.tasks: list[Task[Any]] = []
         self.file_path = filepath
         self.file_name = filename
         self.title = title
+        # Keep a reference to this in case another plugin needs to access it
+        self.code = code
+
+        self.deps: list[str] = deps or []
         self.hooks: PluginHooks = find_hooks(self, code)
         # we need to find tables for each plugin so that they can be unloaded from the global metadata when the
         # plugin is reloaded
         self.tables = find_tables(code)
-        # Keep a reference to this in case another plugin needs to access it
-        self.code = code
 
     async def create_tables(self, bot: CloudBot) -> None:
         """
