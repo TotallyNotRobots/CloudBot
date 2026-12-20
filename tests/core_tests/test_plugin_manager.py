@@ -19,7 +19,7 @@ from typing_extensions import TypeVar
 
 from cloudbot import hook, plugin
 from cloudbot.event import CommandEvent, Event, EventType
-from cloudbot.plugin import Plugin, PluginManager
+from cloudbot.plugin import DuplicatePluginTableError, Plugin, PluginManager
 from cloudbot.util import database
 from tests.util import get_data_path
 from tests.util.mock_module import MockModule
@@ -77,6 +77,7 @@ def test_get_plugin(mock_manager: PluginManager) -> None:
     assert mock_manager.find_plugin("test") is None
 
 
+@pytest.mark.usefixtures("temp_metadata")
 def test_find_tables(mock_manager: PluginManager) -> None:
     file_path = mock_manager.bot.plugin_dir / "test.py"
     file_name = file_path.name
@@ -176,8 +177,9 @@ def test_plugin_load_with_deps(
     patch_import_module: MagicMock,
     patch_import_reload: MagicMock,
 ) -> None:
-    patch_import_module.return_value = mod = MockModule()
-    mod.__deps__ = ["mod_a", "mod_b"]
+    patch_import_module.return_value = mod = MockModule(
+        __deps__=["mod_a", "mod_b"]
+    )
     mock_manager.bot.loop.run_until_complete(
         mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")
     )
@@ -224,26 +226,8 @@ async def test_track_plugin_imports(
     manager._set_plugin_dir(mock_bot.plugin_dir)
     _, mod_deps = mock_bot.plugin_manager._load_mod("mock_plugins.plugin1")
     assert mod_deps == ["mock_plugins.plugin2"]
-
-
-@pytest.mark.asyncio
-@pytest.mark.usefixtures("reset_sys_modules")
-async def test_track_plugin_imports_disallow_importing_individual_names(
-    monkeypatch: pytest.MonkeyPatch, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(plugin_folder="mock_plugins_invalid")
-    shutil.copytree(
-        get_data_path() / "mock_plugins_invalid", mock_bot.plugin_dir
-    )
-    monkeypatch.syspath_prepend(mock_bot.plugin_dir.parent)
-    manager = mock_bot.plugin_manager
-    manager._set_plugin_dir(mock_bot.plugin_dir)
-
-    with pytest.raises(
-        ImportError,
-        match="When importing a plugin inside a plugin, do not import individual names, import the whole module",
-    ):
-        mock_bot.plugin_manager._load_mod("mock_plugins_invalid.plugin1")
+    _, mod_deps = mock_bot.plugin_manager._load_mod("mock_plugins.plugin2")
+    assert mod_deps == ["mock_plugins.plugin3"]
 
 
 @pytest.mark.asyncio
@@ -284,6 +268,21 @@ async def test_plugin_deps(
         "plugin2",
         "plugin1",
     ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("reset_sys_modules", "temp_metadata")
+async def test_plugin_deps_dupe_tables(
+    monkeypatch: pytest.MonkeyPatch, mock_bot_factory: MockBotFactory
+) -> None:
+    mock_bot = mock_bot_factory(plugin_folder="mock_plugins_dupe_table")
+    shutil.copytree(
+        get_data_path() / "mock_plugins_dupe_table", mock_bot.plugin_dir
+    )
+    monkeypatch.syspath_prepend(mock_bot.plugin_dir.parent)
+    manager = mock_bot.plugin_manager
+    with pytest.raises(DuplicatePluginTableError):
+        await manager.load_all(mock_bot.plugin_dir)
 
 
 @pytest.mark.asyncio
@@ -517,9 +516,6 @@ class TestPluginLoad:
         patch_import_module: PatchImportModule,
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
-        plugin_a = MockModule()
-        plugin_b = MockModule()
-
         @hook.command("foo")
         def cmd_func():
             raise NotImplementedError
@@ -528,8 +524,8 @@ class TestPluginLoad:
         def cmd_func_2():
             raise NotImplementedError
 
-        plugin_a.cmd_func = cmd_func
-        plugin_b.cmd_func_2 = cmd_func_2
+        plugin_a = MockModule(cmd_func=cmd_func)
+        plugin_b = MockModule(cmd_func_2=cmd_func_2)
 
         patch_import_module.return_value = plugin_a
         plugin_dir = mock_bot.base_dir / "plugins"
@@ -585,13 +581,12 @@ class TestPluginLoad:
         patch_import_module: PatchImportModule,
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
-        mod = MockModule()
 
         @hook.regex(re.compile(r"."))
         def regex():
             raise NotImplementedError
 
-        mod.regex = regex
+        mod = MockModule(regex=regex)
         patch_import_module.return_value = mod
         plugin_dir = mock_bot.base_dir / "plugins"
         plugin_dir.mkdir(exist_ok=True)
@@ -628,13 +623,12 @@ class TestPluginLoad:
         patch_import_module: PatchImportModule,
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
-        mod = MockModule()
 
         @hook.periodic(60)
         def periodic():
             raise NotImplementedError
 
-        mod.periodic = periodic
+        mod = MockModule(periodic=periodic)
         patch_import_module.return_value = mod
         plugin_dir = mock_bot.base_dir / "plugins"
         plugin_dir.mkdir(exist_ok=True)
@@ -680,8 +674,6 @@ async def test_load_all(
     mock_bot: MockBot,
     patch_import_module: PatchImportModule,
 ) -> None:
-    mod = MockModule()
-
     @hook.command("foo")
     def cmd_func():
         raise NotImplementedError
@@ -699,9 +691,7 @@ async def test_load_all(
         nonlocal stopped
         stopped += 1
 
-    mod.cmd_func = cmd_func
-    mod.start = start
-    mod.stop = stop
+    mod = MockModule(cmd_func=cmd_func, start=start, stop=stop)
 
     patch_import_module.return_value = mod
     plugin_dir = mock_bot.base_dir / "plugins"
@@ -732,13 +722,12 @@ async def test_load_on_start_error(
     caplog_bot: CloudBotLogCaptureFixture,
 ) -> None:
     caplog_bot.set_level(logging.INFO)
-    mod = MockModule()
 
     @hook.on_start()
     def start():
         raise ValueError
 
-    mod.start = start
+    mod = MockModule(start=start)
 
     patch_import_module.return_value = mod
     plugin_dir = mock_bot.base_dir / "plugins"
@@ -768,13 +757,11 @@ async def test_load_config_hooks(
     patch_import_module: PatchImportModule,
     caplog_bot: CloudBotLogCaptureFixture,
 ) -> None:
-    mod = MockModule()
-
     @hook.config()
     def config():
         raise NotImplementedError
 
-    mod.config = config
+    mod = MockModule(config=config)
     patch_import_module.return_value = mod
     plugin_dir = mock_bot.base_dir / "plugins"
     plugin_dir.mkdir(exist_ok=True)
@@ -811,8 +798,6 @@ async def test_unload_raw_hooks(
     patch_import_module: PatchImportModule,
     caplog_bot: CloudBotLogCaptureFixture,
 ) -> None:
-    mod = MockModule()
-
     @hook.irc_raw("PRIVMSG")
     def irc_raw():
         raise NotImplementedError
@@ -821,8 +806,7 @@ async def test_unload_raw_hooks(
     def irc_raw2():
         raise NotImplementedError
 
-    mod.irc_raw = irc_raw
-    mod.irc_raw2 = irc_raw2
+    mod = MockModule(irc_raw=irc_raw, irc_raw2=irc_raw2)
     patch_import_module.return_value = mod
     plugin_dir = mock_bot.base_dir / "plugins"
     plugin_dir.mkdir(exist_ok=True)
@@ -851,8 +835,6 @@ async def test_unload_event_hooks(
     patch_import_module: PatchImportModule,
     caplog_bot: CloudBotLogCaptureFixture,
 ) -> None:
-    mod = MockModule()
-
     @hook.event(EventType.notice)
     def event():
         raise NotImplementedError
@@ -861,8 +843,7 @@ async def test_unload_event_hooks(
     def event2():
         raise NotImplementedError
 
-    mod.event = event
-    mod.event2 = event2
+    mod = MockModule(event=event, event2=event2)
     patch_import_module.return_value = mod
     plugin_dir = mock_bot.base_dir / "plugins"
     plugin_dir.mkdir(exist_ok=True)
@@ -957,11 +938,7 @@ async def test_launch(
         post_called += 1
         assert db is not None
 
-    mod = MockModule()
-
-    mod.sieve_cb = sieve_cb
-    mod.foo_cb = foo_cb
-    mod.post_hook = post_hook
+    mod = MockModule(sieve_cb=sieve_cb, foo_cb=foo_cb, post_hook=post_hook)
 
     patch_import_module.return_value = mod
 
@@ -1052,11 +1029,7 @@ async def test_launch_async(
         post_called += 1
         assert db is not None
 
-    mod = MockModule()
-
-    mod.sieve_cb = sieve_cb
-    mod.foo_cb = foo_cb
-    mod.post_hook = post_hook
+    mod = MockModule(sieve_cb=sieve_cb, foo_cb=foo_cb, post_hook=post_hook)
 
     patch_import_module.return_value = mod
 

@@ -1,4 +1,4 @@
 # pyrefly: ignore[missing-import]
-from mock_plugins import plugin3
+from mock_plugins.plugin3 import foo
 
-_ = plugin3
+myfoo = foo

@@ -85,6 +85,10 @@ class PluginHooks:
 def find_hooks(parent: Plugin, module: ModuleType) -> PluginHooks:
     hooks = PluginHooks()
     for func in module.__dict__.values():  # pyrefly: ignore[explicit-any-use]
+        func_mod = getattr(func, "__module__", None)
+        if func_mod != module.__name__:
+            continue
+
         func_hooks = Hooks.pop_from_func(func)  # pyrefly: ignore[explicit-any-use]
         if func_hooks is None:
             continue
@@ -104,6 +108,10 @@ def find_tables(code: ModuleType) -> list[Table]:
             # if it's a Table, and it's using our metadata, append it to the list
             tables.append(obj)
         elif isinstance(obj, type) and issubclass(obj, database.Base):
+            obj_mod = getattr(obj, "__module__", None)
+            if obj_mod != code.__name__:
+                continue
+
             tables.append(cast("Table", obj.__table__))
 
     return tables
@@ -220,10 +228,6 @@ class ImportTracker:
         elif parent in plugin_packages:
             # importing from a plugin directly
             required_plugins = [name]
-            if fromlist:
-                raise ImportError(
-                    "When importing a plugin inside a plugin, do not import individual names, import the whole module"
-                )
 
         required_plugins = [
             req for req in required_plugins if req != self._name
@@ -348,6 +352,7 @@ class PluginManager:
         self._plugin_dir = bot.plugin_dir
         self._plugin_packages = list(_get_packages(bot.plugin_dir))
         self._dependency_map: DependencyMap = DependencyMap()
+        self.seen_tables: list[Table] = []
 
     def _add_plugin(self, plugin: Plugin) -> None:
         self.plugins[plugin.file_path] = plugin
@@ -994,6 +999,10 @@ def with_task(plugin: Plugin, task: Task[Any]) -> Generator[None]:
         plugin.tasks.remove(task)
 
 
+class DuplicatePluginTableError(Exception):
+    pass
+
+
 class Plugin:
     """
     Each Plugin represents a plugin file, and contains loaded hooks.
@@ -1029,11 +1038,16 @@ class Plugin:
             # if there are any tables
 
             logger.info("Registering tables for %s", self.title)
+            tables = bot.plugin_manager.seen_tables
 
             for table in self.tables:
+                if table in tables:
+                    raise DuplicatePluginTableError("Duplicate Table object")
+
+                tables.append(table)
                 await bot.loop.run_in_executor(None, _create_table, table, bot)
 
-    def unregister_tables(self, bot: CloudBot) -> None:  # pyrefly: ignore[unused-parameter]  # noqa: ARG002
+    def unregister_tables(self, bot: CloudBot) -> None:
         """
         Unregisters all sqlalchemy Tables registered to the global metadata by this plugin
         """
@@ -1043,3 +1057,4 @@ class Plugin:
 
             for table in self.tables:
                 database.metadata.remove(table)
+                bot.plugin_manager.seen_tables.remove(table)
