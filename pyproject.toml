@@ -44,6 +44,7 @@ exclude_lines = [
     "raise ShouldBeUnreachable",
     "if __name__ == .__main__.:",
 ]
+exclude_also = ["raise AssertionError", "raise NotImplementedError", "if __name__ == .__main__.:"]
 
 [tool.coverage.run]
 branch = true
