@@ -24,13 +24,16 @@ from tests.util.mock_bot import (
     CloudBotLogCaptureFixture,
     MockApiKeys,
     MockBot,
+    MockBotArgs,
     MockBotFactory,
 )
 from tests.util.mock_db import MockDB
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator, Callable, Generator
+    from collections.abc import AsyncGenerator, Generator
     from pathlib import Path
+
+    from typing_extensions import Unpack
 
     from tests.util import PatchImportModule, PatchImportReload
 
@@ -85,18 +88,25 @@ def mock_db(tmp_path: Path) -> Generator[MockDB]:
 @pytest.fixture
 def mock_bot_factory(
     tmp_path: Path, mock_db: MockDB
-) -> Generator[Callable[..., MockBot]]:
+) -> Generator[MockBotFactory]:
     instances: list[MockBot] = []
 
-    def _factory(**kwargs):
+    def _factory(**kwargs: Unpack[MockBotArgs]) -> MockBot:
         loop = kwargs.get("loop")
         if loop is None:
             loop = asyncio.get_running_loop()
 
-        kwargs["loop"] = loop
-        kwargs.setdefault("base_dir", tmp_path)
-        kwargs.setdefault("db", mock_db)
-        _bot = MockBot(**kwargs)
+        base_dir = kwargs.get("base_dir")
+        if base_dir is None:
+            base_dir = tmp_path
+
+        db = kwargs.get("db")
+        if db is None:
+            db = mock_db
+
+        _bot = MockBot(
+            loop=loop, base_dir=base_dir, db=db, config=kwargs.get("config")
+        )
         bot_instance.set(_bot)
         instances.append(_bot)
         return _bot

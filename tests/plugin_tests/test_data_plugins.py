@@ -4,10 +4,10 @@ import asyncio
 import importlib
 import random
 from asyncio import AbstractEventLoop
-from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
+import anyio
 import pytest
 
 from cloudbot.event import CommandEvent, Event
@@ -41,7 +41,7 @@ async def _do_test(
     bot_nick=None,
 ):
     plugin = importlib.import_module(f"plugins.{plugin_name}")
-    bot = mock_bot_factory(base_dir=Path().resolve(), loop=loop)
+    bot = mock_bot_factory(base_dir=await anyio.Path.cwd(), loop=loop)
     event = Event(
         hook=MagicMock(),
         bot=bot,

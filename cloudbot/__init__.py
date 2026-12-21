@@ -43,7 +43,7 @@ logging_info = LoggingInfo()
 
 
 def _setup(base_path: Path | None = None) -> None:
-    base_path = base_path or Path().resolve()
+    base_path = base_path or Path.cwd()
     cfg_file = base_path / "config.json"
     if cfg_file.exists():
         logging_config: LoggingConfig = CloudBotConfig.model_validate_json(

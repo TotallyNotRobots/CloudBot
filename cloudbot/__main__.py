@@ -4,7 +4,8 @@ import os
 import signal
 import sys
 import time
-from pathlib import Path
+
+import anyio
 
 from cloudbot.bot import CloudBot
 from cloudbot.db import db_init
@@ -12,7 +13,7 @@ from cloudbot.db import db_init
 
 async def async_main() -> int:
     # store the original working directory, for use when restarting
-    original_wd = Path().resolve()
+    original_wd = await anyio.Path.cwd()
 
     # Logging optimizations, doing it here because we only want to change this if we're the main file
     logging._srcfile = None
@@ -23,7 +24,9 @@ async def async_main() -> int:
     logger.info("Starting CloudBot.")
 
     # create the bot
-    _bot: CloudBot | None = CloudBot(loop=asyncio.get_running_loop())
+    _bot: CloudBot | None = CloudBot(
+        loop=asyncio.get_running_loop(), base_dir=original_wd
+    )
 
     # whether we are killed while restarting
     stopped_while_restarting = False

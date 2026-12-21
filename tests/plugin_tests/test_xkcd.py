@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
     from responses import RequestsMock
 
-DATA_PATH = Path().resolve() / "tests" / "data" / "xkcd"
+DATA_PATH = Path.cwd() / "tests" / "data" / "xkcd"
 
 
 def get_files() -> Generator[int]:

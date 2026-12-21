@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Awaitable, Callable
-from typing import TYPE_CHECKING, Any, cast
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, NotRequired, Protocol, cast
 
 import pytest
-from typing_extensions import override
+from typing_extensions import TypedDict, Unpack, override
 from watchdog.observers import Observer
 
 from cloudbot.bot import AbstractBot, CloudBot
@@ -14,13 +14,21 @@ from tests.util.mock_config import MockConfig
 
 if TYPE_CHECKING:
     from asyncio import AbstractEventLoop
-    from pathlib import Path
+    from collections.abc import Awaitable
 
     from sqlalchemy.engine.base import Engine
 
     from cloudbot.client import Client
     from cloudbot.event import IncomingEvent
+    from cloudbot.typedefs import StrPath
     from tests.util.mock_db import MockDB
+
+
+class MockBotArgs(TypedDict):
+    config: NotRequired[dict[str, Any] | None]
+    loop: NotRequired[AbstractEventLoop | None]
+    db: NotRequired[MockDB | None]
+    base_dir: NotRequired[StrPath | None]
 
 
 class MockBot(AbstractBot):
@@ -30,14 +38,14 @@ class MockBot(AbstractBot):
         config: dict[str, Any] | None = None,
         loop: AbstractEventLoop | None = None,
         db: MockDB,
-        base_dir: Path,
+        base_dir: StrPath,
     ) -> None:
         self.old_db: str | None = None
         self.do_db_migrate = False
-        self.base_dir = base_dir
+        self.base_dir = Path(base_dir)
         self.data_path = self.base_dir / "data"
         self.data_dir = str(self.data_path)
-        self.plugin_dir = self.base_dir / "plugins"
+        self._plugin_dir = self.base_dir / "plugins"
         if loop:
             self.stopped_future: Awaitable[bool] | None = loop.create_future()
         else:
@@ -85,7 +93,14 @@ class MockBot(AbstractBot):
     async def process(self, event: IncomingEvent) -> None:
         raise NotImplementedError
 
+    @property
+    def plugin_dir(self) -> Path:
+        return self._plugin_dir
 
-MockBotFactory = Callable[..., MockBot]
+
+class MockBotFactory(Protocol):
+    def __call__(self, **kwargs: Unpack[MockBotArgs]) -> MockBot: ...
+
+
 MockApiKeys = MockBot
 CloudBotLogCaptureFixture = pytest.LogCaptureFixture

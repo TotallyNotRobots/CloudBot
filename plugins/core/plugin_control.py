@@ -4,6 +4,8 @@ from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import anyio
+
 from cloudbot import hook
 from cloudbot.util import web
 from cloudbot.util.formatting import gen_markdown_table
@@ -33,7 +35,7 @@ def pluginlist(bot: CloudBot) -> str:
 async def pluginload(bot: AbstractBot, text: str, reply: EventReply) -> str:
     """<plugin path> - (Re)load <plugin> manually"""
     manager = bot.plugin_manager
-    path = str(Path(text.strip()).resolve())
+    path = str(await anyio.Path(text.strip()).resolve())
     was_loaded = path in manager.plugins
     coro = bot.plugin_manager.load_plugin(path)
 
@@ -50,7 +52,7 @@ async def pluginload(bot: AbstractBot, text: str, reply: EventReply) -> str:
 async def pluginunload(bot: AbstractBot, text: str) -> str:
     """<plugin path> - Unload <plugin> manually"""
     manager = bot.plugin_manager
-    path = str(Path(text.strip()).resolve())
+    path = str(await anyio.Path(text.strip()).resolve())
     is_loaded = path in manager.plugins
 
     if not is_loaded:

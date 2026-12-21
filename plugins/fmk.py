@@ -15,7 +15,7 @@ fmklist: list[str] = []
 @hook.on_start()
 def load_fmk(bot: CloudBot) -> None:
     fmklist.clear()
-    with open(bot.data_path / "fmk.txt", encoding="utf-8") as f:
+    with (bot.data_path / "fmk.txt").open(encoding="utf-8") as f:
         fmklist.extend(
             line.strip() for line in f.readlines() if not line.startswith("//")
         )

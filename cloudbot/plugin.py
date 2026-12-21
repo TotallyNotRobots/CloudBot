@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, cast
 from weakref import WeakValueDictionary
 
+import anyio
 from sqlalchemy import Table
 from typing_extensions import ParamSpec, TypedDict, TypeVar
 
@@ -107,19 +108,41 @@ def find_tables(code: ModuleType) -> list[Table]:
     return tables
 
 
-def safe_resolve(path_obj: Path) -> Path:
+def safe_resolve(path: StrPath) -> Path:
     """Resolve the parts of a path that exist, allowing a non-existent path
     to be resolved to allow resolution of its parents
 
     :param path_obj: The `Path` object to resolve
     :return: The safely resolved `Path`
     """
+    path_obj = Path(path)
     unresolved: list[str] = []
     while not path_obj.exists():
         unresolved.append(path_obj.name)
         path_obj = path_obj.parent
 
     path_obj = path_obj.resolve()
+
+    for part in reversed(unresolved):
+        path_obj /= part
+
+    return path_obj
+
+
+async def async_safe_resolve(path: StrPath) -> anyio.Path:
+    """Resolve the parts of a path that exist, allowing a non-existent path
+    to be resolved to allow resolution of its parents
+
+    :param path_obj: The `Path` object to resolve
+    :return: The safely resolved `Path`
+    """
+    path_obj = anyio.Path(path)
+    unresolved: list[str] = []
+    while not await path_obj.exists():
+        unresolved.append(path_obj.name)
+        path_obj = path_obj.parent
+
+    path_obj = await path_obj.resolve()
 
     for part in reversed(unresolved):
         path_obj /= part
@@ -209,8 +232,7 @@ class PluginManager:
         :param file_path: Path to the file
         :return: The import path for the module
         """
-        path = Path(file_path)
-        file_path = safe_resolve(path)
+        file_path = safe_resolve(file_path)
         # Resolve the path relative to the current directory
         plugin_path = file_path.relative_to(self.bot.base_dir)
         return ".".join(plugin_path.parts).rsplit(".", 1)[0]
@@ -222,9 +244,16 @@ class PluginManager:
         :param path: The plugin's filepath
         :return: A Plugin object or None
         """
-        path_obj = Path(path)
+        return self.plugins.get(str(safe_resolve(path)))
 
-        return self.plugins.get(str(safe_resolve(path_obj)))
+    async def async_get_plugin(self, path: StrPath) -> Plugin | None:
+        """
+        Find a loaded plugin from its filename
+
+        :param path: The plugin's filepath
+        :return: A Plugin object or None
+        """
+        return self.plugins.get(str(await async_safe_resolve(path)))
 
     def can_load(self, plugin_title: str, noisy: bool = True) -> bool:
         pl = self.bot.settings.plugin_loading
@@ -276,12 +305,14 @@ class PluginManager:
 
         Won't load any plugins listed in "disabled_plugins".
         """
-        plugin_dir = Path(plugin_dir)
+        plugin_dir = anyio.Path(plugin_dir)
         # Load all .py files in the plugins directory and any subdirectory
         # But ignore files starting with _
         path_list = plugin_dir.rglob("[!_]*.py")
         # Load plugins asynchronously :O
-        await asyncio.gather(*[self.load_plugin(path) for path in path_list])
+        await asyncio.gather(
+            *[self.load_plugin(path) async for path in path_list]
+        )
 
     async def unload_all(self) -> None:
         await asyncio.gather(
@@ -307,8 +338,7 @@ class PluginManager:
         then registers all hooks from that plugin.
         """
 
-        path = Path(path)
-        file_path = safe_resolve(path)
+        file_path = await async_safe_resolve(path)
         file_name = file_path.name
         # Resolve the path relative to the current directory
         plugin_path = file_path.relative_to(self.bot.base_dir)
@@ -318,7 +348,7 @@ class PluginManager:
             return
 
         # make sure to unload the previously loaded plugin from this path, if it was loaded.
-        if self.get_plugin(file_path):
+        if await self.async_get_plugin(file_path):
             await self.unload_plugin(file_path)
 
         module_name = f"plugins.{title}"
@@ -479,11 +509,10 @@ class PluginManager:
 
         Returns True if the plugin was unloaded, False if the plugin wasn't loaded in the first place.
         """
-        path = Path(path)
-        file_path = safe_resolve(path)
+        file_path = await async_safe_resolve(path)
 
         # make sure this plugin is actually loaded
-        plugin = self.get_plugin(file_path)
+        plugin = await self.async_get_plugin(file_path)
         if not plugin:
             return False
 

@@ -4138,13 +4138,6 @@
       "severity": "warn"
     },
     {
-      "column": 20,
-      "path": "tests/conftest.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_factory` is missing an annotation for parameter `kwargs`",
-      "severity": "error"
-    },
-    {
       "column": 38,
       "path": "tests/core_tests/test_bot.py",
       "name": "bad-argument-type",

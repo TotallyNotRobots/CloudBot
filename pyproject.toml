@@ -90,7 +90,6 @@ ignore = [
     "ANN206", # missing return type for classmethod
     "ANN401", # dynamically typed expressions
     "ASYNC110", # use asyncio.Event
-    "ASYNC240", # Don't do blocking path ops in async func
     "ASYNC251", # no time.sleep in async func
     "B007", # unused loop var
     "B011", # don't assert False
@@ -124,7 +123,6 @@ ignore = [
     "FURB110", # replace ternary with or
     "FURB129", # replace readlines() with iter
     "FURB167", # re.I alias
-    "FURB177", # Path.cwd()
     "FURB188", # str.removesuffix
     "FURB192", # Replace sorted with max
     "INP001", # namespace packages
@@ -151,11 +149,6 @@ ignore = [
     "PLW1641", # no __hash__
     "PLW2901", # shadowing loop var
     "PLW3301", # nested max calls
-    "PTH103", # use Path.mkdir
-    "PTH120", # use Path.parent
-    "PTH123", # use Path.open()
-    "PTH201", # don't pass current dir to path
-    "PTH208", # use pathlib iterdir
     "RUF005", # list star instead of concat
     "RUF006", # store result from asyncio.ensure_future
     "RUF022", # unsorted __all__
@@ -173,7 +166,6 @@ ignore = [
     "SIM108", # ternary
     "SIM110", # use all()
     "SIM114", # combine if
-    "SIM115", # open-with
     "SIM118", # dict.keys contains
     "SIM201", # use !=
     "SLF001", # private memnber access

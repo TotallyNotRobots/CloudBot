@@ -15,7 +15,7 @@ fortunes: list[str] = []
 def load_fortunes(bot: CloudBot) -> None:
     path = bot.data_path / "fortunes.txt"
     fortunes.clear()
-    with open(path, encoding="utf-8") as f:
+    with path.open(encoding="utf-8") as f:
         fortunes.extend(
             line.strip() for line in f.readlines() if not line.startswith("//")
         )

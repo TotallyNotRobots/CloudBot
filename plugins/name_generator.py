@@ -67,7 +67,7 @@ def namegen(text: str, bot: CloudBot, notice: EventNotice) -> str | None:
     except KeyError:
         return f"{inp} is not a valid name generator."
 
-    with open(path, encoding="utf-8") as f:
+    with path.open(encoding="utf-8") as f:
         try:
             generator = get_generator(f.read())
         except ValueError as error:
