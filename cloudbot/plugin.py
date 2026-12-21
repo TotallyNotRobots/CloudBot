@@ -10,6 +10,7 @@ import threading
 from asyncio import Task
 from collections import defaultdict
 from contextlib import contextmanager
+from copy import deepcopy
 from dataclasses import dataclass, field
 from operator import attrgetter
 from pathlib import Path
@@ -291,6 +292,17 @@ class DependencyMap:
         default_factory=lambda: defaultdict(list)
     )
 
+    def update(self, other: Self) -> None:
+        self._dependency_to_plugins.update(other._dependency_to_plugins)
+        self._plugin_to_dependencies.update(other._plugin_to_dependencies)
+
+    def clear(self) -> None:
+        self._dependency_to_plugins.clear()
+        self._plugin_to_dependencies.clear()
+
+    def copy(self) -> Self:
+        return deepcopy(self)
+
     def get_plugins(self, name: str) -> list[str]:
         stack: list[str] = [name]
         out: list[str] = []
@@ -386,10 +398,13 @@ class PluginManager:
     def _add_plugin(self, plugin: Plugin) -> None:
         self.plugins[plugin.file_path] = plugin
         self._plugin_name_map[plugin.title] = plugin
-        for name in plugin.deps:
-            self._dependency_map.add_dep(plugin.title, name)
 
-        self._dependency_map.validate_no_circular_deps(plugin.title)
+        dep_map = self._dependency_map.copy()
+        for name in plugin.deps:
+            dep_map.add_dep(plugin.title, name)
+
+        dep_map.validate_no_circular_deps(plugin.title)
+        self._dependency_map.update(dep_map)
 
     def _rem_plugin(self, plugin: Plugin) -> None:
         del self.plugins[plugin.file_path]
