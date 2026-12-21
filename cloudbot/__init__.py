@@ -6,7 +6,7 @@ from typing import cast
 from cloudbot.config import CloudBotConfig, LoggingConfig
 
 __version__ = "1.5.0"
-version = tuple(__version__.split("."))
+version: tuple[str, ...] = tuple(__version__.split("."))
 
 __all__ = (
     "clients",

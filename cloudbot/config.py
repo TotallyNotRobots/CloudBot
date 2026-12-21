@@ -219,8 +219,8 @@ class CloudBotConfig(ConfigBase):
 class Config(Mapping[str, Any]):
     def __init__(self, *, filename: str = "config.json") -> None:
         super().__init__()
-        self.filename = filename
-        self.path = Path(self.filename).resolve()
+        self.filename: str = filename
+        self.path: Path = Path(self.filename).resolve()
 
         self._api_keys: dict[str, str | None] = {}
 

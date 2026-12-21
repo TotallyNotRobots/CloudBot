@@ -141,7 +141,7 @@ class ReloadHandler(PatternMatchingEventHandler):
             case_sensitive=case_sensitive,
             ignore_policy=ignore_policy,
         )
-        self.loader = loader
+        self.loader: Reloader = loader
 
     @property
     def bot(self) -> CloudBot:

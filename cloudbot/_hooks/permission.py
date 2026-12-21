@@ -29,7 +29,7 @@ _ReturnT = TypeVar("_ReturnT", bound=Return)
 class PermissionFuncHook(FuncHook[HookKwargs, Return]):
     def __init__(self, func: HookFunc[Return]) -> None:
         super().__init__(func)
-        self.perms = set[str]()
+        self.perms: set[str] = set()
 
     @classmethod
     @override

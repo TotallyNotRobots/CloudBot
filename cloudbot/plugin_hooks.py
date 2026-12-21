@@ -49,7 +49,10 @@ from cloudbot.hook import (
 )
 
 if TYPE_CHECKING:
+    from re import Pattern
+
     from cloudbot._hooks.base import HookFunc
+    from cloudbot.event import EventType
     from cloudbot.plugin import Plugin
 
 logger = logging.getLogger("cloudbot")
@@ -83,7 +86,7 @@ class Hook(ABC, Generic[_KwargsT, _T]):
         ]
 
         if inspect.iscoroutinefunction(self.function):
-            self.threaded = False
+            self.threaded: bool = False
         else:
             self.threaded = True
 
@@ -93,7 +96,7 @@ class Hook(ABC, Generic[_KwargsT, _T]):
         self.priority: int | Priority = kwargs.pop("priority", Priority.NORMAL)
         self.do_sieve: bool = kwargs.pop("do_sieve", True)
 
-        lock: asyncio.Lock | None = kwargs.pop("lock", None)
+        lock = kwargs.pop("lock", None)
 
         if self.single_thread and not lock:
             lock = asyncio.Lock()
@@ -149,18 +152,18 @@ class CommandHook(Hook[CommandHookKwargs, CommandReturn]):
 
         super().__init__(plugin, cmd_hook, kwargs)
 
-        self.auto_help = auto_help
+        self.auto_help: bool = auto_help
 
         if cmd_hook.main_alias is None:
             raise TypeError("Main alias not set on CommandFuncHook")
 
-        self.name = cmd_hook.main_alias.lower()
+        self.name: str = cmd_hook.main_alias.lower()
         # turn the set into a list
-        self.aliases = [alias.lower() for alias in cmd_hook.aliases]
+        self.aliases: list[str] = [alias.lower() for alias in cmd_hook.aliases]
         self.aliases.remove(self.name)
         # make sure the name, or 'main alias' is in position 0
         self.aliases.insert(0, self.name)
-        self.doc = cmd_hook.doc
+        self.doc: str | None = cmd_hook.doc
 
     @classmethod
     @override
@@ -186,10 +189,10 @@ class RegexHook(Hook[RegexHookKwargs, RegexReturn]):
 
         super().__init__(plugin, regex_hook, kwargs)
 
-        self.run_on_cmd = run_on_cmd
-        self.only_no_match = only_no_match
+        self.run_on_cmd: bool = run_on_cmd
+        self.only_no_match: bool = only_no_match
 
-        self.regexes = regex_hook.regexes
+        self.regexes: list[Pattern[str]] = regex_hook.regexes
 
     @classmethod
     @override
@@ -215,8 +218,8 @@ class PeriodicHook(Hook[PeriodicHookKwargs, PeriodicReturn]):
 
         super().__init__(plugin, periodic_hook, kwargs)
 
-        self.interval = interval
-        self.initial_interval = initial_interval
+        self.interval: float = interval
+        self.initial_interval: float = initial_interval
 
     @classmethod
     @override
@@ -239,7 +242,7 @@ class RawHook(Hook[HookKwargs, RawReturn]):
 
         super().__init__(plugin, irc_raw_hook, kwargs)
 
-        self.triggers = irc_raw_hook.triggers
+        self.triggers: set[str] = irc_raw_hook.triggers
 
     @classmethod
     @override
@@ -286,7 +289,7 @@ class EventHook(Hook[HookKwargs, EventReturn]):
 
         super().__init__(plugin, event_hook, kwargs)
 
-        self.types = event_hook.types
+        self.types: set[EventType] = event_hook.types
 
     @classmethod
     @override
@@ -352,7 +355,7 @@ class CapHook(Hook[HookKwargs, _T], ABC):
 
         super().__init__(plugin, base_hook, kwargs)
 
-        self.caps = base_hook.caps
+        self.caps: set[str] = base_hook.caps
 
     def __repr__(self) -> str:
         return f"{self.type}[{self.caps} {super()!r}]"
@@ -471,7 +474,7 @@ class PermHook(Hook[HookKwargs, PermissionReturn]):
 
         super().__init__(plugin, perm_hook, kwargs)
 
-        self.perms = perm_hook.perms
+        self.perms: set[str] = perm_hook.perms
 
     @classmethod
     @override

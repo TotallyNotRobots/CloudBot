@@ -1,20 +1,6 @@
 {
   "errors": [
     {
-      "column": 18,
-      "path": "cloudbot/bot.py",
-      "name": "possibly-uninitialized-attribute",
-      "concise_description": "Attribute `plugin_reloader` may be uninitialized",
-      "severity": "error"
-    },
-    {
-      "column": 18,
-      "path": "cloudbot/bot.py",
-      "name": "possibly-uninitialized-attribute",
-      "concise_description": "Attribute `config_reloader` may be uninitialized",
-      "severity": "error"
-    },
-    {
       "column": 43,
       "path": "cloudbot/bot.py",
       "name": "no-matching-overload",

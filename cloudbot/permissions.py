@@ -117,7 +117,7 @@ class PermissionManager:
             conn.name,
         )
 
-        self.name = conn.name
+        self.name: str = conn.name
         self.config: ConnConfig = conn.config
 
         engine = Session.bind

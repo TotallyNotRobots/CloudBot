@@ -1,12 +1,12 @@
 # convenience wrapper for urllib2 & friends
 from __future__ import annotations
 
-import http.cookiejar
 import json
 import urllib.error
 import urllib.parse
 import urllib.request
 import warnings
+from http.cookiejar import CookieJar
 from typing import TYPE_CHECKING, Any, Literal, overload
 from urllib.parse import quote_plus as _quote_plus
 
@@ -24,7 +24,9 @@ if TYPE_CHECKING:
     from typing_extensions import Buffer
 
 # security
-parser = etree.XMLParser(resolve_entities=False, no_network=True)
+parser: etree.XMLParser = etree.XMLParser(
+    resolve_entities=False, no_network=True
+)
 
 ua_cloudbot = "Cloudbot/DEV http://github.com/CloudDev/CloudBot"
 
@@ -41,7 +43,7 @@ ua_chrome = (
     "like Gecko) Chrome/22.0.1229.79 Safari/537.4"
 )
 
-jar = http.cookiejar.CookieJar()
+jar: CookieJar = CookieJar()
 
 
 @overload

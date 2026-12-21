@@ -149,10 +149,10 @@ class TimeUnit:
         long_name: str,
         long_name_plural: str,
     ) -> None:
-        self.seconds = seconds
-        self.short_name = short_name
-        self.long_name = long_name
-        self.long_name_plural = long_name_plural
+        self.seconds: int = seconds
+        self.short_name: str = short_name
+        self.long_name: str = long_name
+        self.long_name_plural: str = long_name_plural
 
     def __repr__(self) -> str:
         fields = ("seconds", "short_name", "long_name", "long_name_plural")
@@ -183,7 +183,7 @@ class TimeUnit:
 
 class TimeInterval:
     def __init__(self, parts: list[tuple[float, TimeUnit]]) -> None:
-        self.parts = parts
+        self.parts: list[tuple[float, TimeUnit]] = parts
 
     def format(
         self, simple: bool = True, skip_empty: bool = True, count: int = 3

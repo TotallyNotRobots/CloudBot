@@ -34,7 +34,7 @@ _P = ParamSpec("_P")
 class CapFuncHook(FuncHook[HookKwargs, _T], ABC):
     def __init__(self, func: HookFunc[_T]) -> None:
         super().__init__(func)
-        self.caps = set[str]()
+        self.caps: set[str] = set()
 
     def add_hook(self, caps: tuple[str, ...], kwargs: HookKwargs) -> None:
         self._add_hook(kwargs)
