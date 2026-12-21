@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -190,10 +190,14 @@ def test_keyless_api_key_entry_ignored(
     ],
 )
 def test_response_schema_drift(
-    mock_bot: MockBot, mock_requests: RequestsMock, body: object
+    mock_bot: MockBot, mock_requests: RequestsMock, body: Any
 ) -> None:
     mock_bot.config_manager.update({"api_keys": {"keenable": "k"}})
-    mock_requests.add("POST", keenable.API_SEARCH, json=body)
+    mock_requests.add(
+        "POST",
+        keenable.API_SEARCH,
+        json=body,  # pyrefly: ignore[explicit-any-use]
+    )
 
     err_results: list[HookResult] = []
     with pytest.raises(ValidationError):
