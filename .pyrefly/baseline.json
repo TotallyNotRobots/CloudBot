@@ -4334,20 +4334,6 @@
       "severity": "error"
     },
     {
-      "column": 40,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `bot` with type `CloudBot` in function `cloudbot.plugin.Plugin.create_tables`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `bot` with type `CloudBot` in function `cloudbot.plugin.Plugin.unregister_tables`",
-      "severity": "error"
-    },
-    {
       "column": 50,
       "path": "tests/core_tests/util_tests/test_http.py",
       "name": "implicit-any-lambda",

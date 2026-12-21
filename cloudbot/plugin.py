@@ -57,7 +57,7 @@ if TYPE_CHECKING:
     from re import Pattern
     from types import ModuleType, TracebackType
 
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot, CloudBot
     from cloudbot.typedefs import AsyncCallable, OptExcInfo, StrPath
 
 logger = logging.getLogger("cloudbot")
@@ -578,7 +578,11 @@ class PluginManager:
         # proceed to register hooks
 
         # create database tables
-        await plugin.create_tables(self.bot)
+        try:
+            await plugin.create_tables(self.bot)
+        except:
+            plugin.unregister_tables(self.bot)
+            raise
 
         # run on_start hooks
         for on_start_hook in plugin.hooks.get(OnStartHook):
@@ -1022,7 +1026,7 @@ class PluginManager:
         return await self._launch(hook, event)
 
 
-def _create_table(table: Table, bot: CloudBot) -> None:
+def _create_table(table: Table, bot: AbstractBot) -> None:
     create_table(table, bot.db_engine, checkfirst=True)
 
 
@@ -1062,35 +1066,51 @@ class Plugin:
 
         self.deps: list[str] = deps or []
         self.hooks: PluginHooks = find_hooks(self, code)
-        # we need to find tables for each plugin so that they can be unloaded from the global metadata when the
-        # plugin is reloaded
-        self.tables = find_tables(code)
+        self._tables: list[Table] = []
+        self._tables_loaded: bool = False
 
-    async def create_tables(self, bot: CloudBot) -> None:
+    @property
+    def tables(self) -> list[Table]:
+        if not self._tables_loaded:
+            raise ValueError("Plugin tables not loaded")
+
+        return self._tables
+
+    async def create_tables(self, bot: AbstractBot) -> None:
         """
         Creates all sqlalchemy Tables that are registered in this plugin
         """
-        if self.tables:
+        tables = find_tables(self.code)
+        duplicates: list[Table] = []
+        if tables:
             # if there are any tables
 
             logger.info("Registering tables for %s", self.title)
-            tables = bot.plugin_manager.seen_tables
+            seen_tables = bot.plugin_manager.seen_tables
+            for table in tables:
+                if table in seen_tables:
+                    duplicates.append(table)
+                    continue
 
-            for table in self.tables:
-                if table in tables:
-                    raise DuplicatePluginTableError("Duplicate Table object")
-
-                tables.append(table)
+                self._tables.append(table)
+                seen_tables.append(table)
                 await bot.loop.run_in_executor(None, _create_table, table, bot)
 
-    def unregister_tables(self, bot: CloudBot) -> None:
+        self._tables_loaded = True
+
+        if duplicates:
+            raise DuplicatePluginTableError(
+                f"Duplicate Table object(s): {[table.name for table in duplicates]}"
+            )
+
+    def unregister_tables(self, bot: AbstractBot) -> None:
         """
         Unregisters all sqlalchemy Tables registered to the global metadata by this plugin
         """
-        if self.tables:
+        if self._tables:
             # if there are any tables
             logger.info("Unregistering tables for %s", self.title)
 
-            for table in self.tables:
+            for table in self._tables:
                 database.metadata.remove(table)
                 bot.plugin_manager.seen_tables.remove(table)

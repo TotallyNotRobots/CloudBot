@@ -78,8 +78,9 @@ def test_get_plugin(mock_manager: PluginManager) -> None:
 
 
 @pytest.mark.usefixtures("temp_metadata")
-def test_find_tables(mock_manager: PluginManager) -> None:
-    file_path = mock_manager.bot.plugin_dir / "test.py"
+@pytest.mark.asyncio
+async def test_find_tables(mock_bot: MockBot) -> None:
+    file_path = mock_bot.plugin_dir / "test.py"
     file_name = file_path.name
 
     class TestTable(database.Base):
@@ -89,6 +90,7 @@ def test_find_tables(mock_manager: PluginManager) -> None:
 
     mod = MockModule(tbl=TestTable)
     obj = Plugin(str(file_path), file_name, "test", mod)
+    await obj.create_tables(mock_bot)
 
     table_names = [t.name for t in obj.tables]
 
@@ -1116,21 +1118,19 @@ async def test_create_tables(
     db = mock_db
     bot = mock_bot_factory(db=db)
     table = Table("test", database.metadata, Column("a", String))
-    plugin = MagicMock()
-    plugin.title = "test.py"
-    plugin.tables = [table]
-    await Plugin.create_tables(plugin, bot)
+    plugin = Plugin(
+        "my/plugin.py", "plugin.py", "plugin", MockModule(table=table)
+    )
+    await plugin.create_tables(bot)
     assert caplog_bot.record_tuples == [
-        ("cloudbot", 20, "Registering tables for test.py")
+        ("cloudbot", 20, "Registering tables for plugin")
     ]
-    assert plugin.mock_calls == []
     inspector = inspect(bot.db_engine)
     assert inspector.has_table(table.name)
 
     caplog_bot.clear()
 
-    Plugin.unregister_tables(plugin, bot)
+    plugin.unregister_tables(bot)
     assert caplog_bot.record_tuples == [
-        ("cloudbot", 20, "Unregistering tables for test.py")
+        ("cloudbot", 20, "Unregistering tables for plugin")
     ]
-    assert plugin.mock_calls == []
