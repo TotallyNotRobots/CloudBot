@@ -12,9 +12,18 @@ from collections import defaultdict
 from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass, field
+from enum import Enum, auto
 from operator import attrgetter
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, Protocol, Self, cast
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Literal,
+    Protocol,
+    Self,
+    assert_never,
+    cast,
+)
 from weakref import WeakValueDictionary
 
 from sqlalchemy import Table
@@ -348,6 +357,12 @@ class DependencyMap:
             raise CircularDependencyError(deps)
 
 
+class PluginLoadReturn(Enum):
+    OK = auto()
+    NOT_LOADED = auto()  # No error, not loaded (disabled by config, or not loaded so can't unload)
+    ERROR = auto()
+
+
 class PluginManager:
     """
     PluginManager is the core of CloudBot plugin loading.
@@ -550,7 +565,7 @@ class PluginManager:
 
         return plugin_module, deps
 
-    async def load_plugin(self, path: StrPath) -> None:
+    async def load_plugin(self, path: StrPath) -> PluginLoadReturn:
         """
         Loads a plugin from the given path and plugin object,
         then registers all hooks from that plugin.
@@ -564,12 +579,11 @@ class PluginManager:
         title = ".".join(plugin_path.parts[1:]).rsplit(".", 1)[0]
 
         if not self.can_load(title):
-            return
+            return PluginLoadReturn.NOT_LOADED
 
         # make sure to unload the previously loaded plugin from this path, if it was loaded.
         if self.get_plugin(file_path):
-            await self.reload_plugin(file_path)
-            return
+            return await self.reload_plugin(file_path)
 
         plugin_pkg = next(iter(self.get_plugin_packages()), "plugins")
         module_name = f"{plugin_pkg}.{title}"
@@ -579,7 +593,7 @@ class PluginManager:
             )
         except Exception:
             logger.exception("Error loading %s:", title)
-            return
+            return PluginLoadReturn.ERROR
 
         # create the plugin
         plugin = Plugin(
@@ -595,9 +609,10 @@ class PluginManager:
         # create database tables
         try:
             await plugin.create_tables(self.bot)
-        except:
+        except Exception:
             plugin.unregister_tables(self.bot)
-            raise
+            logger.exception("Error loading %s:", title)
+            return PluginLoadReturn.ERROR
 
         # run on_start hooks
         for on_start_hook in plugin.hooks.get(OnStartHook):
@@ -612,7 +627,7 @@ class PluginManager:
 
                 # unregister databases
                 plugin.unregister_tables(self.bot)
-                return
+                return PluginLoadReturn.ERROR
 
         self._add_plugin(plugin)
 
@@ -714,6 +729,7 @@ class PluginManager:
 
         # we don't need this anymore
         plugin.hooks.get(OnStartHook).clear()
+        return PluginLoadReturn.OK
 
     def _sort_hooks(self) -> None:
         def _sort_list(hooks: list[_HookT]) -> None:
@@ -736,26 +752,43 @@ class PluginManager:
         _sort_dict(self.perm_hooks)
         _sort_list(self.config_hooks)
 
-    async def reload_plugin(self, path: StrPath) -> None:
+    async def reload_plugin(self, path: StrPath) -> PluginLoadReturn:
         plugin = self.get_plugin(path)
         if plugin is None:
-            return
+            return PluginLoadReturn.NOT_LOADED
 
-        deps: list[str] = []
+        deps: list[tuple[str, str]] = []
         for dep in self._dependency_map.get_plugins(plugin.title):
             dep_plugin = self.find_plugin(dep)
             if dep_plugin is None:
                 raise ValueError(f"Can't unload dependent plugins: {dep}")
 
-            deps.append(dep_plugin.file_path)
+            deps.append((dep, dep_plugin.file_path))
+
+        deps.append((plugin.title, plugin.file_path))
 
         del plugin
-        stack = [*reversed(deps), path]
-        for p in stack:
-            await self.unload_plugin(p)
+        stack: list[tuple[str, str]] = []
+        errored = False
+        try:
+            for name, plugin_path in deps:
+                if await self.unload_plugin(plugin_path):
+                    stack.append((name, plugin_path))
+        finally:
+            for name, plugin_path in reversed(stack):
+                res = await self.load_plugin(plugin_path)
+                if res is PluginLoadReturn.ERROR:
+                    errored = True
+                elif res not in (
+                    PluginLoadReturn.OK,
+                    PluginLoadReturn.NOT_LOADED,
+                ):
+                    assert_never(res)
 
-        for p in reversed(stack):
-            await self.load_plugin(p)
+        if errored:
+            return PluginLoadReturn.ERROR
+
+        return PluginLoadReturn.OK
 
     async def unload_plugin(self, path: StrPath) -> bool:
         """
