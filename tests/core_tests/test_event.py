@@ -109,9 +109,8 @@ async def test_check_permission_hooks(
     def foo_perm() -> bool:
         return True
 
-    mod = MockModule()
+    mod = MockModule(foo_perm=foo_perm)
 
-    mod.foo_perm = foo_perm
     patch_import_module.return_value = mod
 
     await mock_bot.plugin_manager.load_plugin(

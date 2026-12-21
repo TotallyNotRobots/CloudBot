@@ -14,6 +14,7 @@ addopts = [
     "--ignore=.*",
     "--ignore=tools",
     "--ignore=alembic",
+    "--ignore=tests/data",
     "--cov=.",
     "--cov-report=xml",
     "--cov-report=html",
@@ -32,7 +33,7 @@ minversion = "9.0"
 
 [tool.coverage.report]
 fail_under = 80
-exclude_lines = [
+exclude_also = [
     "@overload",
     "if TYPE_CHECKING:", # Type checking blocks are never accessible at test/runtime
     "pragma: no cover",
@@ -41,6 +42,7 @@ exclude_lines = [
     "raise NotImplementedError",
     "class .*\\(.*(Error|Exception)\\):",
     "^ *\\.\\.\\.$",
+    "^\\s*(((async )?def .*?)?[\\])]+(\\s*->.*?)?:\\s*)?\\.\\.\\.\\s*(#|$)",
     "raise ShouldBeUnreachable",
     "if __name__ == .__main__.:",
 ]

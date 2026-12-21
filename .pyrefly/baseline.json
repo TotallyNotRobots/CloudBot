@@ -4257,13 +4257,6 @@
       "severity": "warn"
     },
     {
-      "column": 5,
-      "path": "tests/core_tests/test_event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `foo_perm`",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "tests/core_tests/test_irc_client.py",
       "name": "method-assign",
@@ -4334,157 +4327,10 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `cmd_func`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `cmd_func_2`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `regex`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `periodic`",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "tests/core_tests/test_plugin_manager.py",
       "name": "implicit-any-type-argument",
       "concise_description": "Cannot determine the type parameter `_T_co` for generic class `Task[_T_co]`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `cmd_func`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `start`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `stop`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `start`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `config`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `irc_raw`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `irc_raw2`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `event`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `event2`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `sieve_cb`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `foo_cb`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `post_hook`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `sieve_cb`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `foo_cb`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `MockModule` has no attribute `post_hook`",
-      "severity": "error"
-    },
-    {
-      "column": 40,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `bot` with type `CloudBot` in function `cloudbot.plugin.Plugin.create_tables`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `bot` with type `CloudBot` in function `cloudbot.plugin.Plugin.unregister_tables`",
       "severity": "error"
     },
     {

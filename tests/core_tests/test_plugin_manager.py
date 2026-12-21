@@ -4,6 +4,8 @@ import asyncio
 import itertools
 import logging
 import re
+import shutil
+import sys
 from asyncio import Task
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generic
@@ -17,8 +19,9 @@ from typing_extensions import TypeVar
 
 from cloudbot import hook, plugin
 from cloudbot.event import CommandEvent, Event, EventType
-from cloudbot.plugin import Plugin, PluginManager
+from cloudbot.plugin import DuplicatePluginTableError, Plugin, PluginManager
 from cloudbot.util import database
+from tests.util import get_data_path
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
@@ -74,8 +77,10 @@ def test_get_plugin(mock_manager: PluginManager) -> None:
     assert mock_manager.find_plugin("test") is None
 
 
-def test_find_tables(mock_manager: PluginManager) -> None:
-    file_path = mock_manager.bot.plugin_dir / "test.py"
+@pytest.mark.usefixtures("temp_metadata")
+@pytest.mark.asyncio
+async def test_find_tables(mock_bot: MockBot) -> None:
+    file_path = mock_bot.plugin_dir / "test.py"
     file_name = file_path.name
 
     class TestTable(database.Base):
@@ -85,6 +90,7 @@ def test_find_tables(mock_manager: PluginManager) -> None:
 
     mod = MockModule(tbl=TestTable)
     obj = Plugin(str(file_path), file_name, "test", mod)
+    await obj.create_tables(mock_bot)
 
     table_names = [t.name for t in obj.tables]
 
@@ -166,6 +172,267 @@ def test_plugin_load(
     plugin = mock_manager.get_plugin(mock_manager.bot.plugin_dir / "test.py")
     assert plugin is not None
     assert plugin.code is newmod
+
+
+def test_plugin_load_with_deps(
+    mock_manager: PluginManager,
+    patch_import_module: MagicMock,
+    patch_import_reload: MagicMock,
+) -> None:
+    patch_import_module.return_value = mod = MockModule(
+        __deps__=["mod_a", "mod_b"]
+    )
+    mock_manager.bot.loop.run_until_complete(
+        mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")
+    )
+    patch_import_module.assert_called_once_with("plugins.test")
+    patch_import_reload.assert_not_called()
+    plugin = mock_manager.get_plugin(mock_manager.bot.plugin_dir / "test.py")
+    assert plugin is not None
+    assert plugin.code is mod
+    assert plugin.deps == ["mod_a", "mod_b"]
+
+    patch_import_module.reset_mock()
+
+    patch_import_reload.return_value = newmod = MockModule()
+
+    mock_manager.bot.loop.run_until_complete(
+        mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")
+    )
+
+    patch_import_module.assert_called_once_with("plugins.test")
+    patch_import_reload.assert_called_once_with(mod)
+
+    plugin = mock_manager.get_plugin(mock_manager.bot.plugin_dir / "test.py")
+    assert plugin is not None
+    assert plugin.code is newmod
+
+
+@pytest.fixture
+def reset_sys_modules():
+    old_mods = sys.modules.copy()
+    yield
+    sys.modules.clear()
+    sys.modules.update(old_mods)
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("reset_sys_modules")
+async def test_track_plugin_imports(
+    monkeypatch: pytest.MonkeyPatch, mock_bot_factory: MockBotFactory
+) -> None:
+    mock_bot = mock_bot_factory(plugin_folder="mock_plugins")
+    shutil.copytree(get_data_path() / "mock_plugins", mock_bot.plugin_dir)
+    monkeypatch.syspath_prepend(mock_bot.plugin_dir.parent)
+    manager = mock_bot.plugin_manager
+    manager._set_plugin_dir(mock_bot.plugin_dir)
+    _, mod_deps = mock_bot.plugin_manager._load_mod("mock_plugins.plugin1")
+    assert mod_deps == ["mock_plugins.plugin2"]
+    _, mod_deps = mock_bot.plugin_manager._load_mod("mock_plugins.plugin2")
+    assert mod_deps == ["mock_plugins.plugin3"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("reset_sys_modules")
+async def test_plugin_deps(
+    monkeypatch: pytest.MonkeyPatch, mock_bot_factory: MockBotFactory
+) -> None:
+    mock_bot = mock_bot_factory(plugin_folder="mock_plugins")
+    shutil.copytree(get_data_path() / "mock_plugins", mock_bot.plugin_dir)
+    monkeypatch.syspath_prepend(mock_bot.plugin_dir.parent)
+    manager = mock_bot.plugin_manager
+    await manager.load_all(mock_bot.plugin_dir)
+    assert {plugin.title for plugin in manager.plugins.values()} == {
+        "plugin1",
+        "plugin2",
+        "plugin3",
+    }
+    plugin1 = manager.find_plugin("plugin1")
+    plugin2 = manager.find_plugin("plugin2")
+    plugin3 = manager.find_plugin("plugin3")
+    assert plugin1 is not None
+    assert plugin2 is not None
+    assert plugin3 is not None
+    assert plugin1.deps == ["plugin2"]
+    assert plugin2.deps == ["plugin3"]
+    assert plugin3.deps == []
+    assert manager._dependency_map.get_dependencies(plugin1.title) == [
+        "plugin2",
+        "plugin3",
+    ]
+    assert manager._dependency_map.get_plugins(plugin1.title) == []
+    assert manager._dependency_map.get_dependencies(plugin2.title) == [
+        "plugin3"
+    ]
+    assert manager._dependency_map.get_plugins(plugin2.title) == ["plugin1"]
+    assert manager._dependency_map.get_dependencies(plugin3.title) == []
+    assert manager._dependency_map.get_plugins(plugin3.title) == [
+        "plugin2",
+        "plugin1",
+    ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("reset_sys_modules")
+async def test_plugin_deps_relative(
+    monkeypatch: pytest.MonkeyPatch,
+    mock_bot_factory: MockBotFactory,
+    caplog_bot: CloudBotLogCaptureFixture,
+) -> None:
+    mock_bot = mock_bot_factory(plugin_folder="mock_plugins_relative")
+    shutil.copytree(
+        get_data_path() / "mock_plugins_relative", mock_bot.plugin_dir
+    )
+    monkeypatch.syspath_prepend(mock_bot.plugin_dir.parent)
+    manager = mock_bot.plugin_manager
+    await manager.load_all(mock_bot.plugin_dir)
+    assert caplog_bot.record_tuples == []
+    assert {plugin.title for plugin in manager.plugins.values()} == {
+        "plugin2",
+        "plugin3",
+        "plugin4",
+        "plugin_pkg.plugin1",
+    }
+    plugin1 = manager.find_plugin("plugin_pkg.plugin1")
+    plugin2 = manager.find_plugin("plugin2")
+    plugin3 = manager.find_plugin("plugin3")
+    plugin4 = manager.find_plugin("plugin4")
+    assert plugin1 is not None
+    assert plugin2 is not None
+    assert plugin3 is not None
+    assert plugin4 is not None
+    assert plugin1.deps == ["plugin2", "plugin3"]
+    assert plugin2.deps == ["plugin3"]
+    assert plugin3.deps == ["plugin4"]
+    assert plugin4.deps == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("reset_sys_modules", "temp_metadata")
+async def test_plugin_deps_dupe_tables(
+    monkeypatch: pytest.MonkeyPatch, mock_bot_factory: MockBotFactory
+) -> None:
+    mock_bot = mock_bot_factory(plugin_folder="mock_plugins_dupe_table")
+    shutil.copytree(
+        get_data_path() / "mock_plugins_dupe_table", mock_bot.plugin_dir
+    )
+    monkeypatch.syspath_prepend(mock_bot.plugin_dir.parent)
+    manager = mock_bot.plugin_manager
+    with pytest.raises(DuplicatePluginTableError):
+        await manager.load_all(mock_bot.plugin_dir)
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("reset_sys_modules")
+async def test_plugin_reload(
+    monkeypatch: pytest.MonkeyPatch,
+    mock_bot_factory: MockBotFactory,
+    caplog_bot: CloudBotLogCaptureFixture,
+) -> None:
+    mock_bot = mock_bot_factory(plugin_folder="mock_plugins")
+    shutil.copytree(get_data_path() / "mock_plugins", mock_bot.plugin_dir)
+    monkeypatch.syspath_prepend(mock_bot.plugin_dir.parent)
+    manager = mock_bot.plugin_manager
+    await manager.load_all(mock_bot.plugin_dir)
+    plugin1 = manager.find_plugin("plugin1")
+    plugin2 = manager.find_plugin("plugin2")
+    plugin3 = manager.find_plugin("plugin3")
+    assert plugin1 is not None
+    assert plugin2 is not None
+    assert plugin3 is not None
+    with Path(plugin2.file_path).open(mode="a", encoding="utf-8") as f:  # noqa: ASYNC230
+        f.write("""
+from cloudbot import hook
+@hook.command()
+def mycmd() -> str:
+    return "foo bar"
+""")
+
+    with Path(plugin1.file_path).open(mode="a", encoding="utf-8") as f:  # noqa: ASYNC230
+        f.write("""
+from cloudbot import hook
+@hook.command()
+def mycmd1() -> str:
+    return "foo bar"
+""")
+
+    assert set(manager.commands) == set()
+    plugin3_file_path = plugin3.file_path
+    del plugin1
+    del plugin2
+    del plugin3
+
+    await manager.reload_plugin(plugin3_file_path)
+    assert caplog_bot.record_tuples == [
+        ("cloudbot", 20, "Unloaded all plugins from plugin1"),
+        ("cloudbot", 20, "Unloaded all plugins from plugin2"),
+        ("cloudbot", 20, "Unloaded all plugins from plugin3"),
+        ("cloudbot", 20, "Loaded command mycmd from plugin2.py"),
+        (
+            "cloudbot",
+            10,
+            "Loaded Command[name: mycmd, aliases: [], type: command, plugin: plugin2, permissions: [], single_thread: False, threaded: True]",
+        ),
+        ("cloudbot", 20, "Loaded command mycmd1 from plugin1.py"),
+        (
+            "cloudbot",
+            10,
+            "Loaded Command[name: mycmd1, aliases: [], type: command, plugin: plugin1, permissions: [], single_thread: False, threaded: True]",
+        ),
+    ]
+    assert set(manager.commands) == {"mycmd", "mycmd1"}
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("reset_sys_modules")
+async def test_plugin_reload_child(
+    monkeypatch: pytest.MonkeyPatch,
+    mock_bot_factory: MockBotFactory,
+    caplog_bot: CloudBotLogCaptureFixture,
+) -> None:
+    mock_bot = mock_bot_factory(plugin_folder="mock_plugins")
+    shutil.copytree(get_data_path() / "mock_plugins", mock_bot.plugin_dir)
+    monkeypatch.syspath_prepend(mock_bot.plugin_dir.parent)
+    manager = mock_bot.plugin_manager
+    await manager.load_all(mock_bot.plugin_dir)
+    plugin1 = manager.find_plugin("plugin1")
+    plugin2 = manager.find_plugin("plugin2")
+    plugin3 = manager.find_plugin("plugin3")
+    assert plugin1 is not None
+    assert plugin2 is not None
+    assert plugin3 is not None
+    with Path(plugin2.file_path).open(mode="a", encoding="utf-8") as f:  # noqa: ASYNC230
+        f.write("""
+from cloudbot import hook
+@hook.command()
+def mycmd() -> str:
+    return "foo bar"
+""")
+
+    with Path(plugin1.file_path).open(mode="a", encoding="utf-8") as f:  # noqa: ASYNC230
+        f.write("""
+from cloudbot import hook
+@hook.command()
+def mycmd1() -> str:
+    return "foo bar"
+""")
+
+    assert set(manager.commands) == set()
+    plugin1_file_path = plugin1.file_path
+    del plugin1
+    del plugin2
+    del plugin3
+    await manager.reload_plugin(plugin1_file_path)
+    assert caplog_bot.record_tuples == [
+        ("cloudbot", 20, "Unloaded all plugins from plugin1"),
+        ("cloudbot", 20, "Loaded command mycmd1 from plugin1.py"),
+        (
+            "cloudbot",
+            10,
+            "Loaded Command[name: mycmd1, aliases: [], type: command, plugin: plugin1, permissions: [], single_thread: False, threaded: True]",
+        ),
+    ]
+    assert set(manager.commands) == {"mycmd1"}
 
 
 @pytest.mark.asyncio
@@ -286,9 +553,6 @@ class TestPluginLoad:
         patch_import_module: PatchImportModule,
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
-        plugin_a = MockModule()
-        plugin_b = MockModule()
-
         @hook.command("foo")
         def cmd_func():
             raise NotImplementedError
@@ -297,8 +561,8 @@ class TestPluginLoad:
         def cmd_func_2():
             raise NotImplementedError
 
-        plugin_a.cmd_func = cmd_func
-        plugin_b.cmd_func_2 = cmd_func_2
+        plugin_a = MockModule(cmd_func=cmd_func)
+        plugin_b = MockModule(cmd_func_2=cmd_func_2)
 
         patch_import_module.return_value = plugin_a
         plugin_dir = mock_bot.base_dir / "plugins"
@@ -354,13 +618,12 @@ class TestPluginLoad:
         patch_import_module: PatchImportModule,
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
-        mod = MockModule()
 
         @hook.regex(re.compile(r"."))
         def regex():
             raise NotImplementedError
 
-        mod.regex = regex
+        mod = MockModule(regex=regex)
         patch_import_module.return_value = mod
         plugin_dir = mock_bot.base_dir / "plugins"
         plugin_dir.mkdir(exist_ok=True)
@@ -397,13 +660,12 @@ class TestPluginLoad:
         patch_import_module: PatchImportModule,
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
-        mod = MockModule()
 
         @hook.periodic(60)
         def periodic():
             raise NotImplementedError
 
-        mod.periodic = periodic
+        mod = MockModule(periodic=periodic)
         patch_import_module.return_value = mod
         plugin_dir = mock_bot.base_dir / "plugins"
         plugin_dir.mkdir(exist_ok=True)
@@ -449,8 +711,6 @@ async def test_load_all(
     mock_bot: MockBot,
     patch_import_module: PatchImportModule,
 ) -> None:
-    mod = MockModule()
-
     @hook.command("foo")
     def cmd_func():
         raise NotImplementedError
@@ -468,9 +728,7 @@ async def test_load_all(
         nonlocal stopped
         stopped += 1
 
-    mod.cmd_func = cmd_func
-    mod.start = start
-    mod.stop = stop
+    mod = MockModule(cmd_func=cmd_func, start=start, stop=stop)
 
     patch_import_module.return_value = mod
     plugin_dir = mock_bot.base_dir / "plugins"
@@ -501,13 +759,12 @@ async def test_load_on_start_error(
     caplog_bot: CloudBotLogCaptureFixture,
 ) -> None:
     caplog_bot.set_level(logging.INFO)
-    mod = MockModule()
 
     @hook.on_start()
     def start():
         raise ValueError
 
-    mod.start = start
+    mod = MockModule(start=start)
 
     patch_import_module.return_value = mod
     plugin_dir = mock_bot.base_dir / "plugins"
@@ -537,13 +794,11 @@ async def test_load_config_hooks(
     patch_import_module: PatchImportModule,
     caplog_bot: CloudBotLogCaptureFixture,
 ) -> None:
-    mod = MockModule()
-
     @hook.config()
     def config():
         raise NotImplementedError
 
-    mod.config = config
+    mod = MockModule(config=config)
     patch_import_module.return_value = mod
     plugin_dir = mock_bot.base_dir / "plugins"
     plugin_dir.mkdir(exist_ok=True)
@@ -580,8 +835,6 @@ async def test_unload_raw_hooks(
     patch_import_module: PatchImportModule,
     caplog_bot: CloudBotLogCaptureFixture,
 ) -> None:
-    mod = MockModule()
-
     @hook.irc_raw("PRIVMSG")
     def irc_raw():
         raise NotImplementedError
@@ -590,8 +843,7 @@ async def test_unload_raw_hooks(
     def irc_raw2():
         raise NotImplementedError
 
-    mod.irc_raw = irc_raw
-    mod.irc_raw2 = irc_raw2
+    mod = MockModule(irc_raw=irc_raw, irc_raw2=irc_raw2)
     patch_import_module.return_value = mod
     plugin_dir = mock_bot.base_dir / "plugins"
     plugin_dir.mkdir(exist_ok=True)
@@ -620,8 +872,6 @@ async def test_unload_event_hooks(
     patch_import_module: PatchImportModule,
     caplog_bot: CloudBotLogCaptureFixture,
 ) -> None:
-    mod = MockModule()
-
     @hook.event(EventType.notice)
     def event():
         raise NotImplementedError
@@ -630,8 +880,7 @@ async def test_unload_event_hooks(
     def event2():
         raise NotImplementedError
 
-    mod.event = event
-    mod.event2 = event2
+    mod = MockModule(event=event, event2=event2)
     patch_import_module.return_value = mod
     plugin_dir = mock_bot.base_dir / "plugins"
     plugin_dir.mkdir(exist_ok=True)
@@ -726,11 +975,7 @@ async def test_launch(
         post_called += 1
         assert db is not None
 
-    mod = MockModule()
-
-    mod.sieve_cb = sieve_cb
-    mod.foo_cb = foo_cb
-    mod.post_hook = post_hook
+    mod = MockModule(sieve_cb=sieve_cb, foo_cb=foo_cb, post_hook=post_hook)
 
     patch_import_module.return_value = mod
 
@@ -821,11 +1066,7 @@ async def test_launch_async(
         post_called += 1
         assert db is not None
 
-    mod = MockModule()
-
-    mod.sieve_cb = sieve_cb
-    mod.foo_cb = foo_cb
-    mod.post_hook = post_hook
+    mod = MockModule(sieve_cb=sieve_cb, foo_cb=foo_cb, post_hook=post_hook)
 
     patch_import_module.return_value = mod
 
@@ -877,21 +1118,19 @@ async def test_create_tables(
     db = mock_db
     bot = mock_bot_factory(db=db)
     table = Table("test", database.metadata, Column("a", String))
-    plugin = MagicMock()
-    plugin.title = "test.py"
-    plugin.tables = [table]
-    await Plugin.create_tables(plugin, bot)
+    plugin = Plugin(
+        "my/plugin.py", "plugin.py", "plugin", MockModule(table=table)
+    )
+    await plugin.create_tables(bot)
     assert caplog_bot.record_tuples == [
-        ("cloudbot", 20, "Registering tables for test.py")
+        ("cloudbot", 20, "Registering tables for plugin")
     ]
-    assert plugin.mock_calls == []
     inspector = inspect(bot.db_engine)
     assert inspector.has_table(table.name)
 
     caplog_bot.clear()
 
-    Plugin.unregister_tables(plugin, bot)
+    plugin.unregister_tables(bot)
     assert caplog_bot.record_tuples == [
-        ("cloudbot", 20, "Unregistering tables for test.py")
+        ("cloudbot", 20, "Unregistering tables for plugin")
     ]
-    assert plugin.mock_calls == []
