@@ -17,7 +17,7 @@ responses: list[str] = []
 def load_responses(bot: CloudBot) -> None:
     path = bot.data_path / "8ball_responses.txt"
     responses.clear()
-    with open(path, encoding="utf-8") as f:
+    with path.open(encoding="utf-8") as f:
         responses.extend(
             line.strip() for line in f.readlines() if not line.startswith("//")
         )

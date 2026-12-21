@@ -42,6 +42,7 @@ if TYPE_CHECKING:
 
     from cloudbot.client import Client
     from cloudbot.plugin_hooks import Hook
+    from cloudbot.typedefs import StrPath
 
 __all__ = ["bot", "bot_instance", "AbstractBot", "CloudBot"]
 
@@ -100,6 +101,11 @@ class AbstractBot(ABC):
     @property
     @abstractmethod
     def db_engine(self) -> Engine:
+        raise NotImplementedError
+
+    @property
+    @abstractmethod
+    def plugin_dir(self) -> Path:
         raise NotImplementedError
 
     @property
@@ -218,7 +224,7 @@ class CloudBot(AbstractBot):
         self,
         *,
         loop: AbstractEventLoop | None = None,
-        base_dir: Path | None = None,
+        base_dir: StrPath,
         create_connections: bool = True,
     ) -> None:
         if bot_instance.get():
@@ -226,8 +232,8 @@ class CloudBot(AbstractBot):
 
         bot_instance.set(self)
         # basic variables
-        self.base_dir = base_dir or Path().resolve()
-        self.plugin_dir = self.base_dir / "plugins"
+        self.base_dir = Path(base_dir)
+        self._plugin_dir = self.base_dir / "plugins"
         self.start_time = time.time()
         self.running = True
         self.clients: dict[str, type[Client]] = {}
@@ -282,6 +288,7 @@ class CloudBot(AbstractBot):
         # Bot initialisation complete
         logger.debug("Bot setup completed.")
 
+        # TODO: Move client load to init routine
         self.load_clients()
 
         # create bot connections
@@ -648,3 +655,7 @@ class CloudBot(AbstractBot):
                 old_session.commit()
 
         engine.dispose()
+
+    @property
+    def plugin_dir(self) -> Path:
+        return self._plugin_dir

@@ -17,7 +17,7 @@ common_words: list[str] = []
 @hook.on_start()
 def load_words(bot: CloudBot) -> None:
     new_words: list[str] = []
-    with open(bot.data_path / "password_words.txt", encoding="utf-8") as f:
+    with (bot.data_path / "password_words.txt").open(encoding="utf-8") as f:
         new_words = [line.strip() for line in f.readlines()]
 
     common_words.clear()

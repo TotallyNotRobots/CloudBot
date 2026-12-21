@@ -18,7 +18,7 @@ drink_data: list[dict[str, Any]] = []
 def load_drinks(bot: CloudBot) -> None:
     """load the drink recipes"""
     drink_data.clear()
-    with open(bot.data_path / "drinks.json", encoding="utf-8") as json_data:
+    with (bot.data_path / "drinks.json").open(encoding="utf-8") as json_data:
         drink_data.extend(json.load(json_data))
 
 

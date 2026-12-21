@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from watchdog.observers.api import BaseObserver, ObservedWatch
 
     from cloudbot.bot import CloudBot
+    from cloudbot.typedefs import StrPath
 
 
 class Reloader(ABC):
@@ -62,7 +63,7 @@ class Reloader(ABC):
 class PluginReloader(Reloader):
     def __init__(self, bot: CloudBot) -> None:
         super().__init__(bot, PluginEventHandler, "**/[!_]*.py", recursive=True)
-        self.reloading: set[Path] = set()
+        self.reloading: set[StrPath] = set()
 
     @override
     def reload(self, path: str | bytes) -> None:
@@ -91,7 +92,7 @@ class PluginReloader(Reloader):
             self._unload(path_obj), self.bot.loop
         ).result()
 
-    async def _reload(self, path: Path) -> None:
+    async def _reload(self, path: StrPath) -> None:
         if path in self.reloading:
             # we already have a coroutine reloading
             return
@@ -103,7 +104,7 @@ class PluginReloader(Reloader):
         self.reloading.remove(path)
         await self.bot.plugin_manager.load_plugin(path)
 
-    async def _unload(self, path: Path) -> None:
+    async def _unload(self, path: StrPath) -> None:
         await self.bot.plugin_manager.unload_plugin(path)
 
 

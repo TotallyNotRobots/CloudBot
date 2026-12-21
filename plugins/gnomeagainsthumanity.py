@@ -16,7 +16,7 @@ gnomecards: dict[str, list[str]] = {}
 @hook.on_start()
 def shuffle_deck(bot: CloudBot) -> None:
     gnomecards.clear()
-    with open((bot.data_path / "gnomecards.json"), encoding="utf-8") as f:
+    with (bot.data_path / "gnomecards.json").open(encoding="utf-8") as f:
         gnomecards.update(json.load(f))
 
 

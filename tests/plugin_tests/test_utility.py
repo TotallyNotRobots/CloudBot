@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, call
 
+import anyio
 import pytest
 import pytest_asyncio
 
@@ -287,7 +287,7 @@ def test_hash_command(text: str, out: str) -> None:
 
 @pytest_asyncio.fixture()
 async def leet_data(mock_bot_factory: MockBotFactory) -> AsyncGenerator[None]:
-    mock_bot = mock_bot_factory(base_dir=Path().resolve())
+    mock_bot = mock_bot_factory(base_dir=await anyio.Path.cwd())
     utility.load_text(mock_bot.as_cloudbot())
     yield
     utility.leet_text.clear()

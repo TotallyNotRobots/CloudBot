@@ -1,5 +1,6 @@
 import io
 import logging
+from pathlib import Path
 
 import alembic.command
 import alembic.config
@@ -28,7 +29,7 @@ def get_schema_version(cfg: alembic.config.Config) -> str:
 
 def db_init(bot: AbstractBot | None = None) -> bool:
     if bot is None:
-        bot = CloudBot(create_connections=False)
+        bot = CloudBot(create_connections=False, base_dir=Path.cwd())
         bot.plugin_manager.get_plugin_tables(bot.plugin_dir)
 
     return upgrade_db_schema(bot)

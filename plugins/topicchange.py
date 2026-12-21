@@ -15,7 +15,7 @@ topicchange_data: list[str] = []
 @hook.on_start()
 def load_topicchange(bot: CloudBot) -> None:
     topicchange_data.clear()
-    with open((bot.data_path / "topicchange.txt"), encoding="utf-8") as f:
+    with (bot.data_path / "topicchange.txt").open(encoding="utf-8") as f:
         topicchange_data.extend(
             line.strip() for line in f.readlines() if not line.startswith("//")
         )

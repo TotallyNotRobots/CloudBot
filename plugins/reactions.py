@@ -22,8 +22,8 @@ reaction_macros: dict[str, list[str]] = {}
 @hook.on_start()
 def load_macros(bot: CloudBot) -> None:
     reaction_macros.clear()
-    with open(
-        (bot.data_path / "reaction_macros.json"), encoding="utf-8"
+    with (bot.data_path / "reaction_macros.json").open(
+        encoding="utf-8"
     ) as macros:
         reaction_macros.update(json.load(macros))
 

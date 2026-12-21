@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 if __name__ == "__main__":
-    path = Path().resolve()
+    path = Path.cwd()
 
     for file in path.rglob("*.json"):
         print(file)

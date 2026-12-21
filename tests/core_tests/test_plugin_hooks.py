@@ -172,7 +172,7 @@ def load_plugin(plugin_path: Path) -> Plugin:
     file_path = path.resolve()
     file_name = file_path.name
     # Resolve the path relative to the current directory
-    plugin_path = file_path.relative_to(Path().resolve())
+    plugin_path = file_path.relative_to(Path.cwd())
     title = ".".join(plugin_path.parts[1:]).rsplit(".", 1)[0]
 
     module_name = f"plugins.{title}"
@@ -185,7 +185,7 @@ def load_plugin(plugin_path: Path) -> Plugin:
 def get_plugins() -> list[Plugin]:
     if not PLUGINS:
         with MockDB() as db:
-            bot = MockBot(base_dir=Path().resolve(), db=db)
+            bot = MockBot(base_dir=Path.cwd(), db=db)
             cloudbot.bot.bot_instance.set(bot)
             PLUGINS.extend(map(load_plugin, gather_plugins()))
             cloudbot.bot.bot_instance.set(None)
