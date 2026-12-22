@@ -28,6 +28,7 @@ from cloudbot.hook import Priority
 from cloudbot.util import web
 from cloudbot.util.irc import ChannelMode, StatusMode, parse_mode_string
 from cloudbot.util.mapping import KeyFoldDict, KeyFoldWeakValueDict
+from plugins.core import server_info
 
 if TYPE_CHECKING:
     from cloudbot.bot import CloudBot
@@ -36,7 +37,7 @@ logger = logging.getLogger("cloudbot")
 
 
 class MemberNotFoundException(KeyError):
-    def __init__(self, name, chan) -> None:
+    def __init__(self, name: str, chan: Channel) -> None:
         super().__init__(f"No such member '{name}' in channel '{chan.name}'")
         self.name = name
         self.chan = chan
@@ -46,26 +47,32 @@ class MemberNotFoundException(KeyError):
 
 
 class ChannelMembersDict(KeyFoldDict["Channel.Member"]):
-    def __init__(self, chan) -> None:
+    def __init__(self, chan: Channel) -> None:
         super().__init__()
-        self.chan = weakref.ref(chan)
+        self._chan = weakref.ref(chan)
+
+    def chan(self) -> Channel:
+        if (chan := self._chan()) is not None:
+            return chan
+
+        raise ValueError("Channel reference not available")
 
     @override
-    def __getitem__(self, item):
+    def __getitem__(self, item: str) -> Channel.Member:
         try:
             return super().__getitem__(item)
         except KeyError as e:
             raise MemberNotFoundException(item, self.chan()) from e
 
     @override
-    def __delitem__(self, item) -> None:
+    def __delitem__(self, key: str) -> None:
         try:
-            super().__delitem__(item)
+            super().__delitem__(key)
         except KeyError as e:
-            raise MemberNotFoundException(item, self.chan()) from e
+            raise MemberNotFoundException(key, self.chan()) from e
 
     @override
-    def pop(self, key, *args):
+    def pop(self, key: str, *args) -> Channel.Member:
         try:
             return super().pop(key, *args)
         except KeyError as e:
@@ -82,7 +89,7 @@ class ChanDict(KeyFoldDict["Channel"]):
 
         self.conn = weakref.ref(conn)
 
-    def getchan(self, name):
+    def getchan(self, name: str) -> Channel:
         try:
             return self[name]
         except KeyError:
@@ -100,7 +107,7 @@ class UsersDict(KeyFoldWeakValueDict["User"]):
 
         self.conn = weakref.ref(conn)
 
-    def getuser(self, nick):
+    def getuser(self, nick: str) -> User:
         try:
             return self[nick]
         except KeyError:
@@ -116,7 +123,7 @@ class MappingAttributeAdapter:
     def __init__(self) -> None:
         self.data: dict[str, Any] = {}
 
-    def __getitem__(self, item: str):
+    def __getitem__(self, item: str) -> Any:
         try:
             return getattr(self, item)
         except AttributeError:
@@ -139,14 +146,14 @@ class Channel(MappingAttributeAdapter):
         Store a user's membership with the channel
         """
 
-        def __init__(self, user, channel) -> None:
+        def __init__(self, user: User, channel: Channel) -> None:
             self.user = user
             self.channel = channel
             self.conn = user.conn
             self.status: list[StatusMode] = []
             super().__init__()
 
-        def add_status(self, status, sort=True) -> None:
+        def add_status(self, status, sort: bool = True) -> None:
             """
             Add a status to this membership
             """
@@ -427,7 +434,7 @@ def replace_user_data(conn: Client, chan_data: Channel) -> None:
     statuses: dict[str, StatusMode] = {
         status.prefix: status
         for status in set[StatusMode](
-            conn.memory["server_info"]["statuses"].values()
+            server_info.get_server_info(conn).status_modes.values()
         )
     }
     new_data = chan_data.data.pop("new_users", [])
@@ -684,9 +691,9 @@ def on_mode(chan, irc_paramlist, conn: Client) -> None:
         # this is a user mode line
         return
 
-    serv_info = conn.memory["server_info"]
-    statuses: dict[str, StatusMode] = serv_info["statuses"]
-    mode_types: dict[str, ChannelMode] = serv_info["channel_modes"]
+    serv_info = server_info.get_server_info(conn)
+    statuses: dict[str, StatusMode] = serv_info.status_modes
+    mode_types: dict[str, ChannelMode] = serv_info.channel_modes
 
     chan_data = get_chans(conn).getchan(chan)
 
@@ -698,6 +705,9 @@ def on_mode(chan, irc_paramlist, conn: Client) -> None:
     for change in new_statuses:
         status_char = change.char
         nick = change.param
+        if nick is None:
+            raise ValueError("missing status parameter")
+
         user = get_users(conn).getuser(nick)
         memb = chan_data.get_member(user, create=True)
         status = statuses[status_char]
