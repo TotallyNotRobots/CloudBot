@@ -185,7 +185,7 @@ class PluginManager:
         """
         Creates a new PluginManager. You generally only need to do this from inside cloudbot.bot.CloudBot
         """
-        self.bot = bot
+        self.bot: CloudBot = bot
 
         self.plugins: dict[str, Plugin] = {}
         self._plugin_name_map: MutableMapping[str, Plugin] = (
@@ -205,7 +205,7 @@ class PluginManager:
         }
         self.connect_hooks: list[OnConnectHook] = []
         self.out_sieves: list[IrcOutHook] = []
-        self.hook_hooks = HookHookDict({"post": []})
+        self.hook_hooks: HookHookDict = HookHookDict({"post": []})
         self.perm_hooks: dict[str, list[PermHook]] = defaultdict(list)
         self.config_hooks: list[ConfigHook] = []
 
@@ -809,15 +809,15 @@ class Plugin:
     ) -> None:
         """ """
         self.tasks: list[Task[Any]] = []
-        self.file_path = filepath
-        self.file_name = filename
-        self.title = title
+        self.file_path: str = filepath
+        self.file_name: str = filename
+        self.title: str = title
         self.hooks: PluginHooks = find_hooks(self, code)
         # we need to find tables for each plugin so that they can be unloaded from the global metadata when the
         # plugin is reloaded
-        self.tables = find_tables(code)
+        self.tables: list[Table] = find_tables(code)
         # Keep a reference to this in case another plugin needs to access it
-        self.code = code
+        self.code: ModuleType = code
 
     async def create_tables(self, bot: CloudBot) -> None:
         """

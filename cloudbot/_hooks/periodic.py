@@ -33,7 +33,7 @@ class PeriodicHookKwargs(HookKwargs):
 class PeriodicFuncHook(FuncHook[PeriodicHookKwargs, Return]):
     def __init__(self, function: HookFunc[Return]) -> None:
         super().__init__(function)
-        self.interval = 60.0
+        self.interval: float = 60.0
 
     @classmethod
     @override

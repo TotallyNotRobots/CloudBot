@@ -30,7 +30,7 @@ _ReturnT = TypeVar("_ReturnT", bound=Return)
 class EventFuncHook(FuncHook[HookKwargs, Return]):
     def __init__(self, function: HookFunc[Return]) -> None:
         super().__init__(function)
-        self.types = set[EventType]()
+        self.types: set[EventType] = set()
 
     @classmethod
     @override

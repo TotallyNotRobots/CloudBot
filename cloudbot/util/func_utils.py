@@ -14,8 +14,8 @@ class ParameterError(Exception):
         super().__init__(
             f"{name!r} is not a valid parameter, valid parameters are: {list(valid_args)}"
         )
-        self.name = name
-        self.valid_args = list(valid_args)
+        self.name: str = name
+        self.valid_args: list[str] = list(valid_args)
 
 
 _T = TypeVar("_T")

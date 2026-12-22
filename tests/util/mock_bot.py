@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 
     from cloudbot.client import Client
     from cloudbot.event import IncomingEvent
+    from cloudbot.reloader import ConfigReloader, PluginReloader
     from cloudbot.typedefs import StrPath
     from tests.util.mock_db import MockDB
 
@@ -64,6 +65,8 @@ class MockBot(AbstractBot):
         self.plugin_reloading_enabled = False
         self.config_reloading_enabled = False
         self.observer = Observer()
+        self.plugin_reloader: PluginReloader | None = None
+        self.config_reloader: ConfigReloader | None = None
         self.repo_link = "https://github.com/foobar/baz"
         self.user_agent = "User agent"
         self.connections: dict[str, Client] = {}

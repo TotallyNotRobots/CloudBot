@@ -5,6 +5,7 @@ import logging
 import random
 import warnings
 from abc import ABC, abstractmethod
+from asyncio import AbstractEventLoop, Future
 from collections import defaultdict, deque
 from typing import TYPE_CHECKING, Any
 
@@ -41,8 +42,8 @@ class ClientConnectError(Exception):
         super().__init__(
             f"Unable to connect to client {client_name} with server {server}"
         )
-        self.client_name = client_name
-        self.server = server
+        self.client_name: str = client_name
+        self.server: str = server
 
 
 class Client(ABC):
@@ -60,42 +61,42 @@ class Client(ABC):
         channels: ConfigChannelList | None = None,
         config: ConnConfig,
     ) -> None:
-        self.bot = bot
-        self.loop = bot.loop
-        self.name = name
-        self.nick = nick
-        self._type = _type
+        self.bot: AbstractBot = bot
+        self.loop: AbstractEventLoop = bot.loop
+        self.name: str = name
+        self.nick: str = nick
+        self._type: str = _type
 
-        self.channels = list[str]()
+        self.channels: list[str] = []
 
         if channels is None:
             warnings.warn(
                 "Setting the channels parameter to None is deprecated",
                 DeprecationWarning,
             )
-            self.config_channels = []
+            self.config_channels: ConfigChannelList = []
         else:
             self.config_channels = channels
 
-        self.config = config
+        self.config: ConnConfig = config
 
-        self.vars = dict[str, Any]()
-        self.history = defaultdict[str, deque[tuple[str, float, str]]](
-            lambda: deque[tuple[str, float, str]](maxlen=100)
+        self.vars: dict[str, Any] = {}
+        self.history: defaultdict[str, deque[tuple[str, float, str]]] = (
+            defaultdict(lambda: deque(maxlen=100))
         )
 
         # create permissions manager
-        self.permissions = PermissionManager(self)
+        self.permissions: PermissionManager = PermissionManager(self)
 
         # for plugins to abuse
-        self.memory = defaultdict[str, Any]()
+        self.memory: defaultdict[str, Any] = defaultdict()
 
         # set when on_load in core_misc is done
-        self.ready = False
+        self.ready: bool = False
 
         self._active = False
 
-        self.cancelled_future = self.loop.create_future()
+        self.cancelled_future: Future[None] = self.loop.create_future()
 
     @abstractmethod
     def describe_server(self) -> str:

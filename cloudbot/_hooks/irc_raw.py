@@ -29,7 +29,7 @@ _ReturnT = TypeVar("_ReturnT", bound=Return)
 class RawFuncHook(FuncHook[HookKwargs, Return]):
     def __init__(self, function: HookFunc[Return]) -> None:
         super().__init__(function)
-        self.triggers = set[str]()
+        self.triggers: set[str] = set()
 
     @classmethod
     @override

@@ -52,15 +52,15 @@ class Pager:
     def __init__(self, lines: Sequence[str], chunk_size: int = 2) -> None:
         # This lock should always be acquired when accessing data from this object
         # Added here due to extensive use of threads throughout plugins
-        self.lock = RLock()
-        self.chunk_size = chunk_size
+        self.lock: RLock = RLock()
+        self.chunk_size: int = chunk_size
         self.chunks: tuple[list[str], ...]
         if self.chunk_size == 0:
             self.chunks = (list(lines),)
         else:
             self.chunks = tuple(map(list, chunk_iter(lines, self.chunk_size)))
 
-        self.current_pos = 0
+        self.current_pos: int = 0
 
     def format_chunk(self, chunk: list[str], pagenum: int) -> list[str]:
         chunk = chunk.copy()

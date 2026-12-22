@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, overload
 
 from sqlalchemy import Column, Connection, MetaData, Table, inspect
+from sqlalchemy import orm as sa_orm
 from sqlalchemy.orm import (
     DeclarativeBase,
     MappedAsDataclass,
@@ -31,7 +32,9 @@ class Base(MappedAsDataclass, DeclarativeBase):
 base = Base
 
 metadata: MetaData = Base.metadata
-Session = scoped_session(sessionmaker(future=True))
+Session: scoped_session[sa_orm.Session] = scoped_session(
+    sessionmaker(future=True)
+)
 
 
 def configure(bind: Engine | None = None) -> None:

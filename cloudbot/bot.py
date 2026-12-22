@@ -11,6 +11,7 @@ import warnings
 from abc import ABC, abstractmethod
 from asyncio import AbstractEventLoop
 from concurrent.futures import ThreadPoolExecutor
+from logging import Logger
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -39,6 +40,7 @@ if TYPE_CHECKING:
     from collections.abc import Coroutine
 
     from sqlalchemy.engine import Engine
+    from watchdog.observers.api import BaseObserver
 
     from cloudbot.client import Client
     from cloudbot.plugin_hooks import Hook
@@ -232,10 +234,10 @@ class CloudBot(AbstractBot):
 
         bot_instance.set(self)
         # basic variables
-        self.base_dir = Path(base_dir)
-        self._plugin_dir = self.base_dir / "plugins"
-        self.start_time = time.time()
-        self.running = True
+        self.base_dir: Path = Path(base_dir)
+        self._plugin_dir: Path = self.base_dir / "plugins"
+        self.start_time: float = time.time()
+        self.running: bool = True
         self.clients: dict[str, type[Client]] = {}
         # future which will be called when the bot stopsIf you
         self.stopped_future: asyncio.Future[bool] | None = None
@@ -244,13 +246,13 @@ class CloudBot(AbstractBot):
         self.connections: KeyFoldDict[Client] = KeyFoldDict()
 
         # for plugins
-        self.logger = logger
+        self.logger: Logger = logger
 
         # for plugins to abuse
         self.memory: dict[str, Any] = collections.defaultdict()
 
         # declare and create data folder
-        self.data_path = self.base_dir / "data"
+        self.data_path: Path = self.base_dir / "data"
 
         if not self.data_path.exists():
             logger.debug("Data folder not found, creating.")
@@ -260,7 +262,7 @@ class CloudBot(AbstractBot):
         super().__init__(config=Config(), loop=loop)
         logger.debug("Config system initialised.")
 
-        self.executor = ThreadPoolExecutor(
+        self.executor: ThreadPoolExecutor = ThreadPoolExecutor(
             max_workers=self.settings.thread_count
         )
 
@@ -269,12 +271,12 @@ class CloudBot(AbstractBot):
 
         # set values for reloading
         reloading_conf = self.settings.reloading
-        self.plugin_reloading_enabled = reloading_conf.plugin_reloading
-        self.config_reloading_enabled = reloading_conf.config_reloading
+        self.plugin_reloading_enabled: bool = reloading_conf.plugin_reloading
+        self.config_reloading_enabled: bool = reloading_conf.config_reloading
 
         # this doesn't REALLY need to be here but it's nice
-        self.repo_link = self.settings.repo_link
-        self.user_agent = self.settings.user_agent.format(
+        self.repo_link: str = self.settings.repo_link
+        self.user_agent: str = self.settings.user_agent.format(
             repo_link=self.repo_link
         )
 
@@ -295,11 +297,13 @@ class CloudBot(AbstractBot):
         if create_connections:
             self.create_connections()
 
-        self.observer = Observer()
+        self.observer: BaseObserver = Observer()
 
+        self.plugin_reloader: PluginReloader | None = None
         if self.plugin_reloading_enabled:
             self.plugin_reloader = PluginReloader(self)
 
+        self.config_reloader: ConfigReloader | None = None
         if self.config_reloading_enabled:
             self.config_reloader = ConfigReloader(self)
 
@@ -362,11 +366,11 @@ class CloudBot(AbstractBot):
         """quits all networks and shuts the bot down"""
         logger.info("Stopping bot.")
 
-        if self.config_reloading_enabled:
+        if self.config_reloader is not None:
             logger.debug("Stopping config reloader.")
             self.config_reloader.stop()
 
-        if self.plugin_reloading_enabled:
+        if self.plugin_reloader is not None:
             logger.debug("Stopping plugin reloader.")
             self.plugin_reloader.stop()
 
@@ -424,11 +428,11 @@ class CloudBot(AbstractBot):
             logger.info("Killed while loading, exiting")
             return
 
-        if self.plugin_reloading_enabled:
+        if self.plugin_reloader is not None:
             # start plugin reloader
             self.plugin_reloader.start(str(self.plugin_dir))
 
-        if self.config_reloading_enabled:
+        if self.config_reloader is not None:
             self.config_reloader.start()
 
         self.observer.start()

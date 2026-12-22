@@ -550,11 +550,11 @@ class CommandEvent(Event):
         :param triggered_command: The command that was triggered
         """
         super().__init__(bot=bot, conn=conn, hook=hook, base_event=base_event)
-        self.hook = hook
-        self.text = text
-        self.doc = hook.doc
-        self.triggered_command = triggered_command
-        self.triggered_prefix = cmd_prefix
+        self.hook: Hook[Any, Any] = hook
+        self.text: str = text
+        self.doc: str | None = hook.doc
+        self.triggered_command: str = triggered_command
+        self.triggered_prefix: str = cmd_prefix
 
     def notice_doc(self, target: str | None = None) -> None:
         """sends a notice containing this command's docstring to
@@ -600,8 +600,8 @@ class CapEvent(Event, Generic[_T]):
         base_event: Event,
     ) -> None:
         super().__init__(bot=bot, conn=conn, hook=hook, base_event=base_event)
-        self.cap = cap
-        self.cap_param = cap_param
+        self.cap: str = cap
+        self.cap_param: str | None = cap_param
 
 
 class IrcOutEvent(Event):
@@ -676,7 +676,7 @@ class PostHookEvent(Event, Generic[_T]):
         base_event: Event,
     ) -> None:
         super().__init__(bot=bot, conn=conn, hook=hook, base_event=base_event)
-        self.launched_hook = launched_hook
-        self.launched_event = launched_event
-        self.result = result
-        self.error = error
+        self.launched_hook: Hook[Any, Any] | None = launched_hook
+        self.launched_event: Event | None = launched_event
+        self.result: _T | None = result
+        self.error: OptExcInfo | None = error

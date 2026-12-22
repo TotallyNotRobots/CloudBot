@@ -28,10 +28,10 @@ class TokenBucket:
         :param _capacity: The total amount of token the bucket can contain
         :param fill_rate: The rate at which tokens regenerate. (fill_rate per second)
         """
-        self.capacity = float(_capacity)
-        self._tokens = float(_capacity)
-        self.fill_rate = float(fill_rate)
-        self.timestamp = time()
+        self.capacity: float = float(_capacity)
+        self._tokens: float = float(_capacity)
+        self.fill_rate: float = float(fill_rate)
+        self.timestamp: float = time()
 
     def consume(self, tokens: float) -> bool:
         """

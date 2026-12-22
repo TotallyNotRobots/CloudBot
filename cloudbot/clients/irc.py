@@ -26,17 +26,17 @@ if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
     from cloudbot.config import ConfigChannelList, ConnConfig, ConnectionConfig
 
-logger = logging.getLogger("cloudbot")
+logger: logging.Logger = logging.getLogger("cloudbot")
 
-irc_nick_re = re.compile(r"[A-Za-z0-9^{}\[\]\-`_|\\]+")
+irc_nick_re: re.Pattern[str] = re.compile(r"[A-Za-z0-9^{}\[\]\-`_|\\]+")
 
-irc_bad_chars = "".join(
+irc_bad_chars: str = "".join(
     c
     for c in (chr(x) for x in chain(range(0, 32), range(127, 160)))
     if c not in colors.IRC_FORMATTING_DICT.values() and c != "\1"
 )
 
-irc_clean_re = re.compile(f"[{re.escape(irc_bad_chars)}]")
+irc_clean_re: re.Pattern[str] = re.compile(f"[{re.escape(irc_bad_chars)}]")
 
 
 def irc_clean(dirty: str) -> str:
@@ -132,13 +132,13 @@ class IrcClient(Client):
             bot, _type, name, nick, channels=channels, config=config
         )
 
-        self.target_nick = nick
-        conn_config = config.connection
-        self.use_ssl = conn_config.ssl
-        self._ignore_cert_errors = conn_config.ignore_cert
-        self._timeout = conn_config.timeout
-        self.server = conn_config.server
-        self.port = conn_config.port
+        self.target_nick: str = nick
+        conn_config: ConnectionConfig = config.connection
+        self.use_ssl: bool = conn_config.ssl
+        self._ignore_cert_errors: bool = conn_config.ignore_cert
+        self._timeout: int = conn_config.timeout
+        self.server: str = conn_config.server
+        self.port: int = conn_config.port
 
         local_bind = (conn_config.bind_addr, conn_config.bind_port)
 
@@ -149,7 +149,9 @@ class IrcClient(Client):
             self.local_bind = local_bind
 
         # create SSL context
-        self.ssl_context = self.make_ssl_context(conn_config)
+        self.ssl_context: ssl.SSLContext | None = self.make_ssl_context(
+            conn_config
+        )
 
         # transport and protocol
         self._transport: asyncio.Transport | None = None

@@ -44,7 +44,7 @@ _ReturnT = TypeVar("_ReturnT", bound=Return)
 class CommandFuncHook(FuncHook[CommandHookKwargs, Return]):
     def __init__(self, function: HookFunc[Return]) -> None:
         super().__init__(function)
-        self.aliases = set[str]()
+        self.aliases: set[str] = set()
         self.main_alias: str | None = None
 
         if function.__doc__:

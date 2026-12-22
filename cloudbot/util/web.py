@@ -57,10 +57,10 @@ class Syntax(Enum):
 
 class RegistryItem(Generic[_T]):
     def __init__(self, item: _T) -> None:
-        self.item = item
-        self.working = True
-        self.last_check = 0.0
-        self.uses = 0
+        self.item: _T = item
+        self.working: bool = True
+        self.last_check: float = 0.0
+        self.uses: int = 0
 
     def failed(self) -> None:
         self.working = False
@@ -202,7 +202,7 @@ class ServiceError(Exception):
         self, request: Request | PreparedRequest | None, message: str
     ) -> None:
         super().__init__(message)
-        self.request = request
+        self.request: Request | PreparedRequest | None = request
 
 
 class ServiceHTTPError(ServiceError):
@@ -210,8 +210,8 @@ class ServiceHTTPError(ServiceError):
         super().__init__(
             response.request, f"[HTTP {response.status_code}] {message}"
         )
-        self.message = message
-        self.response = response
+        self.message: str = message
+        self.response: Response = response
 
 
 class Shortener:
