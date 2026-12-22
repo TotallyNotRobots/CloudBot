@@ -10,7 +10,7 @@ from cloudbot import hook
 from cloudbot.util import formatting, web
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event import Event
 
 shortcuts: dict[str, tuple[str, str]] = {}
@@ -36,7 +36,7 @@ def parse_url(url) -> tuple[str, str]:
 
 
 @hook.on_start()
-def load_shortcuts(bot: CloudBot) -> None:
+def load_shortcuts(bot: AbstractBot) -> None:
     shortcuts["cloudbot"] = parse_url(bot.repo_link)
 
 

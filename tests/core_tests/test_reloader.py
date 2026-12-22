@@ -20,7 +20,7 @@ class TestConfigReload:
         config_file = tmp_path / "config.json"
         config_file.touch()
         bot = mock_bot_factory()
-        reloader = ConfigReloader(bot.as_cloudbot())
+        reloader = ConfigReloader(bot)
         bot.running = True
         with patch.object(
             bot, "reload_config", create=True, new_callable=AsyncMock
@@ -38,7 +38,7 @@ class TestConfigReload:
         config_file = tmp_path / "config.json"
         config_file.touch()
         bot = mock_bot_factory()
-        reloader = ConfigReloader(bot.as_cloudbot())
+        reloader = ConfigReloader(bot)
         bot.running = False
         with patch.object(
             bot, "reload_config", create=True, new_callable=AsyncMock
@@ -60,7 +60,7 @@ class TestPluginReload:
         plugin_file = plugin_dir / "plugin.py"
         plugin_file.touch()
         bot = mock_bot_factory()
-        reloader = PluginReloader(bot.as_cloudbot())
+        reloader = PluginReloader(bot)
         with patch.object(
             reloader, "_reload", new_callable=AsyncMock
         ) as mocked:
@@ -78,7 +78,7 @@ class TestPluginReload:
         plugin_dir.mkdir()
         plugin_file = plugin_dir / "plugin.py"
         bot = mock_bot_factory()
-        reloader = PluginReloader(bot.as_cloudbot())
+        reloader = PluginReloader(bot)
         with patch.object(
             reloader, "_reload", new_callable=AsyncMock
         ) as mocked:
@@ -97,7 +97,7 @@ class TestPluginReload:
         plugin_file = plugin_dir / "plugin.py"
         plugin_file.touch()
         bot = mock_bot_factory()
-        reloader = PluginReloader(bot.as_cloudbot())
+        reloader = PluginReloader(bot)
         with patch.object(
             reloader, "_unload", new_callable=AsyncMock
         ) as mocked:

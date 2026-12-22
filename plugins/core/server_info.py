@@ -15,14 +15,14 @@ if TYPE_CHECKING:
 
     from irclib.parser import ParamList
 
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
 
 DEFAULT_STATUS = (StatusMode.make("@", "o", 2), StatusMode.make("+", "v", 1))
 
 
 @hook.on_start()
-def do_isupport(bot: CloudBot) -> None:
+def do_isupport(bot: AbstractBot) -> None:
     for conn in bot.connections.values():
         if conn.connected:
             clear_isupport(conn)

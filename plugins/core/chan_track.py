@@ -31,7 +31,7 @@ from cloudbot.util.mapping import KeyFoldDict, KeyFoldWeakValueDict
 from plugins.core import server_info
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
 
 logger = logging.getLogger("cloudbot")
 
@@ -344,7 +344,7 @@ def is_cap_available(conn: Client, cap):
 
 
 @hook.on_start()
-def get_chan_data(bot: CloudBot) -> None:
+def get_chan_data(bot: AbstractBot) -> None:
     for conn in bot.connections.values():
         if conn.connected and conn.type == "irc":
             assert isinstance(conn, IrcClient)
@@ -370,7 +370,7 @@ def clean_conn_data(conn: Client) -> None:
         clean_chan_data(chan)
 
 
-def clean_data(bot: CloudBot) -> None:
+def clean_data(bot: AbstractBot) -> None:
     for conn in bot.connections.values():
         clean_conn_data(conn)
 
@@ -580,14 +580,14 @@ def dumpusers(conn: Client) -> str:
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
-def updateusers(bot: CloudBot) -> str:
+def updateusers(bot: AbstractBot) -> str:
     """- Forces an update of all /NAMES data for all channels"""
     get_chan_data(bot)
     return "Updating all channel data"
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
-def cleanusers(bot: CloudBot) -> str:
+def cleanusers(bot: AbstractBot) -> str:
     """- Clean user data"""
     clean_data(bot)
     gc.collect()
@@ -595,7 +595,7 @@ def cleanusers(bot: CloudBot) -> str:
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
-def clearusers(bot: CloudBot) -> str:
+def clearusers(bot: AbstractBot) -> str:
     """- Clear all user data"""
     for conn in bot.connections.values():
         init_chan_data(conn)
@@ -649,7 +649,7 @@ def on_msg(conn: IrcClient, nick, user, host, irc_paramlist) -> None:
 
 
 @hook.periodic(600)
-def clean_pms(bot: CloudBot) -> None:
+def clean_pms(bot: AbstractBot) -> None:
     cutoff = time.time() - 600
     for conn in bot.connections.values():
         pms = get_chans(conn).getchan(conn.nick)

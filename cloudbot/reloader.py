@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from abc import ABC
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
@@ -22,19 +23,21 @@ from watchdog.events import (
 if TYPE_CHECKING:
     from watchdog.observers.api import BaseObserver, ObservedWatch
 
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.typedefs import StrPath
+
+logger = logging.getLogger(__name__)
 
 
 class Reloader(ABC):
     def __init__(
         self,
-        bot: CloudBot,
+        bot: AbstractBot,
         handler: type[ReloadHandler],
         pattern: str,
         recursive: bool = False,
     ) -> None:
-        self.bot: CloudBot = bot
+        self.bot: AbstractBot = bot
         self.recursive: bool = recursive
         self.event_handler: ReloadHandler = handler(self, patterns=[pattern])
         self.watch: ObservedWatch | None = None
@@ -61,7 +64,7 @@ class Reloader(ABC):
 
 
 class PluginReloader(Reloader):
-    def __init__(self, bot: CloudBot) -> None:
+    def __init__(self, bot: AbstractBot) -> None:
         super().__init__(bot, PluginEventHandler, "**/[!_]*.py", recursive=True)
         self.reloading: set[StrPath] = set()
 
@@ -109,7 +112,7 @@ class PluginReloader(Reloader):
 
 
 class ConfigReloader(Reloader):
-    def __init__(self, bot: CloudBot) -> None:
+    def __init__(self, bot: AbstractBot) -> None:
         super().__init__(
             bot, ConfigEventHandler, f"*{bot.config_manager.filename}"
         )
@@ -117,7 +120,7 @@ class ConfigReloader(Reloader):
     @override
     def reload(self, path: str | bytes) -> None:
         if self.bot.running:
-            self.bot.logger.info("Config changed, triggering reload.")
+            logger.info("Config changed, triggering reload.")
             asyncio.run_coroutine_threadsafe(
                 self.bot.reload_config(), self.bot.loop
             ).result()
@@ -144,7 +147,7 @@ class ReloadHandler(PatternMatchingEventHandler):
         self.loader: Reloader = loader
 
     @property
-    def bot(self) -> CloudBot:
+    def bot(self) -> AbstractBot:
         return self.loader.bot
 
 

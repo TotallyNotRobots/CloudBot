@@ -288,7 +288,7 @@ def test_hash_command(text: str, out: str) -> None:
 @pytest_asyncio.fixture()
 async def leet_data(mock_bot_factory: MockBotFactory) -> AsyncGenerator[None]:
     mock_bot = mock_bot_factory(base_dir=await anyio.Path.cwd())
-    utility.load_text(mock_bot.as_cloudbot())
+    utility.load_text(mock_bot)
     yield
     utility.leet_text.clear()
 

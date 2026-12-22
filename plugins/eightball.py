@@ -7,14 +7,14 @@ from cloudbot import hook
 from cloudbot.util import colors
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventAction
 
 responses: list[str] = []
 
 
 @hook.on_start()
-def load_responses(bot: CloudBot) -> None:
+def load_responses(bot: AbstractBot) -> None:
     path = bot.data_path / "8ball_responses.txt"
     responses.clear()
     with path.open(encoding="utf-8") as f:

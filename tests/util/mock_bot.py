@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from collections import defaultdict
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NotRequired, Protocol, cast
 
@@ -10,13 +11,15 @@ from watchdog.observers import Observer
 
 from cloudbot.bot import AbstractBot, CloudBot
 from cloudbot.plugin import PluginManager
+from cloudbot.util.mapping import KeyFoldDict
 from tests.util.mock_config import MockConfig
 
 if TYPE_CHECKING:
     from asyncio import AbstractEventLoop
-    from collections.abc import Awaitable
+    from collections.abc import Awaitable, Mapping
 
     from sqlalchemy.engine.base import Engine
+    from watchdog.observers.api import BaseObserver
 
     from cloudbot.client import Client
     from cloudbot.event import IncomingEvent
@@ -43,9 +46,10 @@ class MockBot(AbstractBot):
     ) -> None:
         self.old_db: str | None = None
         self.do_db_migrate = False
-        self.base_dir = Path(base_dir)
-        self.data_path = self.base_dir / "data"
+        self._base_dir = Path(base_dir)
+        self._data_path = self.base_dir / "data"
         self.data_dir = str(self.data_path)
+        self._memory: defaultdict[str, Any] = defaultdict()
         self._plugin_dir = self.base_dir / "plugins"
         if loop:
             self.stopped_future: Awaitable[bool] | None = loop.create_future()
@@ -54,22 +58,70 @@ class MockBot(AbstractBot):
 
         self._db_engine: Engine = db.engine
 
-        self.running = True
+        self._running = True
         self.logger = logging.getLogger("cloudbot")
         super().__init__(config=MockConfig(), loop=loop)
 
         if config is not None:
             self.config_manager.update(config)
 
-        self._plugin_manager = PluginManager(self.as_cloudbot())
+        self._plugin_manager = PluginManager(self)
         self.plugin_reloading_enabled = False
         self.config_reloading_enabled = False
-        self.observer = Observer()
+        self._observer = Observer()
         self.plugin_reloader: PluginReloader | None = None
         self.config_reloader: ConfigReloader | None = None
-        self.repo_link = "https://github.com/foobar/baz"
-        self.user_agent = "User agent"
-        self.connections: dict[str, Client] = {}
+        self._repo_link = "https://github.com/foobar/baz"
+        self._user_agent = "User agent"
+        self._connections: KeyFoldDict[Client] = KeyFoldDict()
+
+    @property
+    @override
+    def observer(self) -> BaseObserver:
+        return self._observer
+
+    @property
+    @override
+    def running(self) -> bool:
+        return self._running
+
+    @running.setter
+    def running(self, value: bool) -> None:
+        self._running = value
+
+    @property
+    @override
+    def memory(self) -> defaultdict[str, Any]:
+        return self._memory
+
+    @property
+    @override
+    def base_dir(self) -> Path:
+        return self._base_dir
+
+    @override
+    def add_connection(self, name: str, conn: Client) -> None:
+        self._connections[name] = conn
+
+    @property
+    @override
+    def connections(self) -> Mapping[str, Client]:
+        return self._connections
+
+    @property
+    @override
+    def repo_link(self) -> str:
+        return self._repo_link
+
+    @property
+    @override
+    def user_agent(self) -> str:
+        return self._user_agent
+
+    @property
+    @override
+    def data_path(self) -> Path:
+        return self._data_path
 
     @property
     @override
@@ -89,16 +141,23 @@ class MockBot(AbstractBot):
         return cast("CloudBot", cast("AbstractBot", self))
 
     @override
-    def admin_log(self, text: str) -> None:
-        CloudBot.admin_log(self.as_cloudbot(), text)
-
-    @override
     async def process(self, event: IncomingEvent) -> None:
         raise NotImplementedError
 
     @property
     def plugin_dir(self) -> Path:
         return self._plugin_dir
+
+    async def restart(self, reason: str | None = None) -> None:
+        raise NotImplementedError
+
+    async def stop(
+        self, reason: str | None = None, *, restart: bool = False
+    ) -> None:
+        raise NotImplementedError
+
+    async def reload_config(self) -> None:
+        raise NotImplementedError
 
 
 class MockBotFactory(Protocol):

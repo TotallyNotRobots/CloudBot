@@ -7,7 +7,7 @@ from cloudbot import hook
 from cloudbot.util import formatting, web
 
 if TYPE_CHECKING:
-    from cloudbot.bot import AbstractBot, CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.event_functions import (
         EventHasPermission,
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 def help_command(
     text: str,
     chan: str,
-    bot: CloudBot,
+    bot: AbstractBot,
     notice: EventNotice,
     message: EventMessage,
     has_permission: EventHasPermission,

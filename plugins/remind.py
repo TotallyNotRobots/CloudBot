@@ -37,7 +37,7 @@ from cloudbot.util.timeparse import time_parse
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
 
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.event import CommandEvent
     from cloudbot.event_functions import EventAsyncCall
@@ -135,7 +135,7 @@ def _load_cache_db(db: Session):
 
 @hook.periodic(30, initial_interval=30)
 async def check_reminders(
-    bot: CloudBot, async_call: EventAsyncCall, db: Session
+    bot: AbstractBot, async_call: EventAsyncCall, db: Session
 ) -> None:
     current_time = datetime.now()
 

@@ -155,62 +155,6 @@
       "severity": "error"
     },
     {
-      "column": 36,
-      "path": "cloudbot/util/web.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `reason`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "cloudbot/util/web.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Response | None` is not assignable to parameter `response` with type `Response` in function `ServiceHTTPError.__init__`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "cloudbot/util/web.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `reason`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "cloudbot/util/web.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Response | None` is not assignable to parameter `response` with type `Response` in function `ServiceHTTPError.__init__`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "cloudbot/util/web.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `reason`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "cloudbot/util/web.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Response | None` is not assignable to parameter `response` with type `Response` in function `ServiceHTTPError.__init__`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "cloudbot/util/web.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `reason`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "cloudbot/util/web.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Response | None` is not assignable to parameter `response` with type `Response` in function `ServiceHTTPError.__init__`",
-      "severity": "error"
-    },
-    {
       "column": 26,
       "path": "plugins/admin_bot.py",
       "name": "missing-attribute",
@@ -351,7 +295,7 @@
       "severity": "error"
     },
     {
-      "column": 53,
+      "column": 56,
       "path": "plugins/cats.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_data` is missing an annotation for parameter `params`",
@@ -404,20 +348,6 @@
       "path": "plugins/core/cap.py",
       "name": "implicit-any-parameter",
       "concise_description": "`handle_available_caps` is missing an annotation for parameter `irc_paramlist`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
-      "path": "plugins/core/cap.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_subcmd_handler` is missing an annotation for parameter `types`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/core/cap.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_decorate` is missing an annotation for parameter `func`",
       "severity": "error"
     },
     {
@@ -554,73 +484,10 @@
       "severity": "error"
     },
     {
-      "column": 24,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `name`",
-      "severity": "error"
-    },
-    {
       "column": 30,
       "path": "plugins/core/chan_track.py",
       "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__getitem__` is missing an annotation for parameter `item`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__delitem__` is missing an annotation for parameter `item`",
-      "severity": "error"
-    },
-    {
-      "column": 19,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`pop` is missing an annotation for parameter `key`",
-      "severity": "error"
-    },
-    {
-      "column": 25,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
       "concise_description": "`pop` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`getchan` is missing an annotation for parameter `name`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`getuser` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`__init__` is missing an annotation for parameter `user`",
       "severity": "error"
     },
     {
@@ -733,48 +600,6 @@
       "path": "plugins/core/chan_track.py",
       "name": "implicit-any-parameter",
       "concise_description": "`is_cap_available` is missing an annotation for parameter `cap`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`clean_user_data` is missing an annotation for parameter `user`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`clean_chan_data` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`parse_names_item` is missing an annotation for parameter `statuses`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`replace_user_data` is missing an annotation for parameter `chan_data`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`on_names` is missing an annotation for parameter `irc_paramlist`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "plugins/core/chan_track.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`on_names` is missing an annotation for parameter `irc_command`",
       "severity": "error"
     },
     {
@@ -1254,7 +1079,7 @@
       "severity": "error"
     },
     {
-      "column": 55,
+      "column": 58,
       "path": "plugins/core/hook_stats.py",
       "name": "implicit-any-parameter",
       "concise_description": "`stats_sieve` is missing an annotation for parameter `launched_hook`",
@@ -2314,13 +2139,6 @@
       "column": 17,
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
-      "concise_description": "`format_user` is missing an annotation for parameter `user`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
       "concise_description": "`filter_tags` is missing an annotation for parameter `tags`",
       "severity": "error"
     },
@@ -2357,48 +2175,6 @@
       "path": "plugins/lastfm.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_account` is missing an annotation for parameter `text`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`api_request` is missing an annotation for parameter `method`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`api_request` is missing an annotation for parameter `params`",
-      "severity": "error"
-    },
-    {
-      "column": 23,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`getsimilarartists` is missing an annotation for parameter `artist`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`getusertrackplaycount` is missing an annotation for parameter `artist`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`getartistinfo` is missing an annotation for parameter `user`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/lastfm.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`check_key_and_user` is missing an annotation for parameter `nick`",
       "severity": "error"
     },
     {
@@ -4145,6 +3921,27 @@
       "severity": "error"
     },
     {
+      "column": 5,
+      "path": "tests/core_tests/test_event.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Mapping` has no attribute `update`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "tests/core_tests/test_event.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Mapping` has no attribute `update`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "tests/core_tests/test_event.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Mapping` has no attribute `update`",
+      "severity": "error"
+    },
+    {
       "column": 9,
       "path": "tests/core_tests/test_irc_client.py",
       "name": "method-assign",
@@ -4355,20 +4152,6 @@
       "severity": "error"
     },
     {
-      "column": 40,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `bot` with type `CloudBot` in function `cloudbot.plugin.Plugin.create_tables`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "tests/core_tests/test_plugin_manager.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `bot` with type `CloudBot` in function `cloudbot.plugin.Plugin.unregister_tables`",
-      "severity": "error"
-    },
-    {
       "column": 50,
       "path": "tests/core_tests/util_tests/test_http.py",
       "name": "implicit-any-lambda",
@@ -4502,62 +4285,6 @@
       "severity": "error"
     },
     {
-      "column": 37,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 37,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.rate_limit`",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "implicit-any-parameter",
@@ -4569,76 +4296,6 @@
       "path": "tests/plugin_tests/test_core_sieve.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_check_acls` is missing an annotation for parameter `allowed`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_acls`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_acls`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.perm_sieve`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_disabled`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_disabled`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_disabled`",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `AbstractBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.core_sieve.check_disabled`",
       "severity": "error"
     },
     {
@@ -5252,13 +4909,6 @@
     },
     {
       "column": 22,
-      "path": "tests/plugin_tests/test_hookup.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.hookup.load_data`",
-      "severity": "error"
-    },
-    {
-      "column": 22,
       "path": "tests/plugin_tests/test_ignore.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_ignore` is missing an annotation for parameter `patch_paste`",
@@ -5363,13 +5013,6 @@
       "severity": "error"
     },
     {
-      "column": 25,
-      "path": "tests/plugin_tests/test_password.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.password.load_words`",
-      "severity": "error"
-    },
-    {
       "column": 15,
       "path": "tests/plugin_tests/test_ping.py",
       "name": "implicit-any-parameter",
@@ -5416,34 +5059,6 @@
       "path": "tests/plugin_tests/test_reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_get_user` is missing an annotation for parameter `output`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.regex_chans.sieve_regex`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.regex_chans.sieve_regex`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.regex_chans.sieve_regex`",
-      "severity": "error"
-    },
-    {
-      "column": 43,
-      "path": "tests/plugin_tests/test_regex_chans.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `bot` with type `CloudBot` in function `plugins.core.regex_chans.sieve_regex`",
       "severity": "error"
     },
     {
@@ -5496,7 +5111,7 @@
       "severity": "error"
     },
     {
-      "column": 32,
+      "column": 43,
       "path": "tests/plugin_tests/test_remind.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `[**_P, _T]((ParamSpec(_P)) -> _T, ParamSpec(_P)) -> Coroutine[Unknown, Unknown, _T]` is not assignable to parameter `async_call` with type `EventAsyncCall` in function `plugins.remind.check_reminders`",

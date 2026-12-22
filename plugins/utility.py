@@ -34,7 +34,7 @@ from cloudbot.util import colors, formatting, web
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventNotice
 
 COLORS = collections.OrderedDict(
@@ -83,7 +83,7 @@ def translate(text: str, dic: SupportsItems[str, str]) -> str:
 
 
 @hook.on_start()
-def load_text(bot: CloudBot) -> None:
+def load_text(bot: AbstractBot) -> None:
     leet_text.clear()
     with (bot.data_path / "leet.json").open(encoding="utf-8") as f:
         leet_text.update(json.load(f))

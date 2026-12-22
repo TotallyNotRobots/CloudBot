@@ -8,7 +8,7 @@ from cloudbot.util import textgen
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventAction, EventIsNickValid
 
 
@@ -72,7 +72,7 @@ basic_food_data = dict[str, textgen.TemplateConfig]()
 
 
 @hook.on_start()
-def load_foods(bot: CloudBot) -> None:
+def load_foods(bot: AbstractBot) -> None:
     basic_food_data.clear()
     food_dir = bot.data_path / "food"
     for food in BASIC_FOOD:

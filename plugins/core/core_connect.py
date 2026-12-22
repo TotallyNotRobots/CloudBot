@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.clients.irc import IrcClient
 
 
@@ -21,7 +21,7 @@ def conn_nick(conn: IrcClient) -> None:
 
 
 @hook.on_connect(priority=20, clients="irc")
-def conn_user(conn: IrcClient, bot: CloudBot) -> None:
+def conn_user(conn: IrcClient, bot: AbstractBot) -> None:
     conn.cmd(
         "USER",
         conn.config.user,

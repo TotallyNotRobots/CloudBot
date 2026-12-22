@@ -10,7 +10,7 @@ import requests
 from cloudbot import hook
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventReply
 
 # Define some constants
@@ -45,7 +45,7 @@ def check_status(status, api):
 
 
 @hook.command("time")
-def time_command(text: str, reply: EventReply, bot: CloudBot) -> str:
+def time_command(text: str, reply: EventReply, bot: AbstractBot) -> str:
     """<location> - Gets the current time in <location>."""
     dev_key = bot.config_manager.get_api_key("google_dev_key")
     if not dev_key:

@@ -332,7 +332,7 @@ EXPECTED_ANNOTATIONS: dict[str, TypeForm[Any]] = {
     "notice_doc": EventNoticeDoc,
     "nick": str,
     "chan": str,
-    "bot": CloudBot,
+    "bot": AbstractBot,
     "match": Match[str],
     "parsed_line": Message,
     "db": Session,

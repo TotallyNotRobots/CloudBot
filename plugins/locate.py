@@ -7,7 +7,7 @@ import requests
 from cloudbot import hook
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
 
 # Define some constants
 base_url = "https://maps.googleapis.com/maps/api/"
@@ -39,7 +39,7 @@ def check_status(status):
 
 
 @hook.command("locate", "maps")
-def locate(text: str, bot: CloudBot) -> str:
+def locate(text: str, bot: AbstractBot) -> str:
     """<location> - Finds <location> on Google Maps."""
     dev_key = bot.config_manager.get_api_key("google_dev_key")
     if not dev_key:

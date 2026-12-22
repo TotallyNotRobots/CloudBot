@@ -13,7 +13,7 @@ from cloudbot.util import colors, database
 from cloudbot.util.http import parse_soup
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event import CommandEvent
 
 
@@ -129,7 +129,7 @@ def parse_page(content: str) -> str:
 
 @hook.command(autohelp=False)
 def horoscope(
-    text: str, db: Session, bot: CloudBot, nick: str, event: CommandEvent
+    text: str, db: Session, bot: AbstractBot, nick: str, event: CommandEvent
 ) -> None:
     """[sign] - get your horoscope"""
 
