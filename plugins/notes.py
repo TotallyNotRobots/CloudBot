@@ -29,6 +29,7 @@ from cloudbot.util import database
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
 
+    from cloudbot.client import Client
     from cloudbot.event import Event
 
 table = Table(
@@ -124,32 +125,32 @@ def format_note(data) -> str:
 
 
 @hook.command("note", "notes", "todo")
-def note(text: str, db: Session, event: Event) -> str | None:
+def note(text: str, db: Session, event: Event, conn: Client) -> str | None:
     """<add|list|get|del|clear> args - manipulates your list of notes"""
     notice = event.notice
     args, cmd = parse_args(text)
 
     if cmd in ["add", "new"]:
-        return cmd_add(args, db, event)
+        return cmd_add(args, db, event, conn)
 
     if cmd in ["del", "delete", "remove"]:
-        return cmd_del(args, db, event)
+        return cmd_del(args, db, event, conn)
 
     if cmd == "clear":
-        cmd_clear(db, event)
+        cmd_clear(db, event, conn)
         return None
 
     if cmd == "get":
-        return cmd_get(args, db, event)
+        return cmd_get(args, db, event, conn)
 
     if cmd in ["share", "show"]:
-        return cmd_show(args, db, event)
+        return cmd_show(args, db, event, conn)
 
     if cmd == "list":
-        return cmd_list(db, event)
+        return cmd_list(db, event, conn)
 
     if cmd == "listall":
-        return cmd_listall(db, event)
+        return cmd_listall(db, event, conn)
 
     notice(f"Unknown command: {cmd}")
     return None
@@ -167,15 +168,15 @@ def parse_args(text: str):
     return args, cmd
 
 
-def cmd_clear(db: Session, event: Event) -> None:
+def cmd_clear(db: Session, event: Event, conn: Client) -> None:
     # user is deleting all notes
-    delete_all_notes(db, event.conn.name, event.nick)
+    delete_all_notes(db, conn.name, event.nick)
     event.notice("All notes deleted!")
 
 
-def cmd_listall(db: Session, event: Event) -> None:
+def cmd_listall(db: Session, event: Event, conn: Client) -> None:
     # user is getting all notes including deleted ones
-    notes = read_all_notes(db, event.conn.name, event.nick, show_deleted=True)
+    notes = read_all_notes(db, conn.name, event.nick, show_deleted=True)
     if not notes:
         event.notice("You have no notes.")
         return
@@ -189,9 +190,9 @@ def cmd_listall(db: Session, event: Event) -> None:
     return
 
 
-def cmd_list(db: Session, event: Event) -> None:
+def cmd_list(db: Session, event: Event, conn: Client) -> None:
     # user is getting all notes
-    notes = read_all_notes(db, event.conn.name, event.nick)
+    notes = read_all_notes(db, conn.name, event.nick)
     if not notes:
         event.notice("You have no notes.")
         return
@@ -205,14 +206,14 @@ def cmd_list(db: Session, event: Event) -> None:
     return
 
 
-def cmd_show(args, db: Session, event: Event):
+def cmd_show(args, db: Session, event: Event, conn: Client):
     # user is sharing a single note
     if not args:
         event.notice("No note ID provided!")
         return None
 
     note_id = args[0]
-    n = read_note(db, event.conn.name, event.nick, note_id)
+    n = read_note(db, conn.name, event.nick, note_id)
     if not n:
         event.notice(f"{note_id} is not a valid note ID.")
         return None
@@ -221,38 +222,38 @@ def cmd_show(args, db: Session, event: Event):
     return format_note(n)
 
 
-def cmd_get(args, db: Session, event: Event) -> None:
+def cmd_get(args, db: Session, event: Event, conn: Client) -> None:
     # user is getting a single note
     # show the note
-    if (text := cmd_show(args, db, event)) is not None:
+    if (text := cmd_show(args, db, event, conn)) is not None:
         event.notice(text)
 
 
-def cmd_del(args, db: Session, event: Event):
+def cmd_del(args, db: Session, event: Event, conn: Client):
     # user is deleting a note
     if not args:
         return "No note ID provided!"
 
     # but lets get the note first
     note_id = args[0]
-    n = read_note(db, event.conn.name, event.nick, note_id)
+    n = read_note(db, conn.name, event.nick, note_id)
     if not n:
         event.notice(f"#{note_id} is not a valid note ID.")
         return None
 
     # now we delete it
-    delete_note(db, event.conn.name, event.nick, note_id)
+    delete_note(db, conn.name, event.nick, note_id)
     event.notice(f"Note #{note_id} deleted!")
     return None
 
 
-def cmd_add(args, db: Session, event: Event):
+def cmd_add(args, db: Session, event: Event, conn: Client):
     """user is adding a note"""
     if not args:
         return "No text provided!"
 
     note_text = " ".join(args)
     # add note to database
-    add_note(db, event.conn.name, event.nick, note_text)
+    add_note(db, conn.name, event.nick, note_text)
     event.notice("Note added!")
     return None

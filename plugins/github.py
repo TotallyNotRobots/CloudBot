@@ -64,7 +64,7 @@ def issue_cmd(text: str, event: Event) -> str:
         try:
             r.raise_for_status()
         except HTTPError as err:
-            if err.response.status_code == 404:
+            if r.status_code == 404:
                 return f"Issue #{issue} doesn't exist in {owner}/{repo}"
 
             event.reply(str(err))

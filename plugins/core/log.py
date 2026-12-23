@@ -1,14 +1,19 @@
+from __future__ import annotations
+
 import logging
 import os
 import os.path
 import time
 from pathlib import Path
-from typing import TextIO
+from typing import TYPE_CHECKING, TextIO
 
 import cloudbot
 from cloudbot import hook
 from cloudbot.event import Event, EventType
 from cloudbot.util.formatting import strip_colors
+
+if TYPE_CHECKING:
+    from cloudbot.client import Client
 
 logger = logging.getLogger("cloudbot")
 
@@ -63,7 +68,7 @@ server_info_numerics = (
 # +------------+
 
 
-def format_event(event: Event):
+def format_event(event: Event, conn: Client):
     """
     Format an event
     """
@@ -71,7 +76,7 @@ def format_event(event: Event):
     # Setup arguments
 
     args = {
-        "server": event.conn.name,
+        "server": conn.name,
         "target": event.target,
         "channel": event.chan,
         "nick": event.nick,
@@ -92,12 +97,12 @@ def format_event(event: Event):
 
     # Try formatting with IRC-formats, if this is an IRC event
     if event.irc_command is not None:
-        return format_irc_event(event, args)
+        return format_irc_event(event, conn, args)
 
     return None
 
 
-def format_irc_event(event: Event, args):
+def format_irc_event(event: Event, conn: Client, args: dict[str, str | None]):
     """
     Format an IRC event
     :param event: The event to format
@@ -157,7 +162,7 @@ def format_irc_event(event: Event, args):
 
     # Format using the default raw format
 
-    return irc_default.format(server=event.conn.name, irc_raw=event.irc_raw)
+    return irc_default.format(server=conn.name, irc_raw=event.irc_raw)
 
 
 # +--------------+
@@ -184,13 +189,13 @@ def get_log_filename(server, chan):
     return cloudbot.logging_info.add_path(folder_name, file_name)
 
 
-def get_log_stream(server, chan):
+def get_log_stream(server, chan) -> TextIO:
     new_filename = get_log_filename(server, chan)
     cache_key = (server, chan)
     old_filename, log_stream = stream_cache.get(cache_key, (None, None))
 
     # If the filename has changed since we opened the stream, we should re-open
-    if new_filename != old_filename:
+    if log_stream is None or new_filename != old_filename:
         # If we had a stream open before, we should close it
         if log_stream is not None:
             log_stream.flush()
@@ -218,12 +223,12 @@ def get_raw_log_filename(server):
     return cloudbot.logging_info.add_path("raw", folder_name, file_name)
 
 
-def get_raw_log_stream(server):
+def get_raw_log_stream(server) -> TextIO:
     new_filename = get_raw_log_filename(server)
     old_filename, log_stream = raw_cache.get(server, (None, None))
 
     # If the filename has changed since we opened the stream, we should re-open
-    if new_filename != old_filename:
+    if log_stream is None or new_filename != old_filename:
         # If we had a stream open before, we should close it
         if log_stream is not None:
             log_stream.flush()
@@ -239,37 +244,37 @@ def get_raw_log_stream(server):
 
 
 @hook.irc_raw("*", singlethread=True)
-def log_raw(event: Event) -> None:
+def log_raw(event: Event, conn: Client) -> None:
     logging_config = event.bot.settings.logging
     if not logging_config.raw_file_log:
         return
 
-    stream = get_raw_log_stream(event.conn.name)
+    stream = get_raw_log_stream(conn.name)
     stream.write(event.irc_raw + os.linesep)
     stream.flush()
 
 
 @hook.irc_raw("*", singlethread=True)
-def log(event: Event) -> None:
+def log(event: Event, conn: Client) -> None:
     logging_config = event.bot.settings.logging
     if not logging_config.file_log:
         return
 
-    if (text := format_event(event)) is not None:
+    if (text := format_event(event, conn)) is not None:
         if (
             event.irc_command
             in ["PRIVMSG", "PART", "JOIN", "MODE", "TOPIC", "QUIT", "NOTICE"]
             and event.chan
         ):
-            stream = get_log_stream(event.conn.name, event.chan)
+            stream = get_log_stream(conn.name, event.chan)
             stream.write(text + os.linesep)
             stream.flush()
 
 
 # Log console separately to prevent lag
 @hook.irc_raw("*")
-async def console_log(event: Event) -> None:
-    text = format_event(event)
+async def console_log(event: Event, conn: Client) -> None:
+    text = format_event(event, conn)
     if text is not None:
         logger.info(text)
 
