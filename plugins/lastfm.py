@@ -4,19 +4,11 @@ import math
 import string
 from datetime import datetime
 from json import JSONDecodeError
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, final
 
 import requests
-from sqlalchemy import (
-    Column,
-    PrimaryKeyConstraint,
-    String,
-    Table,
-    insert,
-    select,
-    update,
-)
-from sqlalchemy.orm import Session
+from sqlalchemy import insert, select, update
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import database, timeformat, web
@@ -29,13 +21,13 @@ if TYPE_CHECKING:
 
 api_url = "http://ws.audioscrobbler.com/2.0/?format=json"
 
-table = Table(
-    "lastfm",
-    database.metadata,
-    Column("nick", String),
-    Column("acc", String),
-    PrimaryKeyConstraint("nick"),
-)
+
+@final
+class LastfmAccount(database.Base):
+    __tablename__ = "lastfm"
+
+    nick: Mapped[str] = mapped_column(primary_key=True)
+    acc: Mapped[str | None]
 
 
 def format_user(user: str) -> str:
@@ -98,9 +90,11 @@ last_cache: dict[str, str] = {}
 
 @hook.on_start()
 def load_cache(db: Session) -> None:
-    new_cache: dict[str, str] = {}
-    for row in db.execute(select(table)):
-        new_cache[row.nick] = row.acc
+    new_cache: dict[str, str] = {
+        row.nick: row.acc
+        for row in db.scalars(select(LastfmAccount))
+        if row.acc is not None
+    }
 
     last_cache.clear()
     last_cache.update(new_cache)
@@ -358,13 +352,15 @@ def lastfm(
     if text and not dontsave:
         if get_account(nick):
             db.execute(
-                update(table)
+                update(LastfmAccount)
                 .values(acc=user)
-                .where(table.c.nick == nick.lower())
+                .where(LastfmAccount.nick == nick.lower())
             )
             db.commit()
         else:
-            db.execute(insert(table).values(nick=nick.lower(), acc=user))
+            db.execute(
+                insert(LastfmAccount).values(nick=nick.lower(), acc=user)
+            )
             db.commit()
 
         load_cache(db)

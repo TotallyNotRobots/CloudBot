@@ -20,8 +20,8 @@ if TYPE_CHECKING:
 
 
 def test_get_account(mock_db: MockDB) -> None:
-    mock_db.create_table(lastfm.table)
-    mock_db.add_row(lastfm.table, nick="foo", acc="bar")
+    mock_db.create_table(lastfm.LastfmAccount)
+    mock_db.add_row(lastfm.LastfmAccount, nick="foo", acc="bar")
     lastfm.load_cache(mock_db.session())
 
     assert lastfm.get_account("foo", "baz") == "bar"
@@ -196,8 +196,8 @@ def test_gettracktags(mock_requests: RequestsMock) -> None:
 
 class TestCheckKeyAndUser:
     def test_text(self, mock_db: MockDB, mock_bot: MockBot) -> None:
-        mock_db.create_table(lastfm.table)
-        mock_db.add_row(lastfm.table, nick="foo", acc="bar")
+        mock_db.create_table(lastfm.LastfmAccount)
+        mock_db.add_row(lastfm.LastfmAccount, nick="foo", acc="bar")
         mock_bot.config_manager.update({"api_keys": {"lastfm": "APIKEY"}})
         lastfm.load_cache(mock_db.session())
 
@@ -206,8 +206,8 @@ class TestCheckKeyAndUser:
         assert res == ("baz", "APIKEY")
 
     def test_db_lookup(self, mock_db: MockDB, mock_bot: MockBot) -> None:
-        mock_db.create_table(lastfm.table)
-        mock_db.add_row(lastfm.table, nick="foo", acc="bar")
+        mock_db.create_table(lastfm.LastfmAccount)
+        mock_db.add_row(lastfm.LastfmAccount, nick="foo", acc="bar")
         mock_bot.config_manager.update({"api_keys": {"lastfm": "APIKEY"}})
         lastfm.load_cache(mock_db.session())
 
@@ -216,8 +216,8 @@ class TestCheckKeyAndUser:
         assert res == ("bar", "APIKEY")
 
     def test_missing_user(self, mock_db: MockDB, mock_bot: MockBot) -> None:
-        mock_db.create_table(lastfm.table)
-        mock_db.add_row(lastfm.table, nick="foo", acc="bar")
+        mock_db.create_table(lastfm.LastfmAccount)
+        mock_db.add_row(lastfm.LastfmAccount, nick="foo", acc="bar")
         mock_bot.config_manager.update({"api_keys": {"lastfm": "APIKEY"}})
         lastfm.load_cache(mock_db.session())
 
@@ -237,8 +237,8 @@ class TestTopArtists:
     def test_topweek_self(
         self, mock_requests: RequestsMock, mock_db: MockDB, mock_bot: MockBot
     ) -> None:
-        mock_db.create_table(lastfm.table)
-        mock_db.add_row(lastfm.table, nick="foo", acc="bar")
+        mock_db.create_table(lastfm.LastfmAccount)
+        mock_db.add_row(lastfm.LastfmAccount, nick="foo", acc="bar")
         mock_bot.config_manager.update({"api_keys": {"lastfm": "APIKEY"}})
 
         lastfm.load_cache(mock_db.session())
@@ -277,8 +277,8 @@ class TestTopTrack:
     def test_toptrack_self(
         self, mock_requests: RequestsMock, mock_db: MockDB, mock_bot: MockBot
     ) -> None:
-        mock_db.create_table(lastfm.table)
-        mock_db.add_row(lastfm.table, nick="foo", acc="bar")
+        mock_db.create_table(lastfm.LastfmAccount)
+        mock_db.add_row(lastfm.LastfmAccount, nick="foo", acc="bar")
         mock_bot.config_manager.update({"api_keys": {"lastfm": "APIKEY"}})
         lastfm.load_cache(mock_db.session())
 
@@ -323,7 +323,7 @@ async def test_save_account(
     mock_requests: RequestsMock,
     mock_bot_factory: MockBotFactory,
 ) -> None:
-    mock_db.create_table(lastfm.table)
+    mock_db.create_table(lastfm.LastfmAccount)
     lastfm.load_cache(mock_db.session())
     mock_bot = mock_bot_factory(config={"api_keys": {"lastfm": "APIKEY"}})
     hook = MagicMock()
@@ -407,7 +407,7 @@ async def test_save_account(
     )
 
     results = wrap_hook_response(lastfm.lastfm, event)
-    assert mock_db.get_data(lastfm.table) == [("foo", "myaccount")]
+    assert mock_db.get_data(lastfm.LastfmAccount) == [("foo", "myaccount")]
     assert results == [
         (
             "return",
@@ -423,8 +423,8 @@ async def test_update_account(
     mock_requests: RequestsMock,
     mock_bot_factory: MockBotFactory,
 ) -> None:
-    mock_db.create_table(lastfm.table)
-    mock_db.add_row(lastfm.table, nick="foo", acc="oldaccount")
+    mock_db.create_table(lastfm.LastfmAccount)
+    mock_db.add_row(lastfm.LastfmAccount, nick="foo", acc="oldaccount")
     lastfm.load_cache(mock_db.session())
     mock_bot = mock_bot_factory(config={"api_keys": {"lastfm": "APIKEY"}})
     hook = MagicMock()
@@ -508,7 +508,7 @@ async def test_update_account(
     )
 
     results = wrap_hook_response(lastfm.lastfm, event)
-    assert mock_db.get_data(lastfm.table) == [("foo", "myaccount")]
+    assert mock_db.get_data(lastfm.LastfmAccount) == [("foo", "myaccount")]
     assert results == [
         (
             "return",
