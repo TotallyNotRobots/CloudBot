@@ -18,8 +18,8 @@ if TYPE_CHECKING:
 
 
 def test_get_account(mock_db: MockDB) -> None:
-    mock_db.create_table(librefm.table)
-    mock_db.add_row(librefm.table, nick="foo", acc="bar")
+    mock_db.create_table(librefm.LibrefmAccount)
+    mock_db.add_row(librefm.LibrefmAccount, nick="foo", acc="bar")
     librefm.load_cache(mock_db.session())
 
     assert librefm.get_account("foo") == "bar"
@@ -121,8 +121,8 @@ class TestTopArtists:
     def test_topweek_self(
         self, mock_requests: RequestsMock, mock_db: MockDB
     ) -> None:
-        mock_db.create_table(librefm.table)
-        mock_db.add_row(librefm.table, nick="foo", acc="bar")
+        mock_db.create_table(librefm.LibrefmAccount)
+        mock_db.add_row(librefm.LibrefmAccount, nick="foo", acc="bar")
         librefm.load_cache(mock_db.session())
 
         mock_requests.add(
@@ -154,8 +154,8 @@ class TestTopArtists:
         assert out == "bar's favorite artists: foo [5] bar [2] "
 
     def test_self(self, mock_requests: RequestsMock, mock_db: MockDB) -> None:
-        mock_db.create_table(librefm.table)
-        mock_db.add_row(librefm.table, nick="foo", acc="bar")
+        mock_db.create_table(librefm.LibrefmAccount)
+        mock_db.add_row(librefm.LibrefmAccount, nick="foo", acc="bar")
         librefm.load_cache(mock_db.session())
 
         mock_requests.add(
@@ -195,8 +195,8 @@ class TestTopArtists:
         assert out == expected
 
     def test_error(self, mock_requests: RequestsMock, mock_db: MockDB) -> None:
-        mock_db.create_table(librefm.table)
-        mock_db.add_row(librefm.table, nick="foo", acc="bar")
+        mock_db.create_table(librefm.LibrefmAccount)
+        mock_db.add_row(librefm.LibrefmAccount, nick="foo", acc="bar")
         librefm.load_cache(mock_db.session())
 
         mock_requests.add(
@@ -226,8 +226,8 @@ class TestTopTrack:
     def test_toptrack_self(
         self, mock_requests: RequestsMock, mock_db: MockDB
     ) -> None:
-        mock_db.create_table(librefm.table)
-        mock_db.add_row(librefm.table, nick="foo", acc="bar")
+        mock_db.create_table(librefm.LibrefmAccount)
+        mock_db.add_row(librefm.LibrefmAccount, nick="foo", acc="bar")
         librefm.load_cache(mock_db.session())
 
         mock_requests.add(
@@ -265,8 +265,8 @@ class TestTopTrack:
     def test_toptrack_error(
         self, mock_requests: RequestsMock, mock_db: MockDB
     ) -> None:
-        mock_db.create_table(librefm.table)
-        mock_db.add_row(librefm.table, nick="foo", acc="bar")
+        mock_db.create_table(librefm.LibrefmAccount)
+        mock_db.add_row(librefm.LibrefmAccount, nick="foo", acc="bar")
         librefm.load_cache(mock_db.session())
 
         mock_requests.add(
@@ -296,7 +296,7 @@ class TestTopTrack:
 def test_now_playing_no_plays(
     mock_db: MockDB, mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
-    mock_db.create_table(librefm.table)
+    mock_db.create_table(librefm.LibrefmAccount)
     librefm.load_cache(mock_db.session())
     hook = MagicMock()
     event = CommandEvent(
@@ -331,14 +331,14 @@ def test_now_playing_no_plays(
     assert results == [
         ("return", "libre.fm Error: Invalid resource specified Code: 7.")
     ]
-    assert mock_db.get_data(librefm.table) == []
+    assert mock_db.get_data(librefm.LibrefmAccount) == []
 
 
 @with_frozen_time()
 def test_save_account(
     mock_db: MockDB, mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
-    mock_db.create_table(librefm.table)
+    mock_db.create_table(librefm.LibrefmAccount)
     librefm.load_cache(mock_db.session())
     hook = MagicMock()
     event = CommandEvent(
@@ -403,15 +403,15 @@ def test_save_account(
             'myaccount last listened to "some track" by \x02bar\x0f from the album \x02foo\x0f https://example.com (thing) (44 years and 8 months ago)',
         )
     ]
-    assert mock_db.get_data(librefm.table) == [("foo", "myaccount")]
+    assert mock_db.get_data(librefm.LibrefmAccount) == [("foo", "myaccount")]
 
 
 @with_frozen_time()
 def test_update_account(
     mock_db: MockDB, mock_bot: MockBot, mock_requests: RequestsMock
 ) -> None:
-    mock_db.create_table(librefm.table)
-    mock_db.add_row(librefm.table, nick="foo", acc="oldaccount")
+    mock_db.create_table(librefm.LibrefmAccount)
+    mock_db.add_row(librefm.LibrefmAccount, nick="foo", acc="oldaccount")
     librefm.load_cache(mock_db.session())
     hook = MagicMock()
     event = CommandEvent(
@@ -477,7 +477,7 @@ def test_update_account(
         )
     ]
 
-    assert mock_db.get_data(librefm.table) == [("foo", "myaccount")]
+    assert mock_db.get_data(librefm.LibrefmAccount) == [("foo", "myaccount")]
 
 
 @pytest.mark.asyncio
@@ -490,7 +490,7 @@ async def test_displaybandinfo_no_tags(
 ) -> None:
     mock_bot = mock_bot_factory(db=mock_db)
 
-    mock_db.create_table(librefm.table)
+    mock_db.create_table(librefm.LibrefmAccount)
     librefm.load_cache(mock_db.session())
     hook = MagicMock()
     event = CommandEvent(
@@ -546,4 +546,4 @@ async def test_displaybandinfo_no_tags(
     assert results == [
         ("return", "foo BAR!: my summary https://foo.invalid (no tags)")
     ]
-    assert mock_db.get_data(librefm.table) == []
+    assert mock_db.get_data(librefm.LibrefmAccount) == []
