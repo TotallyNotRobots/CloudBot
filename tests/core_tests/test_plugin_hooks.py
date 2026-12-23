@@ -124,6 +124,7 @@ from cloudbot.plugin_hooks import (
     SieveHook,
     hook_name_to_plugin,
 )
+from cloudbot.typedefs import OptExcInfo
 from tests.util.mock_bot import MockBot
 from tests.util.mock_db import MockDB
 from tests.util.mock_module import MockModule
@@ -328,6 +329,10 @@ EXPECTED_ANNOTATIONS: dict[str, TypeForm[Any]] = {
     "check_permission": EventCheckPermission,
     "check_permissions": EventCheckPermissions,
     "has_permission": EventHasPermission,
+    "launched_hook": Hook[Any, Any],
+    "launched_event": Event,
+    "error": OptExcInfo | None,
+    "result": Any,
     "ctcp": EventCtcp,
     "notice_doc": EventNoticeDoc,
     "nick": str,
@@ -509,6 +514,7 @@ def build_resolution_map(*targets: type) -> dict[str, type]:
 
 
 _forward_refs = build_resolution_map(
+    Any,
     AbstractBot,
     AbstractEventLoop,
     Client,
@@ -525,13 +531,14 @@ _forward_refs = build_resolution_map(
     EventNotice,
     EventNoticeDoc,
     EventReply,
+    Hook,
     IrcClient,
     Match,
     Message,
     ParamList,
     Session,
     TagList,
-)
+) | {"OptExcInfo": OptExcInfo}
 
 
 def test_hook_annotations(hook: Hook[Any, Any]) -> None:

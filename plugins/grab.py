@@ -82,7 +82,9 @@ def grab_add(nick, time, msg, chan, db: Session) -> None:
     load_cache(db)
 
 
-def get_latest_line(conn: Client, chan: str, nick: str):
+def get_latest_line(
+    conn: Client, chan: str, nick: str
+) -> tuple[str, float, str] | tuple[None, None, None]:
     history = conn.history[chan]
     for name, timestamp, msg in reversed(history):
         if nick.casefold() == name.casefold():
@@ -103,10 +105,11 @@ def grab(text: str, nick, chan, db: Session, conn: Client) -> str:
         )
 
     with grab_lock:
-        name, timestamp, msg = get_latest_line(conn, chan, text)
-        if not msg:
+        latest_line = get_latest_line(conn, chan, text)
+        if latest_line[2] is None:
             return f"I couldn't find anything from {text} in recent history."
 
+        name, timestamp, msg = latest_line
         if check_grabs(text.casefold(), msg, chan):
             return f"I already have that quote from {text} in the database"
 

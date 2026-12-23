@@ -23,8 +23,8 @@ def mfp(text: str, reply: EventReply) -> str:
 
     try:
         request.raise_for_status()
-    except HTTPError as e:
-        reply(f"Failed to fetch info ({e.response.status_code})")
+    except HTTPError:
+        reply(f"Failed to fetch info ({request.status_code})")
         raise
 
     if request.status_code != requests.codes.ok:

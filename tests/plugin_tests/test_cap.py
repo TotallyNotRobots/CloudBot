@@ -71,7 +71,7 @@ async def test_cap_req(
         assert called
         assert res is None
 
-    caps = event.conn.memory["server_caps"]
+    caps = conn.memory["server_caps"]
     assert caps == {c: True for c in cap_names}
 
     assert calls == [("CAP", "REQ", c) for c in cap_names]

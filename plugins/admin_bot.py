@@ -78,13 +78,13 @@ def parse_self(event: CommandEvent) -> str | None:
 
 
 @hook.command("uperms", autohelp=False)
-def get_user_permissions(event: CommandEvent) -> str | None:
+def get_user_permissions(event: CommandEvent, conn: Client) -> str | None:
     """[user] - lists all permissions given to [user], or the caller if no user is specified"""
     user = parse_self(event)
     if not user:
         return None
 
-    permission_manager = event.conn.permissions
+    permission_manager = conn.permissions
 
     if user_permissions := permission_manager.get_user_permissions(user):
         return f"User {user} has permissions: {user_permissions}"
@@ -93,13 +93,13 @@ def get_user_permissions(event: CommandEvent) -> str | None:
 
 
 @hook.command("ugroups", autohelp=False)
-def get_user_groups(event: CommandEvent) -> str | None:
+def get_user_groups(event: CommandEvent, conn: Client) -> str | None:
     """[user] - lists all permissions given to [user], or the caller if no user is specified"""
     user = parse_self(event)
     if not user:
         return None
 
-    permission_manager = event.conn.permissions
+    permission_manager = conn.permissions
 
     if user_groups := permission_manager.get_user_groups(user):
         return (
@@ -109,8 +109,8 @@ def get_user_groups(event: CommandEvent) -> str | None:
     return f"User {user} is in no permission groups"
 
 
-def remove_user_from_group(user, group: str, event: Event):
-    permission_manager = event.conn.permissions
+def remove_user_from_group(user, group: str, event: Event, conn: Client):
+    permission_manager = conn.permissions
     changed_masks = permission_manager.remove_group_user(group, user)
 
     mask_list = formatting.get_text_list(changed_masks, "and")
@@ -152,7 +152,7 @@ def remove_permission_user(text: str, event: Event, conn: Client) -> None:
         return
 
     for group in groups:
-        remove_user_from_group(user, group, event)
+        remove_user_from_group(user, group, event, conn)
 
 
 @hook.command("adduser", permissions=["permissions_users"])

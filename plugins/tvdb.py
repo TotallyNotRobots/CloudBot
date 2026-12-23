@@ -69,7 +69,7 @@ class TvdbApi:
         try:
             res = cast("dict[str, str]", self._get("/refresh_token"))
         except requests.HTTPError as e:
-            if e.response.status_code == 401:
+            if e.response is not None and e.response.status_code == 401:
                 self.set_api_key(bot)
             else:
                 raise
@@ -152,7 +152,7 @@ class TvdbApi:
                 self._get("/search/series", params={"name": name})["data"],
             )
         except requests.HTTPError as e:
-            if e.response.status_code == 404:
+            if e.response is not None and e.response.status_code == 404:
                 raise NoMatchingSeries(name) from e
 
             raise
@@ -170,7 +170,7 @@ class TvdbApi:
                 else:
                     yield from reversed(data)
         except requests.HTTPError as e:
-            if e.response.status_code == 404:
+            if e.response is not None and e.response.status_code == 404:
                 # 404 means no episodes
                 return
 
