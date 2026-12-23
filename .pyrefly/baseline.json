@@ -3921,27 +3921,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "tests/core_tests/test_event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `Mapping` has no attribute `update`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `Mapping` has no attribute `update`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_event.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `Mapping` has no attribute `update`",
-      "severity": "error"
-    },
-    {
       "column": 9,
       "path": "tests/core_tests/test_irc_client.py",
       "name": "method-assign",

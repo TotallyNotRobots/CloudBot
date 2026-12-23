@@ -34,7 +34,7 @@ from cloudbot.plugin import PluginManager
 from cloudbot.reloader import ConfigReloader, PluginReloader
 from cloudbot.util import CLIENT_ATTR, database, formatting
 from cloudbot.util.database import create_table
-from cloudbot.util.mapping import KeyFoldDict
+from cloudbot.util.mapping import KeyFoldDict, MapView
 
 if TYPE_CHECKING:
     from collections.abc import Coroutine, Mapping
@@ -386,7 +386,7 @@ class CloudBot(AbstractBot):
     @property
     @override
     def connections(self) -> Mapping[str, Client]:
-        return KeyFoldDict(self._connections)
+        return MapView(self._connections)
 
     @property
     @override
@@ -477,7 +477,7 @@ class CloudBot(AbstractBot):
         self.observer.stop()
 
         logger.debug("Stopping connect loops and shutting down clients")
-        for connection in self.connections.values():
+        for connection in self._connections.values():
             connection.active = False
             if not connection.cancelled_future.done():
                 connection.cancelled_future.set_result(None)
@@ -497,7 +497,7 @@ class CloudBot(AbstractBot):
         logger.debug("Sleep done.")
 
         logger.debug("Closing clients")
-        for connection in self.connections.values():
+        for connection in self._connections.values():
             connection.close()
 
         logger.debug("All clients closed")
@@ -538,13 +538,13 @@ class CloudBot(AbstractBot):
 
         self.observer.start()
 
-        for conn in self.connections.values():
+        for conn in self._connections.values():
             if conn.config.enabled:
                 conn.active = True
 
         # Connect to servers
         await asyncio.gather(
-            *[conn.try_connect() for conn in self.connections.values()]
+            *[conn.try_connect() for conn in self._connections.values()]
         )
         logger.debug("Connections created.")
 

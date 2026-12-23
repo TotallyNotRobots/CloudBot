@@ -11,7 +11,7 @@ from watchdog.observers import Observer
 
 from cloudbot.bot import AbstractBot, CloudBot
 from cloudbot.plugin import PluginManager
-from cloudbot.util.mapping import KeyFoldDict
+from cloudbot.util.mapping import KeyFoldDict, MapView
 from tests.util.mock_config import MockConfig
 
 if TYPE_CHECKING:
@@ -106,7 +106,7 @@ class MockBot(AbstractBot):
     @property
     @override
     def connections(self) -> Mapping[str, Client]:
-        return self._connections
+        return MapView(self._connections)
 
     @property
     @override

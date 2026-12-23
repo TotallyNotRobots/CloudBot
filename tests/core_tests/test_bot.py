@@ -179,7 +179,7 @@ async def test_start_plugin_reload(tmp_path: Path) -> None:
     bot.running = True
     bot.plugin_reloading_enabled = True
     bot.config_reloading_enabled = True
-    bot.connections = dict[str, Client]()
+    bot._connections = dict[str, Client]()
     bot.plugin_dir = plugin_dir = tmp_path / "plugins"
     await CloudBot._init_routine(bot)
     assert bot.mock_calls == [

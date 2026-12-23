@@ -294,7 +294,9 @@ def test_admin_log_single_conn(mock_bot: MockBot) -> None:
         MockClient(bot=mock_bot, name=f"conn{i}", connected=i % 2 == 0)
         for i in range(5)
     ]
-    mock_bot.connections.update({conn.name: conn for conn in conns})
+    for conn in conns:
+        mock_bot.add_connection(conn.name, conn)
+
     event = Event(bot=mock_bot, conn=conns[2], hook=MagicMock())
     event.admin_log("foobar", broadcast=False)
     assert conns[0].mock_calls == []
@@ -311,7 +313,9 @@ def test_admin_log_single_conn_not_connected(mock_bot: MockBot) -> None:
         MockClient(bot=mock_bot, name=f"conn{i}", connected=i % 2 == 0)
         for i in range(5)
     ]
-    mock_bot.connections.update({conn.name: conn for conn in conns})
+    for conn in conns:
+        mock_bot.add_connection(conn.name, conn)
+
     event = Event(bot=mock_bot, conn=conns[1], hook=MagicMock())
     event.admin_log("foobar", broadcast=False)
     assert conns[0].mock_calls == []
@@ -326,7 +330,9 @@ def test_admin_log_broadcast(mock_bot: MockBot) -> None:
         MockClient(bot=mock_bot, name=f"conn{i}", connected=i % 2 == 0)
         for i in range(5)
     ]
-    mock_bot.connections.update({conn.name: conn for conn in conns})
+    for conn in conns:
+        mock_bot.add_connection(conn.name, conn)
+
     event = Event(bot=mock_bot, conn=conns[2], hook=MagicMock())
     event.admin_log("foobar", broadcast=True)
     assert conns[0].mock_calls == [
