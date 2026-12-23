@@ -30,7 +30,7 @@ from cloudbot.hook import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.plugin_hooks import Hook
 
 _P = ParamSpec("_P")
@@ -96,7 +96,7 @@ def test_sieve_deprecated_bare() -> None:
     with pytest.deprecated_call():
 
         @hook.sieve  # pyrefly: ignore[deprecated]
-        def f(_bot: CloudBot, _event: Event, _hook: Hook[Any, Any]) -> None:
+        def f(_bot: AbstractBot, _event: Event, _hook: Hook[Any, Any]) -> None:
             raise NotImplementedError
 
         assert SieveFuncHook.get_hook(f, raise_on_missing=True).function is f
@@ -169,7 +169,7 @@ def test_hook_decorate() -> None:
 
     @hook.sieve()
     def sieve_func(
-        _bot: CloudBot, _event: Event, _hook: Hook[Any, Any]
+        _bot: AbstractBot, _event: Event, _hook: Hook[Any, Any]
     ) -> None:
         raise NotImplementedError
 
@@ -179,7 +179,7 @@ def test_hook_decorate() -> None:
 
     @hook.sieve()
     def sieve_func2(
-        _bot: CloudBot, _event: Event, _hook: Hook[Any, Any]
+        _bot: AbstractBot, _event: Event, _hook: Hook[Any, Any]
     ) -> None:
         raise NotImplementedError
 
@@ -192,7 +192,9 @@ def test_hook_decorate() -> None:
     @hook.post_hook()
     @hook.on_start()
     @hook.on_stop()
-    def plain_dec(_bot: CloudBot, _event: Event, _hook: Hook[Any, Any]) -> None:
+    def plain_dec(
+        _bot: AbstractBot, _event: Event, _hook: Hook[Any, Any]
+    ) -> None:
         raise NotImplementedError
 
     hooks = Hooks.get_from_func(plain_dec)

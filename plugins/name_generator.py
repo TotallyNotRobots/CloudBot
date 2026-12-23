@@ -19,7 +19,7 @@ from cloudbot import hook
 from cloudbot.util import formatting, textgen
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventNotice
 
 
@@ -33,7 +33,7 @@ def get_generator(_json):
 
 
 @hook.command(autohelp=False)
-def namegen(text: str, bot: CloudBot, notice: EventNotice) -> str | None:
+def namegen(text: str, bot: AbstractBot, notice: EventNotice) -> str | None:
     """[generator|list] - generates some names using the chosen generator, or lists all generators
     if 'list' is specified
     """

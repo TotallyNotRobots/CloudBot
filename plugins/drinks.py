@@ -8,14 +8,14 @@ from cloudbot import hook
 from cloudbot.util import formatting, web
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventAction
 
 drink_data: list[dict[str, Any]] = []
 
 
 @hook.on_start()
-def load_drinks(bot: CloudBot) -> None:
+def load_drinks(bot: AbstractBot) -> None:
     """load the drink recipes"""
     drink_data.clear()
     with (bot.data_path / "drinks.json").open(encoding="utf-8") as json_data:

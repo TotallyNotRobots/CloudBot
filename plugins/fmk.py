@@ -6,14 +6,14 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventMessage
 
 fmklist: list[str] = []
 
 
 @hook.on_start()
-def load_fmk(bot: CloudBot) -> None:
+def load_fmk(bot: AbstractBot) -> None:
     fmklist.clear()
     with (bot.data_path / "fmk.txt").open(encoding="utf-8") as f:
         fmklist.extend(

@@ -17,7 +17,7 @@ from cloudbot import hook
 from cloudbot.util import colors
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
 
 
 class APIError(Exception):
@@ -106,7 +106,7 @@ def format_money(n) -> str:
 
 
 @hook.on_start()
-def setup_api(bot: CloudBot) -> None:
+def setup_api(bot: AbstractBot) -> None:
     api.api_key = bot.config_manager.get_api_key("alphavantage")
     api.user_agent = bot.user_agent
 

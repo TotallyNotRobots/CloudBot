@@ -8,13 +8,13 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
 
 gnomecards: dict[str, list[str]] = {}
 
 
 @hook.on_start()
-def shuffle_deck(bot: CloudBot) -> None:
+def shuffle_deck(bot: AbstractBot) -> None:
     gnomecards.clear()
     with (bot.data_path / "gnomecards.json").open(encoding="utf-8") as f:
         gnomecards.update(json.load(f))

@@ -6,13 +6,13 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
 
 vsquotes: list[str] = []
 
 
 @hook.on_start()
-def load_quotes(bot: CloudBot) -> None:
+def load_quotes(bot: AbstractBot) -> None:
     """- Import quotes from data directory."""
     vsquotes.clear()
     with (bot.data_path / "verysmart.txt").open(encoding="utf-8") as fp:

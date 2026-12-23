@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import collections
 import gc
 import importlib
 import logging
@@ -10,10 +9,11 @@ import time
 import warnings
 from abc import ABC, abstractmethod
 from asyncio import AbstractEventLoop
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from logging import Logger
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, final
 
 from sqlalchemy import create_engine, delete, insert, select
 from sqlalchemy import inspect as sa_inspect
@@ -34,10 +34,10 @@ from cloudbot.plugin import PluginManager
 from cloudbot.reloader import ConfigReloader, PluginReloader
 from cloudbot.util import CLIENT_ATTR, database, formatting
 from cloudbot.util.database import create_table
-from cloudbot.util.mapping import KeyFoldDict
+from cloudbot.util.mapping import KeyFoldDict, MapView
 
 if TYPE_CHECKING:
-    from collections.abc import Coroutine
+    from collections.abc import Coroutine, Mapping
 
     from sqlalchemy.engine import Engine
     from watchdog.observers.api import BaseObserver
@@ -102,6 +102,16 @@ class AbstractBot(ABC):
 
     @property
     @abstractmethod
+    def running(self) -> bool:
+        raise NotImplementedError
+
+    @property
+    @abstractmethod
+    def observer(self) -> BaseObserver:
+        raise NotImplementedError
+
+    @property
+    @abstractmethod
     def db_engine(self) -> Engine:
         raise NotImplementedError
 
@@ -114,12 +124,62 @@ class AbstractBot(ABC):
     def plugin_manager(self) -> PluginManager:
         return self.get_plugin_manager()
 
-    @abstractmethod
+    @final
     def admin_log(self, text: str) -> None:
-        raise NotImplementedError
+        for conn in self.connections.values():
+            if conn.connected:
+                conn.admin_log(text, console=False)
 
     @abstractmethod
     async def process(self, event: IncomingEvent) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def stop(
+        self, reason: str | None = None, *, restart: bool = False
+    ) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def restart(self, reason: str | None = None) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def reload_config(self) -> None:
+        raise NotImplementedError
+
+    @property
+    @abstractmethod
+    def repo_link(self) -> str:
+        raise NotImplementedError
+
+    @property
+    @abstractmethod
+    def user_agent(self) -> str:
+        raise NotImplementedError
+
+    @property
+    @abstractmethod
+    def connections(self) -> Mapping[str, Client]:
+        raise NotImplementedError
+
+    @abstractmethod
+    def add_connection(self, name: str, conn: Client) -> None:
+        raise NotImplementedError
+
+    @property
+    @abstractmethod
+    def base_dir(self) -> Path:
+        raise NotImplementedError
+
+    @property
+    @abstractmethod
+    def data_path(self) -> Path:
+        raise NotImplementedError
+
+    @property
+    @abstractmethod
+    def memory(self) -> defaultdict[str, Any]:
         raise NotImplementedError
 
 
@@ -234,29 +294,29 @@ class CloudBot(AbstractBot):
 
         bot_instance.set(self)
         # basic variables
-        self.base_dir: Path = Path(base_dir)
+        self._base_dir: Path = Path(base_dir)
         self._plugin_dir: Path = self.base_dir / "plugins"
         self.start_time: float = time.time()
-        self.running: bool = True
+        self._running: bool = True
         self.clients: dict[str, type[Client]] = {}
         # future which will be called when the bot stopsIf you
         self.stopped_future: asyncio.Future[bool] | None = None
 
         # stores each bot server connection
-        self.connections: KeyFoldDict[Client] = KeyFoldDict()
+        self._connections: KeyFoldDict[Client] = KeyFoldDict()
 
         # for plugins
         self.logger: Logger = logger
 
         # for plugins to abuse
-        self.memory: dict[str, Any] = collections.defaultdict()
+        self._memory: defaultdict[str, Any] = defaultdict()
 
         # declare and create data folder
-        self.data_path: Path = self.base_dir / "data"
+        self._data_path: Path = self.base_dir / "data"
 
-        if not self.data_path.exists():
+        if not self._data_path.exists():
             logger.debug("Data folder not found, creating.")
-            self.data_path.mkdir(parents=True)
+            self._data_path.mkdir(parents=True)
 
         # set up config
         super().__init__(config=Config(), loop=loop)
@@ -275,8 +335,8 @@ class CloudBot(AbstractBot):
         self.config_reloading_enabled: bool = reloading_conf.config_reloading
 
         # this doesn't REALLY need to be here but it's nice
-        self.repo_link: str = self.settings.repo_link
-        self.user_agent: str = self.settings.user_agent.format(
+        self._repo_link: str = self.settings.repo_link
+        self._user_agent: str = self.settings.user_agent.format(
             repo_link=self.repo_link
         )
 
@@ -297,7 +357,7 @@ class CloudBot(AbstractBot):
         if create_connections:
             self.create_connections()
 
-        self.observer: BaseObserver = Observer()
+        self._observer: BaseObserver = Observer()
 
         self.plugin_reloader: PluginReloader | None = None
         if self.plugin_reloading_enabled:
@@ -308,6 +368,45 @@ class CloudBot(AbstractBot):
             self.config_reloader = ConfigReloader(self)
 
         self._plugin_manager = PluginManager(self)
+
+    @property
+    @override
+    def observer(self) -> BaseObserver:
+        return self._observer
+
+    @property
+    @override
+    def running(self) -> bool:
+        return self._running
+
+    @override
+    def add_connection(self, name: str, conn: Client) -> None:
+        self._connections[name] = conn
+
+    @property
+    @override
+    def connections(self) -> Mapping[str, Client]:
+        return MapView(self._connections)
+
+    @property
+    @override
+    def repo_link(self) -> str:
+        return self._repo_link
+
+    @property
+    @override
+    def user_agent(self) -> str:
+        return self._user_agent
+
+    @property
+    @override
+    def base_dir(self) -> Path:
+        return self._base_dir
+
+    @property
+    @override
+    def data_path(self) -> Path:
+        return self._data_path
 
     @property
     @override
@@ -355,11 +454,12 @@ class CloudBot(AbstractBot):
             nick = config.nick
             _type = config.type
 
-            self.connections[name] = self.get_client(_type)(
+            self._connections[name] = self.get_client(_type)(
                 self, _type, name, nick, config=config, channels=config.channels
             )
             logger.debug("[%s] Created connection.", name)
 
+    @override
     async def stop(
         self, reason: str | None = None, *, restart: bool = False
     ) -> None:
@@ -377,7 +477,7 @@ class CloudBot(AbstractBot):
         self.observer.stop()
 
         logger.debug("Stopping connect loops and shutting down clients")
-        for connection in self.connections.values():
+        for connection in self._connections.values():
             connection.active = False
             if not connection.cancelled_future.done():
                 connection.cancelled_future.set_result(None)
@@ -397,17 +497,18 @@ class CloudBot(AbstractBot):
         logger.debug("Sleep done.")
 
         logger.debug("Closing clients")
-        for connection in self.connections.values():
+        for connection in self._connections.values():
             connection.close()
 
         logger.debug("All clients closed")
 
-        self.running = False
+        self._running = False
         # Give the stopped_future a result, so that run() will exit
         logger.debug("Setting future result for shutdown")
         if self.stopped_future:
             self.stopped_future.set_result(restart)
 
+    @override
     async def restart(self, reason: str | None = None) -> None:
         """shuts the bot down and restarts it"""
         await self.stop(reason=reason, restart=True)
@@ -437,13 +538,13 @@ class CloudBot(AbstractBot):
 
         self.observer.start()
 
-        for conn in self.connections.values():
+        for conn in self._connections.values():
             if conn.config.enabled:
                 conn.active = True
 
         # Connect to servers
         await asyncio.gather(
-            *[conn.try_connect() for conn in self.connections.values()]
+            *[conn.try_connect() for conn in self._connections.values()]
         )
         logger.debug("Connections created.")
 
@@ -469,12 +570,6 @@ class CloudBot(AbstractBot):
                     continue
 
                 self.register_client(_type, obj)
-
-    @override
-    def admin_log(self, text: str) -> None:
-        for conn in self.connections.values():
-            if conn.connected:
-                conn.admin_log(text, console=False)
 
     @override
     async def process(self, event: IncomingEvent) -> None:
@@ -663,3 +758,8 @@ class CloudBot(AbstractBot):
     @property
     def plugin_dir(self) -> Path:
         return self._plugin_dir
+
+    @property
+    @override
+    def memory(self) -> defaultdict[str, Any]:
+        return self._memory

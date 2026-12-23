@@ -24,7 +24,7 @@ from cloudbot.util import database, timeformat, web
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
 
-    from cloudbot.bot import AbstractBot, CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event import CommandEvent
 
 api_url = "http://ws.audioscrobbler.com/2.0/?format=json"
@@ -267,7 +267,7 @@ def _topartists(
 
 @hook.command("lastfm", "last", "np", "l", autohelp=False)
 def lastfm(
-    event: CommandEvent, db: Session, text: str, nick: str, bot: CloudBot
+    event: CommandEvent, db: Session, text: str, nick: str, bot: AbstractBot
 ) -> str | None:
     """[user] [dontsave] - displays the now playing (or last played) track of LastFM user [user]"""
     api_key = bot.config_manager.get_api_key("lastfm")

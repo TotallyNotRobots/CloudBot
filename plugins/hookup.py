@@ -13,7 +13,7 @@ from cloudbot.util import database, textgen
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
 
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
 
 
 @dataclass
@@ -33,7 +33,7 @@ seen_table = table(
 
 
 @hook.on_start()
-def load_data(bot: CloudBot) -> None:
+def load_data(bot: AbstractBot) -> None:
     data.hookups = textgen.TemplateConfig.from_json_file(
         bot.data_path / "hookup.json"
     )

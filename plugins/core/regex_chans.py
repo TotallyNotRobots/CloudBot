@@ -11,7 +11,7 @@ from cloudbot.hook import HookType
 from cloudbot.util import database
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.event import CommandEvent, Event
     from cloudbot.event_functions import EventMessage, EventNotice
@@ -125,7 +125,7 @@ def change_status(db: Session, event: CommandEvent, status) -> None:
 
 @hook.sieve()
 def sieve_regex(
-    bot: CloudBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
+    bot: AbstractBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
     event: Event,
     _hook: Hook[Any, Any],
 ) -> Event | None:

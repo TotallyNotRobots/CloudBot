@@ -55,7 +55,7 @@ if TYPE_CHECKING:
     from re import Pattern
     from types import ModuleType
 
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.typedefs import AsyncCallable, OptExcInfo, StrPath
 
 logger = logging.getLogger("cloudbot")
@@ -181,11 +181,11 @@ class PluginManager:
     - SievePlugin is a catch-all sieve, which all other plugins go through before being executed.
     """
 
-    def __init__(self, bot: CloudBot) -> None:
+    def __init__(self, bot: AbstractBot) -> None:
         """
         Creates a new PluginManager. You generally only need to do this from inside cloudbot.bot.CloudBot
         """
-        self.bot: CloudBot = bot
+        self.bot: AbstractBot = bot
 
         self.plugins: dict[str, Plugin] = {}
         self._plugin_name_map: MutableMapping[str, Plugin] = (
@@ -786,7 +786,7 @@ class PluginManager:
         return await self._launch(hook, event)
 
 
-def _create_table(table: Table, bot: CloudBot) -> None:
+def _create_table(table: Table, bot: AbstractBot) -> None:
     create_table(table, bot.db_engine, checkfirst=True)
 
 
@@ -819,7 +819,7 @@ class Plugin:
         # Keep a reference to this in case another plugin needs to access it
         self.code: ModuleType = code
 
-    async def create_tables(self, bot: CloudBot) -> None:
+    async def create_tables(self, bot: AbstractBot) -> None:
         """
         Creates all sqlalchemy Tables that are registered in this plugin
         """
@@ -831,7 +831,7 @@ class Plugin:
             for table in self.tables:
                 await bot.loop.run_in_executor(None, _create_table, table, bot)
 
-    def unregister_tables(self, bot: CloudBot) -> None:  # pyrefly: ignore[unused-parameter]  # noqa: ARG002
+    def unregister_tables(self, bot: AbstractBot) -> None:  # pyrefly: ignore[unused-parameter]  # noqa: ARG002
         """
         Unregisters all sqlalchemy Tables registered to the global metadata by this plugin
         """

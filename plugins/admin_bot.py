@@ -7,7 +7,7 @@ from cloudbot import hook
 from cloudbot.util import formatting
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.clients.irc import IrcClient
     from cloudbot.event import CommandEvent, Event
@@ -201,7 +201,7 @@ def add_permissions_user(
 
 
 @hook.command("stopthebot", permissions=["botcontrol"])
-async def stop(text: str, bot: CloudBot) -> None:
+async def stop(text: str, bot: AbstractBot) -> None:
     """[reason] - stops me with [reason] as its quit message."""
     if text:
         await bot.stop(reason=text)
@@ -210,7 +210,7 @@ async def stop(text: str, bot: CloudBot) -> None:
 
 
 @hook.command(permissions=["botcontrol"])
-async def restart(text: str, bot: CloudBot) -> None:
+async def restart(text: str, bot: AbstractBot) -> None:
     """[reason] - restarts me with [reason] as its quit message."""
     if text:
         await bot.restart(reason=text)
@@ -219,7 +219,7 @@ async def restart(text: str, bot: CloudBot) -> None:
 
 
 @hook.command("rehash", "reload", permissions=["botcontrol"])
-async def rehash_config(bot: CloudBot) -> str:
+async def rehash_config(bot: AbstractBot) -> str:
     """- Rehash config"""
     await bot.reload_config()
     return "Config reloaded."

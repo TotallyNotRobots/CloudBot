@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import weakref
 from collections import defaultdict
+from collections.abc import Iterator, Mapping
 from typing import TYPE_CHECKING, cast, overload
 
 from typing_extensions import Protocol, TypeVar, override, runtime_checkable
@@ -279,3 +280,19 @@ class KeyFoldWeakValueDict(weakref.WeakValueDictionary[str, _V]):
 
         for k in kwargs:
             self[k] = kwargs[k]
+
+
+class MapView(Mapping[_K, _V]):
+    """Wraps a mapping in a read-only container."""
+
+    def __init__(self, mapping: Mapping[_K, _V], /) -> None:
+        self._data = mapping
+
+    def __getitem__(self, key: _K, /) -> _V:
+        return self._data[key]
+
+    def __iter__(self) -> Iterator[_K]:
+        return self._data.__iter__()
+
+    def __len__(self) -> int:
+        return self._data.__len__()

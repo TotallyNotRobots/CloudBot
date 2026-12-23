@@ -161,7 +161,7 @@ async def test_migrate_db(
 async def test_connect_clients(mock_bot_factory: MockBotFactory) -> None:
     bot = mock_bot_factory()
     conn = MockClient(bot=bot)
-    bot.connections = {"foo": conn}
+    bot.add_connection("foo", conn)
     future = bot.loop.create_future()
     future.set_result(True)
     bot.plugin_manager.load_all = load_mock = MagicMock()
@@ -179,7 +179,7 @@ async def test_start_plugin_reload(tmp_path: Path) -> None:
     bot.running = True
     bot.plugin_reloading_enabled = True
     bot.config_reloading_enabled = True
-    bot.connections = dict[str, Client]()
+    bot._connections = dict[str, Client]()
     bot.plugin_dir = plugin_dir = tmp_path / "plugins"
     await CloudBot._init_routine(bot)
     assert bot.mock_calls == [
@@ -569,7 +569,7 @@ class TestProcessing:
 async def test_reload_config(mock_bot_factory: MockBotFactory) -> None:
     bot = mock_bot_factory()
     conn = MockClient(bot=bot)
-    bot.connections = {"foo": conn}
+    bot.add_connection("foo", conn)
     bot.config_manager.load_config = MagicMock()
     runs: list[Hook[Any, Any]] = []
 
@@ -718,7 +718,8 @@ async def test_admin_log(mock_bot: MockBot) -> None:
         MockClient(bot=mock_bot, name=f"conn{i}", connected=i % 2 == 0)
         for i in range(5)
     ]
-    mock_bot.connections.update({conn.name: conn for conn in conns})
+    for conn in conns:
+        mock_bot.add_connection(conn.name, conn)
 
     mock_bot.admin_log("foobar")
     assert conns[0].mock_calls == [

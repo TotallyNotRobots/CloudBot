@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING, Any, Generic
 from unittest.mock import MagicMock
 
 import pytest
-import pytest_asyncio
 from sqlalchemy import Column, String, Table, inspect
 from sqlalchemy.orm import Mapped, Session, mapped_column
 from typing_extensions import TypeVar
@@ -22,9 +21,9 @@ from cloudbot.util import database
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator, Callable
+    from collections.abc import Callable
 
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.plugin_hooks import Hook
     from tests.util import PatchImportModule, PatchImportReload
     from tests.util.mock_bot import (
@@ -33,16 +32,6 @@ if TYPE_CHECKING:
         MockBotFactory,
     )
     from tests.util.mock_db import MockDB
-
-
-@pytest_asyncio.fixture()
-async def mock_bot(
-    mock_bot_factory: MockBotFactory, tmp_path: Path
-) -> AsyncGenerator[MockBot]:
-    tmp_base = tmp_path / "tmp"
-    tmp_base.mkdir(exist_ok=True)
-
-    yield mock_bot_factory(base_dir=tmp_base)
 
 
 @pytest.fixture
@@ -667,16 +656,19 @@ def test_safe_resolve() -> None:
         ("some.base", "some.base/plugins/bar.py", "plugins.bar"),
     ],
 )
-def test_file_path_to_import(
+@pytest.mark.asyncio
+async def test_file_path_to_import(
     base_dir: str,
     path: str,
     expected: str,
-    mock_manager: PluginManager,
-    mock_bot: MockBot,
+    mock_bot_factory: MockBotFactory,
     tmp_path: Path,
 ) -> None:
-    mock_bot.base_dir = tmp_path / base_dir
-    assert mock_manager.file_path_to_import(tmp_path / path) == expected
+    mock_bot = mock_bot_factory(base_dir=tmp_path / base_dir)
+    mock_bot.base_dir.mkdir(parents=True, exist_ok=True)
+    assert (
+        mock_bot.plugin_manager.file_path_to_import(tmp_path / path) == expected
+    )
 
 
 @pytest.mark.asyncio
@@ -709,7 +701,7 @@ async def test_launch(
 
     @hook.sieve()
     @hook.sieve()
-    def sieve_cb(_bot: CloudBot, _event: Event, _hook: Hook[Any, Any]):
+    def sieve_cb(_bot: AbstractBot, _event: Event, _hook: Hook[Any, Any]):
         nonlocal sieve_called
         sieve_called = True
         if sieve_error:
@@ -803,7 +795,7 @@ async def test_launch_async(
 
     @hook.sieve()
     async def sieve_cb(
-        _bot: CloudBot, _event: Event, _hook: Hook[Any, Any]
+        _bot: AbstractBot, _event: Event, _hook: Hook[Any, Any]
     ) -> Event | None:
         nonlocal sieve_called
         sieve_called = True

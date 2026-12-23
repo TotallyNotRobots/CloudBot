@@ -236,9 +236,7 @@ class TestCheckReminders:
             remind_time=self.remind_time,
         )
         await remind.load_cache(async_call, mock_db.session())
-        await remind.check_reminders(
-            bot.as_cloudbot(), async_call, mock_db.session()
-        )
+        await remind.check_reminders(bot, async_call, mock_db.session())
 
     @pytest.mark.asyncio
     @with_frozen_time()
@@ -248,7 +246,6 @@ class TestCheckReminders:
     ) -> None:
         await remind.load_cache(async_call, mock_db.session())
         bot = mock_bot_factory()
-        bot.connections = {}
         mock_conn = MagicMock()
         mock_conn.name = "test"
         mock_conn.ready = True
@@ -279,7 +276,7 @@ class TestCheckReminders:
         mock_conn = MagicMock()
         mock_conn.name = "test"
         mock_conn.ready = False
-        bot.connections = {mock_conn.name: mock_conn}
+        bot.add_connection(mock_conn.name, mock_conn)
 
         await self.check_reminders(mock_db, bot)
 
@@ -307,7 +304,7 @@ class TestCheckReminders:
         mock_conn = MagicMock()
         mock_conn.name = "test"
         mock_conn.ready = True
-        bot.connections = {mock_conn.name: mock_conn}
+        bot.add_connection(mock_conn.name, mock_conn)
 
         with self.set_delay(40 * minute):
             await self.check_reminders(mock_db, bot)
@@ -337,7 +334,7 @@ class TestCheckReminders:
         mock_conn = MagicMock()
         mock_conn.name = "test"
         mock_conn.ready = True
-        bot.connections = {mock_conn.name: mock_conn}
+        bot.add_connection(mock_conn.name, mock_conn)
 
         await self.check_reminders(mock_db, bot)
 

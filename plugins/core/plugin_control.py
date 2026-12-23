@@ -11,12 +11,12 @@ from cloudbot.util import web
 from cloudbot.util.formatting import gen_markdown_table
 
 if TYPE_CHECKING:
-    from cloudbot.bot import AbstractBot, CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventReply
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
-def pluginlist(bot: CloudBot) -> str:
+def pluginlist(bot: AbstractBot) -> str:
     """- List all currently loaded plugins"""
     manager = bot.plugin_manager
     plugins = [

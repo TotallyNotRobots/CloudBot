@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventMessage
 
 deal_with_it_phrases = [
@@ -20,7 +20,7 @@ reaction_macros: dict[str, list[str]] = {}
 
 
 @hook.on_start()
-def load_macros(bot: CloudBot) -> None:
+def load_macros(bot: AbstractBot) -> None:
     reaction_macros.clear()
     with (bot.data_path / "reaction_macros.json").open(
         encoding="utf-8"

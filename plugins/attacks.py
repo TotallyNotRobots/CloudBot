@@ -10,7 +10,7 @@ from cloudbot.util import textgen
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.event_functions import (
         EventAction,
@@ -153,7 +153,7 @@ ATTACKS = (
 
 
 @hook.on_start()
-def load_attacks(bot: CloudBot) -> None:
+def load_attacks(bot: AbstractBot) -> None:
     attack_data.clear()
     data_dir = bot.data_path / "attacks"
     for data_file in ATTACKS:

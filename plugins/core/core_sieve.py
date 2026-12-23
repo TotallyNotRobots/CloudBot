@@ -9,7 +9,7 @@ from cloudbot.hook import HookType
 from cloudbot.util.tokenbucket import TokenBucket
 
 if TYPE_CHECKING:
-    from cloudbot.bot import CloudBot
+    from cloudbot.bot import AbstractBot
     from cloudbot.event import CommandEvent, Event
     from cloudbot.plugin_hooks import Hook
 
@@ -27,7 +27,7 @@ def task_clear() -> None:
 
 @hook.sieve()
 def check_acls(
-    bot: CloudBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
+    bot: AbstractBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
     event: Event,
     _hook: Hook[Any, Any],
 ) -> Event | None:
@@ -58,7 +58,7 @@ def check_acls(
 
 @hook.sieve()
 async def perm_sieve(
-    bot: CloudBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
+    bot: AbstractBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
     event: Event,
     _hook: Hook[Any, Any],
 ) -> Event | None:
@@ -80,7 +80,7 @@ async def perm_sieve(
 
 @hook.sieve()
 def check_disabled(
-    bot: CloudBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
+    bot: AbstractBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
     event: CommandEvent,
     _hook: Hook[Any, Any],
 ) -> Event | None:
@@ -98,7 +98,7 @@ def check_disabled(
 
 @hook.sieve()
 def rate_limit(
-    bot: CloudBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
+    bot: AbstractBot,  # pyrefly: ignore[unused-parameter]  # noqa: ARG001
     event: Event,
     _hook: Hook[Any, Any],
 ) -> Event | None:
