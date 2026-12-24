@@ -1653,13 +1653,6 @@
       "severity": "error"
     },
     {
-      "column": 26,
-      "path": "plugins/cryptocurrency.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `dict[str, str | None]` is not assignable to parameter `headers` with type `Mapping[str, bytes | str] | None` in function `requests.api.get`",
-      "severity": "error"
-    },
-    {
       "column": 12,
       "path": "plugins/cypher.py",
       "name": "implicit-any-parameter",
@@ -4380,13 +4373,6 @@
       "path": "tests/plugin_tests/test_cryptocurrency.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_format_price` is missing an annotation for parameter `out`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "tests/plugin_tests/test_cryptocurrency.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_list_currencies` is missing an annotation for parameter `patch_paste`",
       "severity": "error"
     },
     {
