@@ -48,7 +48,7 @@ class Sharey(Pastebin):
     @override
     def paste(self, data: str | bytes, syntax: Syntax) -> str:
         request_data = ShareyPasteRequest(
-            content=data, syntax=_sharey_syntax_map.get(syntax)
+            content=data[:1000000], syntax=_sharey_syntax_map.get(syntax)
         )
         try:
             with requests.post(
