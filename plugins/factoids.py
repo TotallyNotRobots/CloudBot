@@ -3,20 +3,11 @@ from __future__ import annotations
 import re
 import string
 from collections import defaultdict
-from typing import TYPE_CHECKING
+from re import Match
+from typing import TYPE_CHECKING, final
 
-from sqlalchemy import (
-    Column,
-    PrimaryKeyConstraint,
-    String,
-    Table,
-    and_,
-    delete,
-    insert,
-    select,
-    update,
-)
-from sqlalchemy.orm import Session
+from sqlalchemy import and_, delete, select, update
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import colors, database, web
@@ -35,59 +26,60 @@ factoid_cache: dict[str, dict[str, str]] = defaultdict(default_dict.copy)
 
 FACTOID_CHAR = "?"  # TODO: config
 
-table = Table(
-    "factoids",
-    database.metadata,
-    Column("word", String),
-    Column("data", String),
-    Column("nick", String),
-    Column("chan", String),
-    PrimaryKeyConstraint("word", "chan"),
-)
+
+@final
+class Factoid(database.Base):
+    __tablename__ = "factoids"
+
+    word: Mapped[str] = mapped_column(primary_key=True)
+    data: Mapped[str | None]
+    nick: Mapped[str | None]
+    chan: Mapped[str] = mapped_column(primary_key=True)
 
 
 @hook.on_start()
 def load_cache(db: Session) -> None:
     new_cache = factoid_cache.copy()
     new_cache.clear()
-    for row in db.execute(select(table)):
+    for row in db.scalars(select(Factoid)):
         # assign variables
         chan = row.chan
         word = row.word
         data = row.data
-        new_cache[chan][word] = data
+        if data:
+            new_cache[chan][word] = data
 
     factoid_cache.clear()
     factoid_cache.update(new_cache)
 
 
-def add_factoid(db: Session, word, chan, data, nick) -> None:
+def add_factoid(
+    db: Session, word: str, chan: str, data: str, nick: str
+) -> None:
     if word in factoid_cache[chan]:
         # if we have a set value, update
         db.execute(
-            update(table)
+            update(Factoid)
             .values(data=data, nick=nick, chan=chan)
-            .where(table.c.chan == chan)
-            .where(table.c.word == word)
+            .where(Factoid.chan == chan)
+            .where(Factoid.word == word)
         )
         db.commit()
     else:
         # otherwise, insert
-        db.execute(
-            insert(table).values(word=word, data=data, nick=nick, chan=chan)
-        )
+        db.add(Factoid(word=word, data=data, nick=nick, chan=chan))
         db.commit()
 
     load_cache(db)
 
 
-def del_factoid(db: Session, chan, word=None) -> None:
-    clause = table.c.chan == chan
+def del_factoid(db: Session, chan: str, word: list[str] | None = None) -> None:
+    clause = Factoid.chan == chan
 
     if word is not None:
-        clause = and_(clause, table.c.word.in_(word))
+        clause = and_(clause, Factoid.word.in_(word))
 
-    db.execute(delete(table).where(clause))
+    db.execute(delete(Factoid).where(clause))
     db.commit()
     load_cache(db)
 
@@ -137,14 +129,16 @@ def remember(
     add_factoid(db, word, chan, data, nick)
 
 
-def paste_facts(facts, raise_on_no_paste: bool = False):
+def paste_facts(facts: dict[str, str], raise_on_no_paste: bool = False) -> str:
     headers = ("Command", "Output")
     data = [(FACTOID_CHAR + fact[0], fact[1]) for fact in sorted(facts.items())]
     tbl = gen_markdown_table(headers, data)
     return web.paste(tbl, Syntax.MARKDOWN, raise_on_no_paste=raise_on_no_paste)
 
 
-def remove_fact(chan, names, db: Session, notice: EventNotice) -> None:
+def remove_fact(
+    chan: str, names: list[str], db: Session, notice: EventNotice
+) -> None:
     found: dict[str, str] = {}
     missing: list[str] = []
     for name in names:
@@ -170,7 +164,7 @@ def remove_fact(chan, names, db: Session, notice: EventNotice) -> None:
 
 
 @hook.command("f", "forget", permissions=["op", "chanop"])
-def forget(text: str, chan, db: Session, notice: EventNotice) -> None:
+def forget(text: str, chan: str, db: Session, notice: EventNotice) -> None:
     """<word>... - Remove factoids with the specified names"""
     remove_fact(chan, text.split(), db, notice)
 
@@ -178,14 +172,14 @@ def forget(text: str, chan, db: Session, notice: EventNotice) -> None:
 @hook.command(
     "forgetall", "clearfacts", autohelp=False, permissions=["op", "chanop"]
 )
-def forget_all(chan, db: Session) -> str:
+def forget_all(chan: str, db: Session) -> str:
     """- Remove all factoids in the current channel"""
     del_factoid(db, chan)
     return "Facts cleared."
 
 
 @hook.command()
-def info(text: str, chan, notice: EventNotice) -> None:
+def info(text: str, chan: str, notice: EventNotice) -> None:
     """<factoid> - shows the source of a factoid"""
 
     text = text.strip().lower()
@@ -201,7 +195,11 @@ factoid_re = re.compile(rf"^{re.escape(FACTOID_CHAR)} ?(.+)", re.I)
 
 @hook.regex(factoid_re)
 def factoid(
-    content, match, chan, message: EventMessage, action: EventAction
+    content: str,
+    match: Match[str],
+    chan: str,
+    message: EventMessage,
+    action: EventAction,
 ) -> None:
     """<word> - shows what data is associated with <word>"""
     arg1 = ""
@@ -228,7 +226,7 @@ def factoid(
 
 
 @hook.command("listfacts", autohelp=False)
-def listfactoids(notice: EventNotice, chan) -> None:
+def listfactoids(notice: EventNotice, chan: str) -> None:
     """- lists all available factoids"""
     reply_text: list[str] = []
     reply_text_length = 0
@@ -247,6 +245,6 @@ def listfactoids(notice: EventNotice, chan) -> None:
 
 
 @hook.command("listdetailedfacts", autohelp=False)
-def listdetailedfactoids(chan) -> str:
+def listdetailedfactoids(chan: str) -> str:
     """- lists all available factoids with their respective data"""
     return paste_facts(factoid_cache[chan])
