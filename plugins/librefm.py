@@ -1,18 +1,11 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, final
 
 import requests
-from sqlalchemy import (
-    Column,
-    PrimaryKeyConstraint,
-    String,
-    Table,
-    insert,
-    select,
-    update,
-)
+from sqlalchemy import insert, select, update
+from sqlalchemy.orm import Mapped, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import database, timeformat, web
@@ -27,13 +20,14 @@ api_url = "https://libre.fm/2.0/?format=json"
 # Some of the libre.fm API calls do not have equivalent last.fm calls.
 unsupported_msg = "This feature is not supported in the libre.fm API"
 
-table = Table(
-    "librefm",
-    database.metadata,
-    Column("nick", String),
-    Column("acc", String),
-    PrimaryKeyConstraint("nick"),
-)
+
+@final
+class LibrefmAccount(database.Base):
+    __tablename__ = "librefm"
+
+    nick: Mapped[str] = mapped_column(primary_key=True)
+    acc: Mapped[str | None]
+
 
 last_cache: list[tuple[str, str]] = []
 
@@ -51,9 +45,11 @@ def api_request(method, **params):
 
 @hook.on_start()
 def load_cache(db: Session) -> None:
-    new_cache: list[tuple[str, str]] = []
-    for row in db.execute(select(table)):
-        new_cache.append((row.nick, row.acc))
+    new_cache: list[tuple[str, str]] = [
+        (row.nick, row.acc)
+        for row in db.scalars(select(LibrefmAccount))
+        if row.acc is not None
+    ]
 
     last_cache.clear()
     last_cache.extend(new_cache)
@@ -154,10 +150,14 @@ def librefm(
 
     if text and not dontsave:
         res = db.execute(
-            update(table).values(acc=user).where(table.c.nick == nick.lower())
+            update(LibrefmAccount)
+            .values(acc=user)
+            .where(LibrefmAccount.nick == nick.lower())
         )
         if res.rowcount <= 0:  # pyrefly: ignore[missing-attribute] # TODO: replace with more reliable upsert
-            db.execute(insert(table).values(nick=nick.lower(), acc=user))
+            db.execute(
+                insert(LibrefmAccount).values(nick=nick.lower(), acc=user)
+            )
 
         db.commit()
         load_cache(db)
