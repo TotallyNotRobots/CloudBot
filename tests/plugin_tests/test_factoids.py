@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 @pytest.mark.asyncio
 async def test_add_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
-    mock_db.create_table(factoids.table)
+    mock_db.create_table(factoids.Factoid)
     factoids.load_cache(mock_db.session())
     hook = MagicMock(required_args=["db"])
     conn = MockClient(bot=mock_bot, name="net")
@@ -47,16 +47,16 @@ async def test_add_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     assert hook.mock_calls == []
     assert conn.mock_calls == []
 
-    assert mock_db.get_data(factoids.table) == [
+    assert mock_db.get_data(factoids.Factoid) == [
         ("foo", "bar baz", "nick", "#chan")
     ]
 
 
 @pytest.mark.asyncio
 async def test_update_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
-    mock_db.create_table(factoids.table)
+    mock_db.create_table(factoids.Factoid)
     mock_db.load_data(
-        factoids.table,
+        factoids.Factoid,
         [{"word": "foo", "data": "data", "nick": "nick", "chan": "#chan"}],
     )
     factoids.load_cache(mock_db.session())
@@ -86,21 +86,21 @@ async def test_update_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     assert hook.mock_calls == []
     assert conn.mock_calls == []
 
-    assert mock_db.get_data(factoids.table) == [
+    assert mock_db.get_data(factoids.Factoid) == [
         ("foo", "bar baz", "nick", "#chan")
     ]
 
 
 def test_forget(mock_db: MockDB, patch_paste) -> None:
     patch_paste.return_value = "PASTEURL"
-    mock_db.create_table(factoids.table)
+    mock_db.create_table(factoids.Factoid)
     chan = "#example"
     mock_db.add_row(
-        factoids.table, chan=chan, word="foo", nick="bar", data="things"
+        factoids.Factoid, chan=chan, word="foo", nick="bar", data="things"
     )
     factoids.load_cache(mock_db.session())
 
-    assert mock_db.get_data(factoids.table) == [
+    assert mock_db.get_data(factoids.Factoid) == [
         ("foo", "things", "bar", "#example")
     ]
 
@@ -111,11 +111,11 @@ def test_forget(mock_db: MockDB, patch_paste) -> None:
         call.notice("Removed Data: PASTEURL"),
     ]
 
-    assert mock_db.get_data(factoids.table) == []
+    assert mock_db.get_data(factoids.Factoid) == []
 
 
 def test_remove_fact_no_paste(mock_db: MockDB) -> None:
-    mock_db.create_table(factoids.table)
+    mock_db.create_table(factoids.Factoid)
     factoids.load_cache(mock_db.session())
     event = MagicMock()
     chan = "#example"
@@ -126,7 +126,7 @@ def test_remove_fact_no_paste(mock_db: MockDB) -> None:
     event.reset_mock()
 
     mock_db.add_row(
-        factoids.table, chan=chan, word="foo", nick="bar", data="things"
+        factoids.Factoid, chan=chan, word="foo", nick="bar", data="things"
     )
     factoids.load_cache(mock_db.session())
 
@@ -140,20 +140,20 @@ def test_remove_fact_no_paste(mock_db: MockDB) -> None:
 
 
 def test_remove_fact(patch_paste, mock_db: MockDB) -> None:
-    mock_db.create_table(factoids.table)
+    mock_db.create_table(factoids.Factoid)
     factoids.load_cache(mock_db.session())
     event = MagicMock()
-    assert mock_db.get_data(factoids.table) == []
+    assert mock_db.get_data(factoids.Factoid) == []
 
     factoids.remove_fact("#example", ["foo"], mock_db.session(), event.notice)
     assert event.mock_calls == [call.notice("Unknown factoids: 'foo'")]
 
     mock_db.add_row(
-        factoids.table, chan="#example", word="foo", nick="bar", data="things"
+        factoids.Factoid, chan="#example", word="foo", nick="bar", data="things"
     )
 
     factoids.load_cache(mock_db.session())
-    assert mock_db.get_data(factoids.table) == [
+    assert mock_db.get_data(factoids.Factoid) == [
         ("foo", "things", "bar", "#example")
     ]
 
@@ -167,22 +167,22 @@ def test_remove_fact(patch_paste, mock_db: MockDB) -> None:
         raise_on_no_paste=True,
     )
 
-    assert mock_db.get_data(factoids.table) == []
+    assert mock_db.get_data(factoids.Factoid) == []
 
 
 def test_clear_facts(mock_db: MockDB) -> None:
-    mock_db.create_table(factoids.table)
+    mock_db.create_table(factoids.Factoid)
     mock_db.add_row(
-        factoids.table, word="foo", data="bar", nick="user", chan="#example"
+        factoids.Factoid, word="foo", data="bar", nick="user", chan="#example"
     )
 
     mock_db.add_row(
-        factoids.table, word="foo1", data="bar", nick="user", chan="#example"
+        factoids.Factoid, word="foo1", data="bar", nick="user", chan="#example"
     )
 
     factoids.load_cache(mock_db.session())
 
-    assert mock_db.get_data(factoids.table) == [
+    assert mock_db.get_data(factoids.Factoid) == [
         ("foo", "bar", "user", "#example"),
         ("foo1", "bar", "user", "#example"),
     ]
@@ -191,11 +191,11 @@ def test_clear_facts(mock_db: MockDB) -> None:
         factoids.forget_all("#example", mock_db.session()) == "Facts cleared."
     )
 
-    assert mock_db.get_data(factoids.table) == []
+    assert mock_db.get_data(factoids.Factoid) == []
 
 
 def test_list_facts(mock_db: MockDB) -> None:
-    mock_db.create_table(factoids.table)
+    mock_db.create_table(factoids.Factoid)
     event = MagicMock()
 
     names = [
@@ -203,7 +203,7 @@ def test_list_facts(mock_db: MockDB) -> None:
     ]
 
     mock_db.load_data(
-        factoids.table,
+        factoids.Factoid,
         [
             {"word": name, "data": name, "nick": "nick", "chan": "#chan"}
             for name in names
