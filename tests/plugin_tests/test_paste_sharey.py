@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Mapping
+from collections.abc import Generator, Iterable, Mapping
 from typing import TYPE_CHECKING
 
 import pytest
+from pydantic import ValidationError
 from typing_extensions import Protocol, TypeVar, runtime_checkable
 
 from cloudbot.util import web
@@ -41,6 +42,21 @@ def _get_body(body: _BodyType) -> str | bytes | None:
     return next(iter(body))
 
 
+@pytest.fixture(autouse=True)
+def unregister() -> Generator[None]:
+    yield
+    sharey.unregister()
+
+
+@pytest.fixture
+def paster() -> Generator[sharey.Sharey]:
+    sharey.register()
+    paster = web.pastebins["sharey"]
+    assert isinstance(paster, sharey.Sharey)
+    yield paster
+    sharey.unregister()
+
+
 def test_register() -> None:
     sharey.register()
 
@@ -51,23 +67,59 @@ def test_register() -> None:
     assert web.pastebins.get("sharey") is None
 
 
-def test_paste(mock_requests: RequestsMock) -> None:
-    sharey.register()
-
-    paster = web.pastebins["sharey"]
-
+def test_paste(mock_requests: RequestsMock, paster: sharey.Sharey) -> None:
     mock_requests.add(
         "POST",
         "https://sharey.org/api/paste",
         json={"url": "https://sharey.org/foobar"},
     )
     assert paster.paste("test data", Syntax.TEXT) == "https://sharey.org/foobar"
-    sharey.unregister()
 
 
-def test_data_params(mock_requests: RequestsMock) -> None:
-    sharey.register()
+def test_paste_returns_url_and_urls(
+    mock_requests: RequestsMock, paster: sharey.Sharey
+) -> None:
+    mock_requests.add(
+        "POST",
+        "https://sharey.org/api/paste",
+        json={
+            "url": "https://sharey.org/foobar",
+            "urls": [
+                "https://sharey.org/foobar1",
+                "https://sharey.org/foobar2",
+            ],
+        },
+    )
+    assert paster.paste("test data", Syntax.TEXT) == "https://sharey.org/foobar"
 
+
+def test_paste_returns_urls(
+    mock_requests: RequestsMock, paster: sharey.Sharey
+) -> None:
+    mock_requests.add(
+        "POST",
+        "https://sharey.org/api/paste",
+        json={
+            "urls": ["https://sharey.org/foobar1", "https://sharey.org/foobar2"]
+        },
+    )
+    assert (
+        paster.paste("test data", Syntax.TEXT) == "https://sharey.org/foobar1"
+    )
+
+
+def test_paste_returns_no_url(
+    mock_requests: RequestsMock, paster: sharey.Sharey
+) -> None:
+    mock_requests.add("POST", "https://sharey.org/api/paste", json={})
+
+    with pytest.raises(sharey.ShareyApiError, match="no URL"):
+        paster.paste("test data", Syntax.TEXT)
+
+
+def test_data_params(
+    mock_requests: RequestsMock, paster: sharey.Sharey
+) -> None:
     body: str | bytes | None = None
 
     def req_cb(req: PreparedRequest) -> tuple[int, Mapping[str, str], str]:
@@ -75,21 +127,18 @@ def test_data_params(mock_requests: RequestsMock) -> None:
         body = _get_body(req.body)
         return 200, {}, json.dumps({"url": "https://sharey.org/foobar"})
 
-    paster = web.pastebins["sharey"]
     mock_requests.add_callback(
         "POST", "https://sharey.org/api/paste", callback=req_cb
     )
+
     assert paster.paste("test data", Syntax.TEXT) == "https://sharey.org/foobar"
     assert body is not None
     assert json.loads(body) == {"content": "test data"}
-    sharey.unregister()
 
 
-def test_paste_error(mock_requests: RequestsMock) -> None:
-    sharey.register()
-
-    paster = web.pastebins["sharey"]
-
+def test_paste_error(
+    mock_requests: RequestsMock, paster: sharey.Sharey
+) -> None:
     with pytest.raises(web.ServiceError):
         paster.paste("test data", Syntax.TEXT)
 
@@ -98,4 +147,70 @@ def test_paste_error(mock_requests: RequestsMock) -> None:
     with pytest.raises(web.ServiceHTTPError):
         paster.paste("test data", Syntax.TEXT)
 
-    sharey.unregister()
+
+def test_paste_error_response_is_preserved(
+    mock_requests: RequestsMock, paster: sharey.Sharey
+) -> None:
+    mock_requests.add(
+        "POST",
+        "https://sharey.org/api/paste",
+        status=400,
+        json={"error": "There was an error beep boop"},
+    )
+
+    with pytest.raises(
+        sharey.ShareyApiError, match="There was an error beep boop"
+    ):
+        paster.paste("test data", Syntax.TEXT)
+
+
+def test_paste_error_bad_format_raises_status(
+    mock_requests: RequestsMock, paster: sharey.Sharey
+) -> None:
+    mock_requests.add(
+        "POST", "https://sharey.org/api/paste", status=400, json={"url": [{}]}
+    )
+
+    with pytest.raises(web.ServiceHTTPError, match="400"):
+        paster.paste("test data", Syntax.TEXT)
+
+
+def test_paste_error_bad_format_no_status_raises_validation_error(
+    mock_requests: RequestsMock, paster: sharey.Sharey
+) -> None:
+    mock_requests.add(
+        "POST", "https://sharey.org/api/paste", status=200, json={"url": [{}]}
+    )
+
+    with pytest.raises(web.ServiceError) as exc:
+        paster.paste("test data", Syntax.TEXT)
+
+    assert isinstance(exc.value.__cause__, ValidationError)
+
+
+def test_paste_error_on_success_status_still_raises(
+    mock_requests: RequestsMock, paster: sharey.Sharey
+) -> None:
+    mock_requests.add(
+        "POST",
+        "https://sharey.org/api/paste",
+        status=200,
+        json={"error": "foobar 1 2 3"},
+    )
+
+    with pytest.raises(sharey.ShareyApiError, match="foobar 1 2 3"):
+        paster.paste("test data", Syntax.TEXT)
+
+
+def test_paste_error_success_response_with_error_status_still_raises(
+    mock_requests: RequestsMock, paster: sharey.Sharey
+) -> None:
+    mock_requests.add(
+        "POST",
+        "https://sharey.org/api/paste",
+        status=400,
+        json={"url": "https://my.invalid/foobar"},
+    )
+
+    with pytest.raises(web.ServiceHTTPError, match="400"):
+        paster.paste("test data", Syntax.TEXT)

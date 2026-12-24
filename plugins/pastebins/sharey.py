@@ -1,3 +1,5 @@
+from contextlib import suppress
+
 import requests
 from pydantic import BaseModel, ValidationError
 from requests import HTTPError, RequestException
@@ -55,10 +57,18 @@ class Sharey(Pastebin):
                     exclude_none=True, exclude_unset=True
                 ),
             ) as response:
-                response.raise_for_status()
-                resp_data = ShareyPasteResponse.model_validate_json(
-                    response.text
-                )
+                try:
+                    resp_data = ShareyPasteResponse.model_validate_json(
+                        response.text
+                    )
+                except ValidationError:
+                    response.raise_for_status()
+                    # If raise_for_status() didn't raise, we got an invalid shape but still got a 200, so raise the validation error
+                    raise
+
+                if resp_data.error is None:
+                    # Api reported success, so raise_for_status(), just to make sure
+                    response.raise_for_status()
         except HTTPError as e:
             r = e.response
             if r is None:
@@ -93,4 +103,5 @@ def register() -> None:
 
 @hook.on_stop()
 def unregister() -> None:
-    pastebins.remove("sharey")
+    with suppress(KeyError):
+        pastebins.remove("sharey")
