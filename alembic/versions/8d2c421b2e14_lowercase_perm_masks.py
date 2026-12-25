@@ -52,7 +52,7 @@ def upgrade() -> None:
             (conn, group_id, mask, config)
         )
 
-    for key, members in rows.items():
+    for members in rows.values():
         if len(members) > 1:
             to_keep = next(
                 (member for member in members if member[3]), members[0]

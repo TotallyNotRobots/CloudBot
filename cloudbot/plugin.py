@@ -88,7 +88,7 @@ def find_hooks(parent: Plugin, module: ModuleType) -> PluginHooks:
         if func_hooks is None:
             continue
 
-        for _, func_hook in func_hooks.items():
+        for _, func_hook in func_hooks.items():  # noqa: PERF102 # This isn't a dict, it doesn't have .values()
             hooks.add(
                 hook_name_to_plugin(func_hook.type)(parent, func_hook)  # pyrefly: ignore[bad-argument-type] # Map is indexed by `type`, the constructors match
             )
