@@ -133,7 +133,6 @@ ignore = [
     "N818", # exception class name
     "PERF102", # use dict.values
     "PERF203", # try-except in loop
-    "PERF401", # list comp
     "PIE808", # unnecessary start in range
     "PIE810", # merge startswith
     "PLC0206", # consider using dict.items

@@ -477,12 +477,7 @@ class PermissionManager:
         if not group:
             return []
 
-        out: list[GroupMember] = []
-        for member in group.members:
-            if member.match(user_mask):
-                out.append(member)
-
-        return out
+        return [member for member in group.members if member.match(user_mask)]
 
     def remove_group_user_sync(
         self, group_id: str, user_mask: str
