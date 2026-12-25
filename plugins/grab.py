@@ -70,10 +70,7 @@ def moregrab(text: str, chan: str, conn: Client) -> str | list[str]:
 
 def check_grabs(name: str, quote: str, chan: str) -> bool:
     try:
-        if quote in grab_cache[chan.casefold()][name.casefold()]:
-            return True
-
-        return False
+        return quote in grab_cache[chan.casefold()][name.casefold()]
     except KeyError:
         return False
 
