@@ -93,8 +93,6 @@ ignore = [
     "ASYNC251", # no time.sleep in async func
     "B007", # unused loop var
     "B011", # don't assert False
-    "B024", # abstract class no abstract methods
-    "B027", # abstract empty method
     "B028", # missing stacklevel
     "B905", # strict zip
     "BLE001", # catching Exception

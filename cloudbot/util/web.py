@@ -212,9 +212,6 @@ class ServiceHTTPError(ServiceError):
 
 
 class Shortener:
-    def __init__(self) -> None:
-        pass
-
     def shorten(
         self,
         url: str,
@@ -248,9 +245,6 @@ class Shortener:
 
 
 class Pastebin(ABC):
-    def __init__(self) -> None:
-        pass
-
     @abstractmethod
     def paste(self, data: str, syntax: Syntax) -> str:
         raise NotImplementedError
