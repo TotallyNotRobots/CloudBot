@@ -164,9 +164,9 @@ class TextGenerator:
 
             # remove the used part
             for _part in _parts[required_part]:
-                if isinstance(_part, (list, tuple)) and _part[0] == replacement:
-                    _parts[required_part].remove(_part)
-                elif _part == replacement:
+                if (
+                    isinstance(_part, (list, tuple)) and _part[0] == replacement
+                ) or _part == replacement:
                     _parts[required_part].remove(_part)
 
             text = text.replace(f"{{{required_part}}}", replacement, 1)
