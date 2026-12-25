@@ -25,7 +25,7 @@ from cloudbot.util import HOOK_ATTR
 if TYPE_CHECKING:
     import asyncio
 
-__all__ = ["HookFunc", "Priority", "Action", "HookKwargs"]
+__all__ = ["Action", "HookFunc", "HookKwargs", "Priority"]
 
 _HookReturnT = TypeVar("_HookReturnT")
 

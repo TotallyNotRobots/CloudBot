@@ -7,7 +7,7 @@ from typing import cast, overload
 
 from typing_extensions import Protocol, TypeVar, override, runtime_checkable
 
-__all__ = ("KeyFoldDict", "KeyFoldWeakValueDict", "DefaultKeyFoldDict")
+__all__ = ("DefaultKeyFoldDict", "KeyFoldDict", "KeyFoldWeakValueDict")
 
 
 _K = TypeVar("_K")

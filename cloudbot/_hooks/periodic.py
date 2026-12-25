@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
     from cloudbot.typedefs import AsyncCallable
 
-__all__ = ["PeriodicHookKwargs", "PeriodicFuncHook", "periodic"]
+__all__ = ["PeriodicFuncHook", "PeriodicHookKwargs", "periodic"]
 
 _P = ParamSpec("_P")
 
