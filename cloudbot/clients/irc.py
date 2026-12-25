@@ -8,6 +8,7 @@ import socket
 import ssl
 import traceback
 from asyncio import AbstractEventLoop
+from contextlib import suppress
 from functools import partial
 from itertools import chain
 from pathlib import Path
@@ -261,10 +262,8 @@ class IrcClient(Client):
 
             sleep_time = random.randrange(self._timeout)
             canceller = asyncio.shield(self.cancelled_future)
-            try:
+            with suppress(asyncio.CancelledError, TimeoutError):
                 await asyncio.wait_for(canceller, timeout=sleep_time)
-            except (asyncio.CancelledError, TimeoutError):
-                pass
 
     @override
     async def connect(self, timeout: float | None = None) -> None:

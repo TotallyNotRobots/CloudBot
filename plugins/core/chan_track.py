@@ -656,10 +656,8 @@ def clean_pms(bot: AbstractBot) -> None:
                 to_delete.add(nick)
 
         for nick in to_delete:
-            try:
+            with suppress(LookupError):
                 del pms.users[nick]
-            except LookupError:
-                pass
 
 
 @hook.irc_raw("JOIN", do_sieve=False)
