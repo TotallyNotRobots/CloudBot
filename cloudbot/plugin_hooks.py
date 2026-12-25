@@ -82,7 +82,7 @@ class Hook(ABC, Generic[_KwargsT, _T]):
 
         # don't process args starting with "_"
         self.required_args: list[str] = [
-            arg for arg in sig.parameters.keys() if not arg.startswith("_")
+            arg for arg in sig.parameters if not arg.startswith("_")
         ]
 
         if inspect.iscoroutinefunction(self.function):

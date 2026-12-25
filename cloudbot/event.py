@@ -253,7 +253,7 @@ class Event(Mapping[str, Any]):
         return self._irc_raw
 
     def _keys(self) -> list[str]:
-        out = {s for s in self.__dict__.keys() if not s.startswith("_")}
+        out = {s for s in self.__dict__ if not s.startswith("_")}
         out.add("irc_raw")
         return list(out)
 
