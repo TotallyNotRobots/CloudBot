@@ -1001,12 +1001,12 @@ def duck_stats(
             killed += row.shot or 0
             friends += row.befriend or 0
 
-        killerchan, killscore = sorted(
-            kill_chan.items(), key=operator.itemgetter(1), reverse=True
-        )[0]
-        friendchan, friendscore = sorted(
-            friend_chan.items(), key=operator.itemgetter(1), reverse=True
-        )[0]
+        killerchan, killscore = max(
+            kill_chan.items(), key=operator.itemgetter(1)
+        )
+        friendchan, friendscore = max(
+            friend_chan.items(), key=operator.itemgetter(1)
+        )
         message(
             "\x02Duck Stats:\x02 {:,} killed and {:,} befriended in \x02{}\x02. "
             "Across {} \x02{:,}\x02 ducks have been killed and \x02{:,}\x02 befriended. "

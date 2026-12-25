@@ -120,7 +120,6 @@ ignore = [
     "FURB129", # replace readlines() with iter
     "FURB167", # re.I alias
     "FURB188", # str.removesuffix
-    "FURB192", # Replace sorted with max
     "INP001", # namespace packages
     "ISC001", # Ignore implicit string concat
     "ISC004", # Ignore implicit string concat
