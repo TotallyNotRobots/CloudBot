@@ -126,7 +126,6 @@ ignore = [
     "N806", # variable case
     "N818", # exception class name
     "PERF203", # try-except in loop
-    "PIE810", # merge startswith
     "PLC0414", # We use same-name import aliases for re-exporting names
     "PLR0911", # too-many-return-statements
     "PLR0912", # too-many-branches
