@@ -160,7 +160,6 @@ ignore = [
     "S311", # insecure random source
     "S603", # subprocess untrusted input
     "S606", # starting process without a shell
-    "SIM118", # dict.keys contains
     "SLF001", # private memnber access
     "T201", # found print
     "TD002", # missing author in todo

@@ -98,7 +98,7 @@ class KeyFoldDict(dict[str, _V]):
         Wrap `dict.update`
         """
         if isinstance(m, SupportsKeysAndGetItem):
-            for k in m.keys():
+            for k in m.keys():  # noqa: SIM118 # Protocol only supports .keys
                 self[k] = m[k]
         else:
             for k, v in m:
@@ -182,7 +182,7 @@ class DefaultKeyFoldDict(defaultdict[str, _V]):
         Wrap `dict.update`
         """
         if isinstance(m, SupportsKeysAndGetItem):
-            for k in m.keys():
+            for k in m.keys():  # noqa: SIM118 # Protocol only supports .keys
                 self[k] = m[k]
         else:
             for k, v in m:
@@ -269,7 +269,7 @@ class KeyFoldWeakValueDict(weakref.WeakValueDictionary[str, _V]):
         """
         if other is not None:
             if isinstance(other, SupportsKeysAndGetItem):
-                for k in other.keys():
+                for k in other.keys():  # noqa: SIM118 # Protocol only supports .keys
                     self[k] = other[k]
             else:
                 for k, v in other:
