@@ -560,7 +560,7 @@ class CloudBot(AbstractBot):
                 continue
 
             mod = importlib.import_module("cloudbot.clients." + file.stem)
-            for _, obj in vars(mod).items():
+            for obj in vars(mod).values():
                 if not isinstance(obj, type):
                     continue
 

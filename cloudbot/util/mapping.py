@@ -107,8 +107,8 @@ class KeyFoldDict(dict[str, _V]):
             for k, v in m:
                 self[k] = v
 
-        for k in kwargs:
-            self[k] = kwargs[k]
+        for k, v in kwargs.items():
+            self[k] = v
 
 
 class DefaultKeyFoldDict(defaultdict[str, _V]):
@@ -191,8 +191,8 @@ class DefaultKeyFoldDict(defaultdict[str, _V]):
             for k, v in m:
                 self[k] = v
 
-        for k in kwargs:
-            self[k] = kwargs[k]
+        for k, v in kwargs.items():
+            self[k] = v
 
 
 class KeyFoldWeakValueDict(weakref.WeakValueDictionary[str, _V]):
@@ -278,8 +278,8 @@ class KeyFoldWeakValueDict(weakref.WeakValueDictionary[str, _V]):
                 for k, v in other:
                     self[k] = v
 
-        for k in kwargs:
-            self[k] = kwargs[k]
+        for k, v in kwargs.items():
+            self[k] = v
 
 
 class MapView(Mapping[_K, _V]):
