@@ -138,12 +138,10 @@ ignore = [
     "PLR0913", # too-many-arguments
     "PLR0915", # too-many-statements
     "PLR0917", # Too many positional arguments
-    "PLR1730", # replace if with max
     "PLR2004", # Magic value
     "PLR2044", # line with empty comment
     "PLW1641", # no __hash__
     "PLW2901", # shadowing loop var
-    "PLW3301", # nested max calls
     "RUF005", # list star instead of concat
     "RUF006", # store result from asyncio.ensure_future
     "RUF022", # unsorted __all__
