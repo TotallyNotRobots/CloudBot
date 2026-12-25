@@ -399,7 +399,7 @@ def gen_markdown_table(
     rows.insert(0, headers)
     rotated = zip(*reversed(rows))
 
-    sizes = tuple(map(lambda l: max(max(map(len, l)), 3), rotated))
+    sizes = tuple(max(max(map(len, l)), 3) for l in rotated)
     rows.insert(1, tuple(("-" * size) for size in sizes))
     lines = [
         f"| {' | '.join((cell.ljust(sizes[i]) for i, cell in enumerate(row)))} |"
