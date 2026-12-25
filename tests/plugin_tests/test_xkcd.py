@@ -81,3 +81,22 @@ def test_search_no_results(mock_requests: RequestsMock) -> None:
     )
 
     assert xkcd.xkcd("foo") == "No results found!"
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [
+        ("", None),
+        ("https://xkcd.com/2345", "/2345"),
+        ("://xkcd.com/2345", "/2345"),
+        ("xkcd.com/2345", None),
+        ("https://fakexkcd.com/2345", None),
+        ("https://xkcd.com.my.evil.domain", None),
+    ],
+)
+def test_url_regex(text: str, value: str | None) -> None:
+    match = xkcd.xkcd_re.search(text)
+    if match is None:
+        assert value is None
+    else:
+        assert match.group(3) == value

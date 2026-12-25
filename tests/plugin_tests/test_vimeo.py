@@ -82,3 +82,21 @@ def test_with_likes(patch_get_json) -> None:
     expected = " - ".join(expected_parts)
 
     assert result == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [
+        ("", None),
+        ("fakevimeo.com/2345", None),
+        ("vimeo.com/2345", "2345"),
+        ("https://vimeo.com/5678", "5678"),
+        ("https://www.vimeo.com/11225", "11225"),
+    ],
+)
+def test_url_regex(text: str, value: str | None) -> None:
+    match = vimeo.url_re.search(text)
+    if match is None:
+        assert value is None
+    else:
+        assert match.group(1) == value
