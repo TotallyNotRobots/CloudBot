@@ -66,10 +66,7 @@ def password(text: str, notice: EventNotice) -> None:
 
     # extra random lel
     gen.shuffle(_okay)
-    chars: list[str] = []
-
-    for _ in range(length):
-        chars.append(gen.choice(_okay))
+    chars: list[str] = [gen.choice(_okay) for _ in range(length)]
 
     notice("".join(chars))
 
@@ -86,10 +83,8 @@ def word_password(text: str, notice: EventNotice) -> None:
         notice("Maximum length is 50 characters.")
         return
 
-    words: list[str] = []
     # generate password
-    for _ in range(length):
-        words.append(gen.choice(common_words))
+    words: list[str] = [gen.choice(common_words) for _ in range(length)]
 
     notice(
         f"Your password is '{' '.join(words)}'. Feel free to remove the spaces when using it."

@@ -138,8 +138,7 @@ def get_tags(
         return "no tags"
 
     if "tag" in tags["toptags"]:
-        for item in tags["toptags"]["tag"]:
-            tag_list.append(item["name"])
+        tag_list.extend(item["name"] for item in tags["toptags"]["tag"])
 
     tag_list = filter_tags(tag_list, artist)
 
@@ -164,8 +163,9 @@ def getsimilarartists(api_key: str, artist: str):
 
     # check it's a list
     if isinstance(similar["similarartists"]["artist"], list):
-        for item in similar["similarartists"]["artist"]:
-            artist_list.append(item["name"])
+        artist_list.extend(
+            item["name"] for item in similar["similarartists"]["artist"]
+        )
 
     artist_list = artist_list[:4]
 
