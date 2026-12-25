@@ -118,7 +118,7 @@ def check_send_key(
             keys = ""
 
         for chan, key in zip_longest(
-            *map(lambda s: s.split(","), (parsed_line.parameters[0], keys))
+            *(s.split(",") for s in (parsed_line.parameters[0], keys))
         ):
             if key:
                 set_key(db, conn, chan, key)

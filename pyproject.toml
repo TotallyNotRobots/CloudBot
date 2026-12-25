@@ -98,7 +98,6 @@ ignore = [
     "B028", # missing stacklevel
     "B905", # strict zip
     "BLE001", # catching Exception
-    "C417", # replace map with generator
     "C901", # complex code
     "COM812", # trailing comma
     "CPY001", # Don't enforce copyright headers
