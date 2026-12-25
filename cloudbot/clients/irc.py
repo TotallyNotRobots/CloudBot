@@ -8,6 +8,7 @@ import socket
 import ssl
 import traceback
 from asyncio import AbstractEventLoop
+from contextlib import suppress
 from functools import partial
 from itertools import chain
 from pathlib import Path
@@ -32,7 +33,7 @@ irc_nick_re: re.Pattern[str] = re.compile(r"[A-Za-z0-9^{}\[\]\-`_|\\]+")
 
 irc_bad_chars: str = "".join(
     c
-    for c in (chr(x) for x in chain(range(0, 32), range(127, 160)))
+    for c in (chr(x) for x in chain(range(32), range(127, 160)))
     if c not in colors.IRC_FORMATTING_DICT.values() and c != "\1"
 )
 
@@ -261,10 +262,8 @@ class IrcClient(Client):
 
             sleep_time = random.randrange(self._timeout)
             canceller = asyncio.shield(self.cancelled_future)
-            try:
+            with suppress(asyncio.CancelledError, TimeoutError):
                 await asyncio.wait_for(canceller, timeout=sleep_time)
-            except (asyncio.CancelledError, TimeoutError):
-                pass
 
     @override
     async def connect(self, timeout: float | None = None) -> None:
@@ -583,10 +582,7 @@ class _IrcProtocol(asyncio.Protocol):
         # Parse the command and params
         # Content
         content_raw = _get_param(message, content_params)
-        if content_raw is not None:
-            content = irc_clean(content_raw)
-        else:
-            content = None
+        content = irc_clean(content_raw) if content_raw is not None else None
 
         # Event type
         event_type = irc_command_to_event_type.get(command, EventType.other)

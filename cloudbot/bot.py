@@ -46,7 +46,7 @@ if TYPE_CHECKING:
     from cloudbot.plugin_hooks import Hook
     from cloudbot.typedefs import StrPath
 
-__all__ = ["bot", "bot_instance", "AbstractBot", "CloudBot"]
+__all__ = ["AbstractBot", "CloudBot", "bot", "bot_instance"]
 
 logger = logging.getLogger("cloudbot")
 
@@ -560,7 +560,7 @@ class CloudBot(AbstractBot):
                 continue
 
             mod = importlib.import_module("cloudbot.clients." + file.stem)
-            for _, obj in vars(mod).items():
+            for obj in vars(mod).values():
                 if not isinstance(obj, type):
                     continue
 
@@ -599,10 +599,7 @@ class CloudBot(AbstractBot):
                 halted = True
                 return False
 
-            if hook.action is Action.HALTTYPE:
-                return False
-
-            return True
+            return hook.action is not Action.HALTTYPE
 
         # Raw IRC hook
         for raw_hook in self.plugin_manager.catch_all_triggers:

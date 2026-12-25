@@ -43,7 +43,7 @@ class Poll:
         voted_option = voted_option.lower()
 
         # check if the option is valid
-        if voted_option not in self.options.keys():
+        if voted_option not in self.options:
             raise PollError("Sorry, that's not a valid option for this poll.")
 
         # make sure the user hasn't already voted
@@ -85,7 +85,7 @@ def poll(
     uid = f"{conn.name}:{chan}:{nick}".lower()
 
     if text.lower() == "close":
-        if uid not in polls.keys():
+        if uid not in polls:
             return "You have no active poll to close."
 
         p = polls[uid]
@@ -96,7 +96,7 @@ def poll(
         del polls[uid]
         return None
 
-    if uid in polls.keys():
+    if uid in polls:
         return "You already have an active poll in this channel, you must close it before you can create a new one."
 
     if ":" in text:
@@ -167,11 +167,11 @@ def results(
     """[user] - Shows current results from [user]'s poll. If [user] is empty, it will show results for your poll."""
     if text:
         uid = f"{conn.name}:{chan}:{text}".lower()
-        if uid not in polls.keys():
+        if uid not in polls:
             return "Sorry, there is no active poll from that user."
     else:
         uid = f"{conn.name}:{chan}:{nick}".lower()
-        if uid not in polls.keys():
+        if uid not in polls:
             return "You have no current poll. Use .vote <user> <option> to vote on another users poll."
 
     p = polls[uid]

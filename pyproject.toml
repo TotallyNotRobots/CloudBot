@@ -93,15 +93,9 @@ ignore = [
     "ASYNC251", # no time.sleep in async func
     "B007", # unused loop var
     "B011", # don't assert False
-    "B024", # abstract class no abstract methods
-    "B027", # abstract empty method
     "B028", # missing stacklevel
     "B905", # strict zip
     "BLE001", # catching Exception
-    "C406", # unnecessary list literal
-    "C416", # unnecessary list comp
-    "C417", # replace map with generator
-    "C420", # unnecessary dict comprehension
     "C901", # complex code
     "COM812", # trailing comma
     "CPY001", # Don't enforce copyright headers
@@ -121,38 +115,24 @@ ignore = [
     "FBT003", # boolean positional arg
     "FIX002", # line has todo
     "FURB110", # replace ternary with or
-    "FURB129", # replace readlines() with iter
     "FURB167", # re.I alias
-    "FURB188", # str.removesuffix
-    "FURB192", # Replace sorted with max
     "INP001", # namespace packages
     "ISC001", # Ignore implicit string concat
     "ISC004", # Ignore implicit string concat
     "N802", # bad function name
     "N806", # variable case
     "N818", # exception class name
-    "PERF102", # use dict.values
-    "PERF203", # try-except in loop
-    "PERF401", # list comp
-    "PIE808", # unnecessary start in range
-    "PIE810", # merge startswith
-    "PLC0206", # consider using dict.items
     "PLC0414", # We use same-name import aliases for re-exporting names
     "PLR0911", # too-many-return-statements
     "PLR0912", # too-many-branches
     "PLR0913", # too-many-arguments
     "PLR0915", # too-many-statements
     "PLR0917", # Too many positional arguments
-    "PLR1730", # replace if with max
     "PLR2004", # Magic value
     "PLR2044", # line with empty comment
     "PLW1641", # no __hash__
     "PLW2901", # shadowing loop var
-    "PLW3301", # nested max calls
-    "RUF005", # list star instead of concat
     "RUF006", # store result from asyncio.ensure_future
-    "RUF022", # unsorted __all__
-    "RUF023", # sort slots
     "S101", # use of assert
     "S105", # possible hardcoded password
     "S113", # requests without timeout
@@ -160,14 +140,6 @@ ignore = [
     "S311", # insecure random source
     "S603", # subprocess untrusted input
     "S606", # starting process without a shell
-    "SIM102", # combine if
-    "SIM103", # return condition
-    "SIM105", # suppress exception
-    "SIM108", # ternary
-    "SIM110", # use all()
-    "SIM114", # combine if
-    "SIM118", # dict.keys contains
-    "SIM201", # use !=
     "SLF001", # private memnber access
     "T201", # found print
     "TD002", # missing author in todo
@@ -175,7 +147,6 @@ ignore = [
     "TD004", # missing colon in todo
     "TRY002", # create own exceptions
     "TRY003", # avoid specifying long messages outside of the exception class
-    "TRY300", # use try-except-else
     "TRY400", # use logging.exception
 ]
 select = [

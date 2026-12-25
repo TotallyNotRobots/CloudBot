@@ -153,10 +153,7 @@ def expand(url: str, service: str | None = None) -> str:
                 _impl = shorteners[name]
                 break
 
-        if _impl is None:
-            impl = Shortener()
-        else:
-            impl = _impl
+        impl = Shortener() if _impl is None else _impl
 
     return impl.expand(url)
 
@@ -184,10 +181,11 @@ def paste(
         try:
             out = impl.item.paste(data, syntax)
             impl.uses += 1
-            return out
         except ServiceError:
             impl.failed()
             logger.exception("Paste failed")
+        else:
+            return out
 
         impl = pastebins.get_working()
 
@@ -215,9 +213,6 @@ class ServiceHTTPError(ServiceError):
 
 
 class Shortener:
-    def __init__(self) -> None:
-        pass
-
     def shorten(
         self,
         url: str,
@@ -251,9 +246,6 @@ class Shortener:
 
 
 class Pastebin(ABC):
-    def __init__(self) -> None:
-        pass
-
     @abstractmethod
     def paste(self, data: str, syntax: Syntax) -> str:
         raise NotImplementedError

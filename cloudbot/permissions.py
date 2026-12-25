@@ -44,18 +44,10 @@ class Group(database.Base):
     config: Mapped[bool | None] = mapped_column(default=False)
 
     def is_member(self, mask: str) -> bool:
-        for member in self.members:
-            if member.match(mask):
-                return True
-
-        return False
+        return any(member.match(mask) for member in self.members)
 
     def has_perm(self, name: str) -> bool:
-        for perm in self.perms:
-            if perm.match(name):
-                return True
-
-        return False
+        return any(perm.match(name) for perm in self.perms)
 
 
 class GroupMember(database.Base):
@@ -280,9 +272,8 @@ class PermissionManager:
         return self.add_group(group_id, check_first=True)
 
     def add_group(self, group_id: str, *, check_first: bool = False) -> Group:
-        if check_first:
-            if group := self.get_group(group_id):
-                return group
+        if check_first and (group := self.get_group(group_id)):
+            return group
 
         session = Session()
         group = Group(connection=self.name.lower(), name=group_id.lower())

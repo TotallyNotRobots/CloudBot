@@ -76,7 +76,7 @@ def filter_tags(tags, artist, limit=4) -> list[str]:
     # Perform the actual filtering, stop when we reach the desired number of tags
     filtered_tags: list[str] = []
     for tag in tags:
-        if not tag == artist and tag not in blacklist:
+        if tag != artist and tag not in blacklist:
             filtered_tags.append(tag)
 
         if len(filtered_tags) >= limit:
@@ -138,8 +138,7 @@ def get_tags(
         return "no tags"
 
     if "tag" in tags["toptags"]:
-        for item in tags["toptags"]["tag"]:
-            tag_list.append(item["name"])
+        tag_list.extend(item["name"] for item in tags["toptags"]["tag"])
 
     tag_list = filter_tags(tag_list, artist)
 
@@ -164,8 +163,9 @@ def getsimilarartists(api_key: str, artist: str):
 
     # check it's a list
     if isinstance(similar["similarartists"]["artist"], list):
-        for item in similar["similarartists"]["artist"]:
-            artist_list.append(item["name"])
+        artist_list.extend(
+            item["name"] for item in similar["similarartists"]["artist"]
+        )
 
     artist_list = artist_list[:4]
 
@@ -270,10 +270,7 @@ def lastfm(
 
     # check if the user asked us not to save his details
     dontsave = text.endswith(" dontsave")
-    if dontsave:
-        user = text[:-9].strip().lower()
-    else:
-        user = text
+    user = text[:-9].strip().lower() if dontsave else text
 
     if not user:
         user = get_account(nick)

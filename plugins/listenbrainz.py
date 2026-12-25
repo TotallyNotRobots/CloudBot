@@ -102,10 +102,7 @@ def listenbrainz(
     """[user] [dontsave] - displays the now playing (or last played) track of ListenBrainz user [user]"""
     # check if the user asked us not to save his details
     dontsave = text.endswith(" dontsave")
-    if dontsave:
-        user = text[:-9].strip().lower()
-    else:
-        user = text.strip().lower()
+    user = (text[:-9] if dontsave else text).strip().lower()
 
     if not user:
         user = get_account(nick)

@@ -253,7 +253,7 @@ class Event(Mapping[str, Any]):
         return self._irc_raw
 
     def _keys(self) -> list[str]:
-        out = {s for s in self.__dict__.keys() if not s.startswith("_")}
+        out = {s for s in self.__dict__ if not s.startswith("_")}
         out.add("irc_raw")
         return list(out)
 
@@ -513,10 +513,7 @@ class Event(Mapping[str, Any]):
     async def async_call(
         self, func: Callable[_P, _T], *args: _P.args, **kwargs: _P.kwargs
     ) -> _T:
-        if self.db_executor is not None:
-            executor = self.db_executor
-        else:
-            executor = None
+        executor = self.db_executor if self.db_executor is not None else None
 
         part = partial(func, *args, **kwargs)
         return await self.loop.run_in_executor(executor, part)

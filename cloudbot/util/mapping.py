@@ -10,7 +10,7 @@ from typing_extensions import Protocol, TypeVar, override, runtime_checkable
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-__all__ = ("KeyFoldDict", "KeyFoldWeakValueDict", "DefaultKeyFoldDict")
+__all__ = ("DefaultKeyFoldDict", "KeyFoldDict", "KeyFoldWeakValueDict")
 
 
 _K = TypeVar("_K")
@@ -101,14 +101,14 @@ class KeyFoldDict(dict[str, _V]):
         Wrap `dict.update`
         """
         if isinstance(m, SupportsKeysAndGetItem):
-            for k in m.keys():
+            for k in m.keys():  # noqa: SIM118 # Protocol only supports .keys
                 self[k] = m[k]
         else:
             for k, v in m:
                 self[k] = v
 
-        for k in kwargs:
-            self[k] = kwargs[k]
+        for k, v in kwargs.items():
+            self[k] = v
 
 
 class DefaultKeyFoldDict(defaultdict[str, _V]):
@@ -185,14 +185,14 @@ class DefaultKeyFoldDict(defaultdict[str, _V]):
         Wrap `dict.update`
         """
         if isinstance(m, SupportsKeysAndGetItem):
-            for k in m.keys():
+            for k in m.keys():  # noqa: SIM118 # Protocol only supports .keys
                 self[k] = m[k]
         else:
             for k, v in m:
                 self[k] = v
 
-        for k in kwargs:
-            self[k] = kwargs[k]
+        for k, v in kwargs.items():
+            self[k] = v
 
 
 class KeyFoldWeakValueDict(weakref.WeakValueDictionary[str, _V]):
@@ -272,14 +272,14 @@ class KeyFoldWeakValueDict(weakref.WeakValueDictionary[str, _V]):
         """
         if other is not None:
             if isinstance(other, SupportsKeysAndGetItem):
-                for k in other.keys():
+                for k in other.keys():  # noqa: SIM118 # Protocol only supports .keys
                     self[k] = other[k]
             else:
                 for k, v in other:
                     self[k] = v
 
-        for k in kwargs:
-            self[k] = kwargs[k]
+        for k, v in kwargs.items():
+            self[k] = v
 
 
 class MapView(Mapping[_K, _V]):

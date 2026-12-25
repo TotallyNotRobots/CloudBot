@@ -81,10 +81,7 @@ def mode_cmd_no_target(
         return False
 
     split = param.split(" ")
-    if split[0].startswith("#"):
-        channel = split[0]
-    else:
-        channel = chan
+    channel = split[0] if split[0].startswith("#") else chan
 
     event.notice(f"Attempting to {action} {channel}...")
     event.admin_log(

@@ -59,7 +59,7 @@ async def test_cap_req(
     calls: list[Any] = []
 
     def cmd(cmd, subcmd, *args) -> None:
-        calls.append((cmd, subcmd) + args)
+        calls.append((cmd, subcmd, *args))
         p = ParamList.parse(f"* ACK :{' '.join(args)}")
         cmd_event = Event(
             irc_paramlist=p, bot=event.bot, conn=event.conn, hook=MagicMock()
@@ -72,6 +72,6 @@ async def test_cap_req(
         assert res is None
 
     caps = event.conn.memory["server_caps"]
-    assert caps == {c: True for c in cap_names}
+    assert caps == dict.fromkeys(cap_names, True)
 
     assert calls == [("CAP", "REQ", c) for c in cap_names]

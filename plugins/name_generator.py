@@ -55,11 +55,8 @@ def namegen(text: str, bot: AbstractBot, notice: EventNotice) -> str | None:
         notice(message)
         return None
 
-    if inp:
-        selected_module = inp.split()[0]
-    else:
-        # make some generic fantasy names
-        selected_module = "fantasy"
+    # make some generic fantasy names
+    selected_module = inp.split()[0] if inp else "fantasy"
 
     # load the name generator
     try:

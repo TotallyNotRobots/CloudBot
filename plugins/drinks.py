@@ -28,17 +28,13 @@ def drink_cmd(text: str, chan, action: EventAction) -> None:
     index = random.randint(0, len(drink_data) - 1)
     drink = drink_data[index]["title"]
     url = web.try_shorten(drink_data[index]["url"])
-    if drink.endswith(" recipe"):
-        drink = drink[:-7]
+    drink = drink.removesuffix(" recipe")
 
     contents = drink_data[index]["ingredients"]
     out = "grabs some "
     out += formatting.get_text_list(contents, "and")
 
-    if drink[0].lower() in ["a", "e", "i", "o", "u"]:
-        article = "an"
-    else:
-        article = "a"
+    article = "an" if drink[0].lower() in ["a", "e", "i", "o", "u"] else "a"
 
     out += f"\x0f and makes {text} {article} \x02{drink}\x02. {url}"
     action(out, chan)

@@ -21,10 +21,7 @@ async def do_reconnect(conn: Client, auto=True) -> str:
     else:
         did_quit = False
 
-    if auto and not did_quit:
-        coro = conn.auto_reconnect()
-    else:
-        coro = conn.connect(30)
+    coro = conn.auto_reconnect() if auto and not did_quit else conn.connect(30)
 
     try:
         await coro

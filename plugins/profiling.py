@@ -50,10 +50,7 @@ def get_name(thread_id) -> str:
                 break
 
     if thread is not None:
-        if thread.name is not None:
-            name = thread.name
-        else:
-            name = "Unnamed thread"
+        name = thread.name if thread.name is not None else "Unnamed thread"
     else:
         name = "Unknown thread"
 

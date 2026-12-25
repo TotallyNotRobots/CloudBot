@@ -501,12 +501,11 @@ def attack(
     status.shoot_time = time()
     deploy = status.duck_time
     shoot = status.shoot_time
-    if nick.lower() in scripters:
-        if scripters[nick.lower()] > shoot:
-            event.notice(
-                f"You are in a cool down period, you can try again in {scripters[nick.lower()] - shoot:.3f} seconds."
-            )
-            return None
+    if nick.lower() in scripters and scripters[nick.lower()] > shoot:
+        event.notice(
+            f"You are in a cool down period, you can try again in {scripters[nick.lower()] - shoot:.3f} seconds."
+        )
+        return None
 
     chance = hit_or_miss(deploy, shoot)
     if not random.random() <= chance and chance > 0.05:
@@ -925,10 +924,7 @@ def ducks_user(
         )
     ).fetchall()
 
-    if text:
-        name = text.split(maxsplit=1)[0]
-    else:
-        name = nick
+    name = text.split(maxsplit=1)[0] if text else nick
 
     if scores:
         has_hunted_in_chan = False
@@ -1005,12 +1001,12 @@ def duck_stats(
             killed += row.shot or 0
             friends += row.befriend or 0
 
-        killerchan, killscore = sorted(
-            kill_chan.items(), key=operator.itemgetter(1), reverse=True
-        )[0]
-        friendchan, friendscore = sorted(
-            friend_chan.items(), key=operator.itemgetter(1), reverse=True
-        )[0]
+        killerchan, killscore = max(
+            kill_chan.items(), key=operator.itemgetter(1)
+        )
+        friendchan, friendscore = max(
+            friend_chan.items(), key=operator.itemgetter(1)
+        )
         message(
             "\x02Duck Stats:\x02 {:,} killed and {:,} befriended in \x02{}\x02. "
             "Across {} \x02{:,}\x02 ducks have been killed and \x02{:,}\x02 befriended. "
