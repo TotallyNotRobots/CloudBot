@@ -38,7 +38,8 @@ async def resethistory(event: Event, conn: Client) -> str:
     """- resets chat history for the current channel"""
     try:
         conn.history[event.chan].clear()
-        return "Reset chat history for current channel."
     except KeyError:
         # wat
         return "There is no history for this channel."
+    else:
+        return "Reset chat history for current channel."

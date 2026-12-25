@@ -152,7 +152,6 @@ ignore = [
     "TD004", # missing colon in todo
     "TRY002", # create own exceptions
     "TRY003", # avoid specifying long messages outside of the exception class
-    "TRY300", # use try-except-else
     "TRY400", # use logging.exception
 ]
 select = [

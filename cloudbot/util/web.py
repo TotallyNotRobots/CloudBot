@@ -181,10 +181,11 @@ def paste(
         try:
             out = impl.item.paste(data, syntax)
             impl.uses += 1
-            return out
         except ServiceError:
             impl.failed()
             logger.exception("Paste failed")
+        else:
+            return out
 
         impl = pastebins.get_working()
 
