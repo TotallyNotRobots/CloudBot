@@ -56,9 +56,6 @@ def wiki(text: str, reply: EventReply) -> str:
     else:
         return "No results found."
 
-    if desc:
-        desc = formatting.truncate(desc, 200)
-    else:
-        desc = "(No Summary)"
+    desc = formatting.truncate(desc, 200) if desc else "(No Summary)"
 
     return f"{title} :: {desc} :: {url}"

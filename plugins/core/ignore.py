@@ -134,10 +134,7 @@ def get_user(conn: Client, text: str) -> str:
     users = conn.memory.get("users", {})
     user = users.get(text)
 
-    if user is None:
-        mask = text
-    else:
-        mask = "*!*@{host}".format_map(user)
+    mask = text if user is None else "*!*@{host}".format_map(user)
 
     if "@" not in mask:
         mask += "!*@*"

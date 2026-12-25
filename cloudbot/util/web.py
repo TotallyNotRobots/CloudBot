@@ -153,10 +153,7 @@ def expand(url: str, service: str | None = None) -> str:
                 _impl = shorteners[name]
                 break
 
-        if _impl is None:
-            impl = Shortener()
-        else:
-            impl = _impl
+        impl = Shortener() if _impl is None else _impl
 
     return impl.expand(url)
 

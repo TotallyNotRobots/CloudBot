@@ -28,10 +28,7 @@ def help_command(
     conn: Client,
 ) -> None:
     """[command] - gives help for [command], or lists all available commands if no command is specified"""
-    if text:
-        searching_for = text.lower().strip()
-    else:
-        searching_for = None
+    searching_for = text.lower().strip() if text else None
 
     if text:
         cmds = conn.match_command(text)

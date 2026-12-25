@@ -270,10 +270,7 @@ def lastfm(
 
     # check if the user asked us not to save his details
     dontsave = text.endswith(" dontsave")
-    if dontsave:
-        user = text[:-9].strip().lower()
-    else:
-        user = text
+    user = text[:-9].strip().lower() if dontsave else text
 
     if not user:
         user = get_account(nick)

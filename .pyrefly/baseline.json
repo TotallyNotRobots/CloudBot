@@ -1891,7 +1891,7 @@
       "severity": "error"
     },
     {
-      "column": 24,
+      "column": 20,
       "path": "plugins/feeds.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `list` has no attribute `title`",

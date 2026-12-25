@@ -582,10 +582,7 @@ class _IrcProtocol(asyncio.Protocol):
         # Parse the command and params
         # Content
         content_raw = _get_param(message, content_params)
-        if content_raw is not None:
-            content = irc_clean(content_raw)
-        else:
-            content = None
+        content = irc_clean(content_raw) if content_raw is not None else None
 
         # Event type
         event_type = irc_command_to_event_type.get(command, EventType.other)

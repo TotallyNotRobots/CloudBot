@@ -91,10 +91,7 @@ def get_values(soup, row_class):
         # if there's a child span with class "macro-value", use its value
         # otherwise use the cell text
         span = elem.find("span", {"class": "macro-value"})
-        if span:
-            value = span.text
-        else:
-            value = elem.text
+        value = (span if span else elem).text
 
         if value.strip() != "":
             values.append(locale.atoi(value))

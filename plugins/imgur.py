@@ -106,10 +106,7 @@ def imgur(text: str) -> str:
     tags: list[str] = []
 
     # remove unslightly full stops
-    if item.title.endswith("."):
-        title = item.title[:-1]
-    else:
-        title = item.title
+    title = item.title[:-1] if item.title.endswith(".") else item.title
 
     # if it's an imgur meme, add the meme name
     # if not, AttributeError will trigger and code will carry on
