@@ -167,7 +167,6 @@ ignore = [
     "SIM110", # use all()
     "SIM114", # combine if
     "SIM118", # dict.keys contains
-    "SIM201", # use !=
     "SLF001", # private memnber access
     "T201", # found print
     "TD002", # missing author in todo

@@ -87,7 +87,7 @@ def piglatin(text: str) -> str:
 
         out_word = translate(word)
 
-        if word.isupper() and not word == "I":
+        if word.isupper() and word != "I":
             out_word = out_word.upper()
         elif word[0].isupper():
             out_word = out_word.title()
