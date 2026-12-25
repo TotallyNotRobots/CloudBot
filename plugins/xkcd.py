@@ -7,7 +7,7 @@ from yarl import URL
 from cloudbot import hook
 from cloudbot.util.http import parse_soup
 
-xkcd_re = re.compile(r"(.*:)//(www.xkcd.com|xkcd.com)(.*)", re.I)
+xkcd_re = re.compile(r"(.*:)//(www\.xkcd\.com|xkcd\.com)(/.*)?\b", re.I)
 
 XKCD_URL = URL("http://www.xkcd.com/")
 ONR_URL = URL("http://www.ohnorobot.com/")
