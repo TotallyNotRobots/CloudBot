@@ -28,13 +28,10 @@ from cloudbot.util.func_utils import call_with_args
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from coinmarketcap._generated.coinmarketcap_pro_api.models.crypto_quote_v3dto import (
-        CryptoQuoteV3DTO,
-    )
-    from coinmarketcap._generated.coinmarketcap_pro_api.models.cryptocurrency_map_cryotocurrency_object import (
+    from coinmarketcap.models import (
+        APIStatusObject,
         CryptocurrencyMapCryotocurrencyObject,
-    )
-    from coinmarketcap._generated.coinmarketcap_pro_api.models.fiat_map_fiat_object import (
+        CryptoQuoteV3DTO,
         FiatMapFiatObject,
     )
 
@@ -65,6 +62,11 @@ def _static_key(key: str) -> typing.Callable[..., tuple[str]]:
         return (key,)
 
     return _key
+
+
+def raise_for_status(status: APIStatusObject) -> None:
+    if msg := status.error_message:
+        raise APIError(msg)
 
 
 class CoinMarketCapAPI:
@@ -101,8 +103,8 @@ class CoinMarketCapAPI:
                 symbol=symbol, convert=convert
             )
 
-        if (status := data.status) and (msg := status.error_message):
-            raise APIError(msg)
+        if data.status:
+            raise_for_status(data.status)
 
         return data.data[0]
 
@@ -114,8 +116,8 @@ class CoinMarketCapAPI:
         with self.api as api:
             data = api.tools.fiat_map()
 
-        if (status := data.status) and (msg := status.error_message):
-            raise APIError(msg)
+        if data.status:
+            raise_for_status(data.status)
 
         if data.data:
             return {d.symbol: d for d in data.data}
@@ -129,8 +131,8 @@ class CoinMarketCapAPI:
         with self.api as api:
             data = api.cryptocurrency.map()
 
-        if (status := data.status) and (msg := status.error_message):
-            raise APIError(msg)
+        if data.status:
+            raise_for_status(data.status)
 
         if data.data:
             return {d.symbol: d for d in data.data}
