@@ -381,15 +381,12 @@ def _check_type_match(
         spec_origin = typing_extensions.get_origin(spec_)
         spec_args = typing.get_args(spec_)
 
-    if (
+    return (
         isinstance(type_origin, type)
         and isinstance(spec_origin, type | UnionType)
         and issubclass(type_origin, spec_origin)
         and type_args == spec_args
-    ):
-        return True
-
-    return False
+    )
 
 
 def _is_union_subset(sub: UnionType, union: UnionType) -> bool:

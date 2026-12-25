@@ -559,10 +559,7 @@ def perm_check(chan, conn: Client | None, nick) -> bool:
         return False
 
     status = memb.status
-    if status and status[0].level > 1:
-        return True
-
-    return False
+    return bool(status) and status[0].level > 1
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)

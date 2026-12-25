@@ -53,10 +53,7 @@ def find_ignore(conn: str, chan, mask):
 
 
 def ignore_in_cache(conn: str, chan, mask) -> bool:
-    if find_ignore(conn, chan, mask):
-        return True
-
-    return False
+    return find_ignore(conn, chan, mask) is not None
 
 
 def add_ignore(db: Session, conn: str, chan: str, mask: str) -> None:

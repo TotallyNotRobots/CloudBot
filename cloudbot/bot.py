@@ -599,10 +599,7 @@ class CloudBot(AbstractBot):
                 halted = True
                 return False
 
-            if hook.action is Action.HALTTYPE:
-                return False
-
-            return True
+            return hook.action is not Action.HALTTYPE
 
         # Raw IRC hook
         for raw_hook in self.plugin_manager.catch_all_triggers:
