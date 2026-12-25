@@ -1422,21 +1422,21 @@
       "severity": "error"
     },
     {
-      "column": 37,
+      "column": 33,
       "path": "plugins/core/log.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `name`",
       "severity": "error"
     },
     {
-      "column": 13,
+      "column": 9,
       "path": "plugins/core/log.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `write`",
       "severity": "error"
     },
     {
-      "column": 13,
+      "column": 9,
       "path": "plugins/core/log.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `flush`",

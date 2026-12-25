@@ -255,15 +255,14 @@ def log(event: Event) -> None:
     if not logging_config.file_log:
         return
 
-    if (text := format_event(event)) is not None:
-        if (
-            event.irc_command
-            in ["PRIVMSG", "PART", "JOIN", "MODE", "TOPIC", "QUIT", "NOTICE"]
-            and event.chan
-        ):
-            stream = get_log_stream(event.conn.name, event.chan)
-            stream.write(text + os.linesep)
-            stream.flush()
+    if (text := format_event(event)) is not None and (
+        event.irc_command
+        in ["PRIVMSG", "PART", "JOIN", "MODE", "TOPIC", "QUIT", "NOTICE"]
+        and event.chan
+    ):
+        stream = get_log_stream(event.conn.name, event.chan)
+        stream.write(text + os.linesep)
+        stream.flush()
 
 
 # Log console separately to prevent lag

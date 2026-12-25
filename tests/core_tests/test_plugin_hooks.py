@@ -405,12 +405,11 @@ def _match_annotation(
     annotation_type: AnnotationType,
 ) -> bool:
     if annotation_type is AnnotationType.PARAM:
-        if isinstance(actual, UnionType):
-            if any(
-                _match_annotation(item, expected, annotation_type)
-                for item in typing.get_args(actual)
-            ):
-                return True
+        if isinstance(actual, UnionType) and any(
+            _match_annotation(item, expected, annotation_type)
+            for item in typing.get_args(actual)
+        ):
+            return True
 
         if _check_type_match(expected, actual):
             return True
