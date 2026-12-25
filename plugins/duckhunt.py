@@ -924,10 +924,7 @@ def ducks_user(
         )
     ).fetchall()
 
-    if text:
-        name = text.split(maxsplit=1)[0]
-    else:
-        name = nick
+    name = text.split(maxsplit=1)[0] if text else nick
 
     if scores:
         has_hunted_in_chan = False

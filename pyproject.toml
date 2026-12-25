@@ -160,7 +160,6 @@ ignore = [
     "S311", # insecure random source
     "S603", # subprocess untrusted input
     "S606", # starting process without a shell
-    "SIM108", # ternary
     "SIM110", # use all()
     "SIM114", # combine if
     "SIM118", # dict.keys contains

@@ -141,10 +141,7 @@ def _format_response(
     data, _type, show_pre=False, show_url=False, show_uri=False
 ):
     pre, text = _do_format(data, _type)
-    if show_pre:
-        out = f"{pre}: "
-    else:
-        out = ""
+    out = f"{pre}: " if show_pre else ""
 
     out += text
 
