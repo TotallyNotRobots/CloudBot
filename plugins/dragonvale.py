@@ -36,7 +36,7 @@ def dragonsearch(text: str, reply: EventReply) -> str:
         reply(f"The API returned error code {r.status_code}.")
         raise
 
-    if not r.status_code == 200:
+    if r.status_code != 200:
         return f"The API returned error code {r.status_code}."
 
     data = r.json()["items"][0]

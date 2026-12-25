@@ -76,7 +76,7 @@ def filter_tags(tags, artist, limit=4) -> list[str]:
     # Perform the actual filtering, stop when we reach the desired number of tags
     filtered_tags: list[str] = []
     for tag in tags:
-        if not tag == artist and tag not in blacklist:
+        if tag != artist and tag not in blacklist:
             filtered_tags.append(tag)
 
         if len(filtered_tags) >= limit:
