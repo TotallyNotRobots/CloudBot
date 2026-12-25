@@ -119,7 +119,6 @@ ignore = [
     "FURB110", # replace ternary with or
     "FURB129", # replace readlines() with iter
     "FURB167", # re.I alias
-    "FURB188", # str.removesuffix
     "INP001", # namespace packages
     "ISC001", # Ignore implicit string concat
     "ISC004", # Ignore implicit string concat
