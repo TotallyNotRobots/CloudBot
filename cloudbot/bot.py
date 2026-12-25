@@ -46,7 +46,7 @@ if TYPE_CHECKING:
     from cloudbot.plugin_hooks import Hook
     from cloudbot.typedefs import StrPath
 
-__all__ = ["bot", "bot_instance", "AbstractBot", "CloudBot"]
+__all__ = ["AbstractBot", "CloudBot", "bot", "bot_instance"]
 
 logger = logging.getLogger("cloudbot")
 

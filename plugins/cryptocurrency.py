@@ -314,7 +314,7 @@ def init_api(bot: AbstractBot) -> None:
 
 
 class Alias:
-    __slots__ = ("name", "cmds")
+    __slots__ = ("cmds", "name")
 
     def __init__(self, symbol: str, *cmds: str) -> None:
         self.name = symbol

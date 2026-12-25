@@ -10,7 +10,7 @@ from typing_extensions import Protocol, TypeVar, override, runtime_checkable
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-__all__ = ("KeyFoldDict", "KeyFoldWeakValueDict", "DefaultKeyFoldDict")
+__all__ = ("DefaultKeyFoldDict", "KeyFoldDict", "KeyFoldWeakValueDict")
 
 
 _K = TypeVar("_K")

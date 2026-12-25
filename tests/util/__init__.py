@@ -14,7 +14,7 @@ from cloudbot.util.func_utils import call_with_args
 if TYPE_CHECKING:
     from cloudbot.event import Event
 
-__all__ = ("HookResult", "wrap_hook_response", "get_data_file")
+__all__ = ("HookResult", "get_data_file", "wrap_hook_response")
 
 
 class HookResult:

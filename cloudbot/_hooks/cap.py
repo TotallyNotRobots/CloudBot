@@ -20,11 +20,11 @@ if TYPE_CHECKING:
     from cloudbot.typedefs import AsyncCallable
 
 __all__ = [
-    "CapFuncHook",
-    "CapAvailableFuncHook",
     "CapAckFuncHook",
-    "on_cap_available",
+    "CapAvailableFuncHook",
+    "CapFuncHook",
     "on_cap_ack",
+    "on_cap_available",
 ]
 
 _T = TypeVar("_T")

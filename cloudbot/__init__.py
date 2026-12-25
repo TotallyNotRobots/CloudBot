@@ -9,19 +9,19 @@ __version__ = "1.5.0"
 version: tuple[str, ...] = tuple(__version__.split("."))
 
 __all__ = (
-    "clients",
-    "util",
+    "__version__",
     "bot",
     "client",
+    "clients",
     "config",
     "event",
     "hook",
+    "logging_info",
     "permissions",
     "plugin",
     "reloader",
-    "logging_info",
+    "util",
     "version",
-    "__version__",
 )
 
 
