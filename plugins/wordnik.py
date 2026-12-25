@@ -154,11 +154,7 @@ class WordLookupRequest:
         return api_request(self.endpoint, params=self.get_params())
 
     def is_result_valid(self, result: dict[str, Any]) -> bool:
-        for field in self.required_fields:
-            if field not in result:
-                return False
-
-        return True
+        return all(field in result for field in self.required_fields)
 
     def get_filtered_results(
         self, min_results: int = 1
