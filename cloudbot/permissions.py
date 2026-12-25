@@ -44,18 +44,10 @@ class Group(database.Base):
     config: Mapped[bool | None] = mapped_column(default=False)
 
     def is_member(self, mask: str) -> bool:
-        for member in self.members:
-            if member.match(mask):
-                return True
-
-        return False
+        return any(member.match(mask) for member in self.members)
 
     def has_perm(self, name: str) -> bool:
-        for perm in self.perms:
-            if perm.match(name):
-                return True
-
-        return False
+        return any(perm.match(name) for perm in self.perms)
 
 
 class GroupMember(database.Base):
