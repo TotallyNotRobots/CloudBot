@@ -41,12 +41,7 @@ def ping(text: str, reply: EventReply) -> str:
     host = args[0]
 
     # check for a second argument and set the ping count
-    if len(args) > 1:
-        count = int(args[1])
-        if count > 20:
-            count = 20
-    else:
-        count = 5
+    count = min(int(args[1]), 20) if len(args) > 1 else 5
 
     if IS_WINDOWS:
         args = ["ping", "-n", str(count), host]
