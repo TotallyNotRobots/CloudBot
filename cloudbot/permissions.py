@@ -415,9 +415,8 @@ class PermissionManager:
     def _add_group(
         self, session: Session, group_id: str, *, check_first: bool = False
     ) -> Group:
-        if check_first:
-            if group := self._get_group(session, group_id):
-                return group
+        if check_first and (group := self._get_group(session, group_id)):
+            return group
 
         group = Group(connection=self.name.lower(), name=group_id.lower())
         session.add(group)

@@ -501,12 +501,11 @@ def attack(
     status.shoot_time = time()
     deploy = status.duck_time
     shoot = status.shoot_time
-    if nick.lower() in scripters:
-        if scripters[nick.lower()] > shoot:
-            event.notice(
-                f"You are in a cool down period, you can try again in {scripters[nick.lower()] - shoot:.3f} seconds."
-            )
-            return None
+    if nick.lower() in scripters and scripters[nick.lower()] > shoot:
+        event.notice(
+            f"You are in a cool down period, you can try again in {scripters[nick.lower()] - shoot:.3f} seconds."
+        )
+        return None
 
     chance = hit_or_miss(deploy, shoot)
     if not random.random() <= chance and chance > 0.05:
