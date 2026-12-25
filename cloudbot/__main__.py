@@ -85,7 +85,7 @@ async def async_main() -> int:
             # close logging, and exit the program.
             logger.debug("Stopping logging engine")
             logging.shutdown()
-            os.execv(sys.executable, [sys.executable] + args)
+            os.execv(sys.executable, [sys.executable, *args])
 
     # close logging, and exit the program.
     logger.debug("Stopping logging engine")

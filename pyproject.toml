@@ -134,7 +134,6 @@ ignore = [
     "PLR2044", # line with empty comment
     "PLW1641", # no __hash__
     "PLW2901", # shadowing loop var
-    "RUF005", # list star instead of concat
     "RUF006", # store result from asyncio.ensure_future
     "S101", # use of assert
     "S105", # possible hardcoded password

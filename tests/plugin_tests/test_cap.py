@@ -59,7 +59,7 @@ async def test_cap_req(
     calls: list[Any] = []
 
     def cmd(cmd, subcmd, *args) -> None:
-        calls.append((cmd, subcmd) + args)
+        calls.append((cmd, subcmd, *args))
         p = ParamList.parse(f"* ACK :{' '.join(args)}")
         cmd_event = Event(
             irc_paramlist=p, bot=event.bot, conn=event.conn, hook=MagicMock()
