@@ -4,7 +4,7 @@ from contextlib import AbstractContextManager
 from typing import TYPE_CHECKING, Any, Self
 
 import pytest
-from sqlalchemy import Engine, Table, create_engine, insert, select
+from sqlalchemy import Engine, RowMapping, Table, create_engine, insert, select
 from sqlalchemy import orm as sa_orm
 from sqlalchemy.orm import close_all_sessions, scoped_session, sessionmaker
 
@@ -63,6 +63,16 @@ class MockDB(AbstractContextManager):
 
     def get_data(self, table: Table | type[Base]) -> Sequence[Row[Any]]:
         return self.session().execute(select(get_table(table))).fetchall()
+
+    def get_data_mappings(
+        self, table: Table | type[Base]
+    ) -> Sequence[RowMapping]:
+        return (
+            self.session()
+            .execute(select(get_table(table)))
+            .mappings()
+            .fetchall()
+        )
 
     def add_row(self, table: Table | type[Base], /, **data: Any) -> None:
         self.session().execute(insert(table).values(data))
