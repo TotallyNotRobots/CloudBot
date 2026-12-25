@@ -98,10 +98,7 @@ ignore = [
     "B028", # missing stacklevel
     "B905", # strict zip
     "BLE001", # catching Exception
-    "C406", # unnecessary list literal
-    "C416", # unnecessary list comp
     "C417", # replace map with generator
-    "C420", # unnecessary dict comprehension
     "C901", # complex code
     "COM812", # trailing comma
     "CPY001", # Don't enforce copyright headers
