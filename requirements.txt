@@ -1,7 +1,9 @@
 alembic==1.20.1
 anyio==4.16.0
 beautifulsoup4==4.15.0
+cachetools==8.0.5
 cleverwrap==0.3.0.2
+coinmarketcap-sdk==6.1.0
 feedparser==6.0.14
 googlemaps==4.10.0
 imgurpython==1.1.7

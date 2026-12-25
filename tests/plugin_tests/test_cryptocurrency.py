@@ -1,22 +1,32 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any
-from unittest.mock import MagicMock
+from typing import TYPE_CHECKING
+from unittest.mock import MagicMock, call
 
 import pytest
-from responses import RequestsMock, Response
+from coinmarketcap import CoinMarketCap
+from coinmarketcap._generated.coinmarketcap_pro_api.models import (
+    CryptoQuoteV3DTO,
+    Quote,
+    V3CryptocurrencyQuotesLatestResponseModel,
+)
+from coinmarketcap.models import (
+    APIStatusObject,
+    CryptocurrencyMapCryotocurrencyObject,
+    CryptocurrencyMapResponseModel,
+    FiatMapFiatObject,
+    FiatMapResponseModel,
+)
+from responses import Response
 from typing_extensions import override
 
-from cloudbot.bot import bot_instance
 from cloudbot.event import CommandEvent, Event
 from plugins import cryptocurrency
 from tests.util import HookResult, wrap_hook_response
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
-    from freezegun.api import FrozenDateTimeFactory
-
     from tests.util.mock_bot import MockBot
 
 
@@ -34,19 +44,28 @@ class MatchAPIKey(Response):
 
 
 def init_response(
-    mock_requests: RequestsMock,
+    mock_bot: MockBot,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
     fiat_map=True,
     quote=True,
     error_msg=None,
-    check_api_key=False,
+    api_key: bool = True,
     pct_change=18.9,
     show_btc=True,
     price=50000000000.0,
-) -> None:
-    if check_api_key:
-        b = bot_instance.get()
-        assert b is not None
-        cryptocurrency.init_api(b)
+) -> MagicMock:
+    if api_key and "coinmarketcap" not in mock_bot.settings.api_keys:
+        mock_bot.config_manager.update(
+            {"api_keys": {"coinmarketcap": "APIKEY"}}
+        )
+
+    mock_api = MagicMock()
+    mock_api.__enter__ = CoinMarketCap.__enter__
+    mock_api.__exit__ = CoinMarketCap.__exit__
+
+    monkeypatch.setattr(cryptocurrency.CoinMarketCapAPI, "api", mock_api)
+    # cryptocurrency.init_api(mock_bot)
 
     cryptocurrency.api.cache.clear()
     cryptocurrency.api.show_btc = show_btc
@@ -54,142 +73,117 @@ def init_response(
 
     iso_fmt = "%Y-%m-%dT%H:%M:%S.%f%z"
 
-    mock_requests.add(
-        MatchAPIKey(
-            "GET",
-            "https://pro-api.coinmarketcap.com/v1/cryptocurrency/map",
-            api_key="APIKEY" if check_api_key else None,
-            json={
-                "status": {
-                    "timestamp": now.strftime(iso_fmt),
-                    "error_code": 200,
-                    "elapsed": 1,
-                    "credit_count": 1,
-                },
-                "data": [
-                    {
-                        "id": 1,
-                        "name": "bitcoin",
-                        "symbol": "BTC",
-                        "slug": "bitcoin",
-                        "is_active": 1,
-                    }
-                ],
-            },
-        )
+    mock_api.cryptocurrency.map.return_value = CryptocurrencyMapResponseModel(
+        data=[
+            CryptocurrencyMapCryotocurrencyObject(
+                id=1,
+                name="bitcoin",
+                rank=1,
+                slug="bitcoin",
+                symbol="BTC",
+                is_active=1,
+            )
+        ],
+        status=APIStatusObject(
+            timestamp=now.strftime(iso_fmt),
+            error_code=200,
+            elapsed=1,
+            credit_count=1,
+            error_message=None,
+        ),
     )
 
     if fiat_map:
-        mock_requests.add(
-            MatchAPIKey(
-                "GET",
-                "https://pro-api.coinmarketcap.com/v1/fiat/map",
-                api_key="APIKEY" if check_api_key else None,
-                json={
-                    "status": {
-                        "timestamp": now.strftime(iso_fmt),
-                        "error_code": 200,
-                        "elapsed": 1,
-                        "credit_count": 1,
-                    },
-                    "data": [
-                        {
-                            "id": 1,
-                            "name": "Dollar",
-                            "sign": "$",
-                            "symbol": "USD",
-                        }
-                    ],
-                },
-            )
+        mock_api.tools.fiat_map.return_value = FiatMapResponseModel(
+            status=APIStatusObject(
+                timestamp=now.strftime(iso_fmt),
+                error_code=200,
+                elapsed=1,
+                credit_count=1,
+                error_message=None,
+            ),
+            data=[
+                FiatMapFiatObject(id=1, name="Dollar", sign="$", symbol="USD")
+            ],
         )
 
     if quote:
-        response_data: dict[str, Any] = {
-            "1": {
-                "id": 1,
-                "name": "Bitcoin",
-                "slug": "bitcoin",
-                "symbol": "BTC",
-                "circulating_supply": 100,
-                "total_supply": 1000,
-                "date_added": (now - timedelta(days=5)).strftime(iso_fmt),
-                "num_market_pairs": 1,
-                "cmc_rank": 1,
-                "last_updated": (now - timedelta(hours=1)).strftime(iso_fmt),
-                "tags": [],
-                "quote": {
-                    "USD": {
-                        "price": price,
-                        "volume_24h": 20,
-                        "market_cap": 92,
-                        "percent_change_1h": 14.5,
-                        "percent_change_24h": pct_change,
-                        "percent_change_7d": 24.5,
-                        "last_updated": (now - timedelta(minutes=3)).strftime(
-                            iso_fmt
-                        ),
-                    }
-                },
-            }
-        }
+        quotes = [
+            Quote(
+                symbol="USD",
+                price=price,
+                volume_24h=20,
+                market_cap=92,
+                percent_change_1h=14.5,
+                percent_change_24h=pct_change,
+                percent_change_7d=24.5,
+                last_updated=(now - timedelta(minutes=3)).strftime(iso_fmt),
+            )
+        ]
+        btc_quote = CryptoQuoteV3DTO(
+            id=1,
+            name="Bitcoin",
+            slug="bitcoin",
+            symbol="BTC",
+            circulating_supply=100,
+            total_supply=1000,
+            date_added=(now - timedelta(days=5)).strftime(iso_fmt),
+            num_market_pairs=1,
+            cmc_rank=1,
+            last_updated=(now - timedelta(hours=1)).strftime(iso_fmt),
+            tags=[],
+            quote=quotes,
+        )
         if show_btc:
-            response_data["1"]["quote"]["BTC"] = {
-                "price": 2,
-                "volume_24h": 5,
-                "market_cap": 97,
-                "percent_change_1h": 12.5,
-                "percent_change_24h": 17.4,
-                "percent_change_7d": 54.1,
-                "last_updated": (now - timedelta(minutes=6)).strftime(iso_fmt),
-            }
+            quotes.append(
+                Quote(
+                    symbol="BTC",
+                    price=2,
+                    volume_24h=5,
+                    market_cap=97,
+                    percent_change_1h=12.5,
+                    percent_change_24h=17.4,
+                    percent_change_7d=54.1,
+                    last_updated=(now - timedelta(minutes=6)).strftime(iso_fmt),
+                )
+            )
 
-        data = {
-            "status": {
-                "timestamp": now.strftime(iso_fmt),
-                "error_code": 400 if error_msg else 200,
-                "error_message": error_msg,
-                "elapsed": 1,
-                "credit_count": 1,
-            }
-        }
+        data: list[CryptoQuoteV3DTO] = []
         if not error_msg:
-            data["data"] = response_data
+            data.append(btc_quote)
 
-        mock_requests.add(
-            MatchAPIKey(
-                "GET",
-                "https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=BTC&convert=USD"
-                + ("%2CBTC" if show_btc else ""),
-                api_key="APIKEY" if check_api_key else None,
-                json=data,
+        mock_api.cryptocurrency.quotes_latest.return_value = (
+            V3CryptocurrencyQuotesLatestResponseModel(
+                status=APIStatusObject(
+                    timestamp=now.strftime(iso_fmt),
+                    error_code=400 if error_msg else 200,
+                    error_message=error_msg,
+                    elapsed=1,
+                    credit_count=1,
+                ),
+                data=data,
             )
         )
 
+    return mock_api
 
-@pytest.mark.usefixtures("mock_api_keys")
-def test_api(mock_requests: RequestsMock) -> None:
-    init_response(mock_requests, check_api_key=True)
+
+def test_api(monkeypatch: pytest.MonkeyPatch, mock_bot: MockBot) -> None:
+    mock_api = init_response(mock_bot, monkeypatch)
 
     result = cryptocurrency.api.get_quote("BTC", "USD")
 
     assert result.name == "Bitcoin"
-    assert not result.model_extra
     assert result.total_supply == 1000
     assert result.circulating_supply == 100
-
-
-def test_cache(freeze_time: FrozenDateTimeFactory) -> None:
-    c = cryptocurrency.Cache[str, str]()
-    c.put("foo", "bar", 30)
-
-    # Object with a lifespan of 30 seconds should die at 30 seconds
-    freeze_time.tick(timedelta(seconds=29))
-    entry = c.get("foo")
-    assert entry is not None
-    assert entry.value == "bar"
-    freeze_time.tick()
-    assert c.get("foo") is None
+    assert mock_api.mock_calls == [
+        call.cryptocurrency.map(),
+        call.close(),
+        call.tools.fiat_map(),
+        call.close(),
+        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD,BTC"),
+        call.close(),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -210,8 +204,8 @@ def test_format_price(price, out) -> None:
     assert cryptocurrency.format_price(price) == out
 
 
-def test_crypto_cmd(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
-    init_response(mock_requests)
+def test_crypto_cmd(mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    mock_api = init_response(mock_bot, monkeypatch)
 
     conn = MockClient(bot=mock_bot)
 
@@ -235,6 +229,15 @@ def test_crypto_cmd(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
             return_type="return",
             value="BTC (bitcoin) // \x0307$50,000,000,000.00\x0f USD - 2.0000000 BTC // \x0303+18.9%\x0f change",
         )
+    ]
+
+    assert mock_api.mock_calls == [
+        call.cryptocurrency.map(),
+        call.close(),
+        call.tools.fiat_map(),
+        call.close(),
+        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD,BTC"),
+        call.close(),
     ]
 
 
@@ -257,8 +260,8 @@ def _run_alias(mock_bot: MockBot):
     return wrap_hook_response(cryptocurrency.btc_alias, event)
 
 
-def test_btc_alias(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
-    init_response(mock_requests)
+def test_btc_alias(mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    mock_api = init_response(mock_bot, monkeypatch)
 
     res = _run_alias(mock_bot=mock_bot)
 
@@ -269,11 +272,20 @@ def test_btc_alias(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         )
     ]
 
+    assert mock_api.mock_calls == [
+        call.cryptocurrency.map(),
+        call.close(),
+        call.tools.fiat_map(),
+        call.close(),
+        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD,BTC"),
+        call.close(),
+    ]
+
 
 def test_btc_alias_neg_change(
-    mock_requests: RequestsMock, mock_bot: MockBot
+    mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    init_response(mock_requests, pct_change=-14.5)
+    mock_api = init_response(mock_bot, monkeypatch, pct_change=-14.5)
 
     res = _run_alias(mock_bot=mock_bot)
 
@@ -284,11 +296,20 @@ def test_btc_alias_neg_change(
         )
     ]
 
+    assert mock_api.mock_calls == [
+        call.cryptocurrency.map(),
+        call.close(),
+        call.tools.fiat_map(),
+        call.close(),
+        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD,BTC"),
+        call.close(),
+    ]
+
 
 def test_btc_alias_no_change(
-    mock_requests: RequestsMock, mock_bot: MockBot
+    mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    init_response(mock_requests, pct_change=0)
+    mock_api = init_response(mock_bot, monkeypatch, pct_change=0)
 
     res = _run_alias(mock_bot=mock_bot)
 
@@ -299,9 +320,20 @@ def test_btc_alias_no_change(
         )
     ]
 
+    assert mock_api.mock_calls == [
+        call.cryptocurrency.map(),
+        call.close(),
+        call.tools.fiat_map(),
+        call.close(),
+        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD,BTC"),
+        call.close(),
+    ]
 
-def test_no_show_btc(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
-    init_response(mock_requests, show_btc=False)
+
+def test_no_show_btc(
+    mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mock_api = init_response(mock_bot, monkeypatch, show_btc=False)
 
     res = _run_alias(mock_bot=mock_bot)
 
@@ -312,11 +344,20 @@ def test_no_show_btc(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         )
     ]
 
+    assert mock_api.mock_calls == [
+        call.cryptocurrency.map(),
+        call.close(),
+        call.tools.fiat_map(),
+        call.close(),
+        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD"),
+        call.close(),
+    ]
+
 
 def test_crypto_cmd_bad_symbol(
-    mock_requests: RequestsMock, mock_bot: MockBot
+    mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    init_response(mock_requests, fiat_map=False, quote=False)
+    mock_api = init_response(mock_bot, monkeypatch, fiat_map=False, quote=False)
 
     conn = MockClient(bot=mock_bot)
 
@@ -337,11 +378,13 @@ def test_crypto_cmd_bad_symbol(
 
     assert res == [HookResult("return", "Unknown cryptocurrency 'ABC'")]
 
+    assert mock_api.mock_calls == [call.cryptocurrency.map(), call.close()]
+
 
 def test_crypto_cmd_bad_fiat(
-    mock_requests: RequestsMock, mock_bot: MockBot
+    mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    init_response(mock_requests, quote=False)
+    mock_api = init_response(mock_bot, monkeypatch, quote=False)
 
     conn = MockClient(bot=mock_bot)
 
@@ -361,10 +404,18 @@ def test_crypto_cmd_bad_fiat(
     res = wrap_hook_response(cryptocurrency.crypto_command, event)
 
     assert res == [HookResult("return", "Unknown fiat currency 'ABC'")]
+    assert mock_api.mock_calls == [
+        call.cryptocurrency.map(),
+        call.close(),
+        call.tools.fiat_map(),
+        call.close(),
+    ]
 
 
-def test_cmd_api_error(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
-    init_response(mock_requests, error_msg="FooBar")
+def test_cmd_api_error(
+    mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mock_api = init_response(mock_bot, monkeypatch, error_msg="FooBar")
     conn = MockClient(bot=mock_bot)
 
     event = CommandEvent(
@@ -385,9 +436,20 @@ def test_cmd_api_error(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         wrap_hook_response(cryptocurrency.crypto_command, event, res)
 
     assert res == [("message", ("#foo", "(foobaruser) Unknown API error"))]
+    assert mock_api.mock_calls == [
+        call.cryptocurrency.map(),
+        call.close(),
+        call.tools.fiat_map(),
+        call.close(),
+        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD,BTC"),
+        call.close(),
+    ]
 
 
-def test_list_currencies(patch_paste, mock_requests: RequestsMock) -> None:
-    init_response(mock_requests, fiat_map=False, quote=False)
+def test_list_currencies(
+    patch_paste, mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mock_api = init_response(mock_bot, monkeypatch, fiat_map=False, quote=False)
     cryptocurrency.currency_list()
     patch_paste.assert_called_with("Symbol     Name\nBTC        bitcoin")
+    assert mock_api.mock_calls == [call.cryptocurrency.map(), call.close()]

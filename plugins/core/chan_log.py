@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import traceback
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
@@ -7,10 +8,13 @@ from typing import TYPE_CHECKING, Any
 from requests.exceptions import RequestException
 
 from cloudbot import hook
+from cloudbot.event import Event
 from cloudbot.util import web
 
 if TYPE_CHECKING:
     from cloudbot.event_functions import EventAdminLog
+
+logger = logging.getLogger("cloudbot")
 
 
 def get_attrs(obj: object) -> list[str]:
@@ -37,6 +41,9 @@ def get_attrs(obj: object) -> list[str]:
     :param obj: The object to retrieve the attribute names from
     :return: A list of all attributes on `obj`
     """
+    if isinstance(obj, Event):
+        return list(obj)
+
     return dir(obj)
 
 
@@ -193,15 +200,15 @@ def on_hook_end(
         lines = traceback.format_exception(*error)
         last_line = lines[-1]
         messages.append(last_line.strip())
-    except Exception:
-        msg = traceback.format_exc()[-1]
+    except Exception as e:
+        msg = traceback.format_exception_only(e)[-1]
         messages.append(f"Error occurred while formatting error {msg}")
     else:
         try:
             url = web.paste("\n".join(lines))
             messages.append(f"Traceback: {url}")
-        except Exception:
-            msg = traceback.format_exc()[-1]
+        except Exception as e:
+            msg = traceback.format_exception_only(e)[-1]
             messages.append(f"Error occurred while gathering traceback {msg}")
 
     try:
@@ -215,8 +222,8 @@ def on_hook_end(
 
         url = web.paste("\n".join(lines))
         messages.append(f"Event: {url}")
-    except Exception:
-        msg = traceback.format_exc()[-1]
+    except Exception as e:
+        msg = traceback.format_exception_only(e)[-1]
         messages.append(f"Error occurred while gathering error data {msg}")
 
     for message in messages:
