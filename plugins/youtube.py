@@ -22,7 +22,7 @@ youtube_re = re.compile(
     re.I,
 )
 ytpl_re = re.compile(
-    r"(.*:)//(www.youtube.com/playlist|youtube.com/playlist)(:[0-9]+)?(.*)",
+    r"(.*:)//(www\.youtube\.com/playlist|youtube\.com/playlist)(:[0-9]+)?(.*)",
     re.I,
 )
 
