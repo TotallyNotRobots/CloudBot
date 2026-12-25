@@ -9,18 +9,7 @@ from threading import Lock
 from time import sleep, time
 from typing import TYPE_CHECKING, Literal, final
 
-from sqlalchemy import (
-    Column,
-    CursorResult,
-    PrimaryKeyConstraint,
-    String,
-    Table,
-    and_,
-    delete,
-    desc,
-    insert,
-    update,
-)
+from sqlalchemy import CursorResult, and_, delete, desc, insert, update
 from sqlalchemy.orm import Mapped, Session, mapped_column
 from sqlalchemy.sql import select
 from typing_extensions import NamedTuple, TypeVar
@@ -72,13 +61,12 @@ class DuckHunt(database.Base):
     chan: Mapped[str] = mapped_column(primary_key=True)
 
 
-optout = Table(
-    "nohunt",
-    database.metadata,
-    Column("network", String),
-    Column("chan", String),
-    PrimaryKeyConstraint("chan", "network"),
-)
+@final
+class HuntOptOut(database.Base):
+    __tablename__ = "nohunt"
+
+    network: Mapped[str] = mapped_column(primary_key=True)
+    chan: Mapped[str] = mapped_column(primary_key=True)
 
 
 @final
@@ -151,9 +139,8 @@ opt_out: dict[str, list[str]] = defaultdict(list)
 def load_optout(db: Session) -> None:
     """load a list of channels duckhunt should be off in. Right now I am being lazy and not
     differentiating between networks this should be cleaned up later."""
-    new_data = defaultdict(list)
-    chans = db.execute(select(optout))
-    for row in chans:
+    new_data: defaultdict[str, list[str]] = defaultdict(list)
+    for row in db.scalars(select(HuntOptOut)):
         new_data[row.network.casefold()].append(row.chan.casefold())
 
     opt_out.clear()
@@ -812,8 +799,7 @@ def hunt_opt_out(text: str, chan: str, db: Session, conn: Client) -> str | None:
         if is_opt_out(conn.name, channel):
             return f"Duck hunt has already been disabled in {channel}."
 
-        query = insert(optout).values(network=conn.name, chan=channel.lower())
-        db.execute(query)
+        db.add(HuntOptOut(network=conn.name, chan=channel.lower()))
         db.commit()
         load_optout(db)
         return f"The duckhunt has been successfully disabled in {channel}."
@@ -822,7 +808,7 @@ def hunt_opt_out(text: str, chan: str, db: Session, conn: Client) -> str | None:
         if not is_opt_out(conn.name, channel):
             return f"Duck hunt is already enabled in {channel}."
 
-        db.execute(delete(optout).where(optout.c.chan == channel.lower()))
+        db.execute(delete(HuntOptOut).where(HuntOptOut.chan == channel.lower()))
         db.commit()
         load_optout(db)
 
