@@ -1,13 +1,17 @@
 import logging
+import re
 import sys
 import time
 from collections.abc import Generator, Mapping
+from functools import cached_property
 from pathlib import Path
 from typing import Annotated, Any, NotRequired, TypeAlias
 
 from annotated_types import Gt, Lt
 from pydantic import AliasChoices, BaseModel, Field
 from typing_extensions import TypedDict, deprecated, override
+
+from cloudbot.util.mapping import KeyFoldDict
 
 logger = logging.getLogger("cloudbot")
 
@@ -17,7 +21,7 @@ class ChannelConfig(TypedDict):
     key: NotRequired[str]
 
 
-ConfigChannelList = list[str | list[str] | ChannelConfig]
+ConfigChannelList: TypeAlias = list[str | list[str] | ChannelConfig]
 
 
 class ConfigBase(BaseModel, Mapping[str, Any], extra="allow"):
@@ -198,6 +202,14 @@ class PluginConfig(ConfigBase):
     duckhunt: DuckhuntBotConfig = Field(default_factory=DuckhuntBotConfig)
 
 
+_bad_name_chars_re = re.compile("[^A-Za-z0-9_]+")
+
+
+def clean_conn_name(n: str) -> str:
+    """strip all spaces and capitalization"""
+    return _bad_name_chars_re.sub("", n.replace(" ", "_"))
+
+
 class CloudBotConfig(ConfigBase):
     thread_count: int | None = None
     connections: list[ConnConfig] = Field(default_factory=list)
@@ -214,6 +226,31 @@ class CloudBotConfig(ConfigBase):
     location_bias_cc: str | None = None
     plugins: PluginConfig = Field(default_factory=PluginConfig)
     allow_partial_commands: bool = True
+
+    @cached_property
+    def connection_map(self) -> KeyFoldDict[ConnConfig]:
+        out = KeyFoldDict[ConnConfig]()
+        for config in self.connections:
+            # strip all spaces and capitalization from the connection name
+            original_name = config.name
+            name = clean_conn_name(original_name)
+            if name in out:
+                other_name = out[name].name
+                raise ValueError(
+                    f"Duplicate connection names found after sanitize: {original_name!r} and {other_name!r}"
+                )
+
+            out[name] = config
+
+            if original_name != name:
+                # We had to sanitize the name, warn the user
+                logger.warning(
+                    "Connection name invalid! Sanitized %s -> %s",
+                    repr(original_name),
+                    repr(name),
+                )
+
+        return out
 
 
 class Config(Mapping[str, Any]):
