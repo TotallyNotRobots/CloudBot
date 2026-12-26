@@ -66,7 +66,7 @@ async def test_get_connection_configs(mock_bot_factory: MockBotFactory) -> None:
     mock_bot = mock_bot_factory(
         config={"connections": [{"name": "foo", "nick": "bar"}]}
     )
-    assert mock_bot.get_connection_configs() == {
+    assert mock_bot.settings.connection_map == {
         "foo": ConnConfig(name="foo", nick="bar")
     }
 
@@ -87,7 +87,7 @@ async def test_get_connection_configs_with_dupes(
         ValueError,
         match="Duplicate connection names found after sanitize: 'FOO' and 'foo'",
     ):
-        assert mock_bot.get_connection_configs() == {"foo": {"name": "FOO"}}
+        assert mock_bot.settings.connection_map == {"foo": {"name": "FOO"}}
 
 
 def test_no_instance_config() -> None:

@@ -80,21 +80,9 @@ class AbstractBot(ABC):
 
         return self._loop
 
+    @deprecated("Use settings.config_map instead", category=DeprecationWarning)
     def get_connection_configs(self) -> KeyFoldDict[ConnConfig]:
-        out = KeyFoldDict[ConnConfig]()
-        for config in self.settings.connections:
-            # strip all spaces and capitalization from the connection name
-            original_name = config.name
-            name = clean_name(original_name)
-            if name in out:
-                other_name = out[name].name
-                raise ValueError(
-                    f"Duplicate connection names found after sanitize: {original_name!r} and {other_name!r}"
-                )
-
-            out[name] = config
-
-        return out
+        return self.settings.connection_map
 
     @abstractmethod
     def get_plugin_manager(self) -> PluginManager:
@@ -450,7 +438,7 @@ class CloudBot(AbstractBot):
 
     def create_connections(self) -> None:
         """Create a BotConnection for all the networks defined in the config"""
-        for name, config in self.get_connection_configs().items():
+        for name, config in self.settings.connection_map.items():
             nick = config.nick
             _type = config.type
 

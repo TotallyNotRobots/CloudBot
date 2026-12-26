@@ -101,9 +101,7 @@ def upgrade() -> None:
         [
             {"connection": conn, "name": row.name, "config": row.config}
             for row in bind.execute(sa.select(old_group_table)).all()
-            for conn in bot_instance.get_or_raise()
-            .get_connection_configs()
-            .keys()
+            for conn in bot_instance.settings.connection_map.keys()
         ],
     )
     op.bulk_insert(
@@ -116,9 +114,7 @@ def upgrade() -> None:
                 "config": row.config,
             }
             for row in bind.execute(sa.select(old_perm_table)).all()
-            for conn in bot_instance.get_or_raise()
-            .get_connection_configs()
-            .keys()
+            for conn in bot_instance.settings.connection_map.keys()
         ],
     )
     op.bulk_insert(
@@ -131,9 +127,7 @@ def upgrade() -> None:
                 "config": row.config,
             }
             for row in bind.execute(sa.select(old_member_table)).all()
-            for conn in bot_instance.get_or_raise()
-            .get_connection_configs()
-            .keys()
+            for conn in bot_instance.settings.connection_map.keys()
         ],
     )
     op.drop_table(old_perm_table.name)
