@@ -1,14 +1,17 @@
 import logging
+import re
 import sys
 import time
 from collections.abc import Generator, Mapping
 from pathlib import Path
-from typing import Annotated, Any, NoReturn, NotRequired, TypeAlias
+from typing import Annotated, Any, Final, NoReturn, NotRequired, TypeAlias
 
 import anyio.to_thread
 from annotated_types import Gt, Lt
-from pydantic import AliasChoices, BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field, field_validator
 from typing_extensions import TypedDict, deprecated, override
+
+from cloudbot.util.mapping import KeyFoldDict
 
 logger = logging.getLogger("cloudbot")
 
@@ -18,7 +21,7 @@ class ChannelConfig(TypedDict):
     key: NotRequired[str]
 
 
-ConfigChannelList = list[str | list[str] | ChannelConfig]
+ConfigChannelList: TypeAlias = list[str | list[str] | ChannelConfig]
 
 
 class ConfigBase(BaseModel, Mapping[str, Any], extra="allow"):
@@ -199,7 +202,37 @@ class PluginConfig(ConfigBase):
     duckhunt: DuckhuntBotConfig = Field(default_factory=DuckhuntBotConfig)
 
 
-class CloudBotConfig(ConfigBase):
+_bad_name_chars_re: Final = re.compile("[^A-Za-z0-9_]+")
+
+
+def clean_conn_name(n: str) -> str:
+    """Replace spaces with underscores, and remove any other unsupported characters"""
+    return _bad_name_chars_re.sub("", n.replace(" ", "_"))
+
+
+def _map_connections(connections: list[ConnConfig]) -> KeyFoldDict[ConnConfig]:
+    out = KeyFoldDict[ConnConfig]()
+    for config in connections:
+        name = clean_conn_name(config.name)
+        if not name:
+            # An empty name is used in the database for rows which apply to
+            # every connection
+            raise ValueError(
+                f"Connection name must contain at least one letter, number, or underscore: {config.name!r}"
+            )
+
+        if name in out:
+            raise ValueError(
+                f"Duplicate connection names found after sanitize: {config.name!r} and {out[name].name!r}"
+            )
+
+        out[name] = config
+
+    return out
+
+
+# The input can contain passwords, so it shouldn't be shown in errors
+class CloudBotConfig(ConfigBase, hide_input_in_errors=True):
     thread_count: int | None = None
     db_thread_count: int = 5
     connections: list[ConnConfig] = Field(default_factory=list)
@@ -216,6 +249,19 @@ class CloudBotConfig(ConfigBase):
     location_bias_cc: str | None = None
     plugins: PluginConfig = Field(default_factory=PluginConfig)
     allow_partial_commands: bool = True
+
+    @field_validator("connections")
+    @classmethod
+    def _check_connection_names(
+        cls, value: list[ConnConfig]
+    ) -> list[ConnConfig]:
+        _map_connections(value)
+        return value
+
+    @property
+    def connection_map(self) -> KeyFoldDict[ConnConfig]:
+        """The config for each connection, using the cleaned connection names"""
+        return _map_connections(self.connections)
 
 
 class Config(Mapping[str, Any]):

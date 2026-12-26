@@ -8,7 +8,7 @@ import anyio
 import pytest
 from pydantic import ValidationError
 
-from cloudbot.config import Config
+from cloudbot.config import CloudBotConfig, Config, ConnConfig
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -59,6 +59,58 @@ def test_len_extra_fields(tmp_path: Path) -> None:
     assert list(conf) == ["a"]
 
     assert len(conf) == 1
+
+
+class TestConnectionMap:
+    def test_names(self) -> None:
+        conns = [
+            ConnConfig(name="foo", nick="a"),
+            ConnConfig(name="My Net!", nick="b"),
+        ]
+        conn_map = CloudBotConfig(connections=conns).connection_map
+        assert len(conn_map) == 2
+        assert conn_map["FOO"] is conns[0]
+        assert conn_map["my_net"] is conns[1]
+
+    def test_changed_connections(self) -> None:
+        conf = CloudBotConfig(connections=[ConnConfig(name="a", nick="nick")])
+        assert set(conf.connection_map) == {"a"}
+        conf.connections.append(ConnConfig(name="b", nick="nick"))
+        assert set(conf.connection_map) == {"a", "b"}
+
+    def test_result_not_shared(self) -> None:
+        conf = CloudBotConfig(connections=[ConnConfig(name="a", nick="nick")])
+        conf.connection_map.clear()
+        assert set(conf.connection_map) == {"a"}
+
+    @pytest.mark.parametrize("name", ["FOO", "foo!"])
+    def test_duplicates(self, name: str) -> None:
+        with pytest.raises(
+            ValidationError,
+            match=f"Duplicate connection names found after sanitize: '{name}' and 'foo'",
+        ) as exc:
+            CloudBotConfig.model_validate(
+                {
+                    "connections": [
+                        {"name": "foo", "nick": "nick"},
+                        {
+                            "name": name,
+                            "nick": "nick",
+                            "connection": {"password": "secret"},
+                        },
+                    ]
+                }
+            )
+
+        assert "secret" not in str(exc.value)
+
+    @pytest.mark.parametrize("name", ["", "###"])
+    def test_empty_name(self, name: str) -> None:
+        conf = {"connections": [{"name": name, "nick": "nick"}]}
+        with pytest.raises(
+            ValidationError, match="Connection name must contain at least one"
+        ):
+            CloudBotConfig.model_validate(conf)
 
 
 class TestReload:
@@ -130,3 +182,21 @@ class TestReload:
 
         assert conf.config.repo_link == "old"
         assert conf.get_api_key("a") == "old"
+
+    def test_connection_map(self, conf: Config, config_file: Path) -> None:
+        assert not conf.config.connection_map
+        config_file.write_text('{"connections": [{"name": "a", "nick": "b"}]}')
+        conf.load_config_sync()
+        assert set(conf.config.connection_map) == {"a"}
+
+    def test_duplicate_connections_keeps_old_values(
+        self, conf: Config, config_file: Path
+    ) -> None:
+        config_file.write_text(
+            '{"connections": [{"name": "a", "nick": "b"}, {"name": "A", "nick": "b"}]}'
+        )
+        with pytest.raises(ValidationError, match="Duplicate connection names"):
+            conf.load_config_sync()
+
+        assert conf.config.repo_link == "old"
+        assert not conf.config.connections
