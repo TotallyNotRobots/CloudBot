@@ -39,7 +39,7 @@ class MockIrcClient(IrcClient):
         self._mock = MagicMock(spec=IrcClient)
         self._client: IrcClient = cast("IrcClient", self._mock)
         self.ready = True
-        self.active = True
+        self.active: bool = True
 
     @override
     @property

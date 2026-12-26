@@ -40,7 +40,7 @@ class MockClient(Client):
         self.is_nick_valid_return: bool = is_nick_valid_return
         self._mock = MagicMock(spec=Client)
         self._client: Client = cast("Client", self._mock)
-        self.active = True
+        self.active: bool = True
         self.ready: bool = connected
         self._connected: bool = connected
 
