@@ -425,3 +425,4 @@ def make_alias(alias: Alias) -> Callable[[str, CommandEvent], str]:
 btc_alias = make_alias(Alias("btc", "bitcoin"))
 ltc_alias = make_alias(Alias("ltc", "litecoin", "ltc"))
 doge_alias = make_alias(Alias("doge", "dogecoin"))
+xno_alias = make_alias(Alias("xno", "nano"))
