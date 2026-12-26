@@ -175,7 +175,7 @@ stream_cache: dict[tuple[str, str], tuple[str, TextIO]] = {}
 raw_cache: dict[str, tuple[str, TextIO]] = {}
 
 
-def get_log_filename(server, chan):
+def get_log_filename(server: str, chan: str) -> str:
     current_time = time.gmtime()
     folder_name = time.strftime(folder_format, current_time)
     file_name = time.strftime(
@@ -184,32 +184,35 @@ def get_log_filename(server, chan):
     return cloudbot.logging_info.add_path(folder_name, file_name)
 
 
-def get_log_stream(server, chan):
+def get_log_stream(server: str, chan: str) -> TextIO:
     new_filename = get_log_filename(server, chan)
     cache_key = (server, chan)
     old_filename, log_stream = stream_cache.get(cache_key, (None, None))
 
+    if log_stream is not None and new_filename == old_filename:
+        # Keep the current stream
+        return log_stream
+
     # If the filename has changed since we opened the stream, we should re-open
-    if new_filename != old_filename:
-        # If we had a stream open before, we should close it
-        if log_stream is not None:
-            log_stream.flush()
-            log_stream.close()
+    # If we had a stream open before, we should close it
+    if log_stream is not None:
+        log_stream.flush()
+        log_stream.close()
 
-        p = Path(new_filename)
-        logging_dir = p.parent
-        logging_dir.mkdir(parents=True, exist_ok=True)
+    p = Path(new_filename)
+    logging_dir = p.parent
+    logging_dir.mkdir(parents=True, exist_ok=True)
 
-        # a dumb hack to bypass the fact windows does not allow * in file names
-        new_filename = new_filename.replace("*", "server")
+    # a dumb hack to bypass the fact windows does not allow * in file names
+    new_filename = new_filename.replace("*", "server")
 
-        log_stream = p.open(mode="a", encoding="utf-8", buffering=1)
-        stream_cache[cache_key] = (new_filename, log_stream)
+    log_stream = p.open(mode="a", encoding="utf-8", buffering=1)
+    stream_cache[cache_key] = (new_filename, log_stream)
 
     return log_stream
 
 
-def get_raw_log_filename(server):
+def get_raw_log_filename(server: str) -> str:
     current_time = time.gmtime()
     folder_name = time.strftime(folder_format, current_time)
     file_name = time.strftime(
@@ -218,22 +221,25 @@ def get_raw_log_filename(server):
     return cloudbot.logging_info.add_path("raw", folder_name, file_name)
 
 
-def get_raw_log_stream(server):
+def get_raw_log_stream(server: str) -> TextIO:
     new_filename = get_raw_log_filename(server)
     old_filename, log_stream = raw_cache.get(server, (None, None))
 
-    # If the filename has changed since we opened the stream, we should re-open
-    if new_filename != old_filename:
-        # If we had a stream open before, we should close it
-        if log_stream is not None:
-            log_stream.flush()
-            log_stream.close()
+    if log_stream is not None and new_filename == old_filename:
+        # Keep the current stream
+        return log_stream
 
-        p = Path(new_filename)
-        logging_dir = p.parent
-        logging_dir.mkdir(parents=True, exist_ok=True)
-        log_stream = p.open(mode="a", encoding="utf-8", buffering=1)
-        raw_cache[server] = (new_filename, log_stream)
+    # If the filename has changed since we opened the stream, we should re-open
+    # If we had a stream open before, we should close it
+    if log_stream is not None:
+        log_stream.flush()
+        log_stream.close()
+
+    p = Path(new_filename)
+    logging_dir = p.parent
+    logging_dir.mkdir(parents=True, exist_ok=True)
+    log_stream = p.open(mode="a", encoding="utf-8", buffering=1)
+    raw_cache[server] = (new_filename, log_stream)
 
     return log_stream
 
@@ -290,6 +296,10 @@ def close_logs() -> None:
         stream.flush()
         stream.close()
 
+    stream_cache.clear()
+
     for _, stream in raw_cache.values():
         stream.flush()
         stream.close()
+
+    raw_cache.clear()
