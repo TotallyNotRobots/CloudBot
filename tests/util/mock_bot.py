@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
+from logging import Logger
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NotRequired, Protocol, cast
 
@@ -45,10 +46,10 @@ class MockBot(AbstractBot):
         base_dir: StrPath,
     ) -> None:
         self.old_db: str | None = None
-        self.do_db_migrate = False
+        self.do_db_migrate: bool = False
         self._base_dir = Path(base_dir)
-        self._data_path = self.base_dir / "data"
-        self.data_dir = str(self.data_path)
+        self._data_path: Path = self.base_dir / "data"
+        self.data_dir: str = str(self.data_path)
         self._memory: defaultdict[str, Any] = defaultdict()
         self._plugin_dir = self.base_dir / "plugins"
         if loop:
@@ -59,15 +60,15 @@ class MockBot(AbstractBot):
         self._db_engine: Engine = db.engine
 
         self._running = True
-        self.logger = logging.getLogger("cloudbot")
+        self.logger: Logger = logging.getLogger("cloudbot")
         super().__init__(config=MockConfig(), loop=loop)
 
         if config is not None:
             self.config_manager.update(config)
 
         self._plugin_manager = PluginManager(self)
-        self.plugin_reloading_enabled = False
-        self.config_reloading_enabled = False
+        self.plugin_reloading_enabled: bool = False
+        self.config_reloading_enabled: bool = False
         self._observer = Observer()
         self.plugin_reloader: PluginReloader | None = None
         self.config_reloader: ConfigReloader | None = None

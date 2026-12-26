@@ -4,7 +4,8 @@ from contextlib import AbstractContextManager
 from typing import TYPE_CHECKING, Any, Self
 
 import pytest
-from sqlalchemy import Table, create_engine, insert, select
+from sqlalchemy import Engine, Table, create_engine, insert, select
+from sqlalchemy import orm as sa_orm
 from sqlalchemy.orm import close_all_sessions, scoped_session, sessionmaker
 
 from cloudbot.util import database
@@ -21,9 +22,9 @@ class MockDB(AbstractContextManager):
     def __init__(
         self, path: str = "sqlite:///:memory:", force_session: bool = False
     ) -> None:
-        self.engine = create_engine(path, future=True)
+        self.engine: Engine = create_engine(path, future=True)
         if force_session:
-            self.session = scoped_session(
+            self.session: scoped_session[sa_orm.Session] = scoped_session(
                 sessionmaker(bind=self.engine, future=True)
             )
         else:
