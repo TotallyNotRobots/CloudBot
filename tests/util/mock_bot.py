@@ -4,10 +4,10 @@ import logging
 from collections import defaultdict
 from logging import Logger
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, NotRequired, Protocol, cast
+from typing import TYPE_CHECKING, Any, NotRequired, cast
 
 import pytest
-from typing_extensions import TypedDict, Unpack, override
+from typing_extensions import Protocol, TypedDict, Unpack, override
 from watchdog.observers import Observer
 
 from cloudbot.bot import AbstractBot, CloudBot

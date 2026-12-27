@@ -19,7 +19,6 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot
     from tests.util.mock_db import MockDB
 
-
 API_URL = "https://api.listenbrainz.org/1"
 
 DOC = (

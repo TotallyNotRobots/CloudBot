@@ -16,7 +16,6 @@ from alembic import op
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-
 # revision identifiers, used by Alembic.
 revision: str = "fd2b4aa50b87"
 down_revision: str | Sequence[str] | None = "dffd752f9e00"

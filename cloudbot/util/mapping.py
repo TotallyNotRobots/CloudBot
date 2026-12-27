@@ -2,13 +2,10 @@ from __future__ import annotations
 
 import weakref
 from collections import defaultdict
-from collections.abc import Iterator, Mapping
-from typing import TYPE_CHECKING, cast, overload
+from collections.abc import Iterable, Iterator, Mapping
+from typing import cast, overload
 
 from typing_extensions import Protocol, TypeVar, override, runtime_checkable
-
-if TYPE_CHECKING:
-    from collections.abc import Iterable
 
 __all__ = ("KeyFoldDict", "KeyFoldWeakValueDict", "DefaultKeyFoldDict")
 

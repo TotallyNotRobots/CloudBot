@@ -15,8 +15,6 @@ from cloudbot.util.formatting import gen_markdown_table, get_text_list
 from cloudbot.util.web import NoPasteException, Syntax
 
 if TYPE_CHECKING:
-    from sqlalchemy.orm import Session
-
     from cloudbot.event import CommandEvent
     from cloudbot.event_functions import EventAction, EventMessage, EventNotice
 

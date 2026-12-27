@@ -14,8 +14,6 @@ from cloudbot import hook
 from cloudbot.util import database, timeformat, web
 
 if TYPE_CHECKING:
-    from sqlalchemy.orm import Session
-
     from cloudbot.bot import AbstractBot
     from cloudbot.event import CommandEvent
 
