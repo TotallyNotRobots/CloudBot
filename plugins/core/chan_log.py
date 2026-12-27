@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 from requests.exceptions import RequestException
 
 from cloudbot import hook
+from cloudbot.event import Event
 from cloudbot.util import web
 
 if TYPE_CHECKING:
@@ -37,6 +38,9 @@ def get_attrs(obj: object) -> list[str]:
     :param obj: The object to retrieve the attribute names from
     :return: A list of all attributes on `obj`
     """
+    if isinstance(obj, Event):
+        return list(obj.keys())
+
     return dir(obj)
 
 
