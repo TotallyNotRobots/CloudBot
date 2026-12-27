@@ -14,7 +14,7 @@ from tests.util.mock_conn import MockClient
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
 
-    from tests.util.mock_bot import MockBot, MockBotFactory
+    from tests.util.mock_bot import MockBot
     from tests.util.mock_db import MockDB
 
 
@@ -99,11 +99,8 @@ def test_tellcmd(mock_db: MockDB) -> None:
 
 
 async def test_showtells(
-    mock_db: MockDB,
-    freeze_time: FrozenDateTimeFactory,
-    mock_bot_factory: MockBotFactory,
+    mock_db: MockDB, freeze_time: FrozenDateTimeFactory, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     init_tables(mock_db)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
@@ -148,10 +145,7 @@ async def test_showtells(
 
 
 @with_frozen_time()
-async def test_showtells_no_tells(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_showtells_no_tells(mock_db: MockDB, mock_bot: MockBot) -> None:
     init_tables(mock_db)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
@@ -348,10 +342,7 @@ def test_tellinput_multiple(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-async def test_can_send_to_user(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_can_send_to_user(mock_db: MockDB, mock_bot: MockBot) -> None:
     init_tables(mock_db)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
@@ -363,9 +354,8 @@ async def test_can_send_to_user(
 
 @with_frozen_time()
 async def test_can_send_to_user_disabled(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     init_tables(mock_db)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
@@ -379,9 +369,8 @@ async def test_can_send_to_user_disabled(
 
 @with_frozen_time()
 async def test_can_send_to_user_ignored(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     init_tables(mock_db)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
@@ -412,10 +401,7 @@ def test_load_disabled(mock_db: MockDB) -> None:
 
 
 @with_frozen_time()
-async def test_add_disabled(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_add_disabled(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(tell.TellDisable)
     session = mock_db.session()
     conn = MockClient(bot=mock_bot)
@@ -429,10 +415,7 @@ async def test_add_disabled(
 
 
 @with_frozen_time()
-async def test_del_disabled(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_del_disabled(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(tell.TellDisable)
     session = mock_db.session()
     conn = MockClient(bot=mock_bot)
@@ -471,10 +454,7 @@ def test_load_ignored(mock_db: MockDB) -> None:
 
 
 @with_frozen_time()
-async def test_tell_disable(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_tell_disable(mock_db: MockDB, mock_bot: MockBot) -> None:
     event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
@@ -492,10 +472,7 @@ async def test_tell_disable(
 
 
 @with_frozen_time()
-async def test_tell_disable_self(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_tell_disable_self(mock_db: MockDB, mock_bot: MockBot) -> None:
     event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
@@ -514,9 +491,8 @@ async def test_tell_disable_self(
 
 @with_frozen_time()
 async def test_tell_disable_no_perms(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
@@ -536,10 +512,7 @@ async def test_tell_disable_no_perms(
 
 
 @with_frozen_time()
-async def test_tell_disable_other(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_tell_disable_other(mock_db: MockDB, mock_bot: MockBot) -> None:
     event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
@@ -558,9 +531,8 @@ async def test_tell_disable_other(
 
 @with_frozen_time()
 async def test_tell_disable_already_disabled(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
@@ -587,9 +559,8 @@ async def test_tell_disable_already_disabled(
 
 @with_frozen_time()
 async def test_tell_disable_already_disabled_other(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
@@ -615,10 +586,7 @@ async def test_tell_disable_already_disabled_other(
 
 
 @with_frozen_time()
-async def test_tell_enable(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_tell_enable(mock_db: MockDB, mock_bot: MockBot) -> None:
     event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
@@ -642,10 +610,7 @@ async def test_tell_enable(
 
 
 @with_frozen_time()
-async def test_tell_enable_self(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_tell_enable_self(mock_db: MockDB, mock_bot: MockBot) -> None:
     event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
@@ -669,10 +634,7 @@ async def test_tell_enable_self(
 
 
 @with_frozen_time()
-async def test_tell_enable_no_perms(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_tell_enable_no_perms(mock_db: MockDB, mock_bot: MockBot) -> None:
     event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
@@ -692,10 +654,7 @@ async def test_tell_enable_no_perms(
 
 
 @with_frozen_time()
-async def test_tell_enable_other(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_tell_enable_other(mock_db: MockDB, mock_bot: MockBot) -> None:
     event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
@@ -720,9 +679,8 @@ async def test_tell_enable_other(
 
 @with_frozen_time()
 async def test_tell_enable_already_enabled(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
@@ -739,9 +697,8 @@ async def test_tell_enable_already_enabled(
 
 @with_frozen_time()
 async def test_tell_enable_already_enabled_other(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
@@ -758,9 +715,8 @@ async def test_tell_enable_already_enabled_other(
 
 @with_frozen_time()
 async def test_tell_list_disabled(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory, patch_paste
+    mock_db: MockDB, mock_bot: MockBot, patch_paste: MagicMock
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     patch_paste.return_value = "Pasted."
     event = MagicMock()
     tell.disable_cache.clear()
@@ -792,10 +748,7 @@ async def test_tell_list_disabled(
 
 
 @with_frozen_time()
-async def test_tell_ignore(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_tell_ignore(mock_db: MockDB, mock_bot: MockBot) -> None:
     event = MagicMock()
     tell.ignore_cache.clear()
     mock_db.create_table(tell.TellIgnore)
@@ -816,10 +769,7 @@ async def test_tell_ignore(
 
 
 @with_frozen_time()
-async def test_tell_ignore_existing(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_tell_ignore_existing(mock_db: MockDB, mock_bot: MockBot) -> None:
     event = MagicMock()
     tell.ignore_cache.clear()
     mock_db.create_table(tell.TellIgnore)
@@ -841,9 +791,8 @@ async def test_tell_ignore_existing(
 
 @with_frozen_time()
 async def test_tell_unignore_not_Set(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.ignore_cache.clear()
     mock_db.create_table(tell.TellIgnore)
@@ -862,10 +811,7 @@ async def test_tell_unignore_not_Set(
 
 
 @with_frozen_time()
-async def test_tell_unignore(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_tell_unignore(mock_db: MockDB, mock_bot: MockBot) -> None:
     event = MagicMock()
     tell.ignore_cache.clear()
     mock_db.create_table(tell.TellIgnore)
@@ -889,10 +835,7 @@ async def test_tell_unignore(
 
 
 @with_frozen_time()
-async def test_tell_list_ignores(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_tell_list_ignores(mock_db: MockDB, mock_bot: MockBot) -> None:
     event = MagicMock()
     tell.ignore_cache.clear()
     mock_db.create_table(tell.TellIgnore)
@@ -915,9 +858,8 @@ async def test_tell_list_ignores(
 
 @with_frozen_time()
 async def test_tell_list_ignores_empty(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     event = MagicMock()
     tell.ignore_cache.clear()
     mock_db.create_table(tell.TellIgnore)

@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from sqlalchemy import Table
 
     from cloudbot.util.database import Base
-    from tests.util.mock_bot import MockBotFactory
+    from tests.util.mock_bot import MockBot
     from tests.util.mock_db import MockDB
 
 
@@ -29,10 +29,7 @@ def model_to_dict(obj: Base) -> dict[str, Any]:
     return out
 
 
-async def test_manager_load(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_manager_load(mock_db: MockDB, mock_bot: MockBot) -> None:
     manager = PermissionManager(MockClient(bot=mock_bot, name="testconn"))
 
     assert not manager.get_groups()
@@ -102,10 +99,7 @@ async def test_manager_load(
     assert not manager.user_in_group(user, "admins")
 
 
-async def test_add_user_to_group(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_add_user_to_group(mock_bot: MockBot) -> None:
     manager = PermissionManager(MockClient(bot=mock_bot, name="testconn"))
     manager.add_user_to_group("*!*@host", "admins")
     manager.add_user_to_group("*!*@mask", "admins")
@@ -115,8 +109,7 @@ async def test_add_user_to_group(
     assert len(manager.get_group_users("admins")) == 2
 
 
-async def test_db(mock_db: MockDB, mock_bot_factory: MockBotFactory) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_db(mock_db: MockDB, mock_bot: MockBot) -> None:
     session = mock_db.session()
 
     group_table = cast("Table", Group.__table__)
@@ -216,10 +209,7 @@ async def test_db(mock_db: MockDB, mock_bot_factory: MockBotFactory) -> None:
     assert not manager.has_perm_mask("b", "foo", notice=True)
 
 
-async def test_db_config_merge(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_db_config_merge(mock_db: MockDB, mock_bot: MockBot) -> None:
     session = mock_db.session()
 
     group_table = cast("Table", Group.__table__)

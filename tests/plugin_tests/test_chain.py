@@ -13,14 +13,11 @@ from plugins import chain
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
-    from tests.util.mock_bot import MockBotFactory
+    from tests.util.mock_bot import MockBot
     from tests.util.mock_db import MockDB
 
 
-async def test_chainlist_empty(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_chainlist_empty(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(chain.Commands)
     chain.load_cache(mock_db.session())
     event = MagicMock()
@@ -29,11 +26,7 @@ async def test_chainlist_empty(
     assert event.mock_calls == []
 
 
-async def test_chainlist(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
-
+async def test_chainlist(mock_db: MockDB, mock_bot: MockBot) -> None:
     @command()
     def func() -> None:
         raise NotImplementedError
@@ -53,9 +46,8 @@ async def test_chainlist(
 
 
 async def test_chainallow_bad_subcmd(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     db = mock_db.session()
     notice_doc = MagicMock(return_value=None)
     res = chain.chainallow("foo bar", db, notice_doc, mock_bot)
@@ -64,9 +56,8 @@ async def test_chainallow_bad_subcmd(
 
 
 async def test_chainallow_add_no_args(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     db = mock_db.session()
     notice_doc = MagicMock(return_value=None)
     res = chain.chainallow("add", db, notice_doc, mock_bot)
@@ -75,9 +66,8 @@ async def test_chainallow_add_no_args(
 
 
 async def test_chainallow_add_no_cmd(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     db = mock_db.session()
     notice_doc = MagicMock(return_value=None)
     res = chain.chainallow("add some.hook allow", db, notice_doc, mock_bot)
@@ -86,9 +76,8 @@ async def test_chainallow_add_no_cmd(
 
 
 async def test_chainallow_del_no_cmd(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     db = mock_db.session()
     notice_doc = MagicMock(return_value=None)
     res = chain.chainallow("del some.hook", db, notice_doc, mock_bot)
@@ -97,7 +86,7 @@ async def test_chainallow_del_no_cmd(
 
 
 async def test_chainallow_del_hook_not_set(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
     @hook.command("foo")
     def hook_func() -> None:
@@ -107,7 +96,6 @@ async def test_chainallow_del_hook_not_set(
     def other_hook_func() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     plugin = Plugin("plugins/foo.py", "foo.py", "foo", MockModule())
     mock_bot.plugin_manager.commands["foo"] = CommandHook(
         plugin, CommandFuncHook.get_hook(hook_func, raise_on_missing=True)
@@ -127,9 +115,7 @@ async def test_chainallow_del_hook_not_set(
     assert mock_db.get_data(chain.Commands) == []
 
 
-async def test_chainallow_del_hook(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
+async def test_chainallow_del_hook(mock_db: MockDB, mock_bot: MockBot) -> None:
     @hook.command("foo")
     def hook_func() -> None:
         raise NotImplementedError
@@ -138,7 +124,6 @@ async def test_chainallow_del_hook(
     def other_hook_func() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     plugin = Plugin("plugins/foo.py", "foo.py", "foo", MockModule())
     mock_bot.plugin_manager.commands["foo"] = CommandHook(
         plugin, CommandFuncHook.get_hook(hook_func, raise_on_missing=True)
@@ -168,7 +153,7 @@ def reset_allowcache() -> None:
 
 
 async def test_chainallow_add_hook_no_arg(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
     @hook.command("foo")
     def hook_func() -> None:
@@ -178,7 +163,6 @@ async def test_chainallow_add_hook_no_arg(
     def other_hook_func() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     plugin = Plugin("plugins/foo.py", "foo.py", "foo", MockModule())
     mock_bot.plugin_manager.commands["foo"] = CommandHook(
         plugin, CommandFuncHook.get_hook(hook_func, raise_on_missing=True)
@@ -199,7 +183,7 @@ async def test_chainallow_add_hook_no_arg(
 
 
 async def test_chainallow_add_hook_allow(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
     @hook.command("foo")
     def hook_func() -> None:
@@ -209,7 +193,6 @@ async def test_chainallow_add_hook_allow(
     def other_hook_func() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     plugin = Plugin("plugins/foo.py", "foo.py", "foo", MockModule())
     mock_bot.plugin_manager.commands["foo"] = CommandHook(
         plugin, CommandFuncHook.get_hook(hook_func, raise_on_missing=True)
@@ -232,7 +215,7 @@ async def test_chainallow_add_hook_allow(
 
 
 async def test_chainallow_add_hook_allow_update(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
     @hook.command("foo")
     def hook_func() -> None:
@@ -242,7 +225,6 @@ async def test_chainallow_add_hook_allow_update(
     def other_hook_func() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     plugin = Plugin("plugins/foo.py", "foo.py", "foo", MockModule())
     mock_bot.plugin_manager.commands["foo"] = CommandHook(
         plugin, CommandFuncHook.get_hook(hook_func, raise_on_missing=True)
@@ -273,7 +255,7 @@ async def test_chainallow_add_hook_allow_update(
 
 
 async def test_chainallow_add_hook_deny(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
     @hook.command("foo")
     def hook_func() -> None:
@@ -283,7 +265,6 @@ async def test_chainallow_add_hook_deny(
     def other_hook_func() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     plugin = Plugin("plugins/foo.py", "foo.py", "foo", MockModule())
     mock_bot.plugin_manager.commands["foo"] = CommandHook(
         plugin, CommandFuncHook.get_hook(hook_func, raise_on_missing=True)
@@ -306,7 +287,7 @@ async def test_chainallow_add_hook_deny(
 
 
 async def test_chainallow_add_hook_bad_arg(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
     @hook.command("foo")
     def hook_func() -> None:
@@ -316,7 +297,6 @@ async def test_chainallow_add_hook_bad_arg(
     def other_hook_func() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     plugin = Plugin("plugins/foo.py", "foo.py", "foo", MockModule())
     mock_bot.plugin_manager.commands["foo"] = CommandHook(
         plugin, CommandFuncHook.get_hook(hook_func, raise_on_missing=True)
@@ -338,9 +318,7 @@ async def test_chainallow_add_hook_bad_arg(
     assert mock_db.get_data(chain.Commands) == []
 
 
-async def test_chainallow_add_cmd(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
+async def test_chainallow_add_cmd(mock_db: MockDB, mock_bot: MockBot) -> None:
     @hook.command("foo")
     def hook_func() -> None:
         raise NotImplementedError
@@ -349,7 +327,6 @@ async def test_chainallow_add_cmd(
     def other_hook_func() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     plugin = Plugin("plugins/foo.py", "foo.py", "foo", MockModule())
     mock_bot.plugin_manager.commands["foo"] = CommandHook(
         plugin, CommandFuncHook.get_hook(hook_func, raise_on_missing=True)
@@ -370,7 +347,7 @@ async def test_chainallow_add_cmd(
 
 
 async def test_chainallow_add_partial_cmd(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
     @hook.command("foo")
     def hook_func() -> None:
@@ -380,7 +357,6 @@ async def test_chainallow_add_partial_cmd(
     def other_hook_func() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     plugin = Plugin("plugins/foo.py", "foo.py", "foo", MockModule())
     mock_bot.plugin_manager.commands["foo"] = CommandHook(
         plugin, CommandFuncHook.get_hook(hook_func, raise_on_missing=True)

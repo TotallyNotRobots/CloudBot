@@ -16,18 +16,14 @@ from tests.util.mock_irc_client import MockIrcClient
 if TYPE_CHECKING:
     from cloudbot.client import Client
     from cloudbot.util.irc import StatusMode
-    from tests.util.mock_bot import MockBotFactory
-    from tests.util.mock_db import MockDB
+    from tests.util.mock_bot import MockBot
 
 
 def get_statuses(conn: Client, chars: str) -> list[StatusMode]:
     return [server_info.get_server_info(conn).status_modes[c] for c in chars]
 
 
-async def test_replace_user_data(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_replace_user_data(mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     conn.memory.update(
         {"server_caps": {"userhost-in-names": True, "multi-prefix": True}}
@@ -61,10 +57,7 @@ async def test_replace_user_data(
     assert not chan.users["exampleuser2"].status
 
 
-async def test_missing_on_nick(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_missing_on_nick(mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     chans = chan_track.get_chans(conn)
     chan = chans.getchan("#foo")
@@ -73,10 +66,7 @@ async def test_missing_on_nick(
         chan.users.pop("exampleuser3")
 
 
-async def test_channel_members(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_channel_members(mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     conn.memory.update(
         {"server_caps": {"userhost-in-names": True, "multi-prefix": True}}
@@ -150,9 +140,7 @@ NAMES_MOCK_TRAFFIC = [
 ]
 
 
-async def test_names_handling(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
+async def test_names_handling(mock_bot: MockBot) -> None:
     handlers = {
         "JOIN": chan_track.on_join,
         "PART": chan_track.on_part,
@@ -161,8 +149,6 @@ async def test_names_handling(
         "353": chan_track.on_names,
         "366": chan_track.on_names,
     }
-
-    mock_bot = mock_bot_factory(db=mock_db)
 
     conn = MockIrcClient(bot=mock_bot, name="testconn", nick="BotFoo")
     conn.memory.update(
@@ -183,10 +169,7 @@ async def test_names_handling(
         assert res == []
 
 
-async def test_account_tag(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_account_tag(mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     user = chan_track.get_users(conn).getuser("bar")
     assert user.account is None

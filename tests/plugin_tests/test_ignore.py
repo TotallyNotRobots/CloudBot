@@ -12,7 +12,7 @@ from tests.util.mock_conn import MockClient
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
-    from tests.util.mock_bot import MockBotFactory
+    from tests.util.mock_bot import MockBot
     from tests.util.mock_db import MockDB
 
 
@@ -25,9 +25,8 @@ def setup_db(mock_db: MockDB) -> None:
 
 
 async def test_ignore(
-    mock_db: MockDB, patch_paste, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, patch_paste: MagicMock, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     setup_db(mock_db)
 
     sess = mock_db.session()
@@ -100,13 +99,12 @@ def test_ignore_case(mock_db: MockDB) -> None:
 
 
 async def test_ignore_sieve_allows_irc_raw(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
     @irc_raw("FOO")
     def foo() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     setup_db(mock_db)
 
     sess = mock_db.session()
@@ -129,13 +127,12 @@ async def test_ignore_sieve_allows_irc_raw(
 
 
 async def test_ignore_sieve_allows_non_user(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
     @command()
     def foo() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     setup_db(mock_db)
 
     sess = mock_db.session()
@@ -163,14 +160,11 @@ async def test_ignore_sieve_allows_non_user(
     assert (await ignore.ignore_sieve(mock_bot, event, _hook)) is event
 
 
-async def test_ignore_sieve_block(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
+async def test_ignore_sieve_block(mock_db: MockDB, mock_bot: MockBot) -> None:
     @command()
     def foo() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     setup_db(mock_db)
 
     sess = mock_db.session()
@@ -199,13 +193,12 @@ async def test_ignore_sieve_block(
 
 
 async def test_ignore_sieve_allows_unignore(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
     @command("unignore")
     def foo() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     setup_db(mock_db)
 
     sess = mock_db.session()
@@ -234,13 +227,12 @@ async def test_ignore_sieve_allows_unignore(
 
 
 async def test_ignore_sieve_no_match(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
     @command()
     def foo() -> None:
         raise NotImplementedError
 
-    mock_bot = mock_bot_factory(db=mock_db)
     setup_db(mock_db)
 
     sess = mock_db.session()

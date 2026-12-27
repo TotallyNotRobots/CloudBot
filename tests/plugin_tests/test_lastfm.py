@@ -30,9 +30,7 @@ def test_get_account(mock_db: MockDB) -> None:
     assert lastfm.get_account("foo1", "baa") == "baa"
 
 
-async def test_api(mock_bot_factory: MockBotFactory) -> None:
-    _ = mock_bot_factory(config={"api_keys": {"lastfm": "hunter20"}})
-
+async def test_api() -> None:
     with RequestsMock() as reqs:
         with pytest.raises(requests.ConnectionError):
             lastfm.api_request("hunter20", "track.getTopTags")

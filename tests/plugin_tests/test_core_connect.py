@@ -9,14 +9,10 @@ from plugins.core import core_connect
 from tests.util.mock_irc_client import MockIrcClient
 
 if TYPE_CHECKING:
-    from tests.util.mock_bot import MockBotFactory
-    from tests.util.mock_db import MockDB
+    from tests.util.mock_bot import MockBot
 
 
-async def test_ssl_client(
-    mock_bot_factory: MockBotFactory, mock_db: MockDB
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_ssl_client(mock_bot: MockBot) -> None:
     client = MockIrcClient(
         bot=mock_bot,
         name="foo",
@@ -40,10 +36,7 @@ async def test_ssl_client(
     assert client.ssl_context.verify_mode is ssl.CERT_REQUIRED
 
 
-async def test_ssl_client_no_verify(
-    mock_bot_factory: MockBotFactory, mock_db: MockDB
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_ssl_client_no_verify(mock_bot: MockBot) -> None:
     client = MockIrcClient(
         bot=mock_bot,
         name="foo",
@@ -68,10 +61,7 @@ async def test_ssl_client_no_verify(
     assert client.ssl_context.verify_mode is ssl.CERT_NONE
 
 
-async def test_core_connects(
-    mock_bot_factory: MockBotFactory, mock_db: MockDB
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_core_connects(mock_bot: MockBot) -> None:
     client = MockIrcClient(bot=mock_bot, name="foo", nick="FooBot")
     client.config.connection.password = "foobar123"
     assert client.type == "irc"

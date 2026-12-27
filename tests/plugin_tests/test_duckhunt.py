@@ -21,7 +21,7 @@ from tests.util.mock_irc_client import MockIrcClient
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
-    from tests.util.mock_bot import MockBot, MockBotFactory
+    from tests.util.mock_bot import MockBot
 
 
 @pytest.mark.parametrize(
@@ -40,10 +40,7 @@ def test_top_list(prefix, items, result) -> None:
     assert duckhunt.top_list(prefix, items.items()) == result
 
 
-async def test_update_score(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_update_score(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(duckhunt.DuckHunt)
     mock_db.add_row(
         duckhunt.DuckHunt,
@@ -64,10 +61,7 @@ async def test_update_score(
     ]
 
 
-async def test_display_scores(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_display_scores(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(duckhunt.DuckHunt)
 
     session = mock_db.session()
@@ -193,10 +187,7 @@ def test_ignore_integration() -> None:
     assert tbl.masks == [event.host]
 
 
-async def test_no_duck_kick_opt_out(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_no_duck_kick_opt_out(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(duckhunt.DuckStatus)
     with patch.object(duckhunt, "is_opt_out") as mocked:
         mocked.return_value = True
@@ -210,10 +201,7 @@ async def test_no_duck_kick_opt_out(
         assert event.mock_calls == []
 
 
-async def test_stop_hunt_opt_out(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_stop_hunt_opt_out(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(duckhunt.DuckStatus)
     with patch.object(duckhunt, "is_opt_out") as mocked:
         mocked.return_value = True
@@ -225,10 +213,7 @@ async def test_stop_hunt_opt_out(
         assert mock_db.get_data(duckhunt.DuckStatus) == []
 
 
-async def test_start_hunt_opt_out(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_start_hunt_opt_out(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(duckhunt.DuckStatus)
     with patch.object(duckhunt, "is_opt_out") as mocked:
         mocked.return_value = True
@@ -242,10 +227,7 @@ async def test_start_hunt_opt_out(
         assert mock_db.get_data(duckhunt.DuckStatus) == []
 
 
-async def test_start_hunt(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_start_hunt(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(duckhunt.DuckStatus)
     db = mock_db.session()
     conn = MockClient(bot=mock_bot)
@@ -264,10 +246,7 @@ async def test_start_hunt(
     ]
 
 
-async def test_duck_migrate_no_data(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_duck_migrate_no_data(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(duckhunt.DuckHunt)
     conn = MockClient(bot=mock_bot)
     event = MagicMock()
@@ -280,10 +259,7 @@ async def test_duck_migrate_no_data(
     assert mock_db.get_data(duckhunt.DuckHunt) == []
 
 
-async def test_duck_migrate(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_duck_migrate(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(duckhunt.DuckHunt)
     conn = MockClient(bot=mock_bot)
     conn.name = "foo"
@@ -333,9 +309,8 @@ async def test_duck_migrate(
 
 
 async def test_duck_stats_user_single_chan(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     mock_db.create_table(duckhunt.DuckHunt)
     chan = "#foo"
     nick = "foobar"
@@ -361,10 +336,7 @@ async def test_duck_stats_user_single_chan(
     ]
 
 
-async def test_duck_stats_no_data(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_duck_stats_no_data(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(duckhunt.DuckHunt)
     conn = MockClient(bot=mock_bot)
     event = MagicMock()
@@ -378,10 +350,7 @@ async def test_duck_stats_no_data(
     assert event.mock_calls == []
 
 
-async def test_duck_stats(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_duck_stats(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(duckhunt.DuckHunt)
     conn = MockClient(bot=mock_bot)
     cmd_hook = CommandFuncHook(duckhunt.duck_stats)
@@ -455,9 +424,8 @@ class TestOptOut:
         assert not duckhunt.is_opt_out("net2", "#chan")
 
     async def test_set_opt_out_on(
-        self, mock_db: MockDB, mock_bot_factory: MockBotFactory
+        self, mock_db: MockDB, mock_bot: MockBot
     ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
         mock_db.create_table(duckhunt.DuckHunt)
         mock_db.create_table(duckhunt.HuntOptOut)
         mock_db.create_table(duckhunt.DuckStatus)
@@ -473,9 +441,8 @@ class TestOptOut:
         assert mock_db.get_data(duckhunt.HuntOptOut) == [("net", "#chan")]
 
     async def test_set_opt_out_off(
-        self, mock_db: MockDB, mock_bot_factory: MockBotFactory
+        self, mock_db: MockDB, mock_bot: MockBot
     ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
         mock_db.create_table(duckhunt.DuckHunt)
         mock_db.create_table(duckhunt.HuntOptOut)
         mock_db.create_table(duckhunt.DuckStatus)
@@ -510,9 +477,8 @@ class TestStatus:
         assert state.no_duck_kick
 
     async def test_save_and_load(
-        self, mock_db: MockDB, mock_bot_factory: MockBotFactory
+        self, mock_db: MockDB, mock_bot: MockBot
     ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
         duckhunt.game_status.clear()
         mock_db.create_table(duckhunt.DuckStatus)
         duckhunt.load_status(mock_db.session())
@@ -548,10 +514,7 @@ class TestStatus:
 
 
 class TestStartHunt:
-    async def test_start_hunt(
-        self, mock_db: MockDB, mock_bot_factory: MockBotFactory
-    ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
+    async def test_start_hunt(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         mock_db.create_table(duckhunt.HuntOptOut)
         duckhunt.load_optout(mock_db.session())
         duckhunt.game_status.clear()
@@ -573,10 +536,7 @@ class TestStartHunt:
 
 
 class TestStopHunt:
-    async def test_stop_hunt(
-        self, mock_db: MockDB, mock_bot_factory: MockBotFactory
-    ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
+    async def test_stop_hunt(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         mock_db.create_table(duckhunt.HuntOptOut)
         duckhunt.load_optout(mock_db.session())
         duckhunt.game_status.clear()
@@ -599,9 +559,8 @@ class TestStopHunt:
 
 class TestDuckKick:
     async def test_enable_duck_kick(
-        self, mock_db: MockDB, mock_bot_factory: MockBotFactory
+        self, mock_db: MockDB, mock_bot: MockBot
     ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
         mock_db.create_table(duckhunt.HuntOptOut)
         duckhunt.load_optout(mock_db.session())
         duckhunt.game_status.clear()
@@ -629,9 +588,8 @@ class TestDuckKick:
         assert notice_doc.mock_calls == []
 
     async def test_disable_duck_kick(
-        self, mock_db: MockDB, mock_bot_factory: MockBotFactory
+        self, mock_db: MockDB, mock_bot: MockBot
     ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
         mock_db.create_table(duckhunt.HuntOptOut)
         duckhunt.load_optout(mock_db.session())
         duckhunt.game_status.clear()
@@ -658,10 +616,7 @@ class TestDuckKick:
 
 class TestAttack:
     @with_frozen_time()
-    async def test_shoot(
-        self, mock_db: MockDB, mock_bot_factory: MockBotFactory
-    ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
+    async def test_shoot(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         mock_db.create_table(duckhunt.DuckHunt)
         mock_db.create_table(duckhunt.HuntOptOut)
         mock_db.create_table(duckhunt.DuckStatus)
@@ -694,10 +649,7 @@ class TestAttack:
         ]
 
     @with_frozen_time()
-    async def test_befriend(
-        self, mock_db: MockDB, mock_bot_factory: MockBotFactory
-    ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
+    async def test_befriend(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         mock_db.create_table(duckhunt.DuckHunt)
         mock_db.create_table(duckhunt.HuntOptOut)
         mock_db.create_table(duckhunt.DuckStatus)
@@ -732,10 +684,7 @@ class TestAttack:
         ]
 
     @with_frozen_time()
-    async def test_miss(
-        self, mock_db: MockDB, mock_bot_factory: MockBotFactory
-    ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
+    async def test_miss(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         random.seed(0)
         mock_db.create_table(duckhunt.DuckHunt)
         mock_db.create_table(duckhunt.HuntOptOut)
@@ -770,9 +719,8 @@ class TestAttack:
 
     @with_frozen_time()
     async def test_miss_scripter(
-        self, mock_db: MockDB, mock_bot_factory: MockBotFactory
+        self, mock_db: MockDB, mock_bot: MockBot
     ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
         random.seed(0)
         mock_db.create_table(duckhunt.DuckHunt)
         mock_db.create_table(duckhunt.HuntOptOut)

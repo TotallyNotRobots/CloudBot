@@ -4509,13 +4509,6 @@
       "severity": "error"
     },
     {
-      "column": 22,
-      "path": "tests/plugin_tests/test_ignore.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_ignore` is missing an annotation for parameter `patch_paste`",
-      "severity": "error"
-    },
-    {
       "column": 29,
       "path": "tests/plugin_tests/test_jokes.py",
       "name": "implicit-any-parameter",
@@ -4912,13 +4905,6 @@
       "path": "tests/plugin_tests/test_tell.py",
       "name": "implicit-any-parameter",
       "concise_description": "`_test` is missing an annotation for parameter `output`",
-      "severity": "error"
-    },
-    {
-      "column": 56,
-      "path": "tests/plugin_tests/test_tell.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_tell_list_disabled` is missing an annotation for parameter `patch_paste`",
       "severity": "error"
     },
     {

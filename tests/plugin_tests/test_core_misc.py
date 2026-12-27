@@ -9,18 +9,16 @@ from irclib.parser import ParamList
 from cloudbot.config import ChannelConfig, ConnConfig
 from plugins.core import core_misc
 from tests.util.mock_conn import MockClient
-from tests.util.mock_db import MockDB, with_mock_db
+from tests.util.mock_db import with_mock_db
 from tests.util.mock_irc_client import MockIrcClient
 
 if TYPE_CHECKING:
-    from tests.util.mock_bot import MockBotFactory
+    from tests.util.mock_bot import MockBot
 
 
-async def test_do_joins(
-    mock_bot_factory: MockBotFactory, mock_db: MockDB
-) -> None:
+async def test_do_joins(mock_bot: MockBot) -> None:
     client = MockClient(
-        bot=mock_bot_factory(db=mock_db),
+        bot=mock_bot,
         name="foo",
         nick="foobot",
         channels=[
@@ -46,20 +44,14 @@ async def test_do_joins(
     ]
 
 
-async def test_invite_join(
-    mock_bot_factory: MockBotFactory, mock_db: MockDB
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_invite_join(mock_bot: MockBot) -> None:
     conn = MockIrcClient(bot=mock_bot, name="fooconn", nick="foo")
     core_misc.invite(ParamList("foo", "#bar"), conn)
 
     assert conn.mock_calls == [("send", ("JOIN #bar", True), {})]
 
 
-async def test_invite_join_disabled(
-    mock_bot_factory: MockBotFactory, mock_db: MockDB
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_invite_join_disabled(mock_bot: MockBot) -> None:
     conn = MockIrcClient(bot=mock_bot, name="fooconn", nick="foo")
     conn.config.invite_join = False
     core_misc.invite(ParamList("foo", "#bar"), conn)

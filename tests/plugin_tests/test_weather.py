@@ -165,10 +165,7 @@ async def test_rounding(
     assert wrap_hook_response(weather.weather, cmd_event) == calls
 
 
-async def test_no_keys(
-    mock_bot_factory: MockBotFactory, mock_db: MockDB
-) -> None:
-    mock_bot = mock_bot_factory(config={}, db=mock_db)
+async def test_no_keys(mock_bot: MockBot) -> None:
     weather.create_maps_api(mock_bot)
     weather.create_owm_api(mock_bot)
     weather.location_cache.clear()
@@ -483,10 +480,7 @@ async def test_db_save(
     ]
 
 
-async def test_update_location(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_update_location(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(weather.WeatherLocation)
 
     db = mock_db.session()

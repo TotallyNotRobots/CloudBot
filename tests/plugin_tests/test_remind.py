@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
     from cloudbot.client import Client
     from cloudbot.event import CommandEvent
-    from tests.util.mock_bot import MockBot, MockBotFactory
+    from tests.util.mock_bot import MockBot
     from tests.util.mock_db import MockDB
 
 second = dt.timedelta(seconds=1)
@@ -235,11 +235,8 @@ class TestCheckReminders:
 
     @with_frozen_time()
     @pytest.mark.usefixtures("setup_db")
-    async def test_no_conn(
-        self, mock_bot_factory: MockBotFactory, mock_db: MockDB
-    ) -> None:
+    async def test_no_conn(self, mock_bot: MockBot, mock_db: MockDB) -> None:
         await remind.load_cache(async_call, mock_db.session())
-        mock_bot = mock_bot_factory()
         mock_conn = MagicMock()
         mock_conn.name = "test"
         mock_conn.ready = True
@@ -262,10 +259,9 @@ class TestCheckReminders:
     @with_frozen_time()
     @pytest.mark.usefixtures("setup_db")
     async def test_conn_not_ready(
-        self, mock_bot_factory: MockBotFactory, mock_db: MockDB
+        self, mock_bot: MockBot, mock_db: MockDB
     ) -> None:
         await remind.load_cache(async_call, mock_db.session())
-        mock_bot = mock_bot_factory()
         mock_conn = MagicMock()
         mock_conn.name = "test"
         mock_conn.ready = False
@@ -288,11 +284,8 @@ class TestCheckReminders:
 
     @with_frozen_time()
     @pytest.mark.usefixtures("setup_db")
-    async def test_late(
-        self, mock_bot_factory: MockBotFactory, mock_db: MockDB
-    ) -> None:
+    async def test_late(self, mock_bot: MockBot, mock_db: MockDB) -> None:
         await remind.load_cache(async_call, mock_db.session())
-        mock_bot = mock_bot_factory()
         mock_conn = MagicMock()
         mock_conn.name = "test"
         mock_conn.ready = True
@@ -317,11 +310,8 @@ class TestCheckReminders:
 
     @with_frozen_time()
     @pytest.mark.usefixtures("setup_db")
-    async def test_normal(
-        self, mock_bot_factory: MockBotFactory, mock_db: MockDB
-    ) -> None:
+    async def test_normal(self, mock_bot: MockBot, mock_db: MockDB) -> None:
         await remind.load_cache(async_call, mock_db.session())
-        mock_bot = mock_bot_factory()
         mock_conn = MagicMock()
         mock_conn.name = "test"
         mock_conn.ready = True

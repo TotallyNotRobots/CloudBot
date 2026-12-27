@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     import sqlalchemy.orm as sa_orm
     from sqlalchemy import Table
 
-    from tests.util.mock_bot import MockBot, MockBotFactory
+    from tests.util.mock_bot import MockBot
     from tests.util.mock_db import MockDB
 
 
@@ -125,9 +125,8 @@ def test_me(mock_bot: MockBot) -> None:
 
 
 async def test_remove_permission_user(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     conn = MockClient(bot=mock_bot, nick="testconn")
 
     session = mock_db.session()
@@ -199,9 +198,8 @@ async def test_remove_permission_user(
 
 
 async def test_remove_permission_user_too_many_args(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     conn = MockClient(bot=mock_bot, nick="testconn")
 
     session = mock_db.session()
@@ -271,9 +269,8 @@ async def test_remove_permission_user_too_many_args(
 
 
 async def test_remove_permission_user_too_few_args(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
+    mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     conn = MockClient(bot=mock_bot, nick="testconn")
 
     session = mock_db.session()
