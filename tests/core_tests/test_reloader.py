@@ -16,13 +16,13 @@ class TestConfigReload:
     ) -> None:
         config_file = tmp_path / "config.json"
         config_file.touch()
-        bot = mock_bot_factory()
-        reloader = ConfigReloader(bot)
-        bot.running = True
+        mock_bot = mock_bot_factory()
+        reloader = ConfigReloader(mock_bot)
+        mock_bot.running = True
         with patch.object(
-            bot, "reload_config", create=True, new_callable=AsyncMock
+            mock_bot, "reload_config", create=True, new_callable=AsyncMock
         ) as mocked:
-            await bot.loop.run_in_executor(
+            await mock_bot.loop.run_in_executor(
                 None, reloader.reload, str(config_file)
             )
 
@@ -33,13 +33,13 @@ class TestConfigReload:
     ) -> None:
         config_file = tmp_path / "config.json"
         config_file.touch()
-        bot = mock_bot_factory()
-        reloader = ConfigReloader(bot)
-        bot.running = False
+        mock_bot = mock_bot_factory()
+        reloader = ConfigReloader(mock_bot)
+        mock_bot.running = False
         with patch.object(
-            bot, "reload_config", create=True, new_callable=AsyncMock
+            mock_bot, "reload_config", create=True, new_callable=AsyncMock
         ) as mocked:
-            await bot.loop.run_in_executor(
+            await mock_bot.loop.run_in_executor(
                 None, reloader.reload, str(config_file)
             )
 
@@ -54,12 +54,12 @@ class TestPluginReload:
         plugin_dir.mkdir()
         plugin_file = plugin_dir / "plugin.py"
         plugin_file.touch()
-        bot = mock_bot_factory()
-        reloader = PluginReloader(bot)
+        mock_bot = mock_bot_factory()
+        reloader = PluginReloader(mock_bot)
         with patch.object(
             reloader, "_reload", new_callable=AsyncMock
         ) as mocked:
-            await bot.loop.run_in_executor(
+            await mock_bot.loop.run_in_executor(
                 None, reloader.reload, str(plugin_file)
             )
 
@@ -71,12 +71,12 @@ class TestPluginReload:
         plugin_dir = tmp_path / "plugins"
         plugin_dir.mkdir()
         plugin_file = plugin_dir / "plugin.py"
-        bot = mock_bot_factory()
-        reloader = PluginReloader(bot)
+        mock_bot = mock_bot_factory()
+        reloader = PluginReloader(mock_bot)
         with patch.object(
             reloader, "_reload", new_callable=AsyncMock
         ) as mocked:
-            await bot.loop.run_in_executor(
+            await mock_bot.loop.run_in_executor(
                 None, reloader.reload, str(plugin_file)
             )
 
@@ -89,12 +89,12 @@ class TestPluginReload:
         plugin_dir.mkdir()
         plugin_file = plugin_dir / "plugin.py"
         plugin_file.touch()
-        bot = mock_bot_factory()
-        reloader = PluginReloader(bot)
+        mock_bot = mock_bot_factory()
+        reloader = PluginReloader(mock_bot)
         with patch.object(
             reloader, "_unload", new_callable=AsyncMock
         ) as mocked:
-            await bot.loop.run_in_executor(
+            await mock_bot.loop.run_in_executor(
                 None, reloader.unload, str(plugin_file)
             )
 

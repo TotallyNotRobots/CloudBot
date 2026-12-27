@@ -47,14 +47,14 @@ def test_parse_targets(text: str, chan, out) -> None:
 
 
 async def test_reload_config() -> None:
-    bot = MagicMock()
+    mock_bot = MagicMock()
     loop = asyncio.get_running_loop()
     future = loop.create_future()
-    bot.reload_config.return_value = future
+    mock_bot.reload_config.return_value = future
     future.set_result(True)
-    res = await admin_bot.rehash_config(bot)
+    res = await admin_bot.rehash_config(mock_bot)
     assert res == "Config reloaded."
-    assert bot.mock_calls == [call.reload_config()]
+    assert mock_bot.mock_calls == [call.reload_config()]
 
 
 @pytest.mark.parametrize(
@@ -127,8 +127,8 @@ def test_me(mock_bot: MockBot) -> None:
 async def test_remove_permission_user(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
-    conn = MockClient(bot=bot, nick="testconn")
+    mock_bot = mock_bot_factory(db=mock_db)
+    conn = MockClient(bot=mock_bot, nick="testconn")
 
     session = mock_db.session()
 
@@ -201,8 +201,8 @@ async def test_remove_permission_user(
 async def test_remove_permission_user_too_many_args(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
-    conn = MockClient(bot=bot, nick="testconn")
+    mock_bot = mock_bot_factory(db=mock_db)
+    conn = MockClient(bot=mock_bot, nick="testconn")
 
     session = mock_db.session()
 
@@ -273,8 +273,8 @@ async def test_remove_permission_user_too_many_args(
 async def test_remove_permission_user_too_few_args(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
-    conn = MockClient(bot=bot, nick="testconn")
+    mock_bot = mock_bot_factory(db=mock_db)
+    conn = MockClient(bot=mock_bot, nick="testconn")
 
     session = mock_db.session()
 

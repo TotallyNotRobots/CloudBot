@@ -27,8 +27,8 @@ def get_statuses(conn: Client, chars: str) -> list[StatusMode]:
 async def test_replace_user_data(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
-    conn = MockClient(bot=bot)
+    mock_bot = mock_bot_factory(db=mock_db)
+    conn = MockClient(bot=mock_bot)
     conn.memory.update(
         {"server_caps": {"userhost-in-names": True, "multi-prefix": True}}
     )
@@ -64,8 +64,8 @@ async def test_replace_user_data(
 async def test_missing_on_nick(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
-    conn = MockClient(bot=bot)
+    mock_bot = mock_bot_factory(db=mock_db)
+    conn = MockClient(bot=mock_bot)
     chans = chan_track.get_chans(conn)
     chan = chans.getchan("#foo")
 
@@ -76,8 +76,8 @@ async def test_missing_on_nick(
 async def test_channel_members(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
-    conn = MockClient(bot=bot)
+    mock_bot = mock_bot_factory(db=mock_db)
+    conn = MockClient(bot=mock_bot)
     conn.memory.update(
         {"server_caps": {"userhost-in-names": True, "multi-prefix": True}}
     )
@@ -162,9 +162,9 @@ async def test_names_handling(
         "366": chan_track.on_names,
     }
 
-    bot = mock_bot_factory(db=mock_db)
+    mock_bot = mock_bot_factory(db=mock_db)
 
-    conn = MockIrcClient(bot=bot, name="testconn", nick="BotFoo")
+    conn = MockIrcClient(bot=mock_bot, name="testconn", nick="BotFoo")
     conn.memory.update(
         {"server_caps": {"userhost-in-names": True, "multi-prefix": True}}
     )
@@ -186,12 +186,12 @@ async def test_names_handling(
 async def test_account_tag(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
-    conn = MockClient(bot=bot)
+    mock_bot = mock_bot_factory(db=mock_db)
+    conn = MockClient(bot=mock_bot)
     user = chan_track.get_users(conn).getuser("bar")
     assert user.account is None
     event = Event(
-        bot=bot,
+        bot=mock_bot,
         conn=conn,
         hook=MagicMock(required_args=[]),
         irc_tags=TagList.from_dict({"account": "foo"}),
@@ -203,7 +203,7 @@ async def test_account_tag(
     assert user.account == "foo"
 
     event = Event(
-        bot=bot,
+        bot=mock_bot,
         conn=conn,
         hook=MagicMock(required_args=[]),
         irc_tags=TagList.from_dict({"account": "*"}),

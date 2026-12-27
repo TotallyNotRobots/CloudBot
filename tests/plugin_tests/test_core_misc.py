@@ -49,8 +49,8 @@ async def test_do_joins(
 async def test_invite_join(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
-    conn = MockIrcClient(bot=bot, name="fooconn", nick="foo")
+    mock_bot = mock_bot_factory(db=mock_db)
+    conn = MockIrcClient(bot=mock_bot, name="fooconn", nick="foo")
     core_misc.invite(ParamList("foo", "#bar"), conn)
 
     assert conn.mock_calls == [("send", ("JOIN #bar", True), {})]
@@ -59,8 +59,8 @@ async def test_invite_join(
 async def test_invite_join_disabled(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
-    conn = MockIrcClient(bot=bot, name="fooconn", nick="foo")
+    mock_bot = mock_bot_factory(db=mock_db)
+    conn = MockIrcClient(bot=mock_bot, name="fooconn", nick="foo")
     conn.config.invite_join = False
     core_misc.invite(ParamList("foo", "#bar"), conn)
 
@@ -105,14 +105,14 @@ async def test_invite_join_disabled(
 )
 @with_mock_db()
 async def test_on_connect(config: dict[str, Any], calls) -> None:
-    bot = MagicMock()
+    mock_bot = MagicMock()
     config = {
         "name": "fooconn",
         "nick": "foobot",
         "connection": {"server": "host.invalid"},
     } | config.copy()
     conn = MockIrcClient(
-        bot=bot,
+        bot=mock_bot,
         name="fooconn",
         nick="foobot",
         config=ConnConfig.model_validate(config),

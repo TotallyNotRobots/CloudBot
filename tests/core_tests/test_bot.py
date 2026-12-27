@@ -50,14 +50,14 @@ if TYPE_CHECKING:
 
 
 async def test_loop_not_set_in_loop(tmp_path: Path, mock_db: MockDB) -> None:
-    bot = MockBot(base_dir=tmp_path, db=mock_db)
-    assert bot.loop is not None
+    mock_bot = MockBot(base_dir=tmp_path, db=mock_db)
+    assert mock_bot.loop is not None
 
 
 def test_loop_not_set_out_of_loop(tmp_path: Path, mock_db: MockDB) -> None:
-    bot = MockBot(base_dir=tmp_path, db=mock_db)
+    mock_bot = MockBot(base_dir=tmp_path, db=mock_db)
     with pytest.raises(RuntimeError, match="no current event loop"):
-        assert bot.loop is not None
+        assert mock_bot.loop is not None
 
 
 async def test_get_connection_configs(mock_bot_factory: MockBotFactory) -> None:
@@ -154,29 +154,29 @@ async def test_migrate_db(
 
 
 async def test_connect_clients(mock_bot_factory: MockBotFactory) -> None:
-    bot = mock_bot_factory()
-    conn = MockClient(bot=bot)
-    bot.add_connection("foo", conn)
-    future = bot.loop.create_future()
+    mock_bot = mock_bot_factory()
+    conn = MockClient(bot=mock_bot)
+    mock_bot.add_connection("foo", conn)
+    future = mock_bot.loop.create_future()
     future.set_result(True)
-    bot.plugin_manager.load_all = load_mock = MagicMock()
+    mock_bot.plugin_manager.load_all = load_mock = MagicMock()
     load_mock.return_value = future
-    await CloudBot._init_routine(bot)
-    assert load_mock.mock_calls == [call(bot.base_dir / "plugins")]
+    await CloudBot._init_routine(mock_bot)
+    assert load_mock.mock_calls == [call(mock_bot.base_dir / "plugins")]
     assert conn.mock_calls == [("try_connect", (), {})]
 
 
 async def test_start_plugin_reload(tmp_path: Path) -> None:
-    bot = MagicMock(old_db=None, do_migrate_db=False)
+    mock_bot = MagicMock(old_db=None, do_migrate_db=False)
 
-    bot.plugin_manager.load_all = AsyncMock()
-    bot.running = True
-    bot.plugin_reloading_enabled = True
-    bot.config_reloading_enabled = True
-    bot._connections = dict[str, Client]()
-    bot.plugin_dir = plugin_dir = tmp_path / "plugins"
-    await CloudBot._init_routine(bot)
-    assert bot.mock_calls == [
+    mock_bot.plugin_manager.load_all = AsyncMock()
+    mock_bot.running = True
+    mock_bot.plugin_reloading_enabled = True
+    mock_bot.config_reloading_enabled = True
+    mock_bot._connections = dict[str, Client]()
+    mock_bot.plugin_dir = plugin_dir = tmp_path / "plugins"
+    await CloudBot._init_routine(mock_bot)
+    assert mock_bot.mock_calls == [
         call.plugin_manager.load_all(plugin_dir),
         call.plugin_reloader.start(str(plugin_dir)),
         call.config_reloader.start(),
@@ -188,10 +188,10 @@ class TestProcessing:
     async def test_irc_catch_all(
         self, mock_bot_factory: MockBotFactory
     ) -> None:
-        bot = mock_bot_factory()
-        conn = MockClient(bot=bot, nick="bot")
+        mock_bot = mock_bot_factory()
+        conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
-            bot=bot,
+            bot=mock_bot,
             irc_command="PRIVMSG",
             type=EventType.message,
             chan="#foo",
@@ -221,18 +221,18 @@ class TestProcessing:
         full_hook = RawHook(
             plugin, RawFuncHook.get_hook(coro, raise_on_missing=True)
         )
-        bot.plugin_manager.catch_all_triggers.append(full_hook)
+        mock_bot.plugin_manager.catch_all_triggers.append(full_hook)
 
-        await CloudBot.process(bot, event)
+        await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
     async def test_irc_catch_all_block(
         self, mock_bot_factory: MockBotFactory
     ) -> None:
-        bot = mock_bot_factory()
-        conn = MockClient(bot=bot, nick="bot")
+        mock_bot = mock_bot_factory()
+        conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
-            bot=bot,
+            bot=mock_bot,
             irc_command="PRIVMSG",
             type=EventType.message,
             chan="#foo",
@@ -269,17 +269,17 @@ class TestProcessing:
         full_hook1 = RawHook(
             plugin, RawFuncHook.get_hook(coro1, raise_on_missing=True)
         )
-        bot.plugin_manager.catch_all_triggers.append(full_hook)
-        bot.plugin_manager.catch_all_triggers.append(full_hook1)
+        mock_bot.plugin_manager.catch_all_triggers.append(full_hook)
+        mock_bot.plugin_manager.catch_all_triggers.append(full_hook1)
 
-        await CloudBot.process(bot, event)
+        await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
     async def test_command(self, mock_bot_factory: MockBotFactory) -> None:
-        bot = mock_bot_factory()
-        conn = MockClient(bot=bot, nick="bot")
+        mock_bot = mock_bot_factory()
+        conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
-            bot=bot,
+            bot=mock_bot,
             irc_command="PRIVMSG",
             type=EventType.message,
             chan="#foo",
@@ -311,18 +311,18 @@ class TestProcessing:
         )
 
         for cmd in full_hook.aliases:
-            bot.plugin_manager.commands[cmd] = full_hook
+            mock_bot.plugin_manager.commands[cmd] = full_hook
 
-        await CloudBot.process(bot, event)
+        await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
     async def test_command_partial(
         self, mock_bot_factory: MockBotFactory
     ) -> None:
-        bot = mock_bot_factory()
-        conn = MockClient(bot=bot, nick="bot")
+        mock_bot = mock_bot_factory()
+        conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
-            bot=bot,
+            bot=mock_bot,
             irc_command="PRIVMSG",
             type=EventType.message,
             chan="#foo",
@@ -354,9 +354,9 @@ class TestProcessing:
         )
 
         for cmd in full_hook.aliases:
-            bot.plugin_manager.commands[cmd] = full_hook
+            mock_bot.plugin_manager.commands[cmd] = full_hook
 
-        await CloudBot.process(bot, event)
+        await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([], key=id)
 
         assert conn.mock_calls == [
@@ -364,10 +364,10 @@ class TestProcessing:
         ]
 
     async def test_event(self, mock_bot_factory: MockBotFactory) -> None:
-        bot = mock_bot_factory()
-        conn = MockClient(bot=bot, nick="bot")
+        mock_bot = mock_bot_factory()
+        conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
-            bot=bot,
+            bot=mock_bot,
             irc_command="PRIVMSG",
             type=EventType.message,
             chan="#foo",
@@ -398,20 +398,20 @@ class TestProcessing:
             plugin, EventFuncHook.get_hook(coro, raise_on_missing=True)
         )
         for event_type in full_event_hook.types:
-            bot.plugin_manager.event_type_hooks[event_type].append(
+            mock_bot.plugin_manager.event_type_hooks[event_type].append(
                 full_event_hook
             )
 
-        await CloudBot.process(bot, event)
+        await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_event_hook], key=id)
 
     async def test_event_block(
         self, mock_bot_factory: MockBotFactory, mock_db: MockDB
     ) -> None:
-        bot = mock_bot_factory(db=mock_db)
-        conn = MockClient(bot=bot, nick="bot")
+        mock_bot = mock_bot_factory(db=mock_db)
+        conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
-            bot=bot,
+            bot=mock_bot,
             irc_command="PRIVMSG",
             type=EventType.message,
             chan="#foo",
@@ -451,23 +451,23 @@ class TestProcessing:
             plugin, EventFuncHook.get_hook(coro1, raise_on_missing=True)
         )
         for event_type in full_event_hook.types:
-            bot.plugin_manager.event_type_hooks[event_type].append(
+            mock_bot.plugin_manager.event_type_hooks[event_type].append(
                 full_event_hook
             )
 
         for event_type in full_event_hook1.types:
-            bot.plugin_manager.event_type_hooks[event_type].append(
+            mock_bot.plugin_manager.event_type_hooks[event_type].append(
                 full_event_hook1
             )
 
-        await CloudBot.process(bot, event)
+        await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_event_hook], key=id)
 
     async def test_irc_raw(self, mock_bot_factory: MockBotFactory) -> None:
-        bot = mock_bot_factory()
-        conn = MockClient(bot=bot, nick="bot")
+        mock_bot = mock_bot_factory()
+        conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
-            bot=bot,
+            bot=mock_bot,
             irc_command="PRIVMSG",
             type=EventType.message,
             chan="#foo",
@@ -497,17 +497,17 @@ class TestProcessing:
         full_hook = RawHook(
             plugin, RawFuncHook.get_hook(coro, raise_on_missing=True)
         )
-        bot.plugin_manager.raw_triggers["PRIVMSG"].append(full_hook)
-        await CloudBot.process(bot, event)
+        mock_bot.plugin_manager.raw_triggers["PRIVMSG"].append(full_hook)
+        await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
     async def test_irc_raw_block(
         self, mock_bot_factory: MockBotFactory
     ) -> None:
-        bot = mock_bot_factory()
-        conn = MockClient(bot=bot, nick="bot")
+        mock_bot = mock_bot_factory()
+        conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
-            bot=bot,
+            bot=mock_bot,
             irc_command="PRIVMSG",
             type=EventType.message,
             chan="#foo",
@@ -544,18 +544,18 @@ class TestProcessing:
         full_hook1 = RawHook(
             plugin, RawFuncHook.get_hook(coro1, raise_on_missing=True)
         )
-        bot.plugin_manager.raw_triggers["PRIVMSG"].append(full_hook)
-        bot.plugin_manager.raw_triggers["PRIVMSG"].append(full_hook1)
+        mock_bot.plugin_manager.raw_triggers["PRIVMSG"].append(full_hook)
+        mock_bot.plugin_manager.raw_triggers["PRIVMSG"].append(full_hook1)
 
-        await CloudBot.process(bot, event)
+        await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
 
 async def test_reload_config(mock_bot_factory: MockBotFactory) -> None:
-    bot = mock_bot_factory()
-    conn = MockClient(bot=bot)
-    bot.add_connection("foo", conn)
-    bot.config_manager.load_config = MagicMock()
+    mock_bot = mock_bot_factory()
+    conn = MockClient(bot=mock_bot)
+    mock_bot.add_connection("foo", conn)
+    mock_bot.config_manager.load_config = MagicMock()
     runs: list[Hook[Any, Any]] = []
 
     @hook.config()
@@ -568,12 +568,12 @@ async def test_reload_config(mock_bot_factory: MockBotFactory) -> None:
         plugin, ConfigFuncHook.get_hook(coro, raise_on_missing=True)
     )
 
-    bot.plugin_manager.config_hooks.append(config_hook)
+    mock_bot.plugin_manager.config_hooks.append(config_hook)
 
-    bot.config_manager.load_config.assert_not_called()
-    await CloudBot.reload_config(bot)
+    mock_bot.config_manager.load_config.assert_not_called()
+    await CloudBot.reload_config(mock_bot)
     assert conn.mock_calls == [("reload", (), {})]
-    bot.config_manager.load_config.assert_called()
+    mock_bot.config_manager.load_config.assert_called()
     assert runs == [config_hook]
 
 

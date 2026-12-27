@@ -15,8 +15,8 @@ def test_cats(mock_requests: RequestsMock) -> None:
         "https://catfact.ninja/fact?max_length=100",
         json={"fact": "foobar"},
     )
-    bot = MagicMock(user_agent="user agent")
+    mock_bot = MagicMock(user_agent="user agent")
     reply = MagicMock()
-    assert cats.cats(reply, bot) == "foobar"
-    assert bot.mock_calls == []
+    assert cats.cats(reply, mock_bot) == "foobar"
+    assert mock_bot.mock_calls == []
     assert reply.mock_calls == []

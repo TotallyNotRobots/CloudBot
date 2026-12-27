@@ -239,12 +239,12 @@ class TestCheckReminders:
         self, mock_bot_factory: MockBotFactory, mock_db: MockDB
     ) -> None:
         await remind.load_cache(async_call, mock_db.session())
-        bot = mock_bot_factory()
+        mock_bot = mock_bot_factory()
         mock_conn = MagicMock()
         mock_conn.name = "test"
         mock_conn.ready = True
 
-        await self.check_reminders(mock_db, bot)
+        await self.check_reminders(mock_db, mock_bot)
 
         assert mock_conn.message.mock_calls == []
 
@@ -265,13 +265,13 @@ class TestCheckReminders:
         self, mock_bot_factory: MockBotFactory, mock_db: MockDB
     ) -> None:
         await remind.load_cache(async_call, mock_db.session())
-        bot = mock_bot_factory()
+        mock_bot = mock_bot_factory()
         mock_conn = MagicMock()
         mock_conn.name = "test"
         mock_conn.ready = False
-        bot.add_connection(mock_conn.name, mock_conn)
+        mock_bot.add_connection(mock_conn.name, mock_conn)
 
-        await self.check_reminders(mock_db, bot)
+        await self.check_reminders(mock_db, mock_bot)
 
         assert mock_conn.message.mock_calls == []
 
@@ -292,14 +292,14 @@ class TestCheckReminders:
         self, mock_bot_factory: MockBotFactory, mock_db: MockDB
     ) -> None:
         await remind.load_cache(async_call, mock_db.session())
-        bot = mock_bot_factory()
+        mock_bot = mock_bot_factory()
         mock_conn = MagicMock()
         mock_conn.name = "test"
         mock_conn.ready = True
-        bot.add_connection(mock_conn.name, mock_conn)
+        mock_bot.add_connection(mock_conn.name, mock_conn)
 
         with self.set_delay(40 * minute):
-            await self.check_reminders(mock_db, bot)
+            await self.check_reminders(mock_db, mock_bot)
 
         assert mock_conn.message.mock_calls == [
             call(
@@ -321,13 +321,13 @@ class TestCheckReminders:
         self, mock_bot_factory: MockBotFactory, mock_db: MockDB
     ) -> None:
         await remind.load_cache(async_call, mock_db.session())
-        bot = mock_bot_factory()
+        mock_bot = mock_bot_factory()
         mock_conn = MagicMock()
         mock_conn.name = "test"
         mock_conn.ready = True
-        bot.add_connection(mock_conn.name, mock_conn)
+        mock_bot.add_connection(mock_conn.name, mock_conn)
 
-        await self.check_reminders(mock_db, bot)
+        await self.check_reminders(mock_db, mock_bot)
 
         assert mock_conn.message.mock_calls == [
             call(

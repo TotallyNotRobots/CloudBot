@@ -854,22 +854,22 @@ async def test_create_tables(
     mock_db: MockDB,
 ) -> None:
     db = mock_db
-    bot = mock_bot_factory(db=db)
+    mock_bot = mock_bot_factory(db=db)
     table = Table("test", database.metadata, Column("a", String))
     plugin = MagicMock()
     plugin.title = "test.py"
     plugin.tables = [table]
-    await Plugin.create_tables(plugin, bot)
+    await Plugin.create_tables(plugin, mock_bot)
     assert caplog_bot.record_tuples == [
         ("cloudbot", 20, "Registering tables for test.py")
     ]
     assert plugin.mock_calls == []
-    inspector = inspect(bot.db_engine)
+    inspector = inspect(mock_bot.db_engine)
     assert inspector.has_table(table.name)
 
     caplog_bot.clear()
 
-    Plugin.unregister_tables(plugin, bot)
+    Plugin.unregister_tables(plugin, mock_bot)
     assert caplog_bot.record_tuples == [
         ("cloudbot", 20, "Unregistering tables for test.py")
     ]

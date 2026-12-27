@@ -41,10 +41,10 @@ async def _do_test(
     bot_nick=None,
 ):
     plugin = importlib.import_module(f"plugins.{plugin_name}")
-    bot = mock_bot_factory(base_dir=await anyio.Path.cwd(), loop=loop)
+    mock_bot = mock_bot_factory(base_dir=await anyio.Path.cwd(), loop=loop)
     event = Event(
         hook=MagicMock(),
-        bot=bot,
+        bot=mock_bot,
         conn=MagicMock(),
         channel="#foo",
         nick=nick or "foobar",
