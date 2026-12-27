@@ -1345,59 +1345,10 @@
       "severity": "error"
     },
     {
-      "column": 22,
-      "path": "plugins/core/log.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_log_filename` is missing an annotation for parameter `server`",
-      "severity": "error"
-    },
-    {
-      "column": 30,
-      "path": "plugins/core/log.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_log_filename` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/core/log.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_log_stream` is missing an annotation for parameter `server`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
-      "path": "plugins/core/log.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_log_stream` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "plugins/core/log.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_raw_log_filename` is missing an annotation for parameter `server`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/core/log.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`get_raw_log_stream` is missing an annotation for parameter `server`",
-      "severity": "error"
-    },
-    {
       "column": 33,
       "path": "plugins/core/log.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `name`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "plugins/core/log.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `write`",
       "severity": "error"
     },
     {
@@ -1415,31 +1366,10 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "plugins/core/log.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `flush`",
-      "severity": "error"
-    },
-    {
       "column": 37,
       "path": "plugins/core/log.py",
       "name": "missing-attribute",
       "concise_description": "Object of class `NoneType` has no attribute `name`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/core/log.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `write`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/core/log.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `flush`",
       "severity": "error"
     },
     {
