@@ -9,6 +9,7 @@ from asyncio import Task
 from collections import defaultdict
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from enum import Enum, auto
 from operator import attrgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, cast
@@ -56,7 +57,7 @@ if TYPE_CHECKING:
     from types import ModuleType
 
     from cloudbot.bot import AbstractBot
-    from cloudbot.typedefs import AsyncCallable, OptExcInfo, StrPath
+    from cloudbot.typedefs import AsyncCallable, ExcInfo, OptExcInfo, StrPath
 
 logger = logging.getLogger("cloudbot")
 
@@ -64,6 +65,28 @@ _HookT = TypeVar("_HookT", bound=Hook[Any, Any])
 
 _T = TypeVar("_T")
 _P = ParamSpec("_P")
+
+
+class LoadStatus(Enum):
+    LOADED = auto()
+    DISABLED = auto()
+    FAILED = auto()
+
+
+def _get_exc_info() -> ExcInfo | None:
+    exc_info = sys.exc_info()
+    if exc_info[0] is None:
+        return None
+
+    return exc_info
+
+
+@dataclass(frozen=True, kw_only=True)
+class LoadResult:
+    status: LoadStatus
+    # The error from importing the plugin. Errors from on_start hooks are only
+    # logged, so this isn't set for those
+    exc_info: ExcInfo | None = None
 
 
 @dataclass
@@ -300,7 +323,9 @@ class PluginManager:
                 mark_loaded=False,
             )
 
-    async def load_all(self, plugin_dir: StrPath) -> None:
+    async def load_all(
+        self, plugin_dir: StrPath
+    ) -> list[tuple[StrPath, LoadResult]]:
         """
         Load a plugin from each *.py file in the given directory.
 
@@ -310,17 +335,27 @@ class PluginManager:
         # Load all .py files in the plugins directory and any subdirectory
         # But ignore files starting with _
         path_list = plugin_dir.rglob("[!_]*.py")
+
         # Load plugins asynchronously :O
+        paths = [path async for path in path_list]
         plugins = await asyncio.gather(
-            *[self._prepare_plugin(path) async for path in path_list]
+            *[self._prepare_plugin(path) for path in paths]
         )
+
+        async def _start(
+            path: StrPath, plugin: Plugin | LoadResult
+        ) -> tuple[StrPath, LoadResult]:
+            if isinstance(plugin, LoadResult):
+                return path, plugin
+
+            return path, await self._start_plugin(plugin)
+
         # All of the tables have to be created first, otherwise hooks which use
         # the database could time out waiting for it
-        await asyncio.gather(
+        return await asyncio.gather(
             *[
-                self._start_plugin(plugin)
-                for plugin in plugins
-                if plugin is not None
+                _start(path, plugin)
+                for path, plugin in zip(paths, plugins, strict=True)
             ]
         )
 
@@ -342,18 +377,22 @@ class PluginManager:
 
         return plugin_module
 
-    async def load_plugin(self, path: StrPath) -> None:
+    async def load_plugin(self, path: StrPath) -> LoadResult:
         """
         Loads a plugin from the given path and plugin object,
         then registers all hooks from that plugin.
         """
         plugin = await self._prepare_plugin(path)
-        if plugin is not None:
-            await self._start_plugin(plugin)
+        if isinstance(plugin, LoadResult):
+            return plugin
 
-    async def _prepare_plugin(self, path: StrPath) -> Plugin | None:
+        return await self._start_plugin(plugin)
+
+    async def _prepare_plugin(self, path: StrPath) -> Plugin | LoadResult:
         """
         Import a plugin and create its tables, without running any of its hooks
+
+        Returns a LoadResult if the plugin wasn't loaded
         """
 
         file_path = await async_safe_resolve(path)
@@ -363,7 +402,7 @@ class PluginManager:
         title = ".".join(plugin_path.parts[1:]).rsplit(".", 1)[0]
 
         if not self.can_load(title):
-            return None
+            return LoadResult(status=LoadStatus.DISABLED)
 
         # make sure to unload the previously loaded plugin from this path, if it was loaded.
         if await self.async_get_plugin(file_path):
@@ -374,7 +413,9 @@ class PluginManager:
             plugin_module = self._load_mod(module_name)
         except Exception:
             logger.exception("Error loading %s:", title)
-            return None
+            return LoadResult(
+                status=LoadStatus.FAILED, exc_info=_get_exc_info()
+            )
 
         # create the plugin
         plugin = Plugin(str(file_path), file_name, title, plugin_module)
@@ -386,7 +427,7 @@ class PluginManager:
 
         return plugin
 
-    async def _start_plugin(self, plugin: Plugin) -> None:
+    async def _start_plugin(self, plugin: Plugin) -> LoadResult:
         """
         Run the on_start hooks of a plugin, then register the rest of its hooks
         """
@@ -403,7 +444,7 @@ class PluginManager:
 
                 # unregister databases
                 plugin.unregister_tables(self.bot)
-                return
+                return LoadResult(status=LoadStatus.FAILED)
 
         self._add_plugin(plugin)
 
@@ -505,6 +546,8 @@ class PluginManager:
 
         # we don't need this anymore
         plugin.hooks.get(OnStartHook).clear()
+
+        return LoadResult(status=LoadStatus.LOADED)
 
     def _sort_hooks(self) -> None:
         def _sort_list(hooks: list[_HookT]) -> None:

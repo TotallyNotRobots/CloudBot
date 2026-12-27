@@ -18,7 +18,7 @@ from typing_extensions import TypeVar
 from cloudbot import hook, plugin
 from cloudbot.event import CommandEvent, Event, EventType
 from cloudbot.hook import Priority
-from cloudbot.plugin import Plugin, PluginManager
+from cloudbot.plugin import LoadResult, LoadStatus, Plugin, PluginManager
 from cloudbot.util import database
 from tests.util.mock_module import MockModule
 
@@ -248,12 +248,9 @@ def test_plugin_load_disabled(
             }
         }
     )
-    assert (
-        mock_manager.bot.loop.run_until_complete(
-            mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")
-        )
-        is None
-    )
+    assert mock_manager.bot.loop.run_until_complete(
+        mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")
+    ) == LoadResult(status=LoadStatus.DISABLED)
 
     patch_import_module.assert_not_called()
     patch_import_reload.assert_not_called()
@@ -549,6 +546,80 @@ async def test_load_on_start_error(
         ),
     ]
     assert not mock_manager.plugins
+
+
+@pytest.mark.usefixtures("patch_import_reload")
+class TestLoadResult:
+    async def test_loaded(
+        self,
+        mock_manager: PluginManager,
+        patch_import_module: PatchImportModule,
+    ) -> None:
+        patch_import_module.return_value = MockModule()
+        path = mock_manager.bot.plugin_dir / "test.py"
+        assert await mock_manager.load_plugin(path) == LoadResult(
+            status=LoadStatus.LOADED
+        )
+
+    async def test_import_error(
+        self,
+        mock_manager: PluginManager,
+        patch_import_module: PatchImportModule,
+    ) -> None:
+        error = ImportError("foo")
+        patch_import_module.side_effect = error
+        path = mock_manager.bot.plugin_dir / "test.py"
+        result = await mock_manager.load_plugin(path)
+        assert result.status is LoadStatus.FAILED
+        assert result.exc_info is not None
+        assert result.exc_info[:2] == (ImportError, error)
+        assert not mock_manager.plugins
+
+    async def test_on_start_error(
+        self,
+        mock_manager: PluginManager,
+        patch_import_module: PatchImportModule,
+    ) -> None:
+        @hook.on_start()
+        def start() -> None:
+            raise ValueError
+
+        patch_import_module.return_value = MockModule(start=start)
+        path = mock_manager.bot.plugin_dir / "test.py"
+        assert await mock_manager.load_plugin(path) == LoadResult(
+            status=LoadStatus.FAILED
+        )
+        assert not mock_manager.plugins
+
+    async def test_load_all(
+        self,
+        mock_manager: PluginManager,
+        patch_import_module: PatchImportModule,
+    ) -> None:
+        """One plugin failing doesn't change the results of the others"""
+        plugin_dir = mock_manager.bot.plugin_dir
+        plugin_dir.mkdir(exist_ok=True)
+        for name in ("good", "broken", "disabled"):
+            (plugin_dir / f"{name}.py").touch()
+
+        mock_manager.bot.config_manager.update(
+            {"plugin_loading": {"blacklist": ["disabled"]}}
+        )
+
+        def import_module(name: str) -> MockModule:
+            if name == "plugins.broken":
+                raise ImportError(name)
+
+            return MockModule()
+
+        patch_import_module.side_effect = import_module
+        results = await mock_manager.load_all(plugin_dir)
+        assert {Path(path).name: result.status for path, result in results} == {
+            "good.py": LoadStatus.LOADED,
+            "broken.py": LoadStatus.FAILED,
+            "disabled.py": LoadStatus.DISABLED,
+        }
+        assert set(mock_manager.plugins) == {str(plugin_dir / "good.py")}
 
 
 @pytest.mark.usefixtures("patch_import_reload")
