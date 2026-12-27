@@ -19,7 +19,6 @@ if TYPE_CHECKING:
     from tests.util.mock_db import MockDB
 
 
-@pytest.mark.asyncio
 async def test_load_data(mock_bot_factory: MockBotFactory) -> None:
     bot = mock_bot_factory(
         base_dir=Path(__file__).parent.parent.parent.resolve()

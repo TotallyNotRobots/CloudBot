@@ -24,7 +24,6 @@ def get_statuses(conn: Client, chars: str) -> list[StatusMode]:
     return [server_info.get_server_info(conn).status_modes[c] for c in chars]
 
 
-@pytest.mark.asyncio
 async def test_replace_user_data(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -62,7 +61,6 @@ async def test_replace_user_data(
     assert not chan.users["exampleuser2"].status
 
 
-@pytest.mark.asyncio
 async def test_missing_on_nick(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -75,7 +73,6 @@ async def test_missing_on_nick(
         chan.users.pop("exampleuser3")
 
 
-@pytest.mark.asyncio
 async def test_channel_members(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -153,7 +150,6 @@ NAMES_MOCK_TRAFFIC = [
 ]
 
 
-@pytest.mark.asyncio
 async def test_names_handling(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -187,7 +183,6 @@ async def test_names_handling(
         assert res == []
 
 
-@pytest.mark.asyncio
 async def test_account_tag(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:

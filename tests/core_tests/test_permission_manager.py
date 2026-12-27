@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, cast
 
-import pytest
-
 from cloudbot import permissions
 from cloudbot.config import ConnConfig, GroupConfig
 from cloudbot.permissions import (
@@ -31,7 +29,6 @@ def model_to_dict(obj: Base) -> dict[str, Any]:
     return out
 
 
-@pytest.mark.asyncio
 async def test_manager_load(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -105,7 +102,6 @@ async def test_manager_load(
     assert not manager.user_in_group(user, "admins")
 
 
-@pytest.mark.asyncio
 async def test_add_user_to_group(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -119,7 +115,6 @@ async def test_add_user_to_group(
     assert len(manager.get_group_users("admins")) == 2
 
 
-@pytest.mark.asyncio
 async def test_db(mock_db: MockDB, mock_bot_factory: MockBotFactory) -> None:
     bot = mock_bot_factory(db=mock_db)
     session = mock_db.session()
@@ -221,7 +216,6 @@ async def test_db(mock_db: MockDB, mock_bot_factory: MockBotFactory) -> None:
     assert not manager.has_perm_mask("b", "foo", notice=True)
 
 
-@pytest.mark.asyncio
 async def test_db_config_merge(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:

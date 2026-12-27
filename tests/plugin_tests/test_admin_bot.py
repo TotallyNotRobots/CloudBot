@@ -46,7 +46,6 @@ def test_parse_targets(text: str, chan, out) -> None:
     assert admin_bot.parse_targets(text, chan) == out
 
 
-@pytest.mark.asyncio
 async def test_reload_config() -> None:
     bot = MagicMock()
     loop = asyncio.get_running_loop()
@@ -125,7 +124,6 @@ def test_me(mock_bot: MockBot) -> None:
     ]
 
 
-@pytest.mark.asyncio
 async def test_remove_permission_user(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -200,7 +198,6 @@ async def test_remove_permission_user(
     ]
 
 
-@pytest.mark.asyncio
 async def test_remove_permission_user_too_many_args(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -273,7 +270,6 @@ async def test_remove_permission_user_too_many_args(
     ]
 
 
-@pytest.mark.asyncio
 async def test_remove_permission_user_too_few_args(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:

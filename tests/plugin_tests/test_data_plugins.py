@@ -83,7 +83,6 @@ async def _do_test(
     return res
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("plugin_name", "loader", "data_name", "cmd"),
     [
@@ -124,7 +123,6 @@ async def test_message_reply(
     assert event.conn.message.called
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("plugin_name", "loader", "data_name", "cmd"),
     [
@@ -146,7 +144,6 @@ async def test_action_reply(
     assert event.conn.action.called
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize("seed", list(range(0, 100, 5)))
 async def test_drinks(seed, mock_bot_factory: MockBotFactory) -> None:
     random.seed(seed)
@@ -161,7 +158,6 @@ async def test_drinks(seed, mock_bot_factory: MockBotFactory) -> None:
     assert event.conn.action.called
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("plugin_name", "loader", "data_name", "cmd"),
     [
@@ -185,7 +181,6 @@ async def test_text_return(
     assert res
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize("food", [food.name for food in foods.BASIC_FOOD])
 async def test_foods(food, mock_bot_factory: MockBotFactory) -> None:
     _, event = await _do_test(
@@ -220,7 +215,6 @@ async def test_foods(food, mock_bot_factory: MockBotFactory) -> None:
     event.conn.action.assert_not_called()
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize("attack", [*attacks.ATTACKS])
 async def test_attacks(attack, mock_bot_factory: MockBotFactory) -> None:
     _, event = await _do_test(

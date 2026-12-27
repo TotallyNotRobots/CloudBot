@@ -55,7 +55,6 @@ def test_send_not_connected() -> None:
     assert bot.mock_calls == [call.loop.create_future()]
 
 
-@pytest.mark.asyncio
 @with_mock_db()
 async def test_send_closed() -> None:
     bot = MagicMock(loop=asyncio.get_running_loop())
@@ -115,7 +114,6 @@ class TestLineParsing:
         proto = irc._IrcProtocol(conn)
         return conn, out, proto
 
-    @pytest.mark.asyncio
     async def test_data_received(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
@@ -170,7 +168,6 @@ class TestLineParsing:
         assert caplog_bot.record_tuples == []
         assert conn.mock_calls == []
 
-    @pytest.mark.asyncio
     async def test_broken_line_doesnt_interrupt(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
@@ -231,7 +228,6 @@ class TestLineParsing:
         ]
         assert conn.mock_calls == [("describe_server", (), {})]
 
-    @pytest.mark.asyncio
     async def test_pong(self, caplog_bot: CloudBotLogCaptureFixture) -> None:
         conn, _, proto = self.make_proto()
         proto.data_received(b":server PING hi\r\n")
@@ -240,7 +236,6 @@ class TestLineParsing:
         await self.wait_tasks(cancel=True)
         assert caplog_bot.record_tuples == []
 
-    @pytest.mark.asyncio
     async def test_simple_cmd(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
@@ -269,7 +264,6 @@ class TestLineParsing:
         assert caplog_bot.record_tuples == []
         assert conn.mock_calls == []
 
-    @pytest.mark.asyncio
     async def test_parse_privmsg(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
@@ -300,7 +294,6 @@ class TestLineParsing:
         assert caplog_bot.record_tuples == []
         assert conn.mock_calls == []
 
-    @pytest.mark.asyncio
     async def test_parse_privmsg_ctcp_action(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
@@ -332,7 +325,6 @@ class TestLineParsing:
         assert caplog_bot.record_tuples == []
         assert conn.mock_calls == []
 
-    @pytest.mark.asyncio
     async def test_parse_privmsg_ctcp_version(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
@@ -363,7 +355,6 @@ class TestLineParsing:
         assert caplog_bot.record_tuples == []
         assert conn.mock_calls == []
 
-    @pytest.mark.asyncio
     async def test_parse_privmsg_bad_ctcp(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
@@ -400,7 +391,6 @@ class TestLineParsing:
         ]
         assert conn.mock_calls == []
 
-    @pytest.mark.asyncio
     async def test_parse_privmsg_format_reset(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
@@ -431,7 +421,6 @@ class TestLineParsing:
         assert caplog_bot.record_tuples == []
         assert conn.mock_calls == []
 
-    @pytest.mark.asyncio
     async def test_parse_no_prefix(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
@@ -460,7 +449,6 @@ class TestLineParsing:
         assert caplog_bot.record_tuples == []
         assert conn.mock_calls == []
 
-    @pytest.mark.asyncio
     async def test_parse_pm_privmsg(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
@@ -511,7 +499,6 @@ class TestConnect:
         client.active = True
         return client, bot
 
-    @pytest.mark.asyncio
     @with_mock_db()
     async def test_exc(self, caplog_bot: CloudBotLogCaptureFixture) -> None:
         client, bot = await self.make_client()
@@ -566,7 +553,6 @@ class TestConnect:
         ]
         assert bot.mock_calls == []
 
-    @pytest.mark.asyncio
     @with_mock_db()
     async def test_timeout_exc(
         self, caplog_bot: CloudBotLogCaptureFixture
@@ -618,7 +604,6 @@ class TestConnect:
         ]
         assert bot.mock_calls == []
 
-    @pytest.mark.asyncio
     @with_mock_db()
     async def test_other_exc(
         self, caplog_bot: CloudBotLogCaptureFixture
@@ -640,7 +625,6 @@ class TestConnect:
         ]
         assert bot.mock_calls == []
 
-    @pytest.mark.asyncio
     @with_mock_db()
     async def test_one_connect(
         self, caplog_bot: CloudBotLogCaptureFixture
@@ -667,7 +651,6 @@ class TestConnect:
         ]
         assert bot.mock_calls == []
 
-    @pytest.mark.asyncio
     @with_mock_db()
     async def test_create_socket(
         self, caplog_bot: CloudBotLogCaptureFixture
@@ -694,7 +677,6 @@ class TestConnect:
 
 
 class TestProtocol:
-    @pytest.mark.asyncio
     async def test_connection_made(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
@@ -708,7 +690,6 @@ class TestProtocol:
         assert caplog_bot.record_tuples == []
         assert conn.mock_calls == []
 
-    @pytest.mark.asyncio
     async def test_connection_lost(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
@@ -725,7 +706,6 @@ class TestProtocol:
 
 
 class TestSend:
-    @pytest.mark.asyncio
     async def test_send_sieve_error(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
@@ -753,7 +733,6 @@ class TestSend:
             ("cloudbot", 10, "[testconn|out] >> b'PRIVMSG #foo bar\\r\\n'"),
         ]
 
-    @pytest.mark.asyncio
     async def test_empty_string_sieve_return_aborts_send(
         self, mock_bot: MockBot
     ) -> None:
@@ -774,7 +753,6 @@ class TestSend:
         await proto.send("PRIVMSG #foo bar")
         assert transport.mock_calls == []
 
-    @pytest.mark.asyncio
     async def test_none_sieve_return_aborts_send(
         self, mock_bot: MockBot
     ) -> None:
@@ -795,7 +773,6 @@ class TestSend:
         await proto.send("PRIVMSG #foo bar")
         assert transport.mock_calls == []
 
-    @pytest.mark.asyncio
     async def test_sieve_returns_non_utf8(self, mock_bot: MockBot) -> None:
         conn = MockIrcClient(bot=mock_bot)
         proto = irc._IrcProtocol(conn)

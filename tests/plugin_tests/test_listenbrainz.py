@@ -39,7 +39,6 @@ def test_get_account(mock_db: MockDB) -> None:
     assert listenbrainz.get_account("foo1", "baa") == "baa"
 
 
-@pytest.mark.asyncio
 async def test_api(mock_bot_factory: MockBotFactory) -> None:
     _ = mock_bot_factory(config={})
 
@@ -145,7 +144,6 @@ def _add_empty_now_playing(
     )
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_listenbrainz_now_playing(
     mock_db: MockDB,
@@ -176,7 +174,6 @@ async def test_listenbrainz_now_playing(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_listenbrainz_last_listened(
     mock_db: MockDB,
@@ -230,7 +227,6 @@ async def test_listenbrainz_last_listened(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_listenbrainz_stale_now_playing(
     mock_db: MockDB,
@@ -299,7 +295,6 @@ async def test_listenbrainz_stale_now_playing(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_listenbrainz_update_account(
     mock_db: MockDB,
@@ -333,7 +328,6 @@ async def test_listenbrainz_update_account(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_listenbrainz_no_recent_tracks(
     mock_db: MockDB,
@@ -373,7 +367,6 @@ async def test_listenbrainz_no_recent_tracks(
     assert mock_db.get_data(listenbrainz.ListenbrainzAccount) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_listenbrainz_unknown_user(
     mock_db: MockDB,
@@ -400,7 +393,6 @@ async def test_listenbrainz_unknown_user(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_listenbrainz_no_account(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -417,7 +409,6 @@ async def test_listenbrainz_no_account(
     assert mock_db.get_data(listenbrainz.ListenbrainzAccount) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_listenbrainz_dontsave(
     mock_db: MockDB,

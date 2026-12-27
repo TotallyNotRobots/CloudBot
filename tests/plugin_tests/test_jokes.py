@@ -14,7 +14,6 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot, MockBotFactory
 
 
-@pytest.mark.asyncio
 async def test_load_jokes(mock_bot_factory: MockBotFactory) -> None:
     mock_bot = mock_bot_factory(
         base_dir=Path(__file__).parent.parent.parent.resolve()

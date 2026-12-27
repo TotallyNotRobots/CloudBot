@@ -16,7 +16,6 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBotFactory
 
 
-@pytest.mark.asyncio
 async def test_do_joins(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -47,7 +46,6 @@ async def test_do_joins(
     ]
 
 
-@pytest.mark.asyncio
 async def test_invite_join(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -58,7 +56,6 @@ async def test_invite_join(
     assert conn.mock_calls == [("send", ("JOIN #bar", True), {})]
 
 
-@pytest.mark.asyncio
 async def test_invite_join_disabled(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -70,7 +67,6 @@ async def test_invite_join_disabled(
     assert conn.mock_calls == []
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("config", "calls"),
     [

@@ -172,7 +172,6 @@ def test_exact_override() -> None:
         assert first_match.allow is True
 
 
-@pytest.mark.asyncio
 async def test_check_channel_permissions() -> None:
     event = MagicMock()
     event.chan = "#foo"
@@ -307,7 +306,6 @@ def test_format() -> None:
 
 
 class TestSetOptOut:
-    @pytest.mark.asyncio
     async def test_cmd(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         with mock_db.session() as session:
             mock_db.create_table(optout.OptOut)
@@ -381,7 +379,6 @@ class TestSetOptOut:
 
 
 class TestDelOptOut:
-    @pytest.mark.asyncio
     async def test_del_cmd(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         with mock_db.session() as session:
             mock_db.create_table(optout.OptOut)
@@ -479,7 +476,6 @@ class TestDelOptOut:
 
 
 class TestClearOptOut:
-    @pytest.mark.asyncio
     async def test_clear_cmd(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         with mock_db.session() as session:
             mock_db.create_table(optout.OptOut)

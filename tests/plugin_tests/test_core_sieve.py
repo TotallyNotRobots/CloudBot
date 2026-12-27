@@ -158,7 +158,6 @@ def test_check_acls_no_chan(mock_bot: MockBot) -> None:
     assert core_sieve.check_acls(event.bot, event, event.hook) is event
 
 
-@pytest.mark.asyncio
 async def test_permissions(mock_bot: MockBot) -> None:
     _conn, event = make_command_event(mock_bot=mock_bot)
     event.hook.permissions = ["admin"]
@@ -172,7 +171,6 @@ async def test_permissions(mock_bot: MockBot) -> None:
         assert res is None
 
 
-@pytest.mark.asyncio
 async def test_permissions_no_perms(mock_bot: MockBot) -> None:
     _conn, event = make_command_event(mock_bot=mock_bot)
     event.hook.permissions = []

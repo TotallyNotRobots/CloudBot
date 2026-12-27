@@ -480,7 +480,6 @@ def test_update_account(
     assert mock_db.get_data(librefm.LibrefmAccount) == [("foo", "myaccount")]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 @pytest.mark.usefixtures("patch_try_shorten")
 async def test_displaybandinfo_no_tags(

@@ -30,7 +30,6 @@ def test_get_account(mock_db: MockDB) -> None:
     assert lastfm.get_account("foo1", "baa") == "baa"
 
 
-@pytest.mark.asyncio
 async def test_api(mock_bot_factory: MockBotFactory) -> None:
     _ = mock_bot_factory(config={"api_keys": {"lastfm": "hunter20"}})
 
@@ -316,7 +315,6 @@ class TestTopTrack:
         assert out == expected
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_save_account(
     mock_db: MockDB,
@@ -416,7 +414,6 @@ async def test_save_account(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_update_account(
     mock_db: MockDB,

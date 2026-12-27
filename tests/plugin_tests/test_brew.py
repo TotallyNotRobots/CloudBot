@@ -14,7 +14,6 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBotFactory
 
 
-@pytest.mark.asyncio
 async def test_no_key(mock_bot_factory: MockBotFactory) -> None:
     bot = mock_bot_factory(config={"api_keys": {}})
     reply = MagicMock()
@@ -25,7 +24,6 @@ async def test_no_key(mock_bot_factory: MockBotFactory) -> None:
     assert result == "No brewerydb API key set."
 
 
-@pytest.mark.asyncio
 async def test_empty_body(
     mock_bot_factory: MockBotFactory, mock_requests: RequestsMock
 ) -> None:
@@ -55,7 +53,6 @@ async def test_empty_body(
     assert result == "No results found."
 
 
-@pytest.mark.asyncio
 async def test_no_results(
     mock_bot_factory: MockBotFactory, mock_requests: RequestsMock
 ) -> None:
@@ -85,7 +82,6 @@ async def test_no_results(
     assert result == "No results found."
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("style", "abv", "website", "out"),
     [

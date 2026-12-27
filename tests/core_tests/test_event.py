@@ -74,7 +74,6 @@ def test_event_ctcp_no_rarget(mock_bot: MockBot) -> None:
     assert conn.mock_calls == []
 
 
-@pytest.mark.asyncio
 @pytest.mark.usefixtures("caplog_bot")
 async def test_check_permission(mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
@@ -87,7 +86,6 @@ async def test_check_permission(mock_bot: MockBot) -> None:
     assert has_perm_mask.mock_calls == [call("n!u@h", "foo", notice=True)]
 
 
-@pytest.mark.asyncio
 @pytest.mark.usefixtures("caplog_bot")
 async def test_check_permission_no_hooks(mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
@@ -97,7 +95,6 @@ async def test_check_permission_no_hooks(mock_bot: MockBot) -> None:
     assert conn.mock_calls == []
 
 
-@pytest.mark.asyncio
 @pytest.mark.usefixtures("caplog_bot")
 async def test_check_permission_hooks(
     mock_bot: MockBot, patch_import_module: PatchImportModule
@@ -235,7 +232,6 @@ def test_irc_out_prepare_error_threaded(mock_bot: MockBot) -> None:
     assert event.parsed_line is None
 
 
-@pytest.mark.asyncio
 async def test_irc_out_prepare(mock_bot: MockBot) -> None:
     _hook = MagicMock(required_args=["parsed_line"])
     event = IrcOutEvent(
@@ -254,7 +250,6 @@ def test_get_irc_raw(mock_bot: MockBot) -> None:
     assert dict(event)["irc_raw"] == "foo"
 
 
-@pytest.mark.asyncio
 async def test_irc_out_prepare_error(mock_bot: MockBot) -> None:
     _hook = MagicMock(required_args=["parsed_line"])
     event = IrcOutEvent(

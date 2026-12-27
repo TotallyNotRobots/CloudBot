@@ -4,7 +4,6 @@ import datetime as dt
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, call, patch
 
-import pytest
 from irclib.parser import Prefix
 
 from cloudbot.util.web import Syntax
@@ -99,7 +98,6 @@ def test_tellcmd(mock_db: MockDB) -> None:
     assert tell.count_unread(session, mock_conn.name, "OtherUser") == 10
 
 
-@pytest.mark.asyncio
 async def test_showtells(
     mock_db: MockDB,
     freeze_time: FrozenDateTimeFactory,
@@ -149,7 +147,6 @@ async def test_showtells(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_showtells_no_tells(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -350,7 +347,6 @@ def test_tellinput_multiple(mock_db: MockDB, mock_bot: MockBot) -> None:
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_can_send_to_user(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -365,7 +361,6 @@ async def test_can_send_to_user(
     assert tell.can_send_to_user(conn, sender_mask, target) is True
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_can_send_to_user_disabled(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -382,7 +377,6 @@ async def test_can_send_to_user_disabled(
     assert tell.can_send_to_user(conn, sender_mask, target) is False
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_can_send_to_user_ignored(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -417,7 +411,6 @@ def test_load_disabled(mock_db: MockDB) -> None:
     assert tell.disable_cache == {"foo": {"bar"}}
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_add_disabled(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -435,7 +428,6 @@ async def test_add_disabled(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_del_disabled(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -478,7 +470,6 @@ def test_load_ignored(mock_db: MockDB) -> None:
     assert tell.ignore_cache == {"foo": {"bar": ["baz"]}}
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_disable(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -500,7 +491,6 @@ async def test_tell_disable(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_disable_self(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -522,7 +512,6 @@ async def test_tell_disable_self(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_disable_no_perms(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -546,7 +535,6 @@ async def test_tell_disable_no_perms(
     assert mock_db.get_data(tell.TellDisable) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_disable_other(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -568,7 +556,6 @@ async def test_tell_disable_other(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_disable_already_disabled(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -598,7 +585,6 @@ async def test_tell_disable_already_disabled(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_disable_already_disabled_other(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -628,7 +614,6 @@ async def test_tell_disable_already_disabled_other(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_enable(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -656,7 +641,6 @@ async def test_tell_enable(
     assert mock_db.get_data(tell.TellDisable) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_enable_self(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -684,7 +668,6 @@ async def test_tell_enable_self(
     assert mock_db.get_data(tell.TellDisable) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_enable_no_perms(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -708,7 +691,6 @@ async def test_tell_enable_no_perms(
     assert mock_db.get_data(tell.TellDisable) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_enable_other(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -736,7 +718,6 @@ async def test_tell_enable_other(
     assert mock_db.get_data(tell.TellDisable) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_enable_already_enabled(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -756,7 +737,6 @@ async def test_tell_enable_already_enabled(
     assert mock_db.get_data(tell.TellDisable) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_enable_already_enabled_other(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -776,7 +756,6 @@ async def test_tell_enable_already_enabled_other(
     assert mock_db.get_data(tell.TellDisable) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_list_disabled(
     mock_db: MockDB, mock_bot_factory: MockBotFactory, patch_paste
@@ -812,7 +791,6 @@ async def test_tell_list_disabled(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_ignore(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -837,7 +815,6 @@ async def test_tell_ignore(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_ignore_existing(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -862,7 +839,6 @@ async def test_tell_ignore_existing(
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_unignore_not_Set(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -885,7 +861,6 @@ async def test_tell_unignore_not_Set(
     assert mock_db.get_data(tell.TellIgnore) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_unignore(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -913,7 +888,6 @@ async def test_tell_unignore(
     assert mock_db.get_data(tell.TellIgnore) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_list_ignores(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -939,7 +913,6 @@ async def test_tell_list_ignores(
     assert event.mock_calls == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 async def test_tell_list_ignores_empty(
     mock_db: MockDB, mock_bot_factory: MockBotFactory

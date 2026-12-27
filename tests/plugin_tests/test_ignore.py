@@ -3,8 +3,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock
 
-import pytest
-
 from cloudbot.event import CommandEvent, Event
 from cloudbot.hook import CommandFuncHook, RawFuncHook, command, irc_raw
 from cloudbot.plugin import Plugin
@@ -26,7 +24,6 @@ def setup_db(mock_db: MockDB) -> None:
     ignore.load_cache(sess)
 
 
-@pytest.mark.asyncio
 async def test_ignore(
     mock_db: MockDB, patch_paste, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -102,7 +99,6 @@ def test_ignore_case(mock_db: MockDB) -> None:
     assert mock_db.get_data(ignore.Ignored) == []
 
 
-@pytest.mark.asyncio
 async def test_ignore_sieve_allows_irc_raw(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -132,7 +128,6 @@ async def test_ignore_sieve_allows_irc_raw(
     assert (await ignore.ignore_sieve(bot, event, _hook)) is event
 
 
-@pytest.mark.asyncio
 async def test_ignore_sieve_allows_non_user(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -168,7 +163,6 @@ async def test_ignore_sieve_allows_non_user(
     assert (await ignore.ignore_sieve(bot, event, _hook)) is event
 
 
-@pytest.mark.asyncio
 async def test_ignore_sieve_block(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -204,7 +198,6 @@ async def test_ignore_sieve_block(
     assert (await ignore.ignore_sieve(bot, event, _hook)) is None
 
 
-@pytest.mark.asyncio
 async def test_ignore_sieve_allows_unignore(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -240,7 +233,6 @@ async def test_ignore_sieve_allows_unignore(
     assert (await ignore.ignore_sieve(bot, event, _hook)) is event
 
 
-@pytest.mark.asyncio
 async def test_ignore_sieve_no_match(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:

@@ -17,7 +17,6 @@ if TYPE_CHECKING:
     from tests.util.mock_db import MockDB
 
 
-@pytest.mark.asyncio
 async def test_chainlist_empty(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -30,7 +29,6 @@ async def test_chainlist_empty(
     assert event.mock_calls == []
 
 
-@pytest.mark.asyncio
 async def test_chainlist(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -54,7 +52,6 @@ async def test_chainlist(
     assert event.mock_calls == [call.notice("func")]
 
 
-@pytest.mark.asyncio
 async def test_chainallow_bad_subcmd(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -66,7 +63,6 @@ async def test_chainallow_bad_subcmd(
     assert notice_doc.mock_calls == [call()]
 
 
-@pytest.mark.asyncio
 async def test_chainallow_add_no_args(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -78,7 +74,6 @@ async def test_chainallow_add_no_args(
     assert notice_doc.mock_calls == [call()]
 
 
-@pytest.mark.asyncio
 async def test_chainallow_add_no_cmd(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -90,7 +85,6 @@ async def test_chainallow_add_no_cmd(
     assert notice_doc.mock_calls == []
 
 
-@pytest.mark.asyncio
 async def test_chainallow_del_no_cmd(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -102,7 +96,6 @@ async def test_chainallow_del_no_cmd(
     assert notice_doc.mock_calls == []
 
 
-@pytest.mark.asyncio
 async def test_chainallow_del_hook_not_set(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -134,7 +127,6 @@ async def test_chainallow_del_hook_not_set(
     assert mock_db.get_data(chain.Commands) == []
 
 
-@pytest.mark.asyncio
 async def test_chainallow_del_hook(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -175,7 +167,6 @@ def reset_allowcache() -> None:
     chain.allow_cache.clear()
 
 
-@pytest.mark.asyncio
 async def test_chainallow_add_hook_no_arg(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -207,7 +198,6 @@ async def test_chainallow_add_hook_no_arg(
     assert mock_db.get_data(chain.Commands) == [("foo.other_hook_func", True)]
 
 
-@pytest.mark.asyncio
 async def test_chainallow_add_hook_allow(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -241,7 +231,6 @@ async def test_chainallow_add_hook_allow(
     assert mock_db.get_data(chain.Commands) == [("foo.other_hook_func", True)]
 
 
-@pytest.mark.asyncio
 async def test_chainallow_add_hook_allow_update(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -283,7 +272,6 @@ async def test_chainallow_add_hook_allow_update(
     assert mock_db.get_data(chain.Commands) == [("foo.other_hook_func", True)]
 
 
-@pytest.mark.asyncio
 async def test_chainallow_add_hook_deny(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -317,7 +305,6 @@ async def test_chainallow_add_hook_deny(
     assert mock_db.get_data(chain.Commands) == [("foo.other_hook_func", False)]
 
 
-@pytest.mark.asyncio
 async def test_chainallow_add_hook_bad_arg(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -351,7 +338,6 @@ async def test_chainallow_add_hook_bad_arg(
     assert mock_db.get_data(chain.Commands) == []
 
 
-@pytest.mark.asyncio
 async def test_chainallow_add_cmd(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -383,7 +369,6 @@ async def test_chainallow_add_cmd(
     assert mock_db.get_data(chain.Commands) == [("foo.hook_func", True)]
 
 
-@pytest.mark.asyncio
 async def test_chainallow_add_partial_cmd(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:

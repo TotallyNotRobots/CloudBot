@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from unittest.mock import call
 
-import pytest
 from irclib.parser import Message, ParamList
 
 from plugins.core import chan_key_db, server_info
@@ -23,7 +22,6 @@ def make_conn(
     return MockIrcClient(bot=bot, name="conn", nick="foobot")
 
 
-@pytest.mark.asyncio
 async def test_load_keys(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -44,7 +42,6 @@ async def test_load_keys(
     assert conn.get_channel_key("#foo") is None
 
 
-@pytest.mark.asyncio
 async def test_handle_modes(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -107,7 +104,6 @@ async def test_handle_modes(
     assert mock_db.get_data(chan_key_db.ChannelKey) == []
 
 
-@pytest.mark.asyncio
 async def test_check_send_key(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -135,7 +131,6 @@ async def test_check_send_key(
     ]
 
 
-@pytest.mark.asyncio
 async def test_key_use(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:

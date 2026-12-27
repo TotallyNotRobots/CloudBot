@@ -7,7 +7,6 @@ from plugins.core import core_ctcp
 from tests.util import with_frozen_time
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("text", "out"),
     [

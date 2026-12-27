@@ -15,7 +15,6 @@ if TYPE_CHECKING:
     from tests.util.mock_db import MockDB
 
 
-@pytest.mark.asyncio
 async def test_empty_init(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -42,7 +41,6 @@ async def test_empty_init(
     assert db_init(mock_bot)
 
 
-@pytest.mark.asyncio
 async def test_init_no_upgrade(
     mock_db: MockDB,
     mock_bot_factory: MockBotFactory,
@@ -79,7 +77,6 @@ async def test_init_no_upgrade(
     ]
 
 
-@pytest.mark.asyncio
 @pytest.mark.usefixtures("caplog_bot")
 async def test_get_db_version(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -108,7 +105,6 @@ async def test_get_db_version(
     assert get_db_version(cfg) == ""
 
 
-@pytest.mark.asyncio
 @pytest.mark.usefixtures("caplog_bot")
 async def test_get_schema_version(
     mock_db: MockDB, mock_bot_factory: MockBotFactory

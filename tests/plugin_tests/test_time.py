@@ -4,7 +4,7 @@ import time
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
-import pytest_asyncio
+import pytest
 import responses
 from responses import RequestsMock
 from responses.matchers import query_param_matcher
@@ -14,16 +14,12 @@ from plugins import time_plugin
 from tests.util import with_frozen_time, wrap_hook_response
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator
-
     from tests.util.mock_bot import MockBot, MockBotFactory
 
 
-@pytest_asyncio.fixture()
-async def setup_api(
-    mock_bot_factory: MockBotFactory,
-) -> AsyncGenerator[MockBot]:
-    yield mock_bot_factory(
+@pytest.fixture
+async def setup_api(mock_bot_factory: MockBotFactory) -> MockBot:
+    return mock_bot_factory(
         config={
             "api_keys": {"google_dev_key": "APIKEY"},
             "location_bias_cc": None,
