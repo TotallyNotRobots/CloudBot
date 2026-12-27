@@ -488,7 +488,10 @@ class Event(Mapping[str, Any]):
         if self.conn is None:
             raise EventNoConnError
 
-        if self.has_permission(permission, notice=notice):
+        # The permission lookup queries the database, run it off the event loop
+        if await self.async_call(
+            self.has_permission, permission, notice=notice
+        ):
             return True
 
         for perm_hook in self.bot.plugin_manager.perm_hooks[permission]:

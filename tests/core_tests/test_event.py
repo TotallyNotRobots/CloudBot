@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, call, patch
 
@@ -85,6 +86,25 @@ async def test_check_permission(mock_bot: MockBot) -> None:
     res = await event.check_permission("foo")
     assert res is True
     assert has_perm_mask.mock_calls == [call("n!u@h", "foo", notice=True)]
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("caplog_bot")
+async def test_check_permission_db_lookup_off_event_loop(
+    mock_bot: MockBot,
+) -> None:
+    conn = MockClient(bot=mock_bot)
+    event = Event(conn=conn, mask="n!u@h", bot=mock_bot, hook=MagicMock())
+    threads: list[int] = []
+
+    def has_perm_mask(*_args: object, **_kwargs: object) -> bool:
+        threads.append(threading.get_ident())
+        return True
+
+    conn.permissions = MagicMock(has_perm_mask=has_perm_mask)
+    assert await event.check_permission("foo") is True
+    assert threads
+    assert threads[0] != threading.get_ident()
 
 
 @pytest.mark.asyncio
