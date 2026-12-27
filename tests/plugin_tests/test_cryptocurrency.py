@@ -257,6 +257,35 @@ def _run_alias(mock_bot: MockBot):
     return wrap_hook_response(cryptocurrency.btc_alias, event)
 
 
+def test_xno_alias(monkeypatch: pytest.MonkeyPatch, mock_bot: MockBot) -> None:
+    seen: list[str] = []
+
+    def fake_crypto_command(text: str) -> str:
+        seen.append(text)
+        return "quote"
+
+    monkeypatch.setattr(cryptocurrency, "crypto_command", fake_crypto_command)
+    conn = MockClient(bot=mock_bot)
+
+    event = CommandEvent(
+        text="EUR",
+        cmd_prefix=".",
+        triggered_command="nano",
+        hook=MagicMock(),
+        base_event=Event(
+            bot=conn.bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=MagicMock(),
+        ),
+    )
+    res = wrap_hook_response(cryptocurrency.xno_alias, event)
+
+    assert res == [HookResult(return_type="return", value="quote")]
+    assert seen == ["xno EUR"]
+
+
 def test_btc_alias(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
     init_response(mock_requests)
 
