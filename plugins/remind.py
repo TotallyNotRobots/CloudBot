@@ -16,18 +16,10 @@ from __future__ import annotations
 import datetime as dt
 import time
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, final
 
-from sqlalchemy import (
-    Column,
-    DateTime,
-    PrimaryKeyConstraint,
-    String,
-    Table,
-    delete,
-    insert,
-    select,
-)
+from sqlalchemy import delete, insert, select
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import colors, database
@@ -35,24 +27,23 @@ from cloudbot.util.timeformat import format_time, time_since
 from cloudbot.util.timeparse import time_parse
 
 if TYPE_CHECKING:
-    from sqlalchemy.orm import Session
-
     from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.event import CommandEvent
     from cloudbot.event_functions import EventAsyncCall
 
-table = Table(
-    "reminders",
-    database.metadata,
-    Column("network", String),
-    Column("added_user", String),
-    Column("added_time", DateTime),
-    Column("added_chan", String),
-    Column("message", String),
-    Column("remind_time", DateTime),
-    PrimaryKeyConstraint("network", "added_user", "added_time"),
-)
+
+@final
+class Reminder(database.Base):
+    __tablename__ = "reminders"
+
+    network: Mapped[str] = mapped_column(primary_key=True)
+    added_user: Mapped[str] = mapped_column(primary_key=True)
+    added_time: Mapped[dt.datetime] = mapped_column(primary_key=True)
+    added_chan: Mapped[str]
+    message: Mapped[str]
+    remind_time: Mapped[dt.datetime]
+
 
 ReminderCacheEntry = tuple[str, datetime, datetime, str, str]
 
@@ -63,10 +54,10 @@ async def delete_reminder(
     async_call: EventAsyncCall, db: Session, network, remind_time, user
 ) -> None:
     query = (
-        delete(table)
-        .where(table.c.network == network.lower())
-        .where(table.c.remind_time == remind_time)
-        .where(table.c.added_user == user.lower())
+        delete(Reminder)
+        .where(Reminder.network == network.lower())
+        .where(Reminder.remind_time == remind_time)
+        .where(Reminder.added_user == user.lower())
     )
     await async_call(db.execute, query)
     await async_call(db.commit)
@@ -76,9 +67,9 @@ async def delete_all(
     async_call: EventAsyncCall, db: Session, network, user
 ) -> None:
     query = (
-        delete(table)
-        .where(table.c.network == network.lower())
-        .where(table.c.added_user == user.lower())
+        delete(Reminder)
+        .where(Reminder.network == network.lower())
+        .where(Reminder.added_user == user.lower())
     )
     await async_call(db.execute, query)
     await async_call(db.commit)
@@ -94,7 +85,7 @@ async def add_reminder(
     remind_time,
     added_time,
 ) -> None:
-    query = insert(table).values(
+    query = insert(Reminder).values(
         network=network.lower(),
         added_user=added_user.lower(),
         added_time=added_time,
@@ -108,7 +99,7 @@ async def add_reminder(
 
 @hook.on_start()
 async def load_cache(async_call: EventAsyncCall, db: Session) -> None:
-    new_cache: list[tuple[str, dt.datetime, dt.datetime, str, str]] = []
+    new_cache: list[ReminderCacheEntry] = []
 
     for network, remind_time, added_time, user, message in await async_call(
         _load_cache_db, db
@@ -119,8 +110,8 @@ async def load_cache(async_call: EventAsyncCall, db: Session) -> None:
     reminder_cache.extend(new_cache)
 
 
-def _load_cache_db(db: Session):
-    query = db.execute(select(table))
+def _load_cache_db(db: Session) -> list[ReminderCacheEntry]:
+    query = db.scalars(select(Reminder))
     return [
         (
             row.network,
