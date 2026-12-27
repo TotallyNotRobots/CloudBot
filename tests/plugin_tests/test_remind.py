@@ -28,7 +28,7 @@ hour = 60 * minute
 
 @pytest.fixture
 def setup_db(mock_db: MockDB) -> None:
-    mock_db.create_table(remind.table)
+    mock_db.create_table(remind.Reminder)
 
 
 _P = ParamSpec("_P")
@@ -71,7 +71,7 @@ async def test_invalid_reminder(mock_db: MockDB) -> None:
 
     assert not result
 
-    assert mock_db.get_data(remind.table) == []
+    assert mock_db.get_data(remind.Reminder) == []
 
 
 @pytest.mark.asyncio
@@ -89,7 +89,7 @@ async def test_invalid_reminder_time(mock_db: MockDB) -> None:
 
     assert result == "Invalid input."
 
-    assert mock_db.get_data(remind.table) == []
+    assert mock_db.get_data(remind.Reminder) == []
 
 
 @pytest.mark.asyncio
@@ -114,7 +114,7 @@ async def test_invalid_reminder_overtime(mock_db: MockDB) -> None:
 
     assert result == expected
 
-    assert mock_db.get_data(remind.table) == []
+    assert mock_db.get_data(remind.Reminder) == []
 
 
 @pytest.mark.asyncio
@@ -141,7 +141,7 @@ async def test_add_reminder(mock_db: MockDB) -> None:
 
     assert result == expected
 
-    assert mock_db.get_data(remind.table) == [
+    assert mock_db.get_data(remind.Reminder) == [
         ("test", "user", now, "#chan", "some reminder", remind_time)
     ]
 
@@ -171,7 +171,7 @@ async def test_add_reminder_fail_count(mock_db: MockDB) -> None:
 
     for row in data:
         mock_db.add_row(
-            remind.table,
+            remind.Reminder,
             network=row[0],
             added_user=row[1],
             added_time=row[2],
@@ -198,7 +198,7 @@ async def test_add_reminder_fail_count(mock_db: MockDB) -> None:
 
     assert result == expected
 
-    assert mock_db.get_data(remind.table) == data
+    assert mock_db.get_data(remind.Reminder) == data
 
 
 class TestCheckReminders:
@@ -227,7 +227,7 @@ class TestCheckReminders:
 
     async def check_reminders(self, mock_db: MockDB, bot: MockBot) -> None:
         mock_db.add_row(
-            remind.table,
+            remind.Reminder,
             network="test",
             added_user="user",
             added_time=self.set_time,
@@ -254,7 +254,7 @@ class TestCheckReminders:
 
         assert mock_conn.message.mock_calls == []
 
-        assert mock_db.get_data(remind.table) == [
+        assert mock_db.get_data(remind.Reminder) == [
             (
                 "test",
                 "user",
@@ -282,7 +282,7 @@ class TestCheckReminders:
 
         assert mock_conn.message.mock_calls == []
 
-        assert mock_db.get_data(remind.table) == [
+        assert mock_db.get_data(remind.Reminder) == [
             (
                 "test",
                 "user",
@@ -321,7 +321,7 @@ class TestCheckReminders:
             ),
         ]
 
-        assert mock_db.get_data(remind.table) == []
+        assert mock_db.get_data(remind.Reminder) == []
 
     @pytest.mark.asyncio
     @with_frozen_time()
@@ -345,7 +345,7 @@ class TestCheckReminders:
             call("user", '"a reminder"'),
         ]
 
-        assert mock_db.get_data(remind.table) == []
+        assert mock_db.get_data(remind.Reminder) == []
 
 
 @pytest.mark.asyncio
@@ -354,7 +354,7 @@ async def test_clear_reminders(mock_db: MockDB) -> None:
     now = dt.datetime.now()
 
     mock_db.add_row(
-        remind.table,
+        remind.Reminder,
         network="test",
         added_user="user",
         added_time=now,
@@ -363,7 +363,7 @@ async def test_clear_reminders(mock_db: MockDB) -> None:
         remind_time=now + (2 * hour),
     )
 
-    assert len(mock_db.get_data(remind.table)) == 1
+    assert len(mock_db.get_data(remind.Reminder)) == 1
 
     await remind.load_cache(async_call, mock_db.session())
 
@@ -384,13 +384,13 @@ async def test_clear_reminders(mock_db: MockDB) -> None:
 
     assert result == "Deleted all (1) reminders for user!"
 
-    assert mock_db.get_data(remind.table) == []
+    assert mock_db.get_data(remind.Reminder) == []
 
 
 @pytest.mark.asyncio
 async def test_clear_reminders_empty(mock_db: MockDB) -> None:
-    mock_db.create_table(remind.table)
-    assert mock_db.get_data(remind.table) == []
+    mock_db.create_table(remind.Reminder)
+    assert mock_db.get_data(remind.Reminder) == []
 
     await remind.load_cache(async_call, mock_db.session())
 
@@ -411,4 +411,4 @@ async def test_clear_reminders_empty(mock_db: MockDB) -> None:
 
     assert result == "You have no reminders to delete."
 
-    assert mock_db.get_data(remind.table) == []
+    assert mock_db.get_data(remind.Reminder) == []
