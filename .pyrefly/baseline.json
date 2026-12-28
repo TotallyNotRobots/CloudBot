@@ -43,13 +43,6 @@
       "severity": "warn"
     },
     {
-      "column": 20,
-      "path": "cloudbot/permissions.py",
-      "name": "redundant-cast",
-      "concise_description": "Redundant cast: `Group | None` is the same type as `Group | None`",
-      "severity": "warn"
-    },
-    {
       "column": 37,
       "path": "cloudbot/reloader.py",
       "name": "bad-argument-type",
@@ -155,31 +148,10 @@
       "severity": "error"
     },
     {
-      "column": 26,
-      "path": "plugins/admin_bot.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `permissions`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "plugins/admin_bot.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `permissions`",
-      "severity": "error"
-    },
-    {
-      "column": 28,
+      "column": 5,
       "path": "plugins/admin_bot.py",
       "name": "implicit-any-parameter",
       "concise_description": "`remove_user_from_group` is missing an annotation for parameter `user`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "plugins/admin_bot.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `permissions`",
       "severity": "error"
     },
     {
@@ -4863,6 +4835,20 @@
       "path": "tests/plugin_tests/test_tell.py",
       "name": "implicit-any-parameter",
       "concise_description": "`_test` is missing an annotation for parameter `output`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "tests/plugin_tests/test_tell.py",
+      "name": "method-assign",
+      "concise_description": "Cannot assign to method `has_permission`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "tests/plugin_tests/test_tell.py",
+      "name": "method-assign",
+      "concise_description": "Cannot assign to method `has_permission`",
       "severity": "error"
     },
     {

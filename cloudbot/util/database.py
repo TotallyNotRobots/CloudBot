@@ -36,11 +36,15 @@ Session: scoped_session[sa_orm.Session] = scoped_session(
     sessionmaker(future=True)
 )
 
+# Session not scoped to a thread, more useful with context managers
+make_session: sessionmaker[sa_orm.Session] = sessionmaker(future=True)
+
 
 def configure(bind: Engine | None = None) -> None:
     close_all_sessions()
     Session.remove()
     Session.configure(bind=bind)
+    make_session.configure(bind=bind)
 
 
 _T = TypeVar("_T", bound=ReadOnlyColumnCollection[str, Column[Any]])

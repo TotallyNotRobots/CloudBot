@@ -34,18 +34,18 @@ async def test_manager_load(mock_db: MockDB, mock_bot: MockBot) -> None:
         await mock_bot.build_client(MockClient, name="testconn")
     )
 
-    assert not manager.get_groups()
-    assert not manager.get_group_permissions("foobar")
-    assert not manager.get_group_users("foobar")
-    assert not manager.get_user_permissions("foo!bar@baz")
-    assert not manager.get_user_groups("foo!bar@baz")
-    assert not manager.group_exists("baz")
-    assert not manager.user_in_group("foo!bar@baz", "bing")
+    assert not await manager.get_groups()
+    assert not await manager.get_group_permissions("foobar")
+    assert not await manager.get_group_users("foobar")
+    assert not await manager.get_user_permissions("foo!bar@baz")
+    assert not await manager.get_user_groups("foo!bar@baz")
+    assert not await manager.group_exists("baz")
+    assert not await manager.user_in_group("foo!bar@baz", "bing")
 
     permissions.backdoor = "*!user@host"
 
-    assert manager.has_perm_mask("test!user@host", "foo", False)
-    assert not manager.has_perm_mask("test!otheruser@host", "foo", False)
+    assert await manager.has_perm_mask("test!user@host", "foo", False)
+    assert not await manager.has_perm_mask("test!otheruser@host", "foo", False)
 
     user = "user!a@host.com"
     user_mask = "user!*@host??om"
@@ -66,18 +66,14 @@ async def test_manager_load(mock_db: MockDB, mock_bot: MockBot) -> None:
         ),
     )
     manager = PermissionManager(conn)
-    assert manager.group_exists("admins")
-    assert [model_to_dict(item) for item in manager.get_groups()] == [
-        {"name": "admins", "connection": conn.name, "config": True}
-    ]
-    assert [model_to_dict(item) for item in manager.get_user_groups(user)] == [
-        {"config": True, "connection": conn.name, "name": "admins"}
-    ]
-    assert not manager.get_user_groups(other_user)
-    assert manager.get_group_users("admins") == [user_mask]
-    assert manager.get_group_permissions("admins") == [perm]
-    assert manager.get_user_permissions(user) == {perm}
-    assert not manager.get_user_permissions(other_user)
+    assert await manager.group_exists("admins")
+    assert await manager.get_groups() == ["admins"]
+    assert await manager.get_user_groups(user) == ["admins"]
+    assert not await manager.get_user_groups(other_user)
+    assert await manager.get_group_users("admins") == [user_mask]
+    assert await manager.get_group_permissions("admins") == [perm]
+    assert await manager.get_user_permissions(user) == {perm}
+    assert not await manager.get_user_permissions(other_user)
     assert mock_db.get_data(Group) == [(conn.name, "admins", True)]
 
     assert mock_db.get_data(GroupMember) == [
@@ -87,42 +83,38 @@ async def test_manager_load(mock_db: MockDB, mock_bot: MockBot) -> None:
     assert mock_db.get_data(GroupPermission) == [
         (conn.name, "admins", perm, True)
     ]
-    assert manager.get_perm_users(perm) == ["user!*@host??om"]
-    assert manager.user_in_group(user, "admins")
-    assert not manager.user_in_group(other_user, "admins")
-    assert manager.has_perm_mask(user, perm)
+    assert await manager.get_perm_users(perm) == ["user!*@host??om"]
+    assert await manager.user_in_group(user, "admins")
+    assert not await manager.user_in_group(other_user, "admins")
+    assert await manager.has_perm_mask(user, perm)
 
-    assert manager.remove_group_user("admins", user) == [user_mask]
+    assert await manager.remove_group_user("admins", user) == [user_mask]
 
-    assert "admins" not in manager.get_user_groups(user)
-    assert user_mask not in manager.get_group_users("admins")
-    assert perm not in manager.get_user_permissions(user)
-    assert not manager.has_perm_mask(user, perm)
-    assert not manager.user_in_group(user, "admins")
+    assert "admins" not in await manager.get_user_groups(user)
+    assert user_mask not in await manager.get_group_users("admins")
+    assert perm not in await manager.get_user_permissions(user)
+    assert not await manager.has_perm_mask(user, perm)
+    assert not await manager.user_in_group(user, "admins")
 
 
 async def test_add_user_to_group(mock_bot: MockBot) -> None:
     manager = PermissionManager(
         await mock_bot.build_client(MockClient, name="testconn")
     )
-    manager.add_user_to_group("*!*@host", "admins")
-    manager.add_user_to_group("*!*@mask", "admins")
-    assert manager.user_in_group("user!name@host", "admins")
-    assert manager.user_in_group("otheruser!name@mask", "admins")
-    manager.add_user_to_group("*!*@mask", "admins")
-    assert len(manager.get_group_users("admins")) == 2
+    await manager.add_user_to_group("*!*@host", "admins")
+    await manager.add_user_to_group("*!*@mask", "admins")
+    assert await manager.user_in_group("user!name@host", "admins")
+    assert await manager.user_in_group("otheruser!name@mask", "admins")
+    await manager.add_user_to_group("*!*@mask", "admins")
+    assert len(await manager.get_group_users("admins")) == 2
 
 
 async def test_db(mock_db: MockDB, mock_bot: MockBot) -> None:
     session = mock_db.session()
 
-    group_table = cast("Table", Group.__table__)
-    group_member_table = cast("Table", GroupMember.__table__)
-    permission_table = cast("Table", GroupPermission.__table__)
-
-    mock_db.create_table(group_table)
-    mock_db.create_table(group_member_table)
-    mock_db.create_table(permission_table)
+    mock_db.create_table(Group)
+    mock_db.create_table(GroupMember)
+    mock_db.create_table(GroupPermission)
 
     conn = await mock_bot.build_client(MockClient, name="testconn")
 
@@ -142,17 +134,17 @@ async def test_db(mock_db: MockDB, mock_bot: MockBot) -> None:
 
     session.commit()
 
-    assert mock_db.get_data(group_table) == [
+    assert mock_db.get_data(Group) == [
         (conn.name, "foo", False),
         (conn.name, "foo1", False),
     ]
 
-    assert mock_db.get_data(group_member_table) == [
+    assert mock_db.get_data(GroupMember) == [
         (conn.name, "foo", "thing", False),
         (conn.name, "foo1", "thing1", False),
     ]
 
-    assert mock_db.get_data(permission_table) == [
+    assert mock_db.get_data(GroupPermission) == [
         (conn.name, "foo", "bar", False),
         (conn.name, "foo1", "bar", False),
     ]
@@ -184,15 +176,15 @@ async def test_db(mock_db: MockDB, mock_bot: MockBot) -> None:
             },
         ),
     )
-    manager = PermissionManager(conn)
+    manager = conn.permissions
 
-    assert mock_db.get_data(group_table) == [
+    assert mock_db.get_data(Group) == [
         (conn.name, "foo", True),
         (conn.name, "foo1", False),
         (conn.name, "admins", True),
     ]
 
-    assert mock_db.get_data(group_member_table) == [
+    assert mock_db.get_data(GroupMember) == [
         (conn.name, "foo", "thing", True),
         (conn.name, "foo1", "thing1", False),
         (conn.name, "admins", "a", True),
@@ -201,16 +193,16 @@ async def test_db(mock_db: MockDB, mock_bot: MockBot) -> None:
         (conn.name, "foo", "c", True),
     ]
 
-    assert mock_db.get_data(permission_table) == [
+    assert mock_db.get_data(GroupPermission) == [
         (conn.name, "foo", "bar", True),
         (conn.name, "foo1", "bar", False),
         (conn.name, "admins", "foo", True),
         (conn.name, "foo", "baz", True),
     ]
 
-    assert manager.has_perm_mask("a", "foo", notice=False)
-    assert not manager.has_perm_mask("b", "foo", notice=False)
-    assert not manager.has_perm_mask("b", "foo", notice=True)
+    assert await manager.has_perm_mask("a", "foo", notice=False)
+    assert not await manager.has_perm_mask("b", "foo", notice=False)
+    assert not await manager.has_perm_mask("b", "foo", notice=True)
 
 
 async def test_db_config_merge(mock_db: MockDB, mock_bot: MockBot) -> None:
@@ -302,7 +294,7 @@ async def test_db_config_merge(mock_db: MockDB, mock_bot: MockBot) -> None:
     perm_config["foo"].users.pop()
     perm_config.pop("admins")
 
-    manager.reload()
+    await manager.reload()
 
     assert mock_db.get_data(group_table) == [
         (conn.name, "foo", True),
@@ -321,6 +313,6 @@ async def test_db_config_merge(mock_db: MockDB, mock_bot: MockBot) -> None:
         (conn.name, "foo", "test", True),
     ]
 
-    assert manager.remove_group_user("other", "test") == []
+    assert await manager.remove_group_user("other", "test") == []
 
-    assert manager.remove_group_user("foo", "missing") == []
+    assert await manager.remove_group_user("foo", "missing") == []

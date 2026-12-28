@@ -19,6 +19,7 @@ from cloudbot.util.web import Syntax
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Sequence
 
+    from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.event_functions import EventNotice
 
@@ -372,20 +373,27 @@ def tell_cmd(
     )
 
 
-def check_permissions(event: Event, *perms: str) -> bool:
-    return any(event.has_permission(perm) for perm in perms)
+async def check_permissions(event: Event, *perms: str) -> bool:
+    return await event.check_permissions(*perms)
 
 
 @hook.command("telldisable", autohelp=False)
 def tell_disable(
-    conn: Client, db: Session, text: str, nick: str, event: Event
+    conn: Client,
+    db: Session,
+    text: str,
+    nick: str,
+    event: Event,
+    bot: AbstractBot,
 ) -> str | None:
     """[nick] - Disable the sending of tells to [nick]"""
     is_self = False
     if not text or text.casefold() == nick.casefold():
         text = nick
         is_self = True
-    elif not check_permissions(event, "botcontrol", "ignore"):
+    elif not bot.run_coro_from_thread(
+        check_permissions, event, "botcontrol", "ignore"
+    ):
         event.notice("Sorry, you are not allowed to use this command.")
         return None
 
@@ -401,14 +409,21 @@ def tell_disable(
 
 @hook.command("tellenable", autohelp=False)
 def tell_enable(
-    conn: Client, db: Session, text: str, event: Event, nick: str
+    conn: Client,
+    db: Session,
+    text: str,
+    event: Event,
+    nick: str,
+    bot: AbstractBot,
 ) -> str | None:
     """[nick] - Enable the sending of tells to [nick]"""
     is_self = False
     if not text or text.casefold() == nick.casefold():
         text = nick
         is_self = True
-    elif not check_permissions(event, "botcontrol", "ignore"):
+    elif not bot.run_coro_from_thread(
+        check_permissions, event, "botcontrol", "ignore"
+    ):
         event.notice("Sorry, you are not allowed to use this command.")
         return None
 

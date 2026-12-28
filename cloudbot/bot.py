@@ -5,12 +5,14 @@ import gc
 import importlib
 import logging
 import re
+import threading
 import time
 import warnings
 from abc import ABC, abstractmethod
 from asyncio import AbstractEventLoop
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from logging import Logger
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Concatenate, final
@@ -44,7 +46,7 @@ if TYPE_CHECKING:
     from watchdog.observers.api import BaseObserver
 
     from cloudbot.plugin_hooks import Hook
-    from cloudbot.typedefs import StrPath
+    from cloudbot.typedefs import AsyncCallable, StrPath
 
 __all__ = ["bot", "bot_instance", "AbstractBot", "CloudBot"]
 
@@ -52,6 +54,7 @@ logger = logging.getLogger("cloudbot")
 
 _ClientT = TypeVar("_ClientT", bound=Client)
 _P = ParamSpec("_P")
+_T = TypeVar("_T")
 
 
 class AbstractBot(ABC):
@@ -60,6 +63,35 @@ class AbstractBot(ABC):
     ) -> None:
         self._config: Config = config
         self._loop: AbstractEventLoop | None = loop
+        self._main_thread_ident = threading.get_ident()
+
+    def set_main_thread_ident(self) -> None:
+        self._main_thread_ident = threading.get_ident()
+
+    def run_coro_from_thread(
+        self,
+        func: AsyncCallable[_P, _T],
+        /,
+        *args: _P.args,
+        **kwargs: _P.kwargs,
+    ) -> _T:
+        """Run a coroutine from a worker thread."""
+        if threading.get_ident() == self._main_thread_ident:
+            raise RuntimeError(
+                "Calling run_coro_from_thread from the event loop will block! await the coroutine directly."
+            )
+
+        return asyncio.run_coroutine_threadsafe(
+            func(*args, **kwargs), loop=self.loop
+        ).result()
+
+    async def run_in_worker_thread(
+        self, func: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs
+    ) -> _T:
+        """Run a synchronous function in a worker thread, awaiting its result asynchronously."""
+        return await self.loop.run_in_executor(
+            None, partial(func, *args, **kwargs)
+        )
 
     async def build_client(
         self,
@@ -68,7 +100,9 @@ class AbstractBot(ABC):
         *args: _P.args,
         **kwargs: _P.kwargs,
     ) -> _ClientT:
-        return cls(self, *args, **kwargs)
+        out = cls(self, *args, **kwargs)
+        await out.setup()
+        return out
 
     @property
     @deprecated(
@@ -436,6 +470,7 @@ class CloudBot(AbstractBot):
         """
         self.stopped_future = asyncio.Future[bool]()
         self.loop.set_default_executor(self.executor)
+        self.set_main_thread_ident()
         # Initializes the bot, plugins and connections
         await self._init_routine()
         # Wait till the bot stops. The stopped_future will be set to True to restart, False otherwise
@@ -735,7 +770,7 @@ class CloudBot(AbstractBot):
 
         # reload permissions
         for connection in self.connections.values():
-            connection.reload()
+            await connection.reload()
 
         tasks = [
             self.plugin_manager.launch(hook, Event(bot=self, hook=hook))

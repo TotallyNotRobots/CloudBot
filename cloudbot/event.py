@@ -469,7 +469,9 @@ class Event(Mapping[str, Any]):
 
         self.conn.notice_or_pm(target, message)
 
-    def has_permission(self, permission: str, notice: bool = True) -> bool:
+    async def has_permission(
+        self, permission: str, notice: bool = True
+    ) -> bool:
         """returns whether or not the current user has a given permission"""
         if self.conn is None:
             raise EventNoConnError
@@ -477,7 +479,7 @@ class Event(Mapping[str, Any]):
         if not self.mask:
             raise ValueError("has_permission requires mask is not assigned")
 
-        return self.conn.permissions.has_perm_mask(
+        return await self.conn.permissions.has_perm_mask(
             self.mask, permission, notice=notice
         )
 
@@ -488,7 +490,7 @@ class Event(Mapping[str, Any]):
         if self.conn is None:
             raise EventNoConnError
 
-        if self.has_permission(permission, notice=notice):
+        if await self.has_permission(permission, notice=notice):
             return True
 
         for perm_hook in self.bot.plugin_manager.perm_hooks[permission]:

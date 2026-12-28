@@ -48,11 +48,12 @@ def test_send_not_connected() -> None:
         ),
         channels=[],
     )
+    mock_bot.reset_mock()
 
     with pytest.raises(ValueError, match="must be connected"):
         client.send("foobar")
 
-    assert mock_bot.mock_calls == [call.loop.create_future()]
+    assert mock_bot.mock_calls == []
 
 
 @with_mock_db()

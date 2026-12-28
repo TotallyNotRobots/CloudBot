@@ -98,6 +98,9 @@ class Client(ABC):
 
         self.cancelled_future: Future[None] = self.loop.create_future()
 
+    async def setup(self) -> None:
+        await self.permissions.setup()
+
     @abstractmethod
     def describe_server(self) -> str:
         raise NotImplementedError
@@ -228,8 +231,8 @@ class Client(ABC):
     def active(self, value: bool) -> None:
         self._active = value
 
-    def reload(self) -> None:
-        self.permissions.reload()
+    async def reload(self) -> None:
+        await self.permissions.reload()
 
     def match_command(self, command: str) -> list[tuple[str, CommandHook]]:
         bot = self.bot

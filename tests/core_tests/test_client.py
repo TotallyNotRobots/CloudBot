@@ -7,6 +7,7 @@ import pytest
 from typing_extensions import override
 
 from cloudbot.client import Client
+from cloudbot.permissions import PermissionManager
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
@@ -42,8 +43,8 @@ async def test_reload(mock_bot: MockBot) -> None:
     client = await mock_bot.build_client(
         MockClient, name="foo", nick="foobot", channels=["#foo"]
     )
-    client.permissions = MagicMock()
-    Client.reload(client)
+    client.permissions = MagicMock(spec=PermissionManager)
+    await Client.reload(client)
     assert client.permissions.mock_calls == [("reload",)]
 
 

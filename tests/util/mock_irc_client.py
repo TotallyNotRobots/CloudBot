@@ -47,8 +47,8 @@ class MockIrcClient(IrcClient):
         return True
 
     @override
-    def reload(self) -> None:
-        self._client.reload()
+    async def reload(self) -> None:
+        await self._client.reload()
 
     @override
     async def try_connect(self) -> None:

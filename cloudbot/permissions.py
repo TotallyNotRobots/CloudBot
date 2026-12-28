@@ -1,18 +1,20 @@
 from __future__ import annotations
 
+import asyncio
 import logging
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from irclib.util.compare import match_mask
-from sqlalchemy import ForeignKeyConstraint, select
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import ForeignKeyConstraint, and_, select
+from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
 from cloudbot.util import database
-from cloudbot.util.database import Session, create_table
+from cloudbot.util.database import create_table, make_session
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
     from cloudbot.config import ConnConfig
 
@@ -119,23 +121,35 @@ class PermissionManager:
 
         self.name: str = conn.name
         self.config: ConnConfig = conn.config
+        self.bot: AbstractBot = conn.bot
 
-        engine = Session.bind
-        if engine is None:
-            raise ValueError("No session bind found")
+    async def setup(self) -> None:
+        """Run async setup."""
+        engine = self.bot.db_engine
+        await asyncio.gather(
+            *[
+                self.bot.run_in_worker_thread(
+                    create_table, tbl, engine, checkfirst=True
+                )
+                for tbl in (Group, GroupPermission, GroupMember)
+            ]
+        )
 
-        create_table(Group, engine, checkfirst=True)
-        create_table(GroupPermission, engine, checkfirst=True)
-        create_table(GroupMember, engine, checkfirst=True)
+        await self.reload()
 
-        self.reload()
+    async def reload(self) -> None:
+        """Reload permissions."""
+        await self.bot.run_in_worker_thread(self._reload)
 
-    def reload(self) -> None:
-        with Session() as session:
+    def _reload(self) -> None:
+        with make_session() as session:
             updated = list[Group | GroupMember | GroupPermission]()
             for group_id, data in self.config.permissions.items():
-                group = self.get_group(group_id)
-                if not group:
+                group = session.get(
+                    Group,
+                    {"name": group_id.lower(), "connection": self.name.lower()},
+                )
+                if group is None:
                     group = Group(
                         connection=self.name.lower(), name=group_id.lower()
                     )
@@ -153,7 +167,7 @@ class PermissionManager:
                             "connection": group.connection,
                         },
                     )
-                    if not member:
+                    if member is None:
                         member = GroupMember(mask=user.lower())
                         group.members.append(member)
 
@@ -169,7 +183,7 @@ class PermissionManager:
                             "connection": group.connection,
                         },
                     )
-                    if not binding:
+                    if binding is None:
                         binding = GroupPermission(name=perm.lower())
                         group.perms.append(binding)
 
@@ -204,13 +218,17 @@ class PermissionManager:
 
             session.commit()
 
-    def has_perm_mask(
+    def has_perm_mask_sync(
         self, user_mask: str, perm: str, notice: bool = True
     ) -> bool:
+        """Check that a specific mask has a perm.
+
+        This method uses blocking I/O, so can only be called from worker threads
+        """
         if backdoor and match_mask(user_mask.lower(), backdoor.lower()):
             return True
 
-        if perm.lower() in self.get_user_permissions(user_mask):
+        if perm.lower() in self.get_user_permissions_sync(user_mask):
             if notice:
                 logger.info(
                     "[%s|permissions] Allowed user %s access to %s",
@@ -223,122 +241,318 @@ class PermissionManager:
 
         return False
 
-    def get_perm_users(self, perm: str) -> list[str]:
+    async def has_perm_mask(
+        self, user_mask: str, perm: str, notice: bool = True
+    ) -> bool:
+        """Check that a specific mask has a perm."""
+        return await self.bot.run_in_worker_thread(
+            self.has_perm_mask_sync, user_mask, perm, notice=notice
+        )
+
+    def _get_perm_users(self, session: Session, perm: str) -> list[GroupMember]:
         return [
-            member.mask
-            for group in self.get_perm_groups(perm)
+            member
+            for group in self._get_perm_groups(session, perm)
             for member in group.members
         ]
 
-    def get_perm_groups(self, perm: str) -> list[Group]:
-        return [group for group in self.get_groups() if group.has_perm(perm)]
+    def get_perm_users_sync(self, perm: str) -> list[str]:
+        """Get all masks granted a specific permission.
 
-    def get_groups(self) -> Sequence[Group]:
-        return (
-            Session()
-            .execute(select(Group).where(Group.connection == self.name.lower()))
-            .scalars()
-            .all()
+        This method uses blocking I/O, so can only be called from worker threads
+        """
+        with make_session() as session:
+            return [
+                member.mask for member in self._get_perm_users(session, perm)
+            ]
+
+    async def get_perm_users(self, perm: str) -> list[str]:
+        """Get all masks granted a specific permission."""
+        return await self.bot.run_in_worker_thread(
+            self.get_perm_users_sync, perm
         )
 
-    def get_group_permissions(self, name: str) -> list[str]:
-        group = self.get_group(name)
-        if not group:
-            return []
-
-        return [perm.name for perm in group.perms]
-
-    def get_group_users(self, name: str) -> list[str]:
-        group = self.get_group(name)
-        if not group:
-            return []
-
-        return [member.mask for member in group.members]
-
-    def get_user_permissions(self, user_mask: str) -> set[str]:
-        return {
-            perm.name
-            for group in self.get_user_groups(user_mask)
-            for perm in group.perms
-        }
-
-    def get_user_groups(self, user_mask: str) -> list[Group]:
+    def _get_perm_groups(self, session: Session, perm: str) -> list[Group]:
         return [
-            group for group in self.get_groups() if group.is_member(user_mask)
+            binding.group
+            for binding in session.scalars(
+                select(GroupPermission).where(
+                    and_(
+                        GroupPermission.connection == self.name.lower(),
+                        GroupPermission.name == perm.lower(),
+                    )
+                )
+            ).all()
         ]
 
-    def get_group(self, group_id: str) -> Group | None:
-        return cast(
-            "Group | None",
-            Session().get(
-                Group,
-                {"name": group_id.lower(), "connection": self.name.lower()},
-            ),
+    def get_perm_groups_sync(self, perm: str):
+        """Get the groups which have a certain permission.
+
+        This method uses blocking I/O, so can only be called from worker threads
+        """
+        with make_session() as session:
+            return [
+                group.name for group in self._get_perm_groups(session, perm)
+            ]
+
+    async def get_perm_groups(self, perm: str):
+        """Get the groups which have a certain permission."""
+        return await self.bot.run_in_worker_thread(
+            self.get_perm_groups_sync, perm
         )
 
-    def get_or_create_group(self, group_id: str) -> Group:
-        return self.add_group(group_id, check_first=True)
+    def _get_groups(self, session: Session) -> Sequence[Group]:
+        return session.scalars(
+            select(Group).where(Group.connection == self.name.lower())
+        ).all()
 
-    def add_group(self, group_id: str, *, check_first: bool = False) -> Group:
+    def get_groups_sync(self) -> list[str]:
+        """Get the groups defined for this connection.
+
+        This method uses blocking I/O, so can only be called from worker threads
+        """
+        with make_session() as session:
+            return [group.name for group in self._get_groups(session)]
+
+    async def get_groups(self) -> list[str]:
+        """Get the groups defined for this connection."""
+        return await self.bot.run_in_worker_thread(self.get_groups_sync)
+
+    def _get_group_permissions(
+        self, session: Session, name: str
+    ) -> list[GroupPermission]:
+        group = self._get_group(session, name)
+        if group is None:
+            return []
+
+        return group.perms
+
+    def get_group_permissions_sync(self, name: str) -> list[str]:
+        """Get the permissions for a group.
+
+        This method uses blocking I/O, so can only be called from worker threads
+        """
+        with make_session() as session:
+            return [
+                perm.name for perm in self._get_group_permissions(session, name)
+            ]
+
+    async def get_group_permissions(self, name: str) -> list[str]:
+        """Get the permissions for a group."""
+        return await self.bot.run_in_worker_thread(
+            self.get_group_permissions_sync, name
+        )
+
+    def _get_group_users(
+        self, session: Session, name: str
+    ) -> list[GroupMember]:
+        group = self._get_group(session, name)
+        if group is None:
+            return []
+
+        return group.members
+
+    def get_group_users_sync(self, name: str) -> list[str]:
+        """Get the users in a group.
+
+        This method uses blocking I/O, so can only be called from worker threads
+        """
+        with make_session() as session:
+            return [
+                member.mask for member in self._get_group_users(session, name)
+            ]
+
+    async def get_group_users(self, name: str) -> list[str]:
+        """Get the users in a group."""
+        return await self.bot.run_in_worker_thread(
+            self.get_group_users_sync, name
+        )
+
+    def get_user_permissions_sync(self, user_mask: str) -> set[str]:
+        """Get the permissions a user has.
+
+        This method uses blocking I/O, so can only be called from worker threads
+        """
+        with make_session() as session:
+            return {
+                binding.name
+                for group in self._get_user_groups(session, user_mask)
+                for binding in group.perms
+            }
+
+    async def get_user_permissions(self, user_mask: str) -> set[str]:
+        """Get the permissions a user has."""
+        return await self.bot.run_in_worker_thread(
+            self.get_user_permissions_sync, user_mask
+        )
+
+    def _get_user_groups(self, session: Session, user_mask: str) -> list[Group]:
+        return [
+            group
+            for group in self._get_groups(session)
+            if group.is_member(user_mask)
+        ]
+
+    def get_user_groups_sync(self, user_mask: str) -> list[str]:
+        """Get the groups a user belongs to.
+
+        This method uses blocking I/O, so can only be called from worker threads
+        """
+        with make_session() as session:
+            return [
+                group.name
+                for group in self._get_user_groups(session, user_mask)
+            ]
+
+    async def get_user_groups(self, user_mask: str) -> list[str]:
+        """Get the groups a user belongs to."""
+        return await self.bot.run_in_worker_thread(
+            self.get_user_groups_sync, user_mask
+        )
+
+    def _get_group(self, session: Session, group_id: str) -> Group | None:
+        return session.get(
+            Group, {"name": group_id.lower(), "connection": self.name.lower()}
+        )
+
+    def _add_group(
+        self, session: Session, group_id: str, *, check_first: bool = False
+    ) -> Group:
         if check_first:
-            if group := self.get_group(group_id):
+            if group := self._get_group(session, group_id):
                 return group
 
-        session = Session()
         group = Group(connection=self.name.lower(), name=group_id.lower())
         session.add(group)
-        session.commit()
         return group
 
-    def group_exists(self, group: str) -> bool:
-        """
-        Checks whether a group exists
-        """
-        return self.get_group(group) is not None
+    def add_group_sync(
+        self, group_id: str, *, check_first: bool = True
+    ) -> None:
+        """Add a group, optionally checking if it exists first.
 
-    def user_in_group(self, user_mask: str, group_id: str) -> bool:
+        This method uses blocking I/O, so can only be called from worker threads
         """
-        Checks whether a user is matched by any masks in a given group
+        with make_session() as session:
+            self._add_group(session, group_id, check_first=check_first)
+            session.commit()
+
+    async def add_group(
+        self, group_id: str, *, check_first: bool = True
+    ) -> None:
+        """Add a group, optionally checking if it exists first."""
+        await self.bot.run_in_worker_thread(
+            self.add_group_sync, group_id, check_first=check_first
+        )
+
+    def group_exists_sync(self, group: str) -> bool:
+        """Check whether a group exists.
+
+        This method uses blocking I/O, so can only be called from worker threads
         """
-        group = self.get_group(group_id)
+        with make_session() as session:
+            return self._get_group(session, group) is not None
+
+    async def group_exists(self, group: str) -> bool:
+        """Check whether a group exists."""
+        return await self.bot.run_in_worker_thread(
+            self.group_exists_sync, group
+        )
+
+    def _user_in_group(
+        self, session: Session, user_mask: str, group_id: str
+    ) -> bool:
+        group = self._get_group(session, group_id)
         if not group:
             return False
 
         return group.is_member(user_mask)
 
-    def remove_group_user(self, group_id: str, user_mask: str) -> list[str]:
+    def user_in_group_sync(self, user_mask: str, group_id: str) -> bool:
+        """Check whether a user is matched by any masks in a given group.
+
+        This method uses blocking I/O, so can only be called from worker threads
         """
-        Removes all users that match user_mask from group. Returns a list of user masks removed from the group.
-        """
-        group = self.get_group(group_id)
+        with make_session() as session:
+            return self._user_in_group(session, user_mask, group_id)
+
+    async def user_in_group(self, user_mask: str, group_id: str) -> bool:
+        """Check whether a user is matched by any masks in a given group."""
+        return await self.bot.run_in_worker_thread(
+            self.user_in_group_sync, user_mask, group_id
+        )
+
+    def _get_matching_group_bindings(
+        self, session: Session, group_id: str, user_mask: str
+    ) -> list[GroupMember]:
+        group = self._get_group(session, group_id)
         if not group:
             return []
 
-        masks_removed: list[str] = []
-
-        session = Session()
+        out: list[GroupMember] = []
         for member in group.members:
-            mask_to_check = member.mask
             if member.match(user_mask):
-                masks_removed.append(mask_to_check)
-                session.delete(member)
+                out.append(member)
 
-        session.commit()
+        return out
 
-        return masks_removed
+    def remove_group_user_sync(
+        self, group_id: str, user_mask: str
+    ) -> list[str]:
+        """Remove all users that match user_mask from group.
 
-    def add_user_to_group(self, user_mask: str, group_id: str) -> bool:
+        Returns a list of user masks removed from the group.
+
+        This method uses blocking I/O, so can only be called from worker threads
         """
-        Adds user to group. Returns whether this actually did anything.
+        with make_session() as session:
+            bindings = self._get_matching_group_bindings(
+                session, group_id, user_mask
+            )
+            masks = [binding.mask for binding in bindings]
+            session.delete_all(bindings)
+            session.commit()
+            return masks
+
+    async def remove_group_user(
+        self, group_id: str, user_mask: str
+    ) -> list[str]:
+        """Remove all users that match user_mask from group.
+
+        Returns a list of user masks removed from the group.
         """
-        if self.user_in_group(user_mask, group_id):
+        return await self.bot.run_in_worker_thread(
+            self.remove_group_user_sync, group_id, user_mask
+        )
+
+    def _add_user_to_group(
+        self, session: Session, user_mask: str, group_id: str
+    ) -> bool:
+        group = self._add_group(session, group_id, check_first=True)
+        if group.is_member(user_mask):
             return False
-
-        group = self.get_or_create_group(group_id)
-        session = Session()
 
         group.members.append(GroupMember(mask=user_mask))
 
-        session.commit()
-
         return True
+
+    def add_user_to_group_sync(self, user_mask: str, group_id: str) -> bool:
+        """Add user to group.
+
+        Returns whether this actually did anything.
+
+        This method uses blocking I/O, so can only be called from worker threads
+        """
+        with make_session() as session:
+            out = self._add_user_to_group(session, user_mask, group_id)
+            session.commit()
+            return out
+
+    async def add_user_to_group(self, user_mask: str, group_id: str) -> bool:
+        """Add user to group.
+
+        Returns whether this actually did anything.
+        """
+        return await self.bot.run_in_worker_thread(
+            self.add_user_to_group_sync, user_mask, group_id
+        )

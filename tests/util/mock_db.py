@@ -12,7 +12,7 @@ from cloudbot.util import database
 from cloudbot.util.database import Base, Session, create_table, get_table
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterable, Sequence
     from types import TracebackType
 
     from sqlalchemy.engine.row import Row
@@ -84,6 +84,16 @@ class MockDB(AbstractContextManager):
         with self.session() as session, session.begin():
             for item in data:
                 session.execute(insert(table).values(item))
+
+    def add(self, instance: Base) -> None:
+        with self.session() as session:
+            session.add(instance)
+            session.commit()
+
+    def add_all(self, instances: Iterable[Base]) -> None:
+        with self.session() as session:
+            session.add_all(instances)
+            session.commit()
 
 
 def with_mock_db() -> pytest.MarkDecorator:

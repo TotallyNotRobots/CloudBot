@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 from irclib.parser import Message
 
 from cloudbot import hook
 from cloudbot.event import CommandEvent, Event, EventType, IrcOutEvent
+from cloudbot.permissions import PermissionManager
 from tests.util.mock_conn import MockClient
 from tests.util.mock_module import MockModule
 
@@ -78,9 +79,11 @@ async def test_event_ctcp_no_rarget(mock_bot: MockBot) -> None:
 async def test_check_permission(mock_bot: MockBot) -> None:
     conn = await mock_bot.build_client(MockClient)
     event = Event(conn=conn, mask="n!u@h", bot=mock_bot, hook=MagicMock())
-    has_perm_mask = MagicMock()
+    has_perm_mask = AsyncMock()
     has_perm_mask.return_value = True
-    conn.permissions = MagicMock(has_perm_mask=has_perm_mask)
+    conn.permissions = MagicMock(
+        has_perm_mask=has_perm_mask, spec=PermissionManager
+    )
     res = await event.check_permission("foo")
     assert res is True
     assert has_perm_mask.mock_calls == [call("n!u@h", "foo", notice=True)]

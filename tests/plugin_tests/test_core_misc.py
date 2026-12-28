@@ -8,7 +8,6 @@ from irclib.parser import ParamList
 
 from cloudbot.config import ChannelConfig, ConnConfig
 from plugins.core import core_misc
-from tests.util.mock_bot import MockBot
 from tests.util.mock_conn import MockClient
 from tests.util.mock_db import with_mock_db
 from tests.util.mock_irc_client import MockIrcClient
