@@ -13,6 +13,7 @@ from typing_extensions import ParamSpec
 from cloudbot import hook
 from cloudbot.event import CapEvent, Event
 from cloudbot.util import async_util
+from cloudbot.util.func_utils import call_with_args
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -95,9 +96,11 @@ async def _launch_handler(subcmd, event: Event, **kwargs) -> None:
     except LookupError:
         return
 
-    await async_util.run_func_with_args(
-        event.loop, handler, ChainMap[str, Any](event, kwargs)
-    )
+    args = ChainMap[str, Any](event, kwargs)
+    if async_util.iscoroutinefunction(handler):
+        await call_with_args(handler, args)
+    else:
+        await event.async_call(call_with_args, handler, args)
 
 
 @_subcmd_handler("LS")

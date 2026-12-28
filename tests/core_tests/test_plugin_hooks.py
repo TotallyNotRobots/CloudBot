@@ -124,6 +124,7 @@ from cloudbot.plugin_hooks import (
     SieveHook,
     hook_name_to_plugin,
 )
+from cloudbot.util import async_util
 from tests.util.mock_bot import MockBot
 from tests.util.mock_db import MockDB
 from tests.util.mock_module import MockModule
@@ -576,7 +577,7 @@ def test_hook_annotations(hook: Hook[Any, Any]) -> None:
 
 def test_coroutine_hooks(hook: Hook[Any, Any]) -> None:
     if inspect.isgeneratorfunction(hook.function):  # pragma: no cover
-        assert inspect.iscoroutinefunction(hook.function), (
+        assert async_util.iscoroutinefunction(hook.function), (
             "Non-coroutine generator function used for a hook. This is most likely due to incorrect ordering of the "
             "hook/coroutine decorators."
         )

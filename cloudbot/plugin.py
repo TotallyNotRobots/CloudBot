@@ -39,7 +39,7 @@ from cloudbot.plugin_hooks import (
     SieveHook,
     hook_name_to_plugin,
 )
-from cloudbot.util import LOADED_ATTR, database
+from cloudbot.util import LOADED_ATTR, async_util, database
 from cloudbot.util.database import create_table
 from cloudbot.util.func_utils import call_with_args
 
@@ -656,11 +656,11 @@ class PluginManager:
             is the result from the hook
         """
         func = hook.function
-        if inspect.iscoroutinefunction(func):
+        if async_util.iscoroutinefunction(func):
             coro = self._execute_hook_sync(func, event)
         else:
-            coro = self.bot.loop.run_in_executor(
-                None, self._execute_hook_threaded, func, event
+            coro = self.bot.run_in_worker_thread(
+                self._execute_hook_threaded, func, event
             )
 
         task = asyncio.ensure_future(coro)
@@ -707,12 +707,10 @@ class PluginManager:
         self, sieve: SieveHook, event: Event, hook: Hook[Any, Any]
     ) -> Event | None:
         func = sieve.function
-        if inspect.iscoroutinefunction(func):
+        if async_util.iscoroutinefunction(func):
             coro = func(self.bot, event, hook)
         else:
-            coro = self.bot.loop.run_in_executor(
-                None, func, self.bot, event, hook
-            )
+            coro = self.bot.run_in_worker_thread(func, self.bot, event, hook)
 
         result, error = None, None
         task = asyncio.ensure_future(coro)
@@ -829,7 +827,7 @@ class Plugin:
             logger.info("Registering tables for %s", self.title)
 
             for table in self.tables:
-                await bot.loop.run_in_executor(None, _create_table, table, bot)
+                await bot.run_in_worker_thread(_create_table, table, bot)
 
     def unregister_tables(self, bot: AbstractBot) -> None:  # pyrefly: ignore[unused-parameter]  # noqa: ARG002
         """

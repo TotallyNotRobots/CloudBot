@@ -47,6 +47,7 @@ from cloudbot.hook import (
     SieveFuncHook,
     SieveReturn,
 )
+from cloudbot.util import async_util
 
 if TYPE_CHECKING:
     from re import Pattern
@@ -85,7 +86,7 @@ class Hook(ABC, Generic[_KwargsT, _T]):
             arg for arg in sig.parameters.keys() if not arg.startswith("_")
         ]
 
-        if inspect.iscoroutinefunction(self.function):
+        if async_util.iscoroutinefunction(self.function):
             self.threaded: bool = False
         else:
             self.threaded = True

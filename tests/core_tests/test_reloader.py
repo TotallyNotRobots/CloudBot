@@ -19,8 +19,8 @@ class TestConfigReload:
         with patch.object(
             mock_bot, "reload_config", create=True, new_callable=AsyncMock
         ) as mocked:
-            await mock_bot.loop.run_in_executor(
-                None, reloader.reload, str(config_file)
+            await mock_bot.run_in_worker_thread(
+                reloader.reload, str(config_file)
             )
 
             assert mocked.mock_calls == [call()]
@@ -35,8 +35,8 @@ class TestConfigReload:
         with patch.object(
             mock_bot, "reload_config", create=True, new_callable=AsyncMock
         ) as mocked:
-            await mock_bot.loop.run_in_executor(
-                None, reloader.reload, str(config_file)
+            await mock_bot.run_in_worker_thread(
+                reloader.reload, str(config_file)
             )
 
             assert mocked.mock_calls == []
@@ -52,8 +52,8 @@ class TestPluginReload:
         with patch.object(
             reloader, "_reload", new_callable=AsyncMock
         ) as mocked:
-            await mock_bot.loop.run_in_executor(
-                None, reloader.reload, str(plugin_file)
+            await mock_bot.run_in_worker_thread(
+                reloader.reload, str(plugin_file)
             )
 
             assert mocked.mock_calls == [call(Path(str(plugin_file)))]
@@ -68,8 +68,8 @@ class TestPluginReload:
         with patch.object(
             reloader, "_reload", new_callable=AsyncMock
         ) as mocked:
-            await mock_bot.loop.run_in_executor(
-                None, reloader.reload, str(plugin_file)
+            await mock_bot.run_in_worker_thread(
+                reloader.reload, str(plugin_file)
             )
 
             assert mocked.mock_calls == []
@@ -83,8 +83,8 @@ class TestPluginReload:
         with patch.object(
             reloader, "_unload", new_callable=AsyncMock
         ) as mocked:
-            await mock_bot.loop.run_in_executor(
-                None, reloader.unload, str(plugin_file)
+            await mock_bot.run_in_worker_thread(
+                reloader.unload, str(plugin_file)
             )
 
             assert mocked.mock_calls == [call(Path(str(plugin_file)))]

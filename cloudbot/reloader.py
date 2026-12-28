@@ -78,9 +78,7 @@ class PluginReloader(Reloader):
 
         path_obj = Path(path).resolve()
         if path_obj.exists():
-            asyncio.run_coroutine_threadsafe(
-                self._reload(path_obj), self.bot.loop
-            ).result()
+            self.bot.run_coro_from_thread(self._reload, path_obj)
 
     @override
     def unload(self, path: str | bytes) -> None:
@@ -91,9 +89,7 @@ class PluginReloader(Reloader):
             path = path.decode()
 
         path_obj = Path(path).resolve()
-        asyncio.run_coroutine_threadsafe(
-            self._unload(path_obj), self.bot.loop
-        ).result()
+        self.bot.run_coro_from_thread(self._unload, path_obj)
 
     async def _reload(self, path: StrPath) -> None:
         if path in self.reloading:
@@ -121,9 +117,7 @@ class ConfigReloader(Reloader):
     def reload(self, path: str | bytes) -> None:
         if self.bot.running:
             logger.info("Config changed, triggering reload.")
-            asyncio.run_coroutine_threadsafe(
-                self.bot.reload_config(), self.bot.loop
-            ).result()
+            self.bot.run_coro_from_thread(self.bot.reload_config)
 
 
 class ReloadHandler(PatternMatchingEventHandler):
