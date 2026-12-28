@@ -63,7 +63,7 @@ class TestWelcome:
         result = self._run()
         assert result == [("message", (chan, out))]
 
-    def test_flood(
+    async def test_flood(
         self,
         freeze_time: FrozenDateTimeFactory,
         mock_db: MockDB,
@@ -88,7 +88,7 @@ class TestWelcome:
         )
 
         herald.load_cache(mock_db.session())
-        conn = MockClient(bot=mock_bot)
+        conn = await mock_bot.build_client(MockClient)
         event = Event(
             conn=conn, bot=conn.bot, channel=chan, nick=nick, hook=MagicMock()
         )

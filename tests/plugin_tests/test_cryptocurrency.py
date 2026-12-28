@@ -210,10 +210,12 @@ def test_format_price(price, out) -> None:
     assert cryptocurrency.format_price(price) == out
 
 
-def test_crypto_cmd(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
+async def test_crypto_cmd(
+    mock_requests: RequestsMock, mock_bot: MockBot
+) -> None:
     init_response(mock_requests)
 
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
 
     event = CommandEvent(
         text="BTC USD",
@@ -238,8 +240,8 @@ def test_crypto_cmd(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
     ]
 
 
-def _run_alias(mock_bot: MockBot):
-    conn = MockClient(bot=mock_bot)
+async def _run_alias(mock_bot: MockBot):
+    conn = await mock_bot.build_client(MockClient)
 
     event = CommandEvent(
         text="",
@@ -257,7 +259,9 @@ def _run_alias(mock_bot: MockBot):
     return wrap_hook_response(cryptocurrency.btc_alias, event)
 
 
-def test_xno_alias(monkeypatch: pytest.MonkeyPatch, mock_bot: MockBot) -> None:
+async def test_xno_alias(
+    monkeypatch: pytest.MonkeyPatch, mock_bot: MockBot
+) -> None:
     seen: list[str] = []
 
     def fake_crypto_command(text: str) -> str:
@@ -265,7 +269,7 @@ def test_xno_alias(monkeypatch: pytest.MonkeyPatch, mock_bot: MockBot) -> None:
         return "quote"
 
     monkeypatch.setattr(cryptocurrency, "crypto_command", fake_crypto_command)
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
 
     event = CommandEvent(
         text="EUR",
@@ -286,10 +290,12 @@ def test_xno_alias(monkeypatch: pytest.MonkeyPatch, mock_bot: MockBot) -> None:
     assert seen == ["xno EUR"]
 
 
-def test_btc_alias(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
+async def test_btc_alias(
+    mock_requests: RequestsMock, mock_bot: MockBot
+) -> None:
     init_response(mock_requests)
 
-    res = _run_alias(mock_bot=mock_bot)
+    res = await _run_alias(mock_bot=mock_bot)
 
     assert res == [
         HookResult(
@@ -299,12 +305,12 @@ def test_btc_alias(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
     ]
 
 
-def test_btc_alias_neg_change(
+async def test_btc_alias_neg_change(
     mock_requests: RequestsMock, mock_bot: MockBot
 ) -> None:
     init_response(mock_requests, pct_change=-14.5)
 
-    res = _run_alias(mock_bot=mock_bot)
+    res = await _run_alias(mock_bot=mock_bot)
 
     assert res == [
         HookResult(
@@ -314,12 +320,12 @@ def test_btc_alias_neg_change(
     ]
 
 
-def test_btc_alias_no_change(
+async def test_btc_alias_no_change(
     mock_requests: RequestsMock, mock_bot: MockBot
 ) -> None:
     init_response(mock_requests, pct_change=0)
 
-    res = _run_alias(mock_bot=mock_bot)
+    res = await _run_alias(mock_bot=mock_bot)
 
     assert res == [
         (
@@ -329,10 +335,12 @@ def test_btc_alias_no_change(
     ]
 
 
-def test_no_show_btc(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
+async def test_no_show_btc(
+    mock_requests: RequestsMock, mock_bot: MockBot
+) -> None:
     init_response(mock_requests, show_btc=False)
 
-    res = _run_alias(mock_bot=mock_bot)
+    res = await _run_alias(mock_bot=mock_bot)
 
     assert res == [
         (
@@ -342,12 +350,12 @@ def test_no_show_btc(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
     ]
 
 
-def test_crypto_cmd_bad_symbol(
+async def test_crypto_cmd_bad_symbol(
     mock_requests: RequestsMock, mock_bot: MockBot
 ) -> None:
     init_response(mock_requests, fiat_map=False, quote=False)
 
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
 
     event = CommandEvent(
         text="ABC USD",
@@ -367,12 +375,12 @@ def test_crypto_cmd_bad_symbol(
     assert res == [HookResult("return", "Unknown cryptocurrency 'ABC'")]
 
 
-def test_crypto_cmd_bad_fiat(
+async def test_crypto_cmd_bad_fiat(
     mock_requests: RequestsMock, mock_bot: MockBot
 ) -> None:
     init_response(mock_requests, quote=False)
 
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
 
     event = CommandEvent(
         text="BTC ABC",
@@ -392,9 +400,11 @@ def test_crypto_cmd_bad_fiat(
     assert res == [HookResult("return", "Unknown fiat currency 'ABC'")]
 
 
-def test_cmd_api_error(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
+async def test_cmd_api_error(
+    mock_requests: RequestsMock, mock_bot: MockBot
+) -> None:
     init_response(mock_requests, error_msg="FooBar")
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
 
     event = CommandEvent(
         text="BTC USD",

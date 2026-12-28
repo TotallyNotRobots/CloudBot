@@ -3809,27 +3809,6 @@
       "severity": "error"
     },
     {
-      "column": 15,
-      "path": "tests/plugin_tests/test_admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_join` is missing an annotation for parameter `input_text`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "tests/plugin_tests/test_admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_join` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "tests/plugin_tests/test_admin_bot.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_join` is missing an annotation for parameter `key`",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "tests/plugin_tests/test_cap.py",
       "name": "bad-argument-type",
@@ -3876,27 +3855,6 @@
       "path": "tests/plugin_tests/test_core_misc.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `MockClient` is not assignable to parameter `conn` with type `IrcClient` in function `plugins.core.core_misc.do_joins`",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "tests/plugin_tests/test_core_misc.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_on_connect` is missing an annotation for parameter `calls`",
-      "severity": "error"
-    },
-    {
-      "column": 21,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_check_acls` is missing an annotation for parameter `config`",
-      "severity": "error"
-    },
-    {
-      "column": 29,
-      "path": "tests/plugin_tests/test_core_sieve.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`test_check_acls` is missing an annotation for parameter `allowed`",
       "severity": "error"
     },
     {

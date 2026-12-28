@@ -31,7 +31,7 @@ async def test_ignore(
 
     sess = mock_db.session()
 
-    conn = MockClient(bot=mock_bot, name="testconn")
+    conn = await mock_bot.build_client(MockClient, name="testconn")
 
     ignore.add_ignore(sess, conn.name, "#chan", "*!*@host")
     ignore.add_ignore(sess, conn.name, "#chan", "*!*@host")
@@ -118,7 +118,7 @@ async def test_ignore_sieve_allows_irc_raw(
     event = Event(
         bot=mock_bot,
         hook=_hook,
-        conn=MockClient(bot=mock_bot, name="testconn"),
+        conn=await mock_bot.build_client(MockClient, name="testconn"),
         channel="#chan",
         mask="nick!user@host",
     )
@@ -149,7 +149,7 @@ async def test_ignore_sieve_allows_non_user(
         text="",
         cmd_prefix=".",
         base_event=Event(
-            conn=MockClient(bot=mock_bot, name="testconn"),
+            conn=await mock_bot.build_client(MockClient, name="testconn"),
             channel="#chan",
             mask=None,
             bot=mock_bot,
@@ -181,7 +181,7 @@ async def test_ignore_sieve_block(mock_db: MockDB, mock_bot: MockBot) -> None:
         text="",
         cmd_prefix=".",
         base_event=Event(
-            conn=MockClient(bot=mock_bot, name="testconn"),
+            conn=await mock_bot.build_client(MockClient, name="testconn"),
             channel="#chan",
             mask="nick!user@host",
             bot=mock_bot,
@@ -215,7 +215,7 @@ async def test_ignore_sieve_allows_unignore(
         text="",
         cmd_prefix=".",
         base_event=Event(
-            conn=MockClient(bot=mock_bot, name="testconn"),
+            conn=await mock_bot.build_client(MockClient, name="testconn"),
             channel="#chan",
             mask="nick!user@host",
             bot=mock_bot,
@@ -249,7 +249,7 @@ async def test_ignore_sieve_no_match(
         text="",
         cmd_prefix=".",
         base_event=Event(
-            conn=MockClient(bot=mock_bot, name="testconn1"),
+            conn=await mock_bot.build_client(MockClient, name="testconn1"),
             channel="#chan",
             mask="nick!user@host",
             bot=mock_bot,

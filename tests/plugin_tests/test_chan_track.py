@@ -24,7 +24,7 @@ def get_statuses(conn: Client, chars: str) -> list[StatusMode]:
 
 
 async def test_replace_user_data(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     conn.memory.update(
         {"server_caps": {"userhost-in-names": True, "multi-prefix": True}}
     )
@@ -58,7 +58,7 @@ async def test_replace_user_data(mock_bot: MockBot) -> None:
 
 
 async def test_missing_on_nick(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     chans = chan_track.get_chans(conn)
     chan = chans.getchan("#foo")
 
@@ -67,7 +67,7 @@ async def test_missing_on_nick(mock_bot: MockBot) -> None:
 
 
 async def test_channel_members(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     conn.memory.update(
         {"server_caps": {"userhost-in-names": True, "multi-prefix": True}}
     )
@@ -150,7 +150,9 @@ async def test_names_handling(mock_bot: MockBot) -> None:
         "366": chan_track.on_names,
     }
 
-    conn = MockIrcClient(bot=mock_bot, name="testconn", nick="BotFoo")
+    conn = await mock_bot.build_client(
+        MockIrcClient, name="testconn", nick="BotFoo"
+    )
     conn.memory.update(
         {"server_caps": {"userhost-in-names": True, "multi-prefix": True}}
     )
@@ -170,7 +172,7 @@ async def test_names_handling(mock_bot: MockBot) -> None:
 
 
 async def test_account_tag(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     user = chan_track.get_users(conn).getuser("bar")
     assert user.account is None
     event = Event(

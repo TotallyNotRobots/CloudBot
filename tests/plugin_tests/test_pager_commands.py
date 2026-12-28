@@ -23,7 +23,7 @@ if TYPE_CHECKING:
         ("reddit_info", "moremod", "search_pages", "modlist"),
     ],
 )
-def test_page_commands(
+async def test_page_commands(
     plugin_name, hook_name, pages_name, page_type, mock_bot: MockBot
 ) -> None:
     plugin = importlib.import_module(f"plugins.{plugin_name}")
@@ -32,7 +32,7 @@ def test_page_commands(
 
     pages = getattr(plugin, pages_name)
 
-    conn = MockClient(bot=mock_bot, name="testconn")
+    conn = await mock_bot.build_client(MockClient, name="testconn")
 
     pages.clear()
     no_grabs = f"There are no {page_type} pages to show."

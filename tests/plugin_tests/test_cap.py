@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 async def test_cap_req(
     patch_import_module: PatchImportModule, mock_bot: MockBot
 ) -> None:
-    conn = MockIrcClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockIrcClient)
     caps = [
         "some-cap",
         "another-cap",

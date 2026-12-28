@@ -10,10 +10,10 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot
 
 
-def test_poll_close(mock_bot: MockBot) -> None:
+async def test_poll_close(mock_bot: MockBot) -> None:
     poll.polls.clear()
     text = "close"
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     chan = "#bar"
     event = MagicMock()
@@ -32,10 +32,10 @@ def test_poll_close(mock_bot: MockBot) -> None:
     assert uid not in poll.polls
 
 
-def test_poll_create(mock_bot: MockBot) -> None:
+async def test_poll_create(mock_bot: MockBot) -> None:
     poll.polls.clear()
     text = "thing?: yes yes no"
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     chan = "#bar"
     event = MagicMock()
@@ -53,10 +53,10 @@ def test_poll_create(mock_bot: MockBot) -> None:
     assert uid in poll.polls
 
 
-def test_poll_create_default(mock_bot: MockBot) -> None:
+async def test_poll_create_default(mock_bot: MockBot) -> None:
     poll.polls.clear()
     text = "thing?"
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     chan = "#bar"
     event = MagicMock()
@@ -74,10 +74,10 @@ def test_poll_create_default(mock_bot: MockBot) -> None:
     assert uid in poll.polls
 
 
-def test_vote_invalid_input(mock_bot: MockBot) -> None:
+async def test_vote_invalid_input(mock_bot: MockBot) -> None:
     poll.polls.clear()
     text = "foo"
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     chan = "#bar"
     event = MagicMock()
@@ -90,10 +90,10 @@ def test_vote_invalid_input(mock_bot: MockBot) -> None:
     assert event.mock_calls == []
 
 
-def test_vote(mock_bot: MockBot) -> None:
+async def test_vote(mock_bot: MockBot) -> None:
     poll.polls.clear()
     text = "foo yes"
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     chan = "#bar"
     uid = f"{conn.name}:{chan}:{nick}".lower()
@@ -108,10 +108,10 @@ def test_vote(mock_bot: MockBot) -> None:
     assert p.format_results() == "Yes: 1, No: 0"
 
 
-def test_vote_unknown_opttion(mock_bot: MockBot) -> None:
+async def test_vote_unknown_opttion(mock_bot: MockBot) -> None:
     poll.polls.clear()
     text = "foo bar"
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     chan = "#bar"
     uid = f"{conn.name}:{chan}:{nick}".lower()
@@ -124,10 +124,10 @@ def test_vote_unknown_opttion(mock_bot: MockBot) -> None:
     assert p.format_results() == "Yes: 0, No: 0"
 
 
-def test_vote_no_poll(mock_bot: MockBot) -> None:
+async def test_vote_no_poll(mock_bot: MockBot) -> None:
     poll.polls.clear()
     text = "foo yes"
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     chan = "#bar"
     event = MagicMock()
@@ -137,10 +137,10 @@ def test_vote_no_poll(mock_bot: MockBot) -> None:
     assert event.mock_calls == []
 
 
-def test_results(mock_bot: MockBot) -> None:
+async def test_results(mock_bot: MockBot) -> None:
     poll.polls.clear()
     text = ""
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     chan = "#bar"
     uid = f"{conn.name}:{chan}:{nick}".lower()

@@ -30,7 +30,9 @@ def model_to_dict(obj: Base) -> dict[str, Any]:
 
 
 async def test_manager_load(mock_db: MockDB, mock_bot: MockBot) -> None:
-    manager = PermissionManager(MockClient(bot=mock_bot, name="testconn"))
+    manager = PermissionManager(
+        await mock_bot.build_client(MockClient, name="testconn")
+    )
 
     assert not manager.get_groups()
     assert not manager.get_group_permissions("foobar")
@@ -52,8 +54,8 @@ async def test_manager_load(mock_db: MockDB, mock_bot: MockBot) -> None:
 
     permissions.backdoor = None
     perm = "testperm"
-    conn = MockClient(
-        bot=mock_bot,
+    conn = await mock_bot.build_client(
+        MockClient,
         name="testconn",
         config=ConnConfig(
             name="testconn",
@@ -100,7 +102,9 @@ async def test_manager_load(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 async def test_add_user_to_group(mock_bot: MockBot) -> None:
-    manager = PermissionManager(MockClient(bot=mock_bot, name="testconn"))
+    manager = PermissionManager(
+        await mock_bot.build_client(MockClient, name="testconn")
+    )
     manager.add_user_to_group("*!*@host", "admins")
     manager.add_user_to_group("*!*@mask", "admins")
     assert manager.user_in_group("user!name@host", "admins")
@@ -120,7 +124,7 @@ async def test_db(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(group_member_table)
     mock_db.create_table(permission_table)
 
-    conn = MockClient(bot=mock_bot, name="testconn")
+    conn = await mock_bot.build_client(MockClient, name="testconn")
 
     perm = "bar"
     group = Group(name="foo", connection=conn.name)
@@ -167,8 +171,8 @@ async def test_db(mock_db: MockDB, mock_bot: MockBot) -> None:
 
     assert res == [("thing",), ("thing1",)]
 
-    conn = MockClient(
-        bot=mock_bot,
+    conn = await mock_bot.build_client(
+        MockClient,
         config=ConnConfig(
             name="testconn",
             nick="TestBot",
@@ -220,7 +224,7 @@ async def test_db_config_merge(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(group_member_table)
     mock_db.create_table(permission_table)
 
-    conn = MockClient(bot=mock_bot, name="testconn")
+    conn = await mock_bot.build_client(MockClient, name="testconn")
 
     perm = "bar"
     group = Group(name="foo", connection=conn.name)
@@ -253,8 +257,8 @@ async def test_db_config_merge(mock_db: MockDB, mock_bot: MockBot) -> None:
         (conn.name, "foo1", "bar", False),
     ]
 
-    conn = MockClient(
-        bot=mock_bot,
+    conn = await mock_bot.build_client(
+        MockClient,
         name="testconn",
         config=ConnConfig(
             name="testconn",

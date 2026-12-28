@@ -4,7 +4,7 @@ import asyncio
 from contextlib import contextmanager
 from itertools import product
 from typing import TYPE_CHECKING, Any
-from unittest.mock import AsyncMock, MagicMock, call, patch
+from unittest.mock import AsyncMock, MagicMock, Mock, call, patch
 
 import pytest
 from irclib.parser import ParamList
@@ -37,6 +37,7 @@ from cloudbot.plugin_hooks import (
     Hook,
     RawHook,
 )
+from cloudbot.reloader import ConfigReloader, PluginReloader
 from cloudbot.util import database
 from cloudbot.util.database import create_table
 from tests.util.mock_bot import MockBot, MockBotFactory
@@ -154,7 +155,7 @@ async def test_migrate_db(
 
 
 async def test_connect_clients(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     mock_bot.add_connection("foo", conn)
     future = mock_bot.loop.create_future()
     future.set_result(True)
@@ -166,7 +167,7 @@ async def test_connect_clients(mock_bot: MockBot) -> None:
 
 
 async def test_start_plugin_reload(tmp_path: Path) -> None:
-    mock_bot = MagicMock(old_db=None, do_migrate_db=False)
+    mock_bot = MagicMock(old_db=None, do_migrate_db=False, spec=CloudBot)
 
     mock_bot.plugin_manager.load_all = AsyncMock()
     mock_bot.running = True
@@ -174,18 +175,21 @@ async def test_start_plugin_reload(tmp_path: Path) -> None:
     mock_bot.config_reloading_enabled = True
     mock_bot._connections = dict[str, Client]()
     mock_bot.plugin_dir = plugin_dir = tmp_path / "plugins"
+    mock_bot.config_reloader = Mock(spec=ConfigReloader)
+    mock_bot.plugin_reloader = Mock(spec=PluginReloader)
     await CloudBot._init_routine(mock_bot)
     assert mock_bot.mock_calls == [
         call.plugin_manager.load_all(plugin_dir),
         call.plugin_reloader.start(str(plugin_dir)),
         call.config_reloader.start(),
         call.observer.start(),
+        call.create_connections(),
     ]
 
 
 class TestProcessing:
     async def test_irc_catch_all(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot, nick="bot")
+        conn = await mock_bot.build_client(MockClient, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
             irc_command="PRIVMSG",
@@ -223,7 +227,7 @@ class TestProcessing:
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
     async def test_irc_catch_all_block(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot, nick="bot")
+        conn = await mock_bot.build_client(MockClient, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
             irc_command="PRIVMSG",
@@ -269,7 +273,7 @@ class TestProcessing:
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
     async def test_command(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot, nick="bot")
+        conn = await mock_bot.build_client(MockClient, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
             irc_command="PRIVMSG",
@@ -309,7 +313,7 @@ class TestProcessing:
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
     async def test_command_partial(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot, nick="bot")
+        conn = await mock_bot.build_client(MockClient, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
             irc_command="PRIVMSG",
@@ -353,7 +357,7 @@ class TestProcessing:
         ]
 
     async def test_event(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot, nick="bot")
+        conn = await mock_bot.build_client(MockClient, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
             irc_command="PRIVMSG",
@@ -394,7 +398,7 @@ class TestProcessing:
         assert sorted(run_hooks, key=id) == sorted([full_event_hook], key=id)
 
     async def test_event_block(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot, nick="bot")
+        conn = await mock_bot.build_client(MockClient, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
             irc_command="PRIVMSG",
@@ -449,7 +453,7 @@ class TestProcessing:
         assert sorted(run_hooks, key=id) == sorted([full_event_hook], key=id)
 
     async def test_irc_raw(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot, nick="bot")
+        conn = await mock_bot.build_client(MockClient, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
             irc_command="PRIVMSG",
@@ -486,7 +490,7 @@ class TestProcessing:
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
     async def test_irc_raw_block(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot, nick="bot")
+        conn = await mock_bot.build_client(MockClient, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
             irc_command="PRIVMSG",
@@ -533,7 +537,7 @@ class TestProcessing:
 
 
 async def test_reload_config(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     mock_bot.add_connection("foo", conn)
     mock_bot.config_manager.load_config = MagicMock()
     runs: list[Hook[Any, Any]] = []
@@ -569,12 +573,13 @@ def test_clean_name(text: str, result: str) -> None:
     assert clean_name(text) == result
 
 
-def test_get_cmd_regex(mock_bot: MockBot) -> None:
+@pytest.mark.asyncio
+async def test_get_cmd_regex(mock_bot: MockBot) -> None:
     event = IncomingEvent(
         bot=mock_bot,
         chan="TestUser",
         nick="TestUser",
-        conn=MockClient(bot=mock_bot, nick="Bot"),
+        conn=await mock_bot.build_client(MockClient, nick="Bot"),
         type=EventType.message,
         target="foo",
         user="user",
@@ -665,6 +670,7 @@ async def test_load_clients(tmp_path: Path, mock_db: MockDB) -> None:
         mock_create_engine.return_value = mock_db.engine
         (tmp_path / "data").mkdir(exist_ok=True, parents=True)
         bot = CloudBot(loop=asyncio.get_running_loop(), base_dir=tmp_path)
+        await bot.create_connections()
         conn = bot.connections["foobar"]
         assert conn.nick == "TestBot"
         assert conn.type == "irc"
@@ -676,7 +682,9 @@ async def test_load_clients(tmp_path: Path, mock_db: MockDB) -> None:
 
 async def test_admin_log(mock_bot: MockBot) -> None:
     conns = [
-        MockClient(bot=mock_bot, name=f"conn{i}", connected=i % 2 == 0)
+        await mock_bot.build_client(
+            MockClient, name=f"conn{i}", connected=i % 2 == 0
+        )
         for i in range(5)
     ]
     for conn in conns:

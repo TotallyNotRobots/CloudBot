@@ -53,8 +53,8 @@ def test_get_raw_log_stream(freeze_time: FrozenDateTimeFactory) -> None:
     assert res1 is not res
 
 
-def test_log_irc_join(mock_bot: MockBot) -> None:
-    conn = MockIrcClient(bot=mock_bot)
+async def test_log_irc_join(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockIrcClient)
     conn.bot.settings.logging.file_log = True
     proto = irc._IrcProtocol(conn)
     incoming_event = proto.parse_line("@a=b;c=d :nick!user@mask JOIN #chan")
@@ -71,8 +71,8 @@ def test_log_irc_join(mock_bot: MockBot) -> None:
         ]
 
 
-def test_log_file_log_disabled(mock_bot: MockBot) -> None:
-    conn = MockIrcClient(bot=mock_bot)
+async def test_log_file_log_disabled(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockIrcClient)
     conn.bot.settings.logging.file_log = False
     proto = irc._IrcProtocol(conn)
     incoming_event = proto.parse_line("@a=b;c=d :nick!user@mask JOIN #chan")

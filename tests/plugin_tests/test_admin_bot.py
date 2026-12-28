@@ -66,8 +66,10 @@ async def test_reload_config() -> None:
         ("channel", "#channel", None),
     ],
 )
-def test_join(input_text, chan, key, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_join(
+    input_text: str, chan: str, key: str | None, mock_bot: MockBot
+) -> None:
+    conn = await mock_bot.build_client(MockClient)
 
     event = CommandEvent(
         text=input_text,
@@ -98,8 +100,8 @@ def test_join(input_text, chan, key, mock_bot: MockBot) -> None:
     ]
 
 
-def test_me(mock_bot: MockBot) -> None:
-    conn = MockIrcClient(bot=mock_bot)
+async def test_me(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockIrcClient)
     hook = MagicMock(required_args=[])
     event = CommandEvent(
         text="do thing",
@@ -127,7 +129,7 @@ def test_me(mock_bot: MockBot) -> None:
 async def test_remove_permission_user(
     mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    conn = MockClient(bot=mock_bot, nick="testconn")
+    conn = await mock_bot.build_client(MockClient, nick="testconn")
 
     session = mock_db.session()
 
@@ -200,7 +202,7 @@ async def test_remove_permission_user(
 async def test_remove_permission_user_too_many_args(
     mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    conn = MockClient(bot=mock_bot, nick="testconn")
+    conn = await mock_bot.build_client(MockClient, nick="testconn")
 
     session = mock_db.session()
 
@@ -271,7 +273,7 @@ async def test_remove_permission_user_too_many_args(
 async def test_remove_permission_user_too_few_args(
     mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    conn = MockClient(bot=mock_bot, nick="testconn")
+    conn = await mock_bot.build_client(MockClient, nick="testconn")
 
     session = mock_db.session()
 
@@ -339,8 +341,12 @@ async def test_remove_permission_user_too_few_args(
     ]
 
 
-def test_get_permission_groups(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="testconn", nick="testconn")
+async def test_get_permission_groups(
+    mock_db: MockDB, mock_bot: MockBot
+) -> None:
+    conn = await mock_bot.build_client(
+        MockClient, name="testconn", nick="testconn"
+    )
     conn_name = conn.name
 
     session: sa_orm.Session = mock_db.session()

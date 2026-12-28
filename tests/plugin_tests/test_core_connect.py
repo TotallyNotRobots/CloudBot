@@ -13,8 +13,8 @@ if TYPE_CHECKING:
 
 
 async def test_ssl_client(mock_bot: MockBot) -> None:
-    client = MockIrcClient(
-        bot=mock_bot,
+    client = await mock_bot.build_client(
+        MockIrcClient,
         name="foo",
         nick="FooBot",
         config=ConnConfig(
@@ -37,8 +37,8 @@ async def test_ssl_client(mock_bot: MockBot) -> None:
 
 
 async def test_ssl_client_no_verify(mock_bot: MockBot) -> None:
-    client = MockIrcClient(
-        bot=mock_bot,
+    client = await mock_bot.build_client(
+        MockIrcClient,
         name="foo",
         nick="FooBot",
         config=ConnConfig(
@@ -62,7 +62,9 @@ async def test_ssl_client_no_verify(mock_bot: MockBot) -> None:
 
 
 async def test_core_connects(mock_bot: MockBot) -> None:
-    client = MockIrcClient(bot=mock_bot, name="foo", nick="FooBot")
+    client = await mock_bot.build_client(
+        MockIrcClient, name="foo", nick="FooBot"
+    )
     client.config.connection.password = "foobar123"
     assert client.type == "irc"
 

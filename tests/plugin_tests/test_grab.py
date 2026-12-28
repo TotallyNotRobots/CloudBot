@@ -23,7 +23,7 @@ def test_grab_add(mock_db: MockDB) -> None:
 
 async def test_grab_self(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(grab.table)
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     db = mock_db.session()
     nick = "foo"
     res = grab.grab(nick, nick, "#foo", db, conn)
@@ -32,7 +32,7 @@ async def test_grab_self(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 async def test_grab_no_data(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(grab.table)
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     db = mock_db.session()
     res = grab.grab("bar", "foo", "#foo", db, conn)
     assert res == "I couldn't find anything from bar in recent history."
@@ -47,7 +47,7 @@ async def test_grab_duplicate(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.add_row(
         grab.table, name=target_nick, time="123", quote=quote, chan=chan
     )
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     conn.history[chan] = deque([(target_nick, 1234, quote)])
     db = mock_db.session()
     grab.load_cache(db)
@@ -64,7 +64,7 @@ async def test_grab_error(
     quote = "foo bar baz"
     chan = "#foo"
     target_nick = "bar"
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     conn.history[chan] = deque([(target_nick, 1234, quote)])
     grab.grab_cache.clear()
     db = mock_db.session()
@@ -121,12 +121,12 @@ def test_grabrandom_no_text() -> None:
     assert event.mock_calls == [call.message("<f\u200boo> bar baz")]
 
 
-def test_grabsearch(mock_bot: MockBot) -> None:
+async def test_grabsearch(mock_bot: MockBot) -> None:
     chan = "#foo"
     grab.grab_cache.clear()
     grab.grab_cache[chan] = {"foo": ["bar baz"]}
     event = MagicMock()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     res = grab.grabsearch("bar", chan, conn)
     assert res == ["<f\u200boo> bar baz"]
     assert event.mock_calls == []
@@ -168,13 +168,13 @@ def test_last_grab() -> None:
     assert event.mock_calls == [call.message("<b\u200bar> bar baz", "#foo")]
 
 
-def test_grabsearch_nick(mock_bot: MockBot) -> None:
+async def test_grabsearch_nick(mock_bot: MockBot) -> None:
     chan = "#foo"
     grab.grab_cache.clear()
     target_nick = "foo"
     grab.grab_cache[chan] = {target_nick: ["bar baz"]}
     event = MagicMock()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     res = grab.grabsearch(target_nick, chan, conn)
     assert res == ["<f\u200boo> bar baz"]
     assert event.mock_calls == []
