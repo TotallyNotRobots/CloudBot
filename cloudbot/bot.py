@@ -579,6 +579,8 @@ class CloudBot(AbstractBot):
         await self.stop(reason=reason, restart=True)
 
     async def _init_routine(self) -> None:
+        await self.create_connections()
+
         # Load plugins
         await self.plugin_manager.load_all(self.plugin_dir)
 
@@ -602,8 +604,6 @@ class CloudBot(AbstractBot):
             self.config_reloader.start()
 
         self.observer.start()
-
-        await self.create_connections()
 
         for conn in self._connections.values():
             if conn.config.enabled:
