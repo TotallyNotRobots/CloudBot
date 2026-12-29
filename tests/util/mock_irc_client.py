@@ -28,6 +28,7 @@ class MockIrcClient(IrcClient):
             name=name,
             nick=nick,
         )
+        bot._create_core_tables()
         super().__init__(
             bot=bot,
             _type="irc",

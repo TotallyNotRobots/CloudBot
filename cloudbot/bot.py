@@ -33,6 +33,7 @@ from cloudbot.event import (
     RegexEvent,
 )
 from cloudbot.hook import Action
+from cloudbot.permissions import Group, GroupMember, GroupPermission
 from cloudbot.plugin import PluginManager
 from cloudbot.reloader import ConfigReloader, PluginReloader
 from cloudbot.util import CLIENT_ATTR, database, formatting
@@ -64,6 +65,14 @@ class AbstractBot(ABC):
         self._config: Config = config
         self._loop: AbstractEventLoop | None = loop
         self._main_thread_ident = threading.get_ident()
+
+    def _create_core_tables(self) -> None:
+        create_table(Group, self.db_engine, checkfirst=True)
+        create_table(GroupPermission, self.db_engine, checkfirst=True)
+        create_table(GroupMember, self.db_engine, checkfirst=True)
+
+    async def create_core_tables(self) -> None:
+        await self.run_in_db_worker_thread(self._create_core_tables)
 
     def set_main_thread_ident(self) -> None:
         self._main_thread_ident = threading.get_ident()
@@ -517,12 +526,8 @@ class CloudBot(AbstractBot):
 
     async def create_connections(self) -> None:
         """Create a BotConnection for all the networks defined in the config"""
-        await asyncio.gather(
-            *[
-                self._create_connection(name, config)
-                for name, config in self.get_connection_configs().items()
-            ]
-        )
+        for name, config in self.get_connection_configs().items():
+            await self._create_connection(name, config)
 
     @override
     async def stop(
@@ -579,6 +584,7 @@ class CloudBot(AbstractBot):
         await self.stop(reason=reason, restart=True)
 
     async def _init_routine(self) -> None:
+        await self.create_core_tables()
         await self.create_connections()
 
         # Load plugins

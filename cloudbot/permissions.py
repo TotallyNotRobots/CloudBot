@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import logging
 from typing import TYPE_CHECKING
 
@@ -9,7 +8,7 @@ from sqlalchemy import ForeignKeyConstraint, and_, select
 from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
 from cloudbot.util import database
-from cloudbot.util.database import create_table, make_session
+from cloudbot.util.database import make_session
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -125,16 +124,6 @@ class PermissionManager:
 
     async def setup(self) -> None:
         """Run async setup."""
-        engine = self.bot.db_engine
-        await asyncio.gather(
-            *[
-                self.bot.run_in_db_worker_thread(
-                    create_table, tbl, engine, checkfirst=True
-                )
-                for tbl in (Group, GroupPermission, GroupMember)
-            ]
-        )
-
         await self.reload()
 
     async def reload(self) -> None:

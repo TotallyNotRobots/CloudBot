@@ -29,6 +29,7 @@ class MockClient(Client):
         nick = nick or "TestBot"
 
         config = config or ConnConfig(type=_type, name=name, nick=nick)
+        bot._create_core_tables()
         super().__init__(
             bot=bot,
             _type=_type,

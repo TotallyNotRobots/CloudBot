@@ -179,11 +179,12 @@ async def test_start_plugin_reload(tmp_path: Path) -> None:
     mock_bot.plugin_reloader = Mock(spec=PluginReloader)
     await CloudBot._init_routine(mock_bot)
     assert mock_bot.mock_calls == [
+        call.create_core_tables(),
+        call.create_connections(),
         call.plugin_manager.load_all(plugin_dir),
         call.plugin_reloader.start(str(plugin_dir)),
         call.config_reloader.start(),
         call.observer.start(),
-        call.create_connections(),
     ]
 
 
@@ -670,6 +671,7 @@ async def test_load_clients(tmp_path: Path, mock_db: MockDB) -> None:
         mock_create_engine.return_value = mock_db.engine
         (tmp_path / "data").mkdir(exist_ok=True, parents=True)
         bot = CloudBot(loop=asyncio.get_running_loop(), base_dir=tmp_path)
+        await bot.create_core_tables()
         await bot.create_connections()
         conn = bot.connections["foobar"]
         assert conn.nick == "TestBot"
