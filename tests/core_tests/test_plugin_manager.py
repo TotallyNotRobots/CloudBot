@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generic
 from unittest.mock import MagicMock
 
+import anyio
 import pytest
 from sqlalchemy import Column, String, Table, inspect
 from sqlalchemy.orm import Mapped, Session, mapped_column
@@ -31,7 +32,6 @@ if TYPE_CHECKING:
         MockBot,
         MockBotFactory,
     )
-    from tests.util.mock_db import MockDB
 
 
 @pytest.fixture
@@ -157,11 +157,8 @@ def test_plugin_load(
     assert plugin.code is newmod
 
 
-async def test_get_plugin_tables_reentrant(
-    mock_bot_factory: MockBotFactory,
-) -> None:
-    mock_bot = mock_bot_factory(base_dir=Path.cwd().resolve())
-    assert mock_bot.plugin_dir.exists()
+async def test_get_plugin_tables_reentrant(mock_bot: MockBot) -> None:
+    await anyio.Path(mock_bot.plugin_dir).mkdir(parents=True, exist_ok=True)
     mock_manager = mock_bot.plugin_manager
     mock_manager.get_plugin_tables(mock_bot.plugin_dir, reload=True)
     mock_manager.get_plugin_tables(mock_bot.plugin_dir, reload=True)
@@ -849,12 +846,8 @@ async def test_launch_async(
 
 
 async def test_create_tables(
-    mock_bot_factory: MockBotFactory,
-    caplog_bot: CloudBotLogCaptureFixture,
-    mock_db: MockDB,
+    mock_bot: MockBot, caplog_bot: CloudBotLogCaptureFixture
 ) -> None:
-    db = mock_db
-    mock_bot = mock_bot_factory(db=db)
     table = Table("test", database.metadata, Column("a", String))
     plugin = MagicMock()
     plugin.title = "test.py"

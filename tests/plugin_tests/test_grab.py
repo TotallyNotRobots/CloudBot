@@ -11,11 +11,7 @@ from tests.util.mock_conn import MockClient
 from tests.util.mock_db import MockDB, with_mock_db
 
 if TYPE_CHECKING:
-    from tests.util.mock_bot import (
-        CloudBotLogCaptureFixture,
-        MockBot,
-        MockBotFactory,
-    )
+    from tests.util.mock_bot import CloudBotLogCaptureFixture, MockBot
 
 
 def test_grab_add(mock_db: MockDB) -> None:
@@ -25,10 +21,7 @@ def test_grab_add(mock_db: MockDB) -> None:
     assert mock_db.get_data(grab.table) == [("foo", "123", "foobar", "#foo")]
 
 
-async def test_grab_self(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_grab_self(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(grab.table)
     conn = MockClient(bot=mock_bot)
     db = mock_db.session()
@@ -37,10 +30,7 @@ async def test_grab_self(
     assert res == "Didn't your mother teach you not to grab yourself?"
 
 
-async def test_grab_no_data(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_grab_no_data(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(grab.table)
     conn = MockClient(bot=mock_bot)
     db = mock_db.session()
@@ -48,10 +38,7 @@ async def test_grab_no_data(
     assert res == "I couldn't find anything from bar in recent history."
 
 
-async def test_grab_duplicate(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_grab_duplicate(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(grab.table)
     nick = "foo"
     quote = "foo bar baz"
@@ -71,11 +58,8 @@ async def test_grab_duplicate(
 
 
 async def test_grab_error(
-    mock_db: MockDB,
-    caplog_bot: CloudBotLogCaptureFixture,
-    mock_bot_factory: MockBotFactory,
+    mock_db: MockDB, caplog_bot: CloudBotLogCaptureFixture, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
     nick = "foo"
     quote = "foo bar baz"
     chan = "#foo"

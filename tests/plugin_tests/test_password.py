@@ -5,13 +5,10 @@ from typing import TYPE_CHECKING
 from plugins import password
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
-    from tests.util.mock_bot import MockBotFactory
+    from tests.util.mock_bot import MockBot
 
 
-async def test_load(mock_bot_factory: MockBotFactory, tmp_path: Path) -> None:
-    mock_bot = mock_bot_factory(base_dir=tmp_path)
+async def test_load(mock_bot: MockBot) -> None:
     file = mock_bot.data_path / "password_words.txt"
     file.parent.mkdir()
     file.write_text("foo\nbar", encoding="utf-8")

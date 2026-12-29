@@ -153,8 +153,7 @@ async def test_migrate_db(
         assert old_db.get_data(table) == []
 
 
-async def test_connect_clients(mock_bot_factory: MockBotFactory) -> None:
-    mock_bot = mock_bot_factory()
+async def test_connect_clients(mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     mock_bot.add_connection("foo", conn)
     future = mock_bot.loop.create_future()
@@ -185,10 +184,7 @@ async def test_start_plugin_reload(tmp_path: Path) -> None:
 
 
 class TestProcessing:
-    async def test_irc_catch_all(
-        self, mock_bot_factory: MockBotFactory
-    ) -> None:
-        mock_bot = mock_bot_factory()
+    async def test_irc_catch_all(self, mock_bot: MockBot) -> None:
         conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
@@ -226,10 +222,7 @@ class TestProcessing:
         await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
-    async def test_irc_catch_all_block(
-        self, mock_bot_factory: MockBotFactory
-    ) -> None:
-        mock_bot = mock_bot_factory()
+    async def test_irc_catch_all_block(self, mock_bot: MockBot) -> None:
         conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
@@ -275,8 +268,7 @@ class TestProcessing:
         await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
-    async def test_command(self, mock_bot_factory: MockBotFactory) -> None:
-        mock_bot = mock_bot_factory()
+    async def test_command(self, mock_bot: MockBot) -> None:
         conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
@@ -316,10 +308,7 @@ class TestProcessing:
         await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
-    async def test_command_partial(
-        self, mock_bot_factory: MockBotFactory
-    ) -> None:
-        mock_bot = mock_bot_factory()
+    async def test_command_partial(self, mock_bot: MockBot) -> None:
         conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
@@ -363,8 +352,7 @@ class TestProcessing:
             call.notice("bar", "Possible matches: foob or fooc")
         ]
 
-    async def test_event(self, mock_bot_factory: MockBotFactory) -> None:
-        mock_bot = mock_bot_factory()
+    async def test_event(self, mock_bot: MockBot) -> None:
         conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
@@ -405,10 +393,7 @@ class TestProcessing:
         await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_event_hook], key=id)
 
-    async def test_event_block(
-        self, mock_bot_factory: MockBotFactory, mock_db: MockDB
-    ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
+    async def test_event_block(self, mock_bot: MockBot) -> None:
         conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
@@ -463,8 +448,7 @@ class TestProcessing:
         await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_event_hook], key=id)
 
-    async def test_irc_raw(self, mock_bot_factory: MockBotFactory) -> None:
-        mock_bot = mock_bot_factory()
+    async def test_irc_raw(self, mock_bot: MockBot) -> None:
         conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
@@ -501,10 +485,7 @@ class TestProcessing:
         await CloudBot.process(mock_bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
-    async def test_irc_raw_block(
-        self, mock_bot_factory: MockBotFactory
-    ) -> None:
-        mock_bot = mock_bot_factory()
+    async def test_irc_raw_block(self, mock_bot: MockBot) -> None:
         conn = MockClient(bot=mock_bot, nick="bot")
         event = IncomingEvent(
             bot=mock_bot,
@@ -551,8 +532,7 @@ class TestProcessing:
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
 
-async def test_reload_config(mock_bot_factory: MockBotFactory) -> None:
-    mock_bot = mock_bot_factory()
+async def test_reload_config(mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     mock_bot.add_connection("foo", conn)
     mock_bot.config_manager.load_config = MagicMock()

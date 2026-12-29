@@ -19,11 +19,7 @@ from tests.util.mock_conn import MockClient
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
 
-    from tests.util.mock_bot import (
-        CloudBotLogCaptureFixture,
-        MockBot,
-        MockBotFactory,
-    )
+    from tests.util.mock_bot import CloudBotLogCaptureFixture, MockBot
     from tests.util.mock_db import MockDB
 
 
@@ -257,11 +253,10 @@ class TestRegexStatus:
 class TestRegexSieve:
     async def test_block_regex_hook(
         self,
-        mock_bot_factory: MockBotFactory,
+        mock_bot: MockBot,
         mock_db: MockDB,
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
         mock_db.create_table(regex_chans.RegexChans)
         with mock_db.session() as session:
             mock_db.load_data(
@@ -334,11 +329,10 @@ class TestRegexSieve:
 
     async def test_allow_regex_hook(
         self,
-        mock_bot_factory: MockBotFactory,
+        mock_bot: MockBot,
         mock_db: MockDB,
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
         mock_db.create_table(regex_chans.RegexChans)
         with mock_db.session() as session:
             mock_db.load_data(
@@ -411,11 +405,10 @@ class TestRegexSieve:
 
     async def test_no_block_other_hook(
         self,
-        mock_bot_factory: MockBotFactory,
+        mock_bot: MockBot,
         mock_db: MockDB,
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
         mock_db.create_table(regex_chans.RegexChans)
         with mock_db.session() as session:
             mock_db.load_data(
@@ -478,11 +471,10 @@ class TestRegexSieve:
 
     async def test_allow_other_hook(
         self,
-        mock_bot_factory: MockBotFactory,
+        mock_bot: MockBot,
         mock_db: MockDB,
         caplog_bot: CloudBotLogCaptureFixture,
     ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
         mock_db.create_table(regex_chans.RegexChans)
         with mock_db.session() as session:
             mock_db.load_data(
@@ -560,10 +552,7 @@ class SetStatusBase:
     def get_initial_db_data(self) -> list[dict[str, str]]:
         return []
 
-    async def test_set(
-        self, mock_db: MockDB, mock_bot_factory: MockBotFactory
-    ) -> None:
-        mock_bot = mock_bot_factory(db=mock_db)
+    async def test_set(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         mock_db.create_table(regex_chans.RegexChans)
         mock_db.load_data(regex_chans.RegexChans, self.get_initial_db_data())
 

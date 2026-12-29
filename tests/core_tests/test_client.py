@@ -12,8 +12,7 @@ from tests.util.mock_conn import MockClient
 if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
     from cloudbot.config import ConfigChannelList, ConnConfig
-    from tests.util.mock_bot import MockBot, MockBotFactory
-    from tests.util.mock_db import MockDB
+    from tests.util.mock_bot import MockBot
 
 
 class FailingMockClient(MockClient):
@@ -39,42 +38,27 @@ class FailingMockClient(MockClient):
             raise ValueError("This is a test")
 
 
-async def test_reload(
-    mock_bot_factory: MockBotFactory, mock_db: MockDB
-) -> None:
+async def test_reload(mock_bot: MockBot) -> None:
     client = MockClient(
-        bot=mock_bot_factory(db=mock_db),
-        name="foo",
-        nick="foobot",
-        channels=["#foo"],
+        bot=mock_bot, name="foo", nick="foobot", channels=["#foo"]
     )
     client.permissions = MagicMock()
     Client.reload(client)
     assert client.permissions.mock_calls == [("reload",)]
 
 
-async def test_client_no_config(
-    mock_bot_factory: MockBotFactory, mock_db: MockDB
-) -> None:
+async def test_client_no_config(mock_bot: MockBot) -> None:
     client = MockClient(
-        bot=mock_bot_factory(db=mock_db),
-        name="foo",
-        nick="foobot",
-        channels=["#foo"],
+        bot=mock_bot, name="foo", nick="foobot", channels=["#foo"]
     )
     with pytest.deprecated_call():
         # pyrefly: ignore[deprecated]
         assert client.config.get("a") is None
 
 
-async def test_client(
-    mock_bot_factory: MockBotFactory, mock_db: MockDB
-) -> None:
+async def test_client(mock_bot: MockBot) -> None:
     client = MockClient(
-        bot=mock_bot_factory(db=mock_db),
-        name="foo",
-        nick="foobot",
-        channels=["#foo"],
+        bot=mock_bot, name="foo", nick="foobot", channels=["#foo"]
     )
 
     assert client.config_channels == ["#foo"]
@@ -89,12 +73,10 @@ async def test_client(
     await client.try_connect()
 
 
-async def test_client_connect_exc(
-    mock_bot_factory: MockBotFactory, mock_db: MockDB
-) -> None:
+async def test_client_connect_exc(mock_bot: MockBot) -> None:
     with patch("random.randrange", return_value=1):
         client = FailingMockClient(
-            bot=mock_bot_factory(db=mock_db),
+            bot=mock_bot,
             name="foo",
             nick="foobot",
             channels=["#foo"],
@@ -103,25 +85,18 @@ async def test_client_connect_exc(
         await client.try_connect()
 
 
-async def test_try_connect(
-    mock_bot_factory: MockBotFactory, mock_db: MockDB
-) -> None:
+async def test_try_connect(mock_bot: MockBot) -> None:
     client = MockClient(
-        bot=mock_bot_factory(db=mock_db),
-        name="foo",
-        nick="foobot",
-        channels=["#foo"],
+        bot=mock_bot, name="foo", nick="foobot", channels=["#foo"]
     )
 
     client.active = True
     await client.try_connect()
 
 
-async def test_auto_reconnect(
-    mock_bot_factory: MockBotFactory, mock_db: MockDB
-) -> None:
+async def test_auto_reconnect(mock_bot: MockBot) -> None:
     client = MockClient(
-        bot=mock_bot_factory(db=mock_db),
+        bot=mock_bot,
         name="foo",
         nick="foobot",
         channels=["#foo"],

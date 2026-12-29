@@ -6,14 +6,11 @@ from plugins.core import autojoin
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
-    from tests.util.mock_bot import MockBotFactory
+    from tests.util.mock_bot import MockBot
     from tests.util.mock_db import MockDB
 
 
-async def test_add_chan(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_add_chan(mock_db: MockDB, mock_bot: MockBot) -> None:
     autojoin.chan_cache.clear()
     mock_db.create_table(autojoin.Autojoin)
     db = mock_db.session()
@@ -24,10 +21,7 @@ async def test_add_chan(
     assert mock_db.get_data(autojoin.Autojoin) == [("testconn", "#foo")]
 
 
-async def test_add_chan_again(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_add_chan_again(mock_db: MockDB, mock_bot: MockBot) -> None:
     autojoin.chan_cache.clear()
     mock_db.create_table(autojoin.Autojoin)
     db = mock_db.session()
@@ -40,10 +34,7 @@ async def test_add_chan_again(
     assert mock_db.get_data(autojoin.Autojoin) == [("testconn", "#foo")]
 
 
-async def test_add_chan_other_nick(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_add_chan_other_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
     autojoin.chan_cache.clear()
     mock_db.create_table(autojoin.Autojoin)
     db = mock_db.session()
@@ -54,8 +45,7 @@ async def test_add_chan_other_nick(
     assert mock_db.get_data(autojoin.Autojoin) == []
 
 
-async def test_kick(mock_db: MockDB, mock_bot_factory: MockBotFactory) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_kick(mock_db: MockDB, mock_bot: MockBot) -> None:
     autojoin.chan_cache.clear()
     mock_db.create_table(autojoin.Autojoin)
     conn = MockClient(bot=mock_bot)
@@ -70,10 +60,7 @@ async def test_kick(mock_db: MockDB, mock_bot_factory: MockBotFactory) -> None:
     assert mock_db.get_data(autojoin.Autojoin) == []
 
 
-async def test_kick_other(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory
-) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_kick_other(mock_db: MockDB, mock_bot: MockBot) -> None:
     autojoin.chan_cache.clear()
     mock_db.create_table(autojoin.Autojoin)
     conn = MockClient(bot=mock_bot)
@@ -88,8 +75,7 @@ async def test_kick_other(
     assert mock_db.get_data(autojoin.Autojoin) == [("testconn", "#foo")]
 
 
-async def test_joins(mock_db: MockDB, mock_bot_factory: MockBotFactory) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
+async def test_joins(mock_db: MockDB, mock_bot: MockBot) -> None:
     autojoin.chan_cache.clear()
     mock_db.create_table(autojoin.Autojoin)
     conn = MockClient(bot=mock_bot)

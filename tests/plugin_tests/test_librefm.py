@@ -13,7 +13,7 @@ from tests.util import with_frozen_time, wrap_hook_response
 if TYPE_CHECKING:
     from responses import RequestsMock
 
-    from tests.util.mock_bot import MockBot, MockBotFactory
+    from tests.util.mock_bot import MockBot
     from tests.util.mock_db import MockDB
 
 
@@ -483,12 +483,8 @@ def test_update_account(
 @with_frozen_time()
 @pytest.mark.usefixtures("patch_try_shorten")
 async def test_displaybandinfo_no_tags(
-    mock_db: MockDB,
-    mock_requests: RequestsMock,
-    mock_bot_factory: MockBotFactory,
+    mock_db: MockDB, mock_requests: RequestsMock, mock_bot: MockBot
 ) -> None:
-    mock_bot = mock_bot_factory(db=mock_db)
-
     mock_db.create_table(librefm.LibrefmAccount)
     librefm.load_cache(mock_db.session())
     hook = MagicMock()
