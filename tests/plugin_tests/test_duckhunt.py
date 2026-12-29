@@ -40,7 +40,6 @@ def test_top_list(prefix, items, result) -> None:
     assert duckhunt.top_list(prefix, items.items()) == result
 
 
-@pytest.mark.asyncio
 async def test_update_score(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -65,7 +64,6 @@ async def test_update_score(
     ]
 
 
-@pytest.mark.asyncio
 async def test_display_scores(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -195,7 +193,6 @@ def test_ignore_integration() -> None:
     assert tbl.masks == [event.host]
 
 
-@pytest.mark.asyncio
 async def test_no_duck_kick_opt_out(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -213,7 +210,6 @@ async def test_no_duck_kick_opt_out(
         assert event.mock_calls == []
 
 
-@pytest.mark.asyncio
 async def test_stop_hunt_opt_out(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -229,7 +225,6 @@ async def test_stop_hunt_opt_out(
         assert mock_db.get_data(duckhunt.DuckStatus) == []
 
 
-@pytest.mark.asyncio
 async def test_start_hunt_opt_out(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -247,7 +242,6 @@ async def test_start_hunt_opt_out(
         assert mock_db.get_data(duckhunt.DuckStatus) == []
 
 
-@pytest.mark.asyncio
 async def test_start_hunt(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -270,7 +264,6 @@ async def test_start_hunt(
     ]
 
 
-@pytest.mark.asyncio
 async def test_duck_migrate_no_data(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -287,7 +280,6 @@ async def test_duck_migrate_no_data(
     assert mock_db.get_data(duckhunt.DuckHunt) == []
 
 
-@pytest.mark.asyncio
 async def test_duck_migrate(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -340,7 +332,6 @@ async def test_duck_migrate(
     assert res is None
 
 
-@pytest.mark.asyncio
 async def test_duck_stats_user_single_chan(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -370,7 +361,6 @@ async def test_duck_stats_user_single_chan(
     ]
 
 
-@pytest.mark.asyncio
 async def test_duck_stats_no_data(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -388,7 +378,6 @@ async def test_duck_stats_no_data(
     assert event.mock_calls == []
 
 
-@pytest.mark.asyncio
 async def test_duck_stats(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -465,7 +454,6 @@ class TestOptOut:
         assert duckhunt.is_opt_out("net", "#chan")
         assert not duckhunt.is_opt_out("net2", "#chan")
 
-    @pytest.mark.asyncio
     async def test_set_opt_out_on(
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
@@ -484,7 +472,6 @@ class TestOptOut:
         assert res == "The duckhunt has been successfully disabled in #chan."
         assert mock_db.get_data(duckhunt.HuntOptOut) == [("net", "#chan")]
 
-    @pytest.mark.asyncio
     async def test_set_opt_out_off(
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
@@ -522,7 +509,6 @@ class TestStatus:
         assert state.game_on
         assert state.no_duck_kick
 
-    @pytest.mark.asyncio
     async def test_save_and_load(
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
@@ -562,7 +548,6 @@ class TestStatus:
 
 
 class TestStartHunt:
-    @pytest.mark.asyncio
     async def test_start_hunt(
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
@@ -588,7 +573,6 @@ class TestStartHunt:
 
 
 class TestStopHunt:
-    @pytest.mark.asyncio
     async def test_stop_hunt(
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
@@ -614,7 +598,6 @@ class TestStopHunt:
 
 
 class TestDuckKick:
-    @pytest.mark.asyncio
     async def test_enable_duck_kick(
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
@@ -645,7 +628,6 @@ class TestDuckKick:
         )
         assert notice_doc.mock_calls == []
 
-    @pytest.mark.asyncio
     async def test_disable_duck_kick(
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:
@@ -675,7 +657,6 @@ class TestDuckKick:
 
 
 class TestAttack:
-    @pytest.mark.asyncio
     @with_frozen_time()
     async def test_shoot(
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -712,7 +693,6 @@ class TestAttack:
             ("net", "nick", 1, 0, "#chan")
         ]
 
-    @pytest.mark.asyncio
     @with_frozen_time()
     async def test_befriend(
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -751,7 +731,6 @@ class TestAttack:
             ("net", "nick", 0, 1, "#chan")
         ]
 
-    @pytest.mark.asyncio
     @with_frozen_time()
     async def test_miss(
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
@@ -789,7 +768,6 @@ class TestAttack:
         assert mock_db.get_data(duckhunt.DuckHunt) == []
         duckhunt.scripters.clear()
 
-    @pytest.mark.asyncio
     @with_frozen_time()
     async def test_miss_scripter(
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory

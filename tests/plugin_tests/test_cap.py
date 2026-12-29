@@ -4,7 +4,6 @@ import asyncio
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, patch
 
-import pytest
 from irclib.parser import ParamList
 
 from cloudbot import hook
@@ -18,7 +17,6 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot
 
 
-@pytest.mark.asyncio
 async def test_cap_req(
     patch_import_module: PatchImportModule, mock_bot: MockBot
 ) -> None:

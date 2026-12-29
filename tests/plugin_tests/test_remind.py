@@ -54,7 +54,6 @@ async def make_reminder(
     )
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 @pytest.mark.usefixtures("setup_db")
 async def test_invalid_reminder(mock_db: MockDB) -> None:
@@ -74,7 +73,6 @@ async def test_invalid_reminder(mock_db: MockDB) -> None:
     assert mock_db.get_data(remind.Reminder) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 @pytest.mark.usefixtures("setup_db")
 async def test_invalid_reminder_time(mock_db: MockDB) -> None:
@@ -92,7 +90,6 @@ async def test_invalid_reminder_time(mock_db: MockDB) -> None:
     assert mock_db.get_data(remind.Reminder) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 @pytest.mark.usefixtures("setup_db")
 async def test_invalid_reminder_overtime(mock_db: MockDB) -> None:
@@ -117,7 +114,6 @@ async def test_invalid_reminder_overtime(mock_db: MockDB) -> None:
     assert mock_db.get_data(remind.Reminder) == []
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 @pytest.mark.usefixtures("setup_db")
 async def test_add_reminder(mock_db: MockDB) -> None:
@@ -146,7 +142,6 @@ async def test_add_reminder(mock_db: MockDB) -> None:
     ]
 
 
-@pytest.mark.asyncio
 @with_frozen_time()
 @pytest.mark.usefixtures("setup_db")
 async def test_add_reminder_fail_count(mock_db: MockDB) -> None:
@@ -238,7 +233,6 @@ class TestCheckReminders:
         await remind.load_cache(async_call, mock_db.session())
         await remind.check_reminders(bot, async_call, mock_db.session())
 
-    @pytest.mark.asyncio
     @with_frozen_time()
     @pytest.mark.usefixtures("setup_db")
     async def test_no_conn(
@@ -265,7 +259,6 @@ class TestCheckReminders:
             )
         ]
 
-    @pytest.mark.asyncio
     @with_frozen_time()
     @pytest.mark.usefixtures("setup_db")
     async def test_conn_not_ready(
@@ -293,7 +286,6 @@ class TestCheckReminders:
             )
         ]
 
-    @pytest.mark.asyncio
     @with_frozen_time()
     @pytest.mark.usefixtures("setup_db")
     async def test_late(
@@ -323,7 +315,6 @@ class TestCheckReminders:
 
         assert mock_db.get_data(remind.Reminder) == []
 
-    @pytest.mark.asyncio
     @with_frozen_time()
     @pytest.mark.usefixtures("setup_db")
     async def test_normal(
@@ -348,7 +339,6 @@ class TestCheckReminders:
         assert mock_db.get_data(remind.Reminder) == []
 
 
-@pytest.mark.asyncio
 @pytest.mark.usefixtures("setup_db")
 async def test_clear_reminders(mock_db: MockDB) -> None:
     now = dt.datetime.now()
@@ -387,7 +377,6 @@ async def test_clear_reminders(mock_db: MockDB) -> None:
     assert mock_db.get_data(remind.Reminder) == []
 
 
-@pytest.mark.asyncio
 async def test_clear_reminders_empty(mock_db: MockDB) -> None:
     mock_db.create_table(remind.Reminder)
     assert mock_db.get_data(remind.Reminder) == []

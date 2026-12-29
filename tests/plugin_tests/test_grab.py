@@ -25,7 +25,6 @@ def test_grab_add(mock_db: MockDB) -> None:
     assert mock_db.get_data(grab.table) == [("foo", "123", "foobar", "#foo")]
 
 
-@pytest.mark.asyncio
 async def test_grab_self(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -38,7 +37,6 @@ async def test_grab_self(
     assert res == "Didn't your mother teach you not to grab yourself?"
 
 
-@pytest.mark.asyncio
 async def test_grab_no_data(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -50,7 +48,6 @@ async def test_grab_no_data(
     assert res == "I couldn't find anything from bar in recent history."
 
 
-@pytest.mark.asyncio
 async def test_grab_duplicate(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -73,7 +70,6 @@ async def test_grab_duplicate(
     )
 
 
-@pytest.mark.asyncio
 async def test_grab_error(
     mock_db: MockDB,
     caplog_bot: CloudBotLogCaptureFixture,

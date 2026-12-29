@@ -4,8 +4,6 @@ import asyncio
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, call
 
-import pytest
-
 from cloudbot.config import SaslConfig
 from cloudbot.event import CapEvent, Event
 from cloudbot.hook import CapAckFuncHook, CapAvailableFuncHook
@@ -64,7 +62,6 @@ def test_sasl_available_no_config(mock_bot: MockBot) -> None:
     assert sasl.sasl_available(event.conn) is False
 
 
-@pytest.mark.asyncio
 async def test_sasl_ack_plain(mock_bot: MockBot) -> None:
     conn = MockClient(bot=mock_bot)
     event = CapEvent(

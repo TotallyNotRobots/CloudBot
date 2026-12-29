@@ -3,8 +3,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
-import pytest
-
 from cloudbot import hook
 from cloudbot.event import CommandEvent, Event
 from plugins.core import help as help_plugin
@@ -23,7 +21,6 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot
 
 
-@pytest.mark.asyncio
 async def test_help_command(
     patch_import_module: PatchImportModule,
     patch_import_reload: PatchImportReload,
@@ -77,7 +74,6 @@ async def test_help_command(
     assert conn.mock_calls == []
 
 
-@pytest.mark.asyncio
 async def test_help_command_single(
     patch_import_module: PatchImportModule,
     patch_import_reload: PatchImportReload,
@@ -120,7 +116,6 @@ async def test_help_command_single(
     assert conn.mock_calls == []
 
 
-@pytest.mark.asyncio
 async def test_help_command_single_no_doc(
     patch_import_module: PatchImportModule,
     patch_import_reload: PatchImportReload,
@@ -167,7 +162,6 @@ async def test_help_command_single_no_doc(
     assert conn.mock_calls == []
 
 
-@pytest.mark.asyncio
 async def test_cmdinfo(
     patch_import_module: PatchImportModule,
     patch_import_reload: PatchImportReload,
@@ -217,7 +211,6 @@ async def test_cmdinfo(
     assert conn.mock_calls == []
 
 
-@pytest.mark.asyncio
 async def test_cmdinfo_perms(
     patch_import_module: PatchImportModule,
     patch_import_reload: PatchImportReload,

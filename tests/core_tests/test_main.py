@@ -1,12 +1,9 @@
 import logging
 from unittest.mock import patch
 
-import pytest
-
 from cloudbot.__main__ import async_main
 
 
-@pytest.mark.asyncio
 async def test_main() -> None:
     async def run() -> bool:
         return False

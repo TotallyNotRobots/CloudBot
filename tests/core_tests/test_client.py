@@ -39,7 +39,6 @@ class FailingMockClient(MockClient):
             raise ValueError("This is a test")
 
 
-@pytest.mark.asyncio
 async def test_reload(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -54,7 +53,6 @@ async def test_reload(
     assert client.permissions.mock_calls == [("reload",)]
 
 
-@pytest.mark.asyncio
 async def test_client_no_config(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -69,7 +67,6 @@ async def test_client_no_config(
         assert client.config.get("a") is None
 
 
-@pytest.mark.asyncio
 async def test_client(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -92,7 +89,6 @@ async def test_client(
     await client.try_connect()
 
 
-@pytest.mark.asyncio
 async def test_client_connect_exc(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -107,7 +103,6 @@ async def test_client_connect_exc(
         await client.try_connect()
 
 
-@pytest.mark.asyncio
 async def test_try_connect(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -122,7 +117,6 @@ async def test_try_connect(
     await client.try_connect()
 
 
-@pytest.mark.asyncio
 async def test_auto_reconnect(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:

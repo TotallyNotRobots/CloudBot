@@ -4,8 +4,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, call, patch
 
-import pytest
-
 from cloudbot.reloader import ConfigReloader, PluginReloader
 
 if TYPE_CHECKING:
@@ -13,7 +11,6 @@ if TYPE_CHECKING:
 
 
 class TestConfigReload:
-    @pytest.mark.asyncio
     async def test_reload(
         self, mock_bot_factory: MockBotFactory, tmp_path: Path
     ) -> None:
@@ -31,7 +28,6 @@ class TestConfigReload:
 
             assert mocked.mock_calls == [call()]
 
-    @pytest.mark.asyncio
     async def test_reload_not_running(
         self, mock_bot_factory: MockBotFactory, tmp_path: Path
     ) -> None:
@@ -51,7 +47,6 @@ class TestConfigReload:
 
 
 class TestPluginReload:
-    @pytest.mark.asyncio
     async def test_reload(
         self, mock_bot_factory: MockBotFactory, tmp_path: Path
     ) -> None:
@@ -70,7 +65,6 @@ class TestPluginReload:
 
             assert mocked.mock_calls == [call(Path(str(plugin_file)))]
 
-    @pytest.mark.asyncio
     async def test_reload_no_path(
         self, mock_bot_factory: MockBotFactory, tmp_path: Path
     ) -> None:
@@ -88,7 +82,6 @@ class TestPluginReload:
 
             assert mocked.mock_calls == []
 
-    @pytest.mark.asyncio
     async def test_unload(
         self, mock_bot_factory: MockBotFactory, tmp_path: Path
     ) -> None:

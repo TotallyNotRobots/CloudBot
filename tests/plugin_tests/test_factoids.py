@@ -5,8 +5,6 @@ import string
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, call
 
-import pytest
-
 from cloudbot.event import CommandEvent, Event
 from cloudbot.util.web import Syntax
 from plugins import factoids
@@ -18,7 +16,6 @@ if TYPE_CHECKING:
     from tests.util.mock_db import MockDB
 
 
-@pytest.mark.asyncio
 async def test_add_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(factoids.Factoid)
     factoids.load_cache(mock_db.session())
@@ -52,7 +49,6 @@ async def test_add_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     ]
 
 
-@pytest.mark.asyncio
 async def test_update_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(factoids.Factoid)
     mock_db.load_data(

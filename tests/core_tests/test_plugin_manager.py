@@ -157,7 +157,6 @@ def test_plugin_load(
     assert plugin.code is newmod
 
 
-@pytest.mark.asyncio
 async def test_get_plugin_tables_reentrant(
     mock_bot_factory: MockBotFactory,
 ) -> None:
@@ -266,7 +265,6 @@ def test_plugin_load_disabled(
 
 
 class TestPluginLoad:
-    @pytest.mark.asyncio
     @pytest.mark.usefixtures("patch_import_reload")
     async def test_duplicate_command(
         self,
@@ -334,7 +332,6 @@ class TestPluginLoad:
         await mock_manager.unload_plugin(str(plugin_file))
         await mock_manager.unload_plugin(str(plugin_file_b))
 
-    @pytest.mark.asyncio
     @pytest.mark.usefixtures("patch_import_reload")
     async def test_load_regex_hooks(
         self,
@@ -377,7 +374,6 @@ class TestPluginLoad:
             ("cloudbot", 20, "Unloaded all plugins from test")
         ]
 
-    @pytest.mark.asyncio
     @pytest.mark.usefixtures("patch_import_reload")
     async def test_load_periodic_hooks(
         self,
@@ -431,7 +427,6 @@ class TestPluginLoad:
         assert task.cancelled()
 
 
-@pytest.mark.asyncio
 @pytest.mark.usefixtures("patch_import_reload")
 async def test_load_all(
     mock_manager: PluginManager,
@@ -481,7 +476,6 @@ async def test_load_all(
     assert "foo" not in mock_manager.commands
 
 
-@pytest.mark.asyncio
 @pytest.mark.usefixtures("patch_import_reload")
 async def test_load_on_start_error(
     mock_manager: PluginManager,
@@ -518,7 +512,6 @@ async def test_load_on_start_error(
     assert not mock_manager.plugins
 
 
-@pytest.mark.asyncio
 @pytest.mark.usefixtures("patch_import_reload")
 async def test_load_config_hooks(
     mock_manager: PluginManager,
@@ -561,7 +554,6 @@ async def test_load_config_hooks(
     ]
 
 
-@pytest.mark.asyncio
 @pytest.mark.usefixtures("patch_import_reload")
 async def test_unload_raw_hooks(
     mock_manager: PluginManager,
@@ -601,7 +593,6 @@ async def test_unload_raw_hooks(
     ]
 
 
-@pytest.mark.asyncio
 @pytest.mark.usefixtures("patch_import_reload")
 async def test_unload_event_hooks(
     mock_manager: PluginManager,
@@ -656,7 +647,6 @@ def test_safe_resolve() -> None:
         ("some.base", "some.base/plugins/bar.py", "plugins.bar"),
     ],
 )
-@pytest.mark.asyncio
 async def test_file_path_to_import(
     base_dir: str,
     path: str,
@@ -671,7 +661,6 @@ async def test_file_path_to_import(
     )
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("do_sieve", "sieve_allow", "single_thread", "sieve_error"),
     list(
@@ -765,7 +754,6 @@ async def test_launch(
     assert post_called == expected_post
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("do_sieve", "sieve_allow", "single_thread", "sieve_error"),
     list(
@@ -860,7 +848,6 @@ async def test_launch_async(
     assert post_called == expected_post
 
 
-@pytest.mark.asyncio
 async def test_create_tables(
     mock_bot_factory: MockBotFactory,
     caplog_bot: CloudBotLogCaptureFixture,

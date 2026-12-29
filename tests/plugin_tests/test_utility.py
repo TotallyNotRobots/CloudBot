@@ -5,7 +5,6 @@ from unittest.mock import MagicMock, call
 
 import anyio
 import pytest
-import pytest_asyncio
 
 from cloudbot.util.http import compare_urls
 from plugins import utility
@@ -285,7 +284,7 @@ def test_hash_command(text: str, out: str) -> None:
     assert utility.hash_command(text) == out
 
 
-@pytest_asyncio.fixture()
+@pytest.fixture
 async def leet_data(mock_bot_factory: MockBotFactory) -> AsyncGenerator[None]:
     mock_bot = mock_bot_factory(base_dir=await anyio.Path.cwd())
     utility.load_text(mock_bot)

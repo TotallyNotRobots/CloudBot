@@ -113,7 +113,6 @@ def setup_api(
 pytestmark = pytest.mark.usefixtures("patch_try_shorten")
 
 
-@pytest.mark.asyncio
 async def test_rounding(
     mock_bot_factory: MockBotFactory,
     mock_requests: RequestsMock,
@@ -162,7 +161,6 @@ async def test_rounding(
     assert wrap_hook_response(weather.weather, cmd_event) == calls
 
 
-@pytest.mark.asyncio
 async def test_no_keys(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -174,7 +172,6 @@ async def test_no_keys(
     assert weather.data.owm_api is None
 
 
-@pytest.mark.asyncio
 async def test_weather_no_args(
     mock_bot_factory: MockBotFactory,
     mock_requests: RequestsMock,
@@ -211,7 +208,6 @@ async def test_weather_no_args(
     ]
 
 
-@pytest.mark.asyncio
 async def test_find_location(
     mock_bot_factory: MockBotFactory,
     mock_requests: RequestsMock,
@@ -281,7 +277,6 @@ async def test_find_location(
     ]
 
 
-@pytest.mark.asyncio
 async def test_api_error(
     mock_bot_factory: MockBotFactory,
     mock_requests: RequestsMock,
@@ -327,7 +322,6 @@ async def test_api_error(
     ]
 
 
-@pytest.mark.asyncio
 async def test_no_owm_key(
     mock_bot_factory: MockBotFactory,
     mock_requests: RequestsMock,
@@ -369,7 +363,6 @@ async def test_no_owm_key(
     ]
 
 
-@pytest.mark.asyncio
 async def test_no_google_key(
     mock_bot_factory: MockBotFactory,
     mock_requests: RequestsMock,
@@ -412,7 +405,6 @@ async def test_no_google_key(
     ]
 
 
-@pytest.mark.asyncio
 async def test_db_save(
     mock_bot_factory: MockBotFactory,
     mock_requests: RequestsMock,
@@ -463,7 +455,6 @@ async def test_db_save(
     ]
 
 
-@pytest.mark.asyncio
 async def test_update_location(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
@@ -485,7 +476,6 @@ async def test_update_location(
     ]
 
 
-@pytest.mark.asyncio
 async def test_parse_no_results(
     mock_bot_factory: MockBotFactory,
     mock_requests: RequestsMock,

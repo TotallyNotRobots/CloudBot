@@ -4,8 +4,6 @@ import ssl
 from typing import TYPE_CHECKING
 from unittest.mock import call
 
-import pytest
-
 from cloudbot.config import ConnConfig, ConnectionConfig
 from plugins.core import core_connect
 from tests.util.mock_irc_client import MockIrcClient
@@ -15,7 +13,6 @@ if TYPE_CHECKING:
     from tests.util.mock_db import MockDB
 
 
-@pytest.mark.asyncio
 async def test_ssl_client(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -43,7 +40,6 @@ async def test_ssl_client(
     assert client.ssl_context.verify_mode is ssl.CERT_REQUIRED
 
 
-@pytest.mark.asyncio
 async def test_ssl_client_no_verify(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
@@ -72,7 +68,6 @@ async def test_ssl_client_no_verify(
     assert client.ssl_context.verify_mode is ssl.CERT_NONE
 
 
-@pytest.mark.asyncio
 async def test_core_connects(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:

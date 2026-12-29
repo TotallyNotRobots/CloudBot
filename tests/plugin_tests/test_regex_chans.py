@@ -255,7 +255,6 @@ class TestRegexStatus:
 
 
 class TestRegexSieve:
-    @pytest.mark.asyncio
     async def test_block_regex_hook(
         self,
         mock_bot_factory: MockBotFactory,
@@ -333,7 +332,6 @@ class TestRegexSieve:
             assert res is None
             assert caplog_bot.messages == ["[net] Denying my_func from #chan"]
 
-    @pytest.mark.asyncio
     async def test_allow_regex_hook(
         self,
         mock_bot_factory: MockBotFactory,
@@ -411,7 +409,6 @@ class TestRegexSieve:
             assert res is event
             assert caplog_bot.messages == ["[net] Allowing my_func to #chan"]
 
-    @pytest.mark.asyncio
     async def test_no_block_other_hook(
         self,
         mock_bot_factory: MockBotFactory,
@@ -479,7 +476,6 @@ class TestRegexSieve:
             assert res is event
             assert caplog_bot.messages == []
 
-    @pytest.mark.asyncio
     async def test_allow_other_hook(
         self,
         mock_bot_factory: MockBotFactory,
@@ -564,7 +560,6 @@ class SetStatusBase:
     def get_initial_db_data(self) -> list[dict[str, str]]:
         return []
 
-    @pytest.mark.asyncio
     async def test_set(
         self, mock_db: MockDB, mock_bot_factory: MockBotFactory
     ) -> None:

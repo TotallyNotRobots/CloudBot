@@ -49,7 +49,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-@pytest.mark.asyncio
 async def test_loop_not_set_in_loop(tmp_path: Path, mock_db: MockDB) -> None:
     bot = MockBot(base_dir=tmp_path, db=mock_db)
     assert bot.loop is not None
@@ -61,7 +60,6 @@ def test_loop_not_set_out_of_loop(tmp_path: Path, mock_db: MockDB) -> None:
         assert bot.loop is not None
 
 
-@pytest.mark.asyncio
 async def test_get_connection_configs(mock_bot_factory: MockBotFactory) -> None:
     mock_bot = mock_bot_factory(
         config={"connections": [{"name": "foo", "nick": "bar"}]}
@@ -71,7 +69,6 @@ async def test_get_connection_configs(mock_bot_factory: MockBotFactory) -> None:
     }
 
 
-@pytest.mark.asyncio
 async def test_get_connection_configs_with_dupes(
     mock_bot_factory: MockBotFactory,
 ) -> None:
@@ -101,7 +98,6 @@ def test_deprecated_bot_var() -> None:
         _ = cloudbot.bot.bot.get()
 
 
-@pytest.mark.asyncio
 async def test_migrate_db(
     mock_db: MockDB, mock_bot_factory: MockBotFactory, tmp_path: Path
 ) -> None:
@@ -157,7 +153,6 @@ async def test_migrate_db(
         assert old_db.get_data(table) == []
 
 
-@pytest.mark.asyncio
 async def test_connect_clients(mock_bot_factory: MockBotFactory) -> None:
     bot = mock_bot_factory()
     conn = MockClient(bot=bot)
@@ -171,7 +166,6 @@ async def test_connect_clients(mock_bot_factory: MockBotFactory) -> None:
     assert conn.mock_calls == [("try_connect", (), {})]
 
 
-@pytest.mark.asyncio
 async def test_start_plugin_reload(tmp_path: Path) -> None:
     bot = MagicMock(old_db=None, do_migrate_db=False)
 
@@ -191,7 +185,6 @@ async def test_start_plugin_reload(tmp_path: Path) -> None:
 
 
 class TestProcessing:
-    @pytest.mark.asyncio
     async def test_irc_catch_all(
         self, mock_bot_factory: MockBotFactory
     ) -> None:
@@ -233,7 +226,6 @@ class TestProcessing:
         await CloudBot.process(bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
-    @pytest.mark.asyncio
     async def test_irc_catch_all_block(
         self, mock_bot_factory: MockBotFactory
     ) -> None:
@@ -283,7 +275,6 @@ class TestProcessing:
         await CloudBot.process(bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
-    @pytest.mark.asyncio
     async def test_command(self, mock_bot_factory: MockBotFactory) -> None:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
@@ -325,7 +316,6 @@ class TestProcessing:
         await CloudBot.process(bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
-    @pytest.mark.asyncio
     async def test_command_partial(
         self, mock_bot_factory: MockBotFactory
     ) -> None:
@@ -373,7 +363,6 @@ class TestProcessing:
             call.notice("bar", "Possible matches: foob or fooc")
         ]
 
-    @pytest.mark.asyncio
     async def test_event(self, mock_bot_factory: MockBotFactory) -> None:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
@@ -416,7 +405,6 @@ class TestProcessing:
         await CloudBot.process(bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_event_hook], key=id)
 
-    @pytest.mark.asyncio
     async def test_event_block(
         self, mock_bot_factory: MockBotFactory, mock_db: MockDB
     ) -> None:
@@ -475,7 +463,6 @@ class TestProcessing:
         await CloudBot.process(bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_event_hook], key=id)
 
-    @pytest.mark.asyncio
     async def test_irc_raw(self, mock_bot_factory: MockBotFactory) -> None:
         bot = mock_bot_factory()
         conn = MockClient(bot=bot, nick="bot")
@@ -514,7 +501,6 @@ class TestProcessing:
         await CloudBot.process(bot, event)
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
-    @pytest.mark.asyncio
     async def test_irc_raw_block(
         self, mock_bot_factory: MockBotFactory
     ) -> None:
@@ -565,7 +551,6 @@ class TestProcessing:
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
 
-@pytest.mark.asyncio
 async def test_reload_config(mock_bot_factory: MockBotFactory) -> None:
     bot = mock_bot_factory()
     conn = MockClient(bot=bot)
@@ -649,7 +634,6 @@ def patch_config(config: dict[str, Any]) -> Generator[None]:
         yield
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("config_enabled", "plugin_enabled"),
     list(product([True, False], [True, False])),
@@ -672,7 +656,6 @@ async def test_reloaders(
         bot.observer.stop()
 
 
-@pytest.mark.asyncio
 async def test_set_error(tmp_path: Path) -> None:
     with patch_config({"connections": []}):
         bot = CloudBot(loop=asyncio.get_running_loop(), base_dir=tmp_path)
@@ -682,7 +665,6 @@ async def test_set_error(tmp_path: Path) -> None:
         bot.observer.stop()
 
 
-@pytest.mark.asyncio
 async def test_load_clients(tmp_path: Path, mock_db: MockDB) -> None:
     with (
         patch_config(
@@ -712,7 +694,6 @@ async def test_load_clients(tmp_path: Path, mock_db: MockDB) -> None:
         bot.observer.stop()
 
 
-@pytest.mark.asyncio
 async def test_admin_log(mock_bot: MockBot) -> None:
     conns = [
         MockClient(bot=mock_bot, name=f"conn{i}", connected=i % 2 == 0)

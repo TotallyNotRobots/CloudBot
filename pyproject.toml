@@ -24,10 +24,10 @@ addopts = [
 testpaths = ["."]
 filterwarnings = [
     "error",
-    "ignore:.*asyncio\\.iscoroutinefunction.*:DeprecationWarning:mcstatus.*",
 ]
-asyncio_mode = "strict"
-asyncio_default_fixture_loop_scope = "function"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "fixture-scope"
+asyncio_default_test_loop_scope = "function"
 minversion = "9.0"
 
 [tool.coverage.report]

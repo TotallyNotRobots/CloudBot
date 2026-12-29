@@ -9,7 +9,6 @@ from unittest.mock import MagicMock, patch
 
 import freezegun
 import pytest
-import pytest_asyncio
 from freezegun.api import (
     FrozenDateTimeFactory,
     StepTickTimeFactory,
@@ -30,7 +29,7 @@ from tests.util.mock_bot import (
 from tests.util.mock_db import MockDB
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator, Generator
+    from collections.abc import Generator
     from pathlib import Path
 
     from typing_extensions import Unpack
@@ -118,9 +117,9 @@ def mock_bot_factory(
             b.close()
 
 
-@pytest_asyncio.fixture()
-async def mock_bot(mock_bot_factory: MockBotFactory) -> AsyncGenerator[MockBot]:
-    yield mock_bot_factory()
+@pytest.fixture
+async def mock_bot(mock_bot_factory: MockBotFactory) -> MockBot:
+    return mock_bot_factory()
 
 
 @pytest.fixture(autouse=True)

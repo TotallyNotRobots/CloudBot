@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
 import pytest
-import pytest_asyncio
 
 from plugins import spotify
 
@@ -68,7 +67,7 @@ def test_format_response(data, item_type, output) -> None:
     assert spotify._format_response(data, item_type) == output
 
 
-@pytest_asyncio.fixture()
+@pytest.fixture
 async def setup_api(
     mock_bot_factory: MockBotFactory, mock_requests: RequestsMock
 ) -> AsyncGenerator[None]:
