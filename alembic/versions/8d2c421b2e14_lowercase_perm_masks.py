@@ -8,6 +8,8 @@ Create Date: 2026-12-29 01:18:31.655916
 
 from __future__ import annotations
 
+from collections import defaultdict
+from itertools import chain
 from typing import TYPE_CHECKING
 
 import sqlalchemy as sa
@@ -37,5 +39,35 @@ def upgrade() -> None:
     inspector = sa.inspect(engine)
     if not inspector.has_table(table.name):
         return
+
+    rows: defaultdict[
+        tuple[str, str, str], list[tuple[str, str, str, bool | None]]
+    ] = defaultdict(list)
+    for conn, group_id, mask, config in engine.execute(
+        sa.select(
+            table.c.connection, table.c.group_id, table.c.mask, table.c.config
+        )
+    ):
+        rows[(conn, group_id, mask.lower())].append(
+            (conn, group_id, mask, config)
+        )
+
+    for key, members in rows.items():
+        if len(members) > 1:
+            to_keep = next(
+                (member for member in members if member[3]), members[0]
+            )
+            members.remove(to_keep)
+        else:
+            members.clear()
+
+    for conn, group_id, mask, config in chain.from_iterable(rows.values()):
+        op.execute(
+            sa.delete(table).where(
+                table.c.connection == conn,
+                table.c.group_id == group_id,
+                table.c.mask == mask,
+            )
+        )
 
     op.execute(sa.update(table).values(mask=sa.func.lower(table.c.mask)))
