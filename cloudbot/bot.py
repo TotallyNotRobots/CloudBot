@@ -93,6 +93,13 @@ class AbstractBot(ABC):
             None, partial(func, *args, **kwargs)
         )
 
+    @abstractmethod
+    async def run_in_db_worker_thread(
+        self, func: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs
+    ) -> _T:
+        """Run a synchronous function in a worker thread from the specified executor, awaiting its result asynchronously."""
+        raise NotImplementedError
+
     async def build_client(
         self,
         cls: Callable[Concatenate[AbstractBot, _P], _ClientT],
@@ -366,6 +373,10 @@ class CloudBot(AbstractBot):
 
         self.executor: ThreadPoolExecutor = ThreadPoolExecutor(
             max_workers=self.settings.thread_count
+        )
+
+        self._db_executor: ThreadPoolExecutor = ThreadPoolExecutor(
+            max_workers=self.settings.db_thread_count, thread_name_prefix="db-"
         )
 
         self.old_db: str | None = self.settings.old_database
@@ -819,3 +830,12 @@ class CloudBot(AbstractBot):
     @override
     def memory(self) -> defaultdict[str, Any]:
         return self._memory
+
+    @override
+    async def run_in_db_worker_thread(
+        self, func: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs
+    ) -> _T:
+        """Run a synchronous function in a worker thread from the specified executor, awaiting its result asynchronously."""
+        return await self.loop.run_in_executor(
+            self._db_executor, partial(func, *args, **kwargs)
+        )

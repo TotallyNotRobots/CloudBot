@@ -200,6 +200,7 @@ class PluginConfig(ConfigBase):
 
 class CloudBotConfig(ConfigBase):
     thread_count: int | None = None
+    db_thread_count: int = 5
     connections: list[ConnConfig] = Field(default_factory=list)
     api_keys: dict[str, str | None] = Field(default_factory=dict)
     old_database: str | None = None

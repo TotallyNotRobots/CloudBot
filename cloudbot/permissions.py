@@ -128,7 +128,7 @@ class PermissionManager:
         engine = self.bot.db_engine
         await asyncio.gather(
             *[
-                self.bot.run_in_worker_thread(
+                self.bot.run_in_db_worker_thread(
                     create_table, tbl, engine, checkfirst=True
                 )
                 for tbl in (Group, GroupPermission, GroupMember)
@@ -139,7 +139,7 @@ class PermissionManager:
 
     async def reload(self) -> None:
         """Reload permissions."""
-        await self.bot.run_in_worker_thread(self._reload)
+        await self.bot.run_in_db_worker_thread(self._reload)
 
     def _reload(self) -> None:
         with make_session() as session:
@@ -250,7 +250,7 @@ class PermissionManager:
         self, user_mask: str, perm: str, notice: bool = True
     ) -> bool:
         """Check that a specific mask has a perm."""
-        return await self.bot.run_in_worker_thread(
+        return await self.bot.run_in_db_worker_thread(
             self.has_perm_mask_sync, user_mask, perm, notice=notice
         )
 
@@ -273,7 +273,7 @@ class PermissionManager:
 
     async def get_perm_users(self, perm: str) -> list[str]:
         """Get all masks granted a specific permission."""
-        return await self.bot.run_in_worker_thread(
+        return await self.bot.run_in_db_worker_thread(
             self.get_perm_users_sync, perm
         )
 
@@ -302,7 +302,7 @@ class PermissionManager:
 
     async def get_perm_groups(self, perm: str):
         """Get the groups which have a certain permission."""
-        return await self.bot.run_in_worker_thread(
+        return await self.bot.run_in_db_worker_thread(
             self.get_perm_groups_sync, perm
         )
 
@@ -321,7 +321,7 @@ class PermissionManager:
 
     async def get_groups(self) -> list[str]:
         """Get the groups defined for this connection."""
-        return await self.bot.run_in_worker_thread(self.get_groups_sync)
+        return await self.bot.run_in_db_worker_thread(self.get_groups_sync)
 
     def _get_group_permissions(
         self, session: Session, name: str
@@ -344,7 +344,7 @@ class PermissionManager:
 
     async def get_group_permissions(self, name: str) -> list[str]:
         """Get the permissions for a group."""
-        return await self.bot.run_in_worker_thread(
+        return await self.bot.run_in_db_worker_thread(
             self.get_group_permissions_sync, name
         )
 
@@ -369,7 +369,7 @@ class PermissionManager:
 
     async def get_group_users(self, name: str) -> list[str]:
         """Get the users in a group."""
-        return await self.bot.run_in_worker_thread(
+        return await self.bot.run_in_db_worker_thread(
             self.get_group_users_sync, name
         )
 
@@ -387,7 +387,7 @@ class PermissionManager:
 
     async def get_user_permissions(self, user_mask: str) -> set[str]:
         """Get the permissions a user has."""
-        return await self.bot.run_in_worker_thread(
+        return await self.bot.run_in_db_worker_thread(
             self.get_user_permissions_sync, user_mask
         )
 
@@ -411,7 +411,7 @@ class PermissionManager:
 
     async def get_user_groups(self, user_mask: str) -> list[str]:
         """Get the groups a user belongs to."""
-        return await self.bot.run_in_worker_thread(
+        return await self.bot.run_in_db_worker_thread(
             self.get_user_groups_sync, user_mask
         )
 
@@ -446,7 +446,7 @@ class PermissionManager:
         self, group_id: str, *, check_first: bool = True
     ) -> None:
         """Add a group, optionally checking if it exists first."""
-        await self.bot.run_in_worker_thread(
+        await self.bot.run_in_db_worker_thread(
             self.add_group_sync, group_id, check_first=check_first
         )
 
@@ -460,7 +460,7 @@ class PermissionManager:
 
     async def group_exists(self, group: str) -> bool:
         """Check whether a group exists."""
-        return await self.bot.run_in_worker_thread(
+        return await self.bot.run_in_db_worker_thread(
             self.group_exists_sync, group
         )
 
@@ -483,7 +483,7 @@ class PermissionManager:
 
     async def user_in_group(self, user_mask: str, group_id: str) -> bool:
         """Check whether a user is matched by any masks in a given group."""
-        return await self.bot.run_in_worker_thread(
+        return await self.bot.run_in_db_worker_thread(
             self.user_in_group_sync, user_mask, group_id
         )
 
@@ -526,7 +526,7 @@ class PermissionManager:
 
         Returns a list of user masks removed from the group.
         """
-        return await self.bot.run_in_worker_thread(
+        return await self.bot.run_in_db_worker_thread(
             self.remove_group_user_sync, group_id, user_mask
         )
 
@@ -558,6 +558,6 @@ class PermissionManager:
 
         Returns whether this actually did anything.
         """
-        return await self.bot.run_in_worker_thread(
+        return await self.bot.run_in_db_worker_thread(
             self.add_user_to_group_sync, user_mask, group_id
         )
