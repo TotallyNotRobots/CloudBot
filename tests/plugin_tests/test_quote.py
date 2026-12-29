@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import time
+import datetime as dt
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, call
 
@@ -14,35 +14,35 @@ if TYPE_CHECKING:
 @with_frozen_time()
 def test_add_quote(mock_db: MockDB) -> None:
     db = mock_db.session()
-    mock_db.create_table(quote.qtable)
+    mock_db.create_table(quote.Quote)
     chan = "#foo"
     target = "bar"
     sender = "baz"
     msg = "Some test quote"
     assert quote.add_quote(db, chan, target, sender, msg) == "Quote added."
-    assert mock_db.get_data(quote.qtable) == [
-        (chan, target, sender, msg, time.time(), False)
+    assert mock_db.get_data(quote.Quote) == [
+        (chan, target, sender, msg, dt.datetime.now(), False)
     ]
 
 
 @with_frozen_time()
 def test_add_quote_existing(mock_db: MockDB) -> None:
     db = mock_db.session()
-    mock_db.create_table(quote.qtable)
+    mock_db.create_table(quote.Quote)
 
     chan = "#foo"
     target = "bar"
     sender = "baz"
     msg = "Some test quote"
     mock_db.load_data(
-        quote.qtable,
+        quote.Quote,
         [
             {
                 "chan": chan,
                 "nick": target,
                 "add_nick": sender,
                 "msg": msg,
-                "time": 0,
+                "time": dt.datetime.min,
             }
         ],
     )
@@ -50,15 +50,15 @@ def test_add_quote_existing(mock_db: MockDB) -> None:
         quote.add_quote(db, chan, target, sender, msg)
         == "Message already stored, doing nothing."
     )
-    assert mock_db.get_data(quote.qtable) == [
-        ("#foo", "bar", "baz", "Some test quote", 0.0, False)
+    assert mock_db.get_data(quote.Quote) == [
+        ("#foo", "bar", "baz", "Some test quote", dt.datetime.min, False)
     ]
 
 
 @with_frozen_time()
 def test_quote_cmd_add(mock_db: MockDB) -> None:
     db = mock_db.session()
-    mock_db.create_table(quote.qtable)
+    mock_db.create_table(quote.Quote)
     chan = "#foo"
     target = "bar"
     sender = "baz"
@@ -67,8 +67,8 @@ def test_quote_cmd_add(mock_db: MockDB) -> None:
     event = MagicMock()
     res = quote.quote(text, sender, chan, db, event)
     assert res is None
-    assert mock_db.get_data(quote.qtable) == [
-        (chan, target, sender, msg, time.time(), False)
+    assert mock_db.get_data(quote.Quote) == [
+        (chan, target, sender, msg, dt.datetime.now(), False)
     ]
     assert event.mock_calls == [call.notice("Quote added.")]
 
@@ -76,7 +76,7 @@ def test_quote_cmd_add(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_quote_cmd_get_nick_random(mock_db: MockDB) -> None:
     db = mock_db.session()
-    mock_db.create_table(quote.qtable)
+    mock_db.create_table(quote.Quote)
     chan = "#foo"
     target = "bar"
     sender = "baz"
@@ -93,7 +93,7 @@ def test_quote_cmd_get_nick_random(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_quote_cmd_get_chan_random(mock_db: MockDB) -> None:
     db = mock_db.session()
-    mock_db.create_table(quote.qtable)
+    mock_db.create_table(quote.Quote)
     chan = "#foo"
     target = "bar"
     sender = "baz"
@@ -109,7 +109,7 @@ def test_quote_cmd_get_chan_random(mock_db: MockDB) -> None:
 @with_frozen_time()
 def test_quote_cmd_get_nick_chan_random(mock_db: MockDB) -> None:
     db = mock_db.session()
-    mock_db.create_table(quote.qtable)
+    mock_db.create_table(quote.Quote)
     chan = "#foo"
     target = "bar"
     sender = "baz"
