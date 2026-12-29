@@ -70,7 +70,7 @@ def get_group_users(text: str, conn: Client, notice: EventNotice) -> str | None:
 def parse_self(event: CommandEvent) -> str | None:
     if event.text:
         if not event.bot.run_coro_from_thread(
-            event.check_permission, "permissions_users"
+            event.has_permission, "permissions_users"
         ):
             event.notice(
                 "Sorry, you are not allowed to use this command on another user"

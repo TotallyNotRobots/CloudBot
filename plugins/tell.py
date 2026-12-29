@@ -374,7 +374,11 @@ def tell_cmd(
 
 
 async def check_permissions(event: Event, *perms: str) -> bool:
-    return await event.check_permissions(*perms)
+    for perm in perms:
+        if await event.has_permission(perm):
+            return True
+
+    return False
 
 
 @hook.command("telldisable", autohelp=False)
