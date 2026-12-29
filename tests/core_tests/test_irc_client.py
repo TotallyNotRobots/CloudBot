@@ -37,9 +37,9 @@ def make_mock_conn(*, name: str = "testconn") -> MagicMock:
 
 @with_mock_db()
 def test_send_not_connected() -> None:
-    bot = MagicMock()
+    mock_bot = MagicMock()
     client = irc.IrcClient(
-        bot,
+        mock_bot,
         "irc",
         "foo",
         "bar",
@@ -52,14 +52,14 @@ def test_send_not_connected() -> None:
     with pytest.raises(ValueError, match="must be connected"):
         client.send("foobar")
 
-    assert bot.mock_calls == [call.loop.create_future()]
+    assert mock_bot.mock_calls == [call.loop.create_future()]
 
 
 @with_mock_db()
 async def test_send_closed() -> None:
-    bot = MagicMock(loop=asyncio.get_running_loop())
+    mock_bot = MagicMock(loop=asyncio.get_running_loop())
     client = irc.IrcClient(
-        bot,
+        mock_bot,
         "irc",
         "foo",
         "bar",
@@ -482,7 +482,7 @@ class TestLineParsing:
 
 class TestConnect:
     async def make_client(self) -> tuple[irc.IrcClient, MagicMock]:
-        bot = MagicMock(loop=asyncio.get_running_loop(), config={})
+        mock_bot = MagicMock(loop=asyncio.get_running_loop(), config={})
         conn_config = ConnConfig(
             name="testconn",
             nick="foo",
@@ -494,14 +494,14 @@ class TestConnect:
             ),
         )
         client = irc.IrcClient(
-            bot, "irc", "testconn", "foo", config=conn_config, channels=[]
+            mock_bot, "irc", "testconn", "foo", config=conn_config, channels=[]
         )
         client.active = True
-        return client, bot
+        return client, mock_bot
 
     @with_mock_db()
     async def test_exc(self, caplog_bot: CloudBotLogCaptureFixture) -> None:
-        client, bot = await self.make_client()
+        client, mock_bot = await self.make_client()
         runs = 0
 
         async def connect(timeout: float | None = None):  # noqa: ARG001, ASYNC109
@@ -551,13 +551,13 @@ class TestConnect:
                 "foo)",
             ),
         ]
-        assert bot.mock_calls == []
+        assert mock_bot.mock_calls == []
 
     @with_mock_db()
     async def test_timeout_exc(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
-        client, bot = await self.make_client()
+        client, mock_bot = await self.make_client()
         runs = 0
 
         async def connect(timeout: float | None = None):  # noqa: ARG001, ASYNC109
@@ -602,13 +602,13 @@ class TestConnect:
                 "[testconn] Timeout occurred while connecting to host.invalid:6667",
             ),
         ]
-        assert bot.mock_calls == []
+        assert mock_bot.mock_calls == []
 
     @with_mock_db()
     async def test_other_exc(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
-        client, bot = await self.make_client()
+        client, mock_bot = await self.make_client()
 
         client.connect = AsyncMock()
         client.connect.side_effect = Exception("foo")
@@ -623,13 +623,13 @@ class TestConnect:
                 "[testconn|permissions] Created permission manager for testconn.",
             )
         ]
-        assert bot.mock_calls == []
+        assert mock_bot.mock_calls == []
 
     @with_mock_db()
     async def test_one_connect(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
-        client, bot = await self.make_client()
+        client, mock_bot = await self.make_client()
 
         async def _connect(timeout: float | None = 5) -> None:  # noqa: ASYNC109 # TODO: Replace timeout logic with asyncio.timeout
             if timeout is not None:
@@ -649,14 +649,14 @@ class TestConnect:
                 "[testconn|permissions] Created permission manager for testconn.",
             )
         ]
-        assert bot.mock_calls == []
+        assert mock_bot.mock_calls == []
 
     @with_mock_db()
     async def test_create_socket(
         self, caplog_bot: CloudBotLogCaptureFixture
     ) -> None:
-        client, bot = await self.make_client()
-        bot.loop.create_connection = mock = MagicMock()
+        client, mock_bot = await self.make_client()
+        mock_bot.loop.create_connection = mock = MagicMock()
         fut: Future[tuple[None, None]] = asyncio.Future(loop=client.loop)
         fut.set_result((None, None))
         mock.return_value = fut
@@ -671,7 +671,7 @@ class TestConnect:
             ),
             ("cloudbot", 20, "[testconn] Connecting"),
         ]
-        assert bot.mock_calls == [
+        assert mock_bot.mock_calls == [
             ("plugin_manager.connect_hooks.__iter__", (), {})
         ]
 

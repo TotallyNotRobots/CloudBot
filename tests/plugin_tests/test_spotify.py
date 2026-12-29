@@ -71,7 +71,7 @@ def test_format_response(data, item_type, output) -> None:
 async def setup_api(
     mock_bot_factory: MockBotFactory, mock_requests: RequestsMock
 ) -> AsyncGenerator[None]:
-    bot = mock_bot_factory(
+    mock_bot = mock_bot_factory(
         config={
             "api_keys": {
                 "spotify_client_id": "APIKEY",
@@ -87,7 +87,7 @@ async def setup_api(
     )
 
     spotify.api = spotify.SpotifyAPI()
-    spotify.set_keys(bot)
+    spotify.set_keys(mock_bot)
 
     yield
     spotify.api = spotify.SpotifyAPI()

@@ -15,9 +15,9 @@ if TYPE_CHECKING:
 
 
 async def test_no_key(mock_bot_factory: MockBotFactory) -> None:
-    bot = mock_bot_factory(config={"api_keys": {}})
+    mock_bot = mock_bot_factory(config={"api_keys": {}})
     reply = MagicMock()
-    result = brew.brew("some text", reply, bot)
+    result = brew.brew("some text", reply, mock_bot)
 
     reply.assert_not_called()
 
@@ -27,7 +27,7 @@ async def test_no_key(mock_bot_factory: MockBotFactory) -> None:
 async def test_empty_body(
     mock_bot_factory: MockBotFactory, mock_requests: RequestsMock
 ) -> None:
-    bot = mock_bot_factory(config={"api_keys": {"brewerydb": "APIKEY"}})
+    mock_bot = mock_bot_factory(config={"api_keys": {"brewerydb": "APIKEY"}})
     mock_requests.add(
         "GET",
         "http://api.brewerydb.com/v2/search",
@@ -46,7 +46,7 @@ async def test_empty_body(
     )
 
     reply = MagicMock()
-    result = brew.brew("some text", reply, bot)
+    result = brew.brew("some text", reply, mock_bot)
 
     reply.assert_not_called()
 
@@ -56,7 +56,7 @@ async def test_empty_body(
 async def test_no_results(
     mock_bot_factory: MockBotFactory, mock_requests: RequestsMock
 ) -> None:
-    bot = mock_bot_factory(config={"api_keys": {"brewerydb": "APIKEY"}})
+    mock_bot = mock_bot_factory(config={"api_keys": {"brewerydb": "APIKEY"}})
     mock_requests.add(
         "GET",
         "http://api.brewerydb.com/v2/search",
@@ -75,7 +75,7 @@ async def test_no_results(
     )
 
     reply = MagicMock()
-    result = brew.brew("some text", reply, bot)
+    result = brew.brew("some text", reply, mock_bot)
 
     reply.assert_not_called()
 
@@ -119,7 +119,7 @@ async def test_results(
     website: str | None,
     out: str,
 ) -> None:
-    bot = mock_bot_factory(config={"api_keys": {"brewerydb": "APIKEY"}})
+    mock_bot = mock_bot_factory(config={"api_keys": {"brewerydb": "APIKEY"}})
     brewery = {"name": "foo"}
     if website:
         brewery["website"] = website
@@ -149,7 +149,7 @@ async def test_results(
     )
 
     reply = MagicMock()
-    result = brew.brew("some text", reply, bot)
+    result = brew.brew("some text", reply, mock_bot)
 
     reply.assert_not_called()
 

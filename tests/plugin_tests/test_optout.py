@@ -29,7 +29,7 @@ def test_conn_case() -> None:
 
 
 def test_ignore_core() -> None:
-    bot = MagicMock()
+    mock_bot = MagicMock()
     event = MagicMock()
     _hook = MagicMock()
 
@@ -44,12 +44,12 @@ def test_ignore_core() -> None:
     opt = optout.OptOut("test", "#test", "*", False)
 
     with patch.dict(optout.optout_cache, clear=True, test=[opt]):
-        res = optout.optout_sieve(bot, event, _hook)
+        res = optout.optout_sieve(mock_bot, event, _hook)
         assert res is event
 
 
 def test_match() -> None:
-    bot = MagicMock()
+    mock_bot = MagicMock()
     event = MagicMock()
     _hook = MagicMock()
 
@@ -64,7 +64,7 @@ def test_match() -> None:
     opt = optout.OptOut("test", "#test", "*", False)
 
     with patch.dict(optout.optout_cache, clear=True, test=[opt]):
-        res = optout.optout_sieve(bot, event, _hook)
+        res = optout.optout_sieve(mock_bot, event, _hook)
         assert res is None
 
 

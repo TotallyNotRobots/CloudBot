@@ -185,11 +185,11 @@ def load_plugin(plugin_path: Path) -> Plugin:
 def get_plugins() -> list[Plugin]:
     if not PLUGINS:
         with MockDB() as db:
-            bot = MockBot(base_dir=Path.cwd(), db=db)
-            cloudbot.bot.bot_instance.set(bot)
+            mock_bot = MockBot(base_dir=Path.cwd(), db=db)
+            cloudbot.bot.bot_instance.set(mock_bot)
             PLUGINS.extend(map(load_plugin, gather_plugins()))
             cloudbot.bot.bot_instance.set(None)
-            bot.close()
+            mock_bot.close()
 
     return PLUGINS
 
@@ -271,8 +271,7 @@ def test_hook_doc(hook: Hook[Any, Any]) -> None:
 def test_hook_args(hook: Hook[Any, Any], mock_bot: MockBot) -> None:
     re_match = re.match(".", "a")
     assert re_match is not None
-    bot = mock_bot
-    base_event = Event(bot=bot, hook=hook)
+    base_event = Event(bot=mock_bot, hook=hook)
     if hook.type in (
         HookType.IRC_RAW,
         HookType.PERMISSION,

@@ -18,8 +18,8 @@ if TYPE_CHECKING:
 def make_conn(
     mock_bot_factory: MockBotFactory, loop: AbstractEventLoop | None = None
 ) -> MockIrcClient:
-    bot = mock_bot_factory(loop=loop)
-    return MockIrcClient(bot=bot, name="conn", nick="foobot")
+    mock_bot = mock_bot_factory(loop=loop)
+    return MockIrcClient(bot=mock_bot, name="conn", nick="foobot")
 
 
 async def test_load_keys(

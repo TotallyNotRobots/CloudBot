@@ -10,8 +10,10 @@ if TYPE_CHECKING:
 
 
 async def test_make_api(mock_bot_factory: MockBotFactory) -> None:
-    bot = mock_bot_factory(config={"api_keys": {"cleverbot": "testapikey"}})
-    chatbot.make_api(bot)
+    mock_bot = mock_bot_factory(
+        config={"api_keys": {"cleverbot": "testapikey"}}
+    )
+    chatbot.make_api(mock_bot)
     assert chatbot.container.api is not None
     assert chatbot.container.api.key == "testapikey"
 

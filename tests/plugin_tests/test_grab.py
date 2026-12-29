@@ -28,9 +28,9 @@ def test_grab_add(mock_db: MockDB) -> None:
 async def test_grab_self(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
+    mock_bot = mock_bot_factory(db=mock_db)
     mock_db.create_table(grab.table)
-    conn = MockClient(bot=bot)
+    conn = MockClient(bot=mock_bot)
     db = mock_db.session()
     nick = "foo"
     res = grab.grab(nick, nick, "#foo", db, conn)
@@ -40,9 +40,9 @@ async def test_grab_self(
 async def test_grab_no_data(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
+    mock_bot = mock_bot_factory(db=mock_db)
     mock_db.create_table(grab.table)
-    conn = MockClient(bot=bot)
+    conn = MockClient(bot=mock_bot)
     db = mock_db.session()
     res = grab.grab("bar", "foo", "#foo", db, conn)
     assert res == "I couldn't find anything from bar in recent history."
@@ -51,7 +51,7 @@ async def test_grab_no_data(
 async def test_grab_duplicate(
     mock_db: MockDB, mock_bot_factory: MockBotFactory
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
+    mock_bot = mock_bot_factory(db=mock_db)
     mock_db.create_table(grab.table)
     nick = "foo"
     quote = "foo bar baz"
@@ -60,7 +60,7 @@ async def test_grab_duplicate(
     mock_db.add_row(
         grab.table, name=target_nick, time="123", quote=quote, chan=chan
     )
-    conn = MockClient(bot=bot)
+    conn = MockClient(bot=mock_bot)
     conn.history[chan] = deque([(target_nick, 1234, quote)])
     db = mock_db.session()
     grab.load_cache(db)
@@ -75,12 +75,12 @@ async def test_grab_error(
     caplog_bot: CloudBotLogCaptureFixture,
     mock_bot_factory: MockBotFactory,
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
+    mock_bot = mock_bot_factory(db=mock_db)
     nick = "foo"
     quote = "foo bar baz"
     chan = "#foo"
     target_nick = "bar"
-    conn = MockClient(bot=bot)
+    conn = MockClient(bot=mock_bot)
     conn.history[chan] = deque([(target_nick, 1234, quote)])
     grab.grab_cache.clear()
     db = mock_db.session()

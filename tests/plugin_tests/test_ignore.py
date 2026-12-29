@@ -27,12 +27,12 @@ def setup_db(mock_db: MockDB) -> None:
 async def test_ignore(
     mock_db: MockDB, patch_paste, mock_bot_factory: MockBotFactory
 ) -> None:
-    bot = mock_bot_factory(db=mock_db)
+    mock_bot = mock_bot_factory(db=mock_db)
     setup_db(mock_db)
 
     sess = mock_db.session()
 
-    conn = MockClient(bot=bot, name="testconn")
+    conn = MockClient(bot=mock_bot, name="testconn")
 
     ignore.add_ignore(sess, conn.name, "#chan", "*!*@host")
     ignore.add_ignore(sess, conn.name, "#chan", "*!*@host")
@@ -106,7 +106,7 @@ async def test_ignore_sieve_allows_irc_raw(
     def foo() -> None:
         raise NotImplementedError
 
-    bot = mock_bot_factory(db=mock_db)
+    mock_bot = mock_bot_factory(db=mock_db)
     setup_db(mock_db)
 
     sess = mock_db.session()
@@ -118,14 +118,14 @@ async def test_ignore_sieve_allows_irc_raw(
         RawFuncHook.get_hook(foo, raise_on_missing=True),
     )
     event = Event(
-        bot=bot,
+        bot=mock_bot,
         hook=_hook,
-        conn=MockClient(bot=bot, name="testconn"),
+        conn=MockClient(bot=mock_bot, name="testconn"),
         channel="#chan",
         mask="nick!user@host",
     )
 
-    assert (await ignore.ignore_sieve(bot, event, _hook)) is event
+    assert (await ignore.ignore_sieve(mock_bot, event, _hook)) is event
 
 
 async def test_ignore_sieve_allows_non_user(
@@ -135,7 +135,7 @@ async def test_ignore_sieve_allows_non_user(
     def foo() -> None:
         raise NotImplementedError
 
-    bot = mock_bot_factory(db=mock_db)
+    mock_bot = mock_bot_factory(db=mock_db)
     setup_db(mock_db)
 
     sess = mock_db.session()
@@ -152,15 +152,15 @@ async def test_ignore_sieve_allows_non_user(
         text="",
         cmd_prefix=".",
         base_event=Event(
-            conn=MockClient(bot=bot, name="testconn"),
+            conn=MockClient(bot=mock_bot, name="testconn"),
             channel="#chan",
             mask=None,
-            bot=bot,
+            bot=mock_bot,
             hook=MagicMock(),
         ),
     )
 
-    assert (await ignore.ignore_sieve(bot, event, _hook)) is event
+    assert (await ignore.ignore_sieve(mock_bot, event, _hook)) is event
 
 
 async def test_ignore_sieve_block(
@@ -170,7 +170,7 @@ async def test_ignore_sieve_block(
     def foo() -> None:
         raise NotImplementedError
 
-    bot = mock_bot_factory(db=mock_db)
+    mock_bot = mock_bot_factory(db=mock_db)
     setup_db(mock_db)
 
     sess = mock_db.session()
@@ -187,15 +187,15 @@ async def test_ignore_sieve_block(
         text="",
         cmd_prefix=".",
         base_event=Event(
-            conn=MockClient(bot=bot, name="testconn"),
+            conn=MockClient(bot=mock_bot, name="testconn"),
             channel="#chan",
             mask="nick!user@host",
-            bot=bot,
+            bot=mock_bot,
             hook=MagicMock(),
         ),
     )
 
-    assert (await ignore.ignore_sieve(bot, event, _hook)) is None
+    assert (await ignore.ignore_sieve(mock_bot, event, _hook)) is None
 
 
 async def test_ignore_sieve_allows_unignore(
@@ -205,7 +205,7 @@ async def test_ignore_sieve_allows_unignore(
     def foo() -> None:
         raise NotImplementedError
 
-    bot = mock_bot_factory(db=mock_db)
+    mock_bot = mock_bot_factory(db=mock_db)
     setup_db(mock_db)
 
     sess = mock_db.session()
@@ -222,15 +222,15 @@ async def test_ignore_sieve_allows_unignore(
         text="",
         cmd_prefix=".",
         base_event=Event(
-            conn=MockClient(bot=bot, name="testconn"),
+            conn=MockClient(bot=mock_bot, name="testconn"),
             channel="#chan",
             mask="nick!user@host",
-            bot=bot,
+            bot=mock_bot,
             hook=MagicMock(),
         ),
     )
 
-    assert (await ignore.ignore_sieve(bot, event, _hook)) is event
+    assert (await ignore.ignore_sieve(mock_bot, event, _hook)) is event
 
 
 async def test_ignore_sieve_no_match(
@@ -240,7 +240,7 @@ async def test_ignore_sieve_no_match(
     def foo() -> None:
         raise NotImplementedError
 
-    bot = mock_bot_factory(db=mock_db)
+    mock_bot = mock_bot_factory(db=mock_db)
     setup_db(mock_db)
 
     sess = mock_db.session()
@@ -257,15 +257,15 @@ async def test_ignore_sieve_no_match(
         text="",
         cmd_prefix=".",
         base_event=Event(
-            conn=MockClient(bot=bot, name="testconn1"),
+            conn=MockClient(bot=mock_bot, name="testconn1"),
             channel="#chan",
             mask="nick!user@host",
-            bot=bot,
+            bot=mock_bot,
             hook=MagicMock(),
         ),
     )
 
-    assert (await ignore.ignore_sieve(bot, event, _hook)) is event
+    assert (await ignore.ignore_sieve(mock_bot, event, _hook)) is event
 
 
 def test_get_user() -> None:

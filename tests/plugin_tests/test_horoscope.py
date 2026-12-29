@@ -50,10 +50,10 @@ def test_horoscope(mock_requests: RequestsMock, mock_db: MockDB) -> None:
     )
 
     event = MagicMock()
-    bot = MagicMock()
-    bot.user_agent = "Some user agent"
+    mock_bot = MagicMock()
+    mock_bot.user_agent = "Some user agent"
 
-    response = horoscope.horoscope("aries", sess, bot, "some_user", event)
+    response = horoscope.horoscope("aries", sess, mock_bot, "some_user", event)
 
     assert response is None
 
@@ -66,10 +66,10 @@ def test_invalid_syntax(mock_db: MockDB) -> None:
     sess = setup_db(mock_db)
 
     event = MagicMock()
-    bot = MagicMock()
-    bot.user_agent = "Some user agent"
+    mock_bot = MagicMock()
+    mock_bot.user_agent = "Some user agent"
 
-    response = horoscope.horoscope("", sess, bot, "some_user", event)
+    response = horoscope.horoscope("", sess, mock_bot, "some_user", event)
 
     assert response is None
 
@@ -94,10 +94,10 @@ def test_database_read(mock_requests: RequestsMock, mock_db: MockDB) -> None:
     mock_db.add_row(horoscope.HoroscopeSign, nick="some_user", sign="cancer")
 
     event = MagicMock()
-    bot = MagicMock()
-    bot.user_agent = "Some user agent"
+    mock_bot = MagicMock()
+    mock_bot.user_agent = "Some user agent"
 
-    response = horoscope.horoscope("", sess, bot, "some_user", event)
+    response = horoscope.horoscope("", sess, mock_bot, "some_user", event)
 
     assert response is None
 
@@ -119,11 +119,11 @@ def test_parse_fail(mock_requests: RequestsMock, mock_db: MockDB) -> None:
     )
 
     event = MagicMock()
-    bot = MagicMock()
-    bot.user_agent = "Some user agent"
+    mock_bot = MagicMock()
+    mock_bot.user_agent = "Some user agent"
 
     with pytest.raises(horoscope.HoroscopeParseError):
-        horoscope.horoscope("cancer", sess, bot, "some_user", event)
+        horoscope.horoscope("cancer", sess, mock_bot, "some_user", event)
 
     event.reply.assert_called_once_with("Unable to parse horoscope posting")
 
@@ -132,13 +132,13 @@ def test_page_error(mock_requests: RequestsMock, mock_db: MockDB) -> None:
     sess = setup_db(mock_db)
 
     event = MagicMock()
-    bot = MagicMock()
-    bot.user_agent = "Some user agent"
+    mock_bot = MagicMock()
+    mock_bot.user_agent = "Some user agent"
 
     mock_requests.add("GET", URL.format(sign=1), status=404)
 
     with pytest.raises(requests.RequestException):
-        horoscope.horoscope("aries", sess, bot, "some_user", event)
+        horoscope.horoscope("aries", sess, mock_bot, "some_user", event)
 
     event.reply.assert_called_once_with(
         f"Could not get horoscope: 404 Client Error: Not Found for url: {URL.format(sign=1)}. URL Error"

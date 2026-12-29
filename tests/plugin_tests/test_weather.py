@@ -78,7 +78,7 @@ def setup_api(
     loop: AbstractEventLoop,
     mock_bot_factory: MockBotFactory,
 ) -> MockBot:
-    bot = mock_bot_factory(
+    mock_bot = mock_bot_factory(
         loop=loop,
         config={
             "api_keys": {
@@ -103,11 +103,11 @@ def setup_api(
         "https://maps.googleapis.com/maps/api/geocode/json",
         json=return_value,
     )
-    weather.create_maps_api(bot)
-    weather.create_owm_api(bot)
+    weather.create_maps_api(mock_bot)
+    weather.create_owm_api(mock_bot)
     weather.location_cache.clear()
 
-    return bot
+    return mock_bot
 
 
 pytestmark = pytest.mark.usefixtures("patch_try_shorten")
@@ -118,11 +118,11 @@ async def test_rounding(
     mock_requests: RequestsMock,
     mock_db: MockDB,
 ) -> None:
-    bot = setup_api(
+    mock_bot = setup_api(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MockClient(bot=bot, name="foo")
+    conn = MockClient(bot=mock_bot, name="foo")
     conn_name = conn.name
 
     cmd_event = CommandEvent(
@@ -131,7 +131,11 @@ async def test_rounding(
         triggered_command="we",
         hook=MagicMock(required_args=["db"]),
         base_event=Event(
-            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobar",
+            hook=MagicMock(),
         ),
     )
 
@@ -164,9 +168,9 @@ async def test_rounding(
 async def test_no_keys(
     mock_bot_factory: MockBotFactory, mock_db: MockDB
 ) -> None:
-    bot = mock_bot_factory(config={}, db=mock_db)
-    weather.create_maps_api(bot)
-    weather.create_owm_api(bot)
+    mock_bot = mock_bot_factory(config={}, db=mock_db)
+    weather.create_maps_api(mock_bot)
+    weather.create_owm_api(mock_bot)
     weather.location_cache.clear()
     assert weather.data.maps_api is None
     assert weather.data.owm_api is None
@@ -177,7 +181,7 @@ async def test_weather_no_args(
     mock_requests: RequestsMock,
     mock_db: MockDB,
 ) -> None:
-    bot = setup_api(
+    mock_bot = setup_api(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
@@ -187,14 +191,18 @@ async def test_weather_no_args(
         "address": "123 Test St, Example City, CA",
     }
 
-    conn = MockClient(bot=bot)
+    conn = MockClient(bot=mock_bot)
     cmd_event = CommandEvent(
         text="",
         cmd_prefix=".",
         triggered_command="we",
         hook=MagicMock(),
         base_event=Event(
-            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobar",
+            hook=MagicMock(),
         ),
     )
 
@@ -213,7 +221,7 @@ async def test_find_location(
     mock_requests: RequestsMock,
     mock_db: MockDB,
 ) -> None:
-    bot = setup_api(
+    mock_bot = setup_api(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
@@ -223,14 +231,18 @@ async def test_find_location(
         "address": "123 Test St, Example City, CA",
     }
 
-    conn = MockClient(bot=bot, name="foo")
+    conn = MockClient(bot=mock_bot, name="foo")
     cmd_event = CommandEvent(
         text="",
         cmd_prefix=".",
         triggered_command="we",
         hook=MagicMock(),
         base_event=Event(
-            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobar",
+            hook=MagicMock(),
         ),
     )
 
@@ -282,11 +294,11 @@ async def test_api_error(
     mock_requests: RequestsMock,
     mock_db: MockDB,
 ) -> None:
-    bot = setup_api(
+    mock_bot = setup_api(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MockClient(bot=bot, name="foo")
+    conn = MockClient(bot=mock_bot, name="foo")
     conn_name = conn.name
 
     cmd_event = CommandEvent(
@@ -295,7 +307,11 @@ async def test_api_error(
         triggered_command="we",
         hook=MagicMock(),
         base_event=Event(
-            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobar",
+            hook=MagicMock(),
         ),
     )
 
@@ -327,11 +343,11 @@ async def test_no_owm_key(
     mock_requests: RequestsMock,
     mock_db: MockDB,
 ) -> None:
-    bot = setup_api(
+    mock_bot = setup_api(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MockClient(bot=bot, name="foo")
+    conn = MockClient(bot=mock_bot, name="foo")
     conn_name = conn.name
 
     cmd_event = CommandEvent(
@@ -340,7 +356,11 @@ async def test_no_owm_key(
         triggered_command="we",
         hook=MagicMock(),
         base_event=Event(
-            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobar",
+            hook=MagicMock(),
         ),
     )
 
@@ -351,10 +371,10 @@ async def test_no_owm_key(
 
     weather.location_cache[(conn_name, "foobar")] = "test location"
 
-    bot.settings.api_keys["openweathermap"] = None
-    bot.config_manager.load_config()
-    weather.create_maps_api(bot)
-    weather.create_owm_api(bot)
+    mock_bot.settings.api_keys["openweathermap"] = None
+    mock_bot.config_manager.load_config()
+    weather.create_maps_api(mock_bot)
+    weather.create_owm_api(mock_bot)
     assert wrap_hook_response(weather.weather, cmd_event) == [
         ("return", "This command requires a OpenWeatherMap API key.")
     ]
@@ -368,11 +388,11 @@ async def test_no_google_key(
     mock_requests: RequestsMock,
     mock_db: MockDB,
 ) -> None:
-    bot = setup_api(
+    mock_bot = setup_api(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MockClient(bot=bot, name="foo")
+    conn = MockClient(bot=mock_bot, name="foo")
     conn_name = conn.name
 
     cmd_event = CommandEvent(
@@ -381,7 +401,11 @@ async def test_no_google_key(
         triggered_command="we",
         hook=MagicMock(),
         base_event=Event(
-            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobar",
+            hook=MagicMock(),
         ),
     )
 
@@ -392,10 +416,10 @@ async def test_no_google_key(
 
     weather.location_cache[(conn_name, "foobar")] = "test location"
 
-    bot.settings.api_keys["google_dev_key"] = None
-    bot.config_manager.load_config()
-    weather.create_maps_api(bot)
-    weather.create_owm_api(bot)
+    mock_bot.settings.api_keys["google_dev_key"] = None
+    mock_bot.config_manager.load_config()
+    weather.create_maps_api(mock_bot)
+    weather.create_owm_api(mock_bot)
     mock_requests.reset()
     assert wrap_hook_response(weather.weather, cmd_event) == [
         ("return", "This command requires a Google Developers Console API key.")
@@ -410,11 +434,11 @@ async def test_db_save(
     mock_requests: RequestsMock,
     mock_db: MockDB,
 ) -> None:
-    bot = setup_api(
+    mock_bot = setup_api(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MockClient(bot=bot, name="foo")
+    conn = MockClient(bot=mock_bot, name="foo")
     conn_name = conn.name
 
     cmd_event = CommandEvent(
@@ -423,7 +447,11 @@ async def test_db_save(
         triggered_command="we",
         hook=MagicMock(),
         base_event=Event(
-            bot=bot, conn=conn, channel="#foo", nick="foobar", hook=MagicMock()
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobar",
+            hook=MagicMock(),
         ),
     )
 
@@ -489,7 +517,7 @@ async def test_parse_no_results(
 
     mock_db.create_table(weather.WeatherLocation)
 
-    bot = mock_bot_factory(
+    mock_bot = mock_bot_factory(
         config={
             "api_keys": {
                 "google_dev_key": "AIzatestapikey",
@@ -499,10 +527,10 @@ async def test_parse_no_results(
         db=mock_db,
     )
 
-    weather.create_maps_api(bot)
-    weather.create_owm_api(bot)
+    weather.create_maps_api(mock_bot)
+    weather.create_owm_api(mock_bot)
 
-    conn = MockClient(bot=bot)
+    conn = MockClient(bot=mock_bot)
 
     cmd_event = CommandEvent(
         text="myloc",
@@ -510,7 +538,7 @@ async def test_parse_no_results(
         triggered_command="we",
         hook=MagicMock(),
         base_event=Event(
-            bot=bot,
+            bot=mock_bot,
             conn=conn,
             channel="#foo",
             nick="foobaruser",
