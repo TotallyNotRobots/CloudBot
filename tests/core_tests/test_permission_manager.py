@@ -542,8 +542,23 @@ class TestAddGroup:
 
         assert mock_db.get_data(Group) == [("testconn", "foo", False)]
 
+    async def test_no_check_existing_group_mixed_case(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        conn = await mock_bot.build_client(MockClient, name="testconn")
+        await conn.permissions.add_group("FoO")
+        with pytest.raises(IntegrityError):
+            await conn.permissions.add_group("fOO", check_first=False)
+
+        assert mock_db.get_data(Group) == [("testconn", "foo", False)]
+
 
 class TestGroupExists:
+    @pytest.mark.usefixtures("perm_groups")
+    async def test_mixed_case(self, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(MockClient, name="testconn")
+        assert await conn.permissions.group_exists("FoO")
+
     @pytest.mark.usefixtures("other_conn_group")
     async def test_other_connection(self, mock_bot: MockBot) -> None:
         conn = await mock_bot.build_client(MockClient, name="testconn")
@@ -576,6 +591,16 @@ class TestAddUserToGroup:
     async def test_new_group(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         conn = await mock_bot.build_client(MockClient, name="testconn")
         assert await conn.permissions.add_user_to_group("*!*@host", "Foo")
+        assert mock_db.get_data(Group) == [("testconn", "foo", False)]
+        assert mock_db.get_data(GroupMember) == [
+            ("testconn", "foo", "*!*@host", False)
+        ]
+
+    async def test_mixed_case_mask(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        conn = await mock_bot.build_client(MockClient, name="testconn")
+        assert await conn.permissions.add_user_to_group("*!*@HOst", "Foo")
         assert mock_db.get_data(Group) == [("testconn", "foo", False)]
         assert mock_db.get_data(GroupMember) == [
             ("testconn", "foo", "*!*@host", False)

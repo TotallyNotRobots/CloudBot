@@ -532,7 +532,7 @@ class PermissionManager:
         if group.is_member(user_mask):
             return False
 
-        group.members.append(GroupMember(mask=user_mask))
+        group.members.append(GroupMember(mask=user_mask.lower()))
 
         return True
 
