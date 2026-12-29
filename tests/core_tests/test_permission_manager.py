@@ -426,6 +426,68 @@ class TestReload:
         assert await manager.user_in_group("NICK!user@HOST", "Admins")
         assert await manager.has_perm_mask("NICK!user@HOST", "PERM1")
 
+    async def test_dont_delete_non_empty_group(
+        self, mock_bot: MockBot, setup_db: MockDB
+    ) -> None:
+        setup_db.add_all(
+            [
+                Group(
+                    connection="testconn",
+                    name="config_only_group",
+                    config=True,
+                    members=[
+                        GroupMember(mask="a!b@c", config=True),
+                        GroupMember(mask="*!*@d", config=True),
+                    ],
+                    perms=[GroupPermission(name="perm1", config=True)],
+                ),
+                Group(
+                    connection="testconn",
+                    name="non_config_group",
+                    members=[GroupMember(mask="e!f@g", config=True)],
+                    perms=[
+                        GroupPermission(name="perm1"),
+                        GroupPermission(name="perm2"),
+                    ],
+                ),
+                Group(
+                    connection="testconn",
+                    name="config_group_remove_non_empty",
+                    config=True,
+                    members=[GroupMember(mask="e!f@g", config=True)],
+                    perms=[
+                        GroupPermission(name="perm1"),
+                        GroupPermission(name="perm2", config=True),
+                    ],
+                ),
+            ]
+        )
+        conn = await mock_bot.build_client(
+            MockClient,
+            name="TestConn",
+            config=ConnConfig(
+                name="TestConn",
+                nick="TestBot",
+                permissions={
+                    "Admins": GroupConfig(
+                        users=["Nick!*@Host"], perms=["Perm1"]
+                    )
+                },
+            ),
+        )
+        manager = conn.permissions
+        await manager.reload()
+
+        assert await manager.get_groups() == [
+            "admins",
+            "config_group_remove_non_empty",
+            "non_config_group",
+        ]
+        assert await manager.get_group_users("ADMINS") == ["nick!*@host"]
+        assert await manager.get_group_permissions("ADMINS") == ["perm1"]
+        assert await manager.user_in_group("NICK!user@HOST", "Admins")
+        assert await manager.has_perm_mask("NICK!user@HOST", "PERM1")
+
 
 class TestHasPermMask:
     @pytest.mark.parametrize("notice", [True, False])

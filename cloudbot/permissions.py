@@ -213,7 +213,12 @@ class PermissionManager:
                 .filter_by(config=True, connection=self.name.lower())
                 .all()
             ):
-                if group not in updated:
+                # Only delete a group if it is empty
+                if (
+                    group not in updated
+                    and not group.members
+                    and not group.perms
+                ):
                     session.delete(group)
 
             session.commit()
