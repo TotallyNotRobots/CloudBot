@@ -5,14 +5,12 @@ from typing import TYPE_CHECKING, final
 
 import requests
 from sqlalchemy import insert, select, update
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import database, timeformat, web
 
 if TYPE_CHECKING:
-    from sqlalchemy.orm import Session
-
     from cloudbot.event import CommandEvent
 
 api_url = "https://libre.fm/2.0/?format=json"

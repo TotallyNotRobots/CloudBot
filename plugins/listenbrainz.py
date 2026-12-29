@@ -12,14 +12,12 @@ from typing import TYPE_CHECKING, Any, Final
 
 import requests
 from sqlalchemy import select
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import database, timeformat
 
 if TYPE_CHECKING:
-    from sqlalchemy.orm import Session
-
     from cloudbot.event import CommandEvent
 
 API_URL: Final[str] = "https://api.listenbrainz.org/1"
