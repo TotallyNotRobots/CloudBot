@@ -1,13 +1,23 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from logging import Logger
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NotRequired, cast
 
 import pytest
-from typing_extensions import Protocol, TypedDict, Unpack, override
+from typing_extensions import (
+    ParamSpec,
+    Protocol,
+    TypedDict,
+    TypeVar,
+    Unpack,
+    override,
+)
 from watchdog.observers import Observer
 
 from cloudbot.bot import AbstractBot, CloudBot
@@ -17,7 +27,7 @@ from tests.util.mock_config import MockConfig
 
 if TYPE_CHECKING:
     from asyncio import AbstractEventLoop
-    from collections.abc import Awaitable, Mapping
+    from collections.abc import Awaitable, Callable, Mapping
 
     from sqlalchemy.engine.base import Engine
     from watchdog.observers.api import BaseObserver
@@ -27,6 +37,9 @@ if TYPE_CHECKING:
     from cloudbot.reloader import ConfigReloader, PluginReloader
     from cloudbot.typedefs import StrPath
     from tests.util.mock_db import MockDB
+
+_P = ParamSpec("_P")
+_T = TypeVar("_T")
 
 
 class MockBotArgs(TypedDict):
@@ -52,10 +65,15 @@ class MockBot(AbstractBot):
         self.data_dir: str = str(self.data_path)
         self._memory: defaultdict[str, Any] = defaultdict()
         self._plugin_dir = self.base_dir / "plugins"
+        self._db_executor: ThreadPoolExecutor = ThreadPoolExecutor(
+            thread_name_prefix="db-"
+        )
         if loop:
             self.stopped_future: Awaitable[bool] | None = loop.create_future()
         else:
             self.stopped_future = None
+
+        self._reloading_lock: asyncio.Lock = asyncio.Lock()
 
         self._db_engine: Engine = db.engine
 
@@ -162,6 +180,15 @@ class MockBot(AbstractBot):
 
     async def reload_config(self) -> None:
         raise NotImplementedError
+
+    @override
+    async def run_in_db_worker_thread(
+        self, func: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs
+    ) -> _T:
+        """Run a synchronous function in a worker thread from the specified executor, awaiting its result asynchronously."""
+        return await self.loop.run_in_executor(
+            self._db_executor, partial(func, *args, **kwargs)
+        )
 
 
 class MockBotFactory(Protocol):

@@ -2,18 +2,20 @@ from __future__ import annotations
 
 import datetime as dt
 from typing import TYPE_CHECKING
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
 from irclib.parser import Prefix
 
+from cloudbot.event import CommandEvent, Event
 from cloudbot.util.web import Syntax
 from plugins import tell
-from tests.util import with_frozen_time
+from tests.util import with_frozen_time, wrap_hook_response
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
 
+    from cloudbot.client import Client
     from tests.util.mock_bot import MockBot
     from tests.util.mock_db import MockDB
 
@@ -453,19 +455,68 @@ def test_load_ignored(mock_db: MockDB) -> None:
     assert tell.ignore_cache == {"foo": {"bar": ["baz"]}}
 
 
+async def _tell_disable(
+    mock_bot: MockBot,
+    conn: Client,
+    nick: str,
+    text: str,
+    *,
+    has_permission_return: bool = True,
+):
+    hook = MagicMock(required_args=["db"])
+    event = Event(bot=mock_bot, conn=conn, hook=hook, nick=nick)
+    cmd_event = CommandEvent(
+        base_event=event,
+        hook=hook,
+        text=text,
+        triggered_command="tellenable",
+        cmd_prefix=".",
+    )
+    has_permission = AsyncMock()
+    has_permission.return_value = has_permission_return
+    cmd_event.has_permission = has_permission
+
+    return await mock_bot.run_in_worker_thread(
+        wrap_hook_response, tell.tell_disable, cmd_event
+    )
+
+
+async def _tell_enable(
+    mock_bot: MockBot,
+    conn: Client,
+    nick: str,
+    text: str,
+    *,
+    has_permission_return: bool = True,
+):
+    hook = MagicMock(required_args=["db"])
+    event = Event(bot=mock_bot, conn=conn, hook=hook, nick=nick)
+    cmd_event = CommandEvent(
+        base_event=event,
+        hook=hook,
+        text=text,
+        triggered_command="tellenable",
+        cmd_prefix=".",
+    )
+    has_permission = AsyncMock()
+    has_permission.return_value = has_permission_return
+    cmd_event.has_permission = has_permission
+
+    return await mock_bot.run_in_worker_thread(
+        wrap_hook_response, tell.tell_enable, cmd_event
+    )
+
+
 @with_frozen_time()
 async def test_tell_disable(mock_db: MockDB, mock_bot: MockBot) -> None:
-    event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
-    event.has_permission.return_value = True
     conn = await mock_bot.build_client(MockClient)
-    db = mock_db.session()
     text = ""
     nick = "foo"
-    res = tell.tell_disable(conn, db, text, nick, event)
-    assert res == "Tells are now disabled for you."
-    assert event.mock_calls == []
+    res = await _tell_disable(mock_bot, conn, nick, text)
+    assert res == [("return", "Tells are now disabled for you.")]
+    assert conn.mock_calls == []
     assert mock_db.get_data(tell.TellDisable) == [
         ("testconn", "foo", "foo", dt.datetime(2019, 8, 22, 13, 14, 36))
     ]
@@ -473,17 +524,14 @@ async def test_tell_disable(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 @with_frozen_time()
 async def test_tell_disable_self(mock_db: MockDB, mock_bot: MockBot) -> None:
-    event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
-    event.has_permission.return_value = True
     conn = await mock_bot.build_client(MockClient)
-    db = mock_db.session()
     nick = "foo"
     text = nick
-    res = tell.tell_disable(conn, db, text, nick, event)
-    assert res == "Tells are now disabled for you."
-    assert event.mock_calls == []
+    res = await _tell_disable(mock_bot, conn, nick, text)
+    assert res == [("return", "Tells are now disabled for you.")]
+    assert conn.mock_calls == []
     assert mock_db.get_data(tell.TellDisable) == [
         ("testconn", "foo", "foo", dt.datetime(2019, 8, 22, 13, 14, 36))
     ]
@@ -493,37 +541,34 @@ async def test_tell_disable_self(mock_db: MockDB, mock_bot: MockBot) -> None:
 async def test_tell_disable_no_perms(
     mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
-    event.has_permission.return_value = False
     conn = await mock_bot.build_client(MockClient)
-    db = mock_db.session()
     nick = "foo"
     text = "other"
-    res = tell.tell_disable(conn, db, text, nick, event)
-    assert res is None
-    assert event.mock_calls == [
-        call.has_permission("botcontrol"),
-        call.has_permission("ignore"),
-        call.notice("Sorry, you are not allowed to use this command."),
+    res = await _tell_disable(
+        mock_bot, conn, nick, text, has_permission_return=False
+    )
+    assert res == [
+        (
+            "notice_or_pm",
+            ("foo", "Sorry, you are not allowed to use this command."),
+        )
     ]
+    assert conn.mock_calls == []
     assert mock_db.get_data(tell.TellDisable) == []
 
 
 @with_frozen_time()
 async def test_tell_disable_other(mock_db: MockDB, mock_bot: MockBot) -> None:
-    event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
-    event.has_permission.return_value = True
     conn = await mock_bot.build_client(MockClient)
-    db = mock_db.session()
     nick = "foo"
     text = "other"
-    res = tell.tell_disable(conn, db, text, nick, event)
-    assert res == "Tells are now disabled for 'other'."
-    assert event.mock_calls == [call.has_permission("botcontrol")]
+    res = await _tell_disable(mock_bot, conn, nick, text)
+    assert res == [("return", "Tells are now disabled for 'other'.")]
+    assert conn.mock_calls == []
     assert mock_db.get_data(tell.TellDisable) == [
         ("testconn", "other", "foo", dt.datetime(2019, 8, 22, 13, 14, 36))
     ]
@@ -533,7 +578,6 @@ async def test_tell_disable_other(mock_db: MockDB, mock_bot: MockBot) -> None:
 async def test_tell_disable_already_disabled(
     mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
     nick = "foo"
@@ -547,11 +591,9 @@ async def test_tell_disable_already_disabled(
         set_at=dt.datetime.now(),
     )
     tell.load_disabled(mock_db.session())
-    event.has_permission.return_value = True
-    db = mock_db.session()
-    res = tell.tell_disable(conn, db, text, nick, event)
-    assert res == "Tells are already disabled for you."
-    assert event.mock_calls == []
+    res = await _tell_disable(mock_bot, conn, nick, text)
+    assert res == [("return", "Tells are already disabled for you.")]
+    assert conn.mock_calls == []
     assert mock_db.get_data(tell.TellDisable) == [
         ("testconn", "foo", "foo", dt.datetime(2019, 8, 22, 13, 14, 36))
     ]
@@ -561,7 +603,6 @@ async def test_tell_disable_already_disabled(
 async def test_tell_disable_already_disabled_other(
     mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
     nick = "foo"
@@ -575,11 +616,9 @@ async def test_tell_disable_already_disabled_other(
         set_at=dt.datetime.now(),
     )
     tell.load_disabled(mock_db.session())
-    event.has_permission.return_value = True
-    db = mock_db.session()
-    res = tell.tell_disable(conn, db, text, nick, event)
-    assert res == "Tells are already disabled for 'other'."
-    assert event.mock_calls == [call.has_permission("botcontrol")]
+    res = await _tell_disable(mock_bot, conn, nick, text)
+    assert res == [("return", "Tells are already disabled for 'other'.")]
+    assert conn.mock_calls == []
     assert mock_db.get_data(tell.TellDisable) == [
         ("testconn", "other", "foo", dt.datetime(2019, 8, 22, 13, 14, 36))
     ]
@@ -587,7 +626,6 @@ async def test_tell_disable_already_disabled_other(
 
 @with_frozen_time()
 async def test_tell_enable(mock_db: MockDB, mock_bot: MockBot) -> None:
-    event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
     conn = await mock_bot.build_client(MockClient)
@@ -601,22 +639,17 @@ async def test_tell_enable(mock_db: MockDB, mock_bot: MockBot) -> None:
         set_at=dt.datetime.now(),
     )
     tell.load_disabled(mock_db.session())
-    event.has_permission.return_value = True
-    db = mock_db.session()
-    res = tell.tell_enable(conn, db, text, event, nick)
-    assert res == "Tells are now enabled for you."
-    assert event.mock_calls == []
+    res = await _tell_enable(mock_bot, conn, nick, text)
+    assert res == [("return", "Tells are now enabled for you.")]
+    assert conn.mock_calls == []
     assert mock_db.get_data(tell.TellDisable) == []
 
 
 @with_frozen_time()
 async def test_tell_enable_self(mock_db: MockDB, mock_bot: MockBot) -> None:
-    event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
-    event.has_permission.return_value = True
     conn = await mock_bot.build_client(MockClient)
-    db = mock_db.session()
     nick = "foo"
     text = nick
     mock_db.add_row(
@@ -627,40 +660,37 @@ async def test_tell_enable_self(mock_db: MockDB, mock_bot: MockBot) -> None:
         set_at=dt.datetime.now(),
     )
     tell.load_disabled(mock_db.session())
-    res = tell.tell_enable(conn, db, text, event, nick)
-    assert res == "Tells are now enabled for you."
-    assert event.mock_calls == []
+    res = await _tell_enable(mock_bot, conn, nick, text)
+    assert res == [("return", "Tells are now enabled for you.")]
+    assert conn.mock_calls == []
     assert mock_db.get_data(tell.TellDisable) == []
 
 
 @with_frozen_time()
 async def test_tell_enable_no_perms(mock_db: MockDB, mock_bot: MockBot) -> None:
-    event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
-    event.has_permission.return_value = False
     conn = await mock_bot.build_client(MockClient)
-    db = mock_db.session()
     nick = "foo"
     text = "other"
-    res = tell.tell_enable(conn, db, text, event, nick)
-    assert res is None
-    assert event.mock_calls == [
-        call.has_permission("botcontrol"),
-        call.has_permission("ignore"),
-        call.notice("Sorry, you are not allowed to use this command."),
+    res = await _tell_enable(
+        mock_bot, conn, nick, text, has_permission_return=False
+    )
+    assert res == [
+        (
+            "notice_or_pm",
+            ("foo", "Sorry, you are not allowed to use this command."),
+        )
     ]
+    assert conn.mock_calls == []
     assert mock_db.get_data(tell.TellDisable) == []
 
 
 @with_frozen_time()
 async def test_tell_enable_other(mock_db: MockDB, mock_bot: MockBot) -> None:
-    event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
-    event.has_permission.return_value = True
     conn = await mock_bot.build_client(MockClient)
-    db = mock_db.session()
     nick = "foo"
     text = "other"
     mock_db.add_row(
@@ -671,9 +701,9 @@ async def test_tell_enable_other(mock_db: MockDB, mock_bot: MockBot) -> None:
         set_at=dt.datetime.now(),
     )
     tell.load_disabled(mock_db.session())
-    res = tell.tell_enable(conn, db, text, event, nick)
-    assert res == "Tells are now enabled for 'other'."
-    assert event.mock_calls == [call.has_permission("botcontrol")]
+    res = await _tell_enable(mock_bot, conn, nick, text)
+    assert res == [("return", "Tells are now enabled for 'other'.")]
+    assert conn.mock_calls == []
     assert mock_db.get_data(tell.TellDisable) == []
 
 
@@ -681,17 +711,14 @@ async def test_tell_enable_other(mock_db: MockDB, mock_bot: MockBot) -> None:
 async def test_tell_enable_already_enabled(
     mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
     nick = "foo"
     text = ""
     conn = await mock_bot.build_client(MockClient)
-    event.has_permission.return_value = True
-    db = mock_db.session()
-    res = tell.tell_enable(conn, db, text, event, nick)
-    assert res == "Tells are already enabled for you."
-    assert event.mock_calls == []
+    res = await _tell_enable(mock_bot, conn, nick, text)
+    assert res == [("return", "Tells are already enabled for you.")]
+    assert conn.mock_calls == []
     assert mock_db.get_data(tell.TellDisable) == []
 
 
@@ -699,17 +726,14 @@ async def test_tell_enable_already_enabled(
 async def test_tell_enable_already_enabled_other(
     mock_db: MockDB, mock_bot: MockBot
 ) -> None:
-    event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
     nick = "foo"
     text = "other"
     conn = await mock_bot.build_client(MockClient)
-    event.has_permission.return_value = True
-    db = mock_db.session()
-    res = tell.tell_enable(conn, db, text, event, nick)
-    assert res == "Tells are already enabled for 'other'."
-    assert event.mock_calls == [call.has_permission("botcontrol")]
+    res = await _tell_enable(mock_bot, conn, nick, text)
+    assert res == [("return", "Tells are already enabled for 'other'.")]
+    assert conn.mock_calls == []
     assert mock_db.get_data(tell.TellDisable) == []
 
 

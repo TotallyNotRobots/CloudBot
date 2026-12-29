@@ -29,6 +29,7 @@ class MockClient(Client):
         nick = nick or "TestBot"
 
         config = config or ConnConfig(type=_type, name=name, nick=nick)
+        bot._create_core_tables()
         super().__init__(
             bot=bot,
             _type=_type,
@@ -54,8 +55,8 @@ class MockClient(Client):
         self._connected = value
 
     @override
-    def reload(self) -> None:
-        self._client.reload()
+    async def reload(self) -> None:
+        await self._client.reload()
 
     @override
     async def try_connect(self) -> None:

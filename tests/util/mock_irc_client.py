@@ -28,6 +28,7 @@ class MockIrcClient(IrcClient):
             name=name,
             nick=nick,
         )
+        bot._create_core_tables()
         super().__init__(
             bot=bot,
             _type="irc",
@@ -47,8 +48,8 @@ class MockIrcClient(IrcClient):
         return True
 
     @override
-    def reload(self) -> None:
-        self._client.reload()
+    async def reload(self) -> None:
+        await self._client.reload()
 
     @override
     async def try_connect(self) -> None:

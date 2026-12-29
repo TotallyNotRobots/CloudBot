@@ -43,7 +43,7 @@ class EventNoticeDoc(Protocol):
 
 
 class EventHasPermission(Protocol):
-    def __call__(self, permission: str, notice: bool = True) -> bool: ...
+    async def __call__(self, permission: str, notice: bool = True) -> bool: ...
 
 
 _P = ParamSpec("_P")

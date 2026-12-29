@@ -5,12 +5,14 @@ import gc
 import importlib
 import logging
 import re
+import threading
 import time
 import warnings
 from abc import ABC, abstractmethod
 from asyncio import AbstractEventLoop
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from logging import Logger
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Concatenate, final
@@ -31,6 +33,7 @@ from cloudbot.event import (
     RegexEvent,
 )
 from cloudbot.hook import Action
+from cloudbot.permissions import Group, GroupMember, GroupPermission
 from cloudbot.plugin import PluginManager
 from cloudbot.reloader import ConfigReloader, PluginReloader
 from cloudbot.util import CLIENT_ATTR, database, formatting
@@ -44,7 +47,7 @@ if TYPE_CHECKING:
     from watchdog.observers.api import BaseObserver
 
     from cloudbot.plugin_hooks import Hook
-    from cloudbot.typedefs import StrPath
+    from cloudbot.typedefs import AsyncCallable, StrPath
 
 __all__ = ["bot", "bot_instance", "AbstractBot", "CloudBot"]
 
@@ -52,6 +55,7 @@ logger = logging.getLogger("cloudbot")
 
 _ClientT = TypeVar("_ClientT", bound=Client)
 _P = ParamSpec("_P")
+_T = TypeVar("_T")
 
 
 class AbstractBot(ABC):
@@ -60,6 +64,50 @@ class AbstractBot(ABC):
     ) -> None:
         self._config: Config = config
         self._loop: AbstractEventLoop | None = loop
+        self._main_thread_ident = threading.get_ident()
+
+    def _create_core_tables(self) -> None:
+        create_table(Group, self.db_engine, checkfirst=True)
+        create_table(GroupPermission, self.db_engine, checkfirst=True)
+        create_table(GroupMember, self.db_engine, checkfirst=True)
+
+    async def create_core_tables(self) -> None:
+        await self.run_in_db_worker_thread(self._create_core_tables)
+
+    def set_main_thread_ident(self) -> None:
+        self._main_thread_ident = threading.get_ident()
+
+    def run_coro_from_thread(
+        self,
+        func: AsyncCallable[_P, _T],
+        /,
+        *args: _P.args,
+        **kwargs: _P.kwargs,
+    ) -> _T:
+        """Run a coroutine from a worker thread."""
+        if threading.get_ident() == self._main_thread_ident:
+            raise RuntimeError(
+                "Calling run_coro_from_thread from the event loop will block! await the coroutine directly."
+            )
+
+        return asyncio.run_coroutine_threadsafe(
+            func(*args, **kwargs), loop=self.loop
+        ).result()
+
+    async def run_in_worker_thread(
+        self, func: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs
+    ) -> _T:
+        """Run a synchronous function in a worker thread, awaiting its result asynchronously."""
+        return await self.loop.run_in_executor(
+            None, partial(func, *args, **kwargs)
+        )
+
+    @abstractmethod
+    async def run_in_db_worker_thread(
+        self, func: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs
+    ) -> _T:
+        """Run a synchronous function in a worker thread from the specified executor, awaiting its result asynchronously."""
+        raise NotImplementedError
 
     async def build_client(
         self,
@@ -68,7 +116,9 @@ class AbstractBot(ABC):
         *args: _P.args,
         **kwargs: _P.kwargs,
     ) -> _ClientT:
-        return cls(self, *args, **kwargs)
+        out = cls(self, *args, **kwargs)
+        await out.setup()
+        return out
 
     @property
     @deprecated(
@@ -309,6 +359,7 @@ class CloudBot(AbstractBot):
         self.clients: dict[str, type[Client]] = {}
         # future which will be called when the bot stopsIf you
         self.stopped_future: asyncio.Future[bool] | None = None
+        self._reloading_lock: asyncio.Lock = asyncio.Lock()
 
         # stores each bot server connection
         self._connections: KeyFoldDict[Client] = KeyFoldDict()
@@ -332,6 +383,10 @@ class CloudBot(AbstractBot):
 
         self.executor: ThreadPoolExecutor = ThreadPoolExecutor(
             max_workers=self.settings.thread_count
+        )
+
+        self._db_executor: ThreadPoolExecutor = ThreadPoolExecutor(
+            max_workers=self.settings.db_thread_count, thread_name_prefix="db-"
         )
 
         self.old_db: str | None = self.settings.old_database
@@ -436,6 +491,7 @@ class CloudBot(AbstractBot):
         """
         self.stopped_future = asyncio.Future[bool]()
         self.loop.set_default_executor(self.executor)
+        self.set_main_thread_ident()
         # Initializes the bot, plugins and connections
         await self._init_routine()
         # Wait till the bot stops. The stopped_future will be set to True to restart, False otherwise
@@ -471,12 +527,8 @@ class CloudBot(AbstractBot):
 
     async def create_connections(self) -> None:
         """Create a BotConnection for all the networks defined in the config"""
-        await asyncio.gather(
-            *[
-                self._create_connection(name, config)
-                for name, config in self.get_connection_configs().items()
-            ]
-        )
+        for name, config in self.get_connection_configs().items():
+            await self._create_connection(name, config)
 
     @override
     async def stop(
@@ -533,6 +585,9 @@ class CloudBot(AbstractBot):
         await self.stop(reason=reason, restart=True)
 
     async def _init_routine(self) -> None:
+        await self.create_core_tables()
+        await self.create_connections()
+
         # Load plugins
         await self.plugin_manager.load_all(self.plugin_dir)
 
@@ -556,8 +611,6 @@ class CloudBot(AbstractBot):
             self.config_reloader.start()
 
         self.observer.start()
-
-        await self.create_connections()
 
         for conn in self._connections.values():
             if conn.config.enabled:
@@ -731,18 +784,19 @@ class CloudBot(AbstractBot):
         await asyncio.gather(*tasks)
 
     async def reload_config(self) -> None:
-        self.config_manager.load_config()
+        async with self._reloading_lock:
+            self.config_manager.load_config()
 
-        # reload permissions
-        for connection in self.connections.values():
-            connection.reload()
+            # reload permissions
+            for connection in self.connections.values():
+                await connection.reload()
 
-        tasks = [
-            self.plugin_manager.launch(hook, Event(bot=self, hook=hook))
-            for hook in self.plugin_manager.config_hooks
-        ]
+            tasks = [
+                self.plugin_manager.launch(hook, Event(bot=self, hook=hook))
+                for hook in self.plugin_manager.config_hooks
+            ]
 
-        await asyncio.gather(*tasks)
+            await asyncio.gather(*tasks)
 
     def migrate_db(self, *, old_db_url: str) -> None:
         logger.info("Migrating database")
@@ -784,3 +838,12 @@ class CloudBot(AbstractBot):
     @override
     def memory(self) -> defaultdict[str, Any]:
         return self._memory
+
+    @override
+    async def run_in_db_worker_thread(
+        self, func: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs
+    ) -> _T:
+        """Run a synchronous function in a worker thread from the specified executor, awaiting its result asynchronously."""
+        return await self.loop.run_in_executor(
+            self._db_executor, partial(func, *args, **kwargs)
+        )

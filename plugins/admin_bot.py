@@ -29,7 +29,8 @@ if TYPE_CHECKING:
 )
 def get_permission_groups(conn: Client) -> str:
     """- lists all valid groups"""
-    return f"Valid groups: {[group.name for group in conn.permissions.get_groups()]}"
+    groups = conn.permissions.get_groups_sync()
+    return f"Valid groups: {groups}"
 
 
 @hook.command("gperms", permissions=["permissions_users"])
@@ -39,11 +40,13 @@ def get_group_permissions(
     """<group> - lists permissions given to <group>"""
     group = text.strip()
     permission_manager = conn.permissions
-    if not permission_manager.group_exists(group):
+    if not permission_manager.group_exists_sync(group):
         notice(f"Unknown group '{group}'")
         return None
 
-    if group_permissions := permission_manager.get_group_permissions(group):
+    if group_permissions := permission_manager.get_group_permissions_sync(
+        group
+    ):
         return f"Group {group} has permissions {group_permissions}"
 
     return f"Group {group} exists, but has no permissions"
@@ -54,11 +57,11 @@ def get_group_users(text: str, conn: Client, notice: EventNotice) -> str | None:
     """<group> - lists users in <group>"""
     group = text.strip()
     permission_manager = conn.permissions
-    if not permission_manager.group_exists(group):
+    if not permission_manager.group_exists_sync(group):
         notice(f"Unknown group '{group}'")
         return None
 
-    if group_users := permission_manager.get_group_users(group):
+    if group_users := permission_manager.get_group_users_sync(group):
         return f"Group {group} has members: {group_users}"
 
     return f"Group {group} exists, but has no members"
@@ -66,7 +69,9 @@ def get_group_users(text: str, conn: Client, notice: EventNotice) -> str | None:
 
 def parse_self(event: CommandEvent) -> str | None:
     if event.text:
-        if not event.has_permission("permissions_users"):
+        if not event.bot.run_coro_from_thread(
+            event.has_permission, "permissions_users"
+        ):
             event.notice(
                 "Sorry, you are not allowed to use this command on another user"
             )
@@ -78,40 +83,40 @@ def parse_self(event: CommandEvent) -> str | None:
 
 
 @hook.command("uperms", autohelp=False)
-def get_user_permissions(event: CommandEvent) -> str | None:
+def get_user_permissions(event: CommandEvent, conn: Client) -> str | None:
     """[user] - lists all permissions given to [user], or the caller if no user is specified"""
     user = parse_self(event)
     if not user:
         return None
 
-    permission_manager = event.conn.permissions
+    permission_manager = conn.permissions
 
-    if user_permissions := permission_manager.get_user_permissions(user):
+    if user_permissions := permission_manager.get_user_permissions_sync(user):
         return f"User {user} has permissions: {user_permissions}"
 
     return f"User {user} has no elevated permissions"
 
 
 @hook.command("ugroups", autohelp=False)
-def get_user_groups(event: CommandEvent) -> str | None:
+def get_user_groups(event: CommandEvent, conn: Client) -> str | None:
     """[user] - lists all permissions given to [user], or the caller if no user is specified"""
     user = parse_self(event)
     if not user:
         return None
 
-    permission_manager = event.conn.permissions
+    permission_manager = conn.permissions
 
-    if user_groups := permission_manager.get_user_groups(user):
-        return (
-            f"User {user} is in groups: {[group.name for group in user_groups]}"
-        )
+    if user_groups := permission_manager.get_user_groups_sync(user):
+        return f"User {user} is in groups: {user_groups}"
 
     return f"User {user} is in no permission groups"
 
 
-def remove_user_from_group(user, group: str, event: Event):
-    permission_manager = event.conn.permissions
-    changed_masks = permission_manager.remove_group_user(group, user)
+def remove_user_from_group(
+    user, group: str, event: Event, conn: Client
+) -> bool:
+    permission_manager = conn.permissions
+    changed_masks = permission_manager.remove_group_user_sync(group, user)
 
     mask_list = formatting.get_text_list(changed_masks, "and")
     event.reply(f"Removed {mask_list} from {group}")
@@ -139,20 +144,20 @@ def remove_permission_user(text: str, event: Event, conn: Client) -> None:
     if len(split) > 1:
         group = split[1]
 
-        if group and not perm_manager.group_exists(group):
+        if group and not perm_manager.group_exists_sync(group):
             event.notice(f"Unknown group '{group}'")
             return
 
-        groups = [group] if perm_manager.user_in_group(user, group) else []
+        groups = [group] if perm_manager.user_in_group_sync(user, group) else []
     else:
-        groups = [g.name for g in perm_manager.get_user_groups(user)]
+        groups = perm_manager.get_user_groups_sync(user)
 
     if not groups:
         event.reply(f"No masks with elevated permissions matched {user}")
         return
 
     for group in groups:
-        remove_user_from_group(user, group, event)
+        remove_user_from_group(user, group, event, conn)
 
 
 @hook.command("adduser", permissions=["permissions_users"])
@@ -184,9 +189,9 @@ def add_permissions_user(
 
     permission_manager = conn.permissions
 
-    group_exists = permission_manager.group_exists(group)
+    group_exists = permission_manager.group_exists_sync(group)
 
-    if not permission_manager.add_user_to_group(user, group):
+    if not permission_manager.add_user_to_group_sync(user, group):
         reply(f"User {user} is already matched in group {group}")
         return
 

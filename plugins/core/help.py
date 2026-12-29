@@ -63,7 +63,9 @@ def help_command(
                 # check permissions
                 allowed = False
                 for perm in plugin.permissions:
-                    if has_permission(perm, notice=False):
+                    if bot.run_coro_from_thread(
+                        has_permission, perm, notice=False
+                    ):
                         allowed = True
                         break
 

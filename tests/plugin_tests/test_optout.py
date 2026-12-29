@@ -326,7 +326,7 @@ class TestSetOptOut:
                 cmd_prefix=".",
             )
             event.db = session
-            has_perm = MagicMock()
+            has_perm = AsyncMock()
             has_perm.return_value = True
             with patch.object(event, "has_permission", has_perm):
                 res = await wrap_hook_response_async(optout.optout, event)
@@ -428,7 +428,7 @@ class TestDelOptOut:
                 cmd_prefix=".",
             )
             event.db = session
-            has_perm = MagicMock()
+            has_perm = AsyncMock()
             has_perm.return_value = True
             with patch.object(event, "has_permission", has_perm):
                 res = await wrap_hook_response_async(optout.deloptout, event)
@@ -525,7 +525,7 @@ class TestClearOptOut:
                 cmd_prefix=".",
             )
             event.db = session
-            has_perm = MagicMock()
+            has_perm = AsyncMock()
             has_perm.return_value = True
             with patch.object(event, "has_permission", has_perm):
                 res = await wrap_hook_response_async(optout.clear, event)

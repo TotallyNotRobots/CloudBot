@@ -1,24 +1,31 @@
 from __future__ import annotations
 
 import asyncio
-from typing import TYPE_CHECKING, cast
-from unittest.mock import MagicMock, call
+from typing import TYPE_CHECKING, Any, cast
+from unittest.mock import MagicMock, call, patch
 
 import pytest
 
 from cloudbot.event import CommandEvent, Event
+from cloudbot.hook import CommandFuncHook, CommandReturn
 from cloudbot.permissions import (
     Group,
     GroupMember,
     GroupPermission,
     PermissionManager,
 )
+from cloudbot.plugin import Plugin
+from cloudbot.plugin_hooks import CommandHook
+from cloudbot.util import async_util
 from plugins import admin_bot
-from tests.util import wrap_hook_response
+from tests.util import HookResult, wrap_hook_response, wrap_hook_response_async
 from tests.util.mock_conn import MockClient
 from tests.util.mock_irc_client import MockIrcClient
+from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     import sqlalchemy.orm as sa_orm
     from sqlalchemy import Table
 
@@ -359,9 +366,7 @@ async def test_get_permission_groups(
         ]
     )
     session.commit()
-
-    manager = PermissionManager(conn)
-    conn.permissions = manager
+    await conn.permissions.reload()
     cmd_event = CommandEvent(
         text="",
         cmd_prefix=".",
@@ -379,3 +384,904 @@ async def test_get_permission_groups(
         ("return", "Valid groups: ['bar', 'baz', 'foo']")
     ]
     assert conn.mock_calls == []
+
+
+class CommandTest:
+    async def run_command_hook(
+        self,
+        mock_bot: MockBot,
+        hook_func: Callable[..., CommandReturn],
+        text: str,
+        *,
+        has_perm_return: bool = True,
+    ) -> tuple[
+        list[HookResult], list[tuple[str, tuple[Any, ...], dict[str, Any]]]
+    ]:
+        conn = await mock_bot.build_client(
+            MockClient, name="testconn", nick="testconn"
+        )
+        plugin = Plugin("", "", "", MockModule(func=hook_func))
+        func_hook = CommandFuncHook(hook_func)
+        func_hook.add_hook([hook_func.__name__], {})
+        hook = CommandHook(plugin, func_hook)
+        event = Event(
+            hook=hook,
+            bot=mock_bot,
+            conn=conn,
+            channel="#chan",
+            nick="nick",
+            user="user",
+            host="host",
+            mask="nick!user@host",
+        )
+
+        cmd_event = CommandEvent(
+            base_event=event,
+            text=text,
+            triggered_command=hook.name,
+            cmd_prefix=".",
+            hook=hook,
+        )
+
+        with patch.object(cmd_event, "has_permission") as mocked:
+            mocked.return_value = has_perm_return
+            if async_util.iscoroutinefunction(hook_func):
+                out = await wrap_hook_response_async(hook_func, cmd_event)
+            else:
+                out = await mock_bot.run_in_worker_thread(
+                    wrap_hook_response, hook_func, cmd_event
+                )
+
+        return out, conn.mock_calls
+
+
+class TestGetGroupPermissions:
+    async def test_perms(self, mock_db: MockDB, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(
+            MockClient, name="testconn", nick="testconn"
+        )
+        conn_name = conn.name
+
+        session: sa_orm.Session = mock_db.session()
+
+        session.add_all(
+            [
+                Group(
+                    connection=conn_name,
+                    name="foo",
+                    members=[],
+                    perms=[
+                        GroupPermission(name="perm1"),
+                        GroupPermission(name="perm2"),
+                        GroupPermission(name="perm3"),
+                    ],
+                ),
+                Group(
+                    connection=conn_name,
+                    name="bar",
+                    members=[],
+                    perms=[
+                        GroupPermission(name="perm4"),
+                        GroupPermission(name="perm2"),
+                        GroupPermission(name="perm5"),
+                    ],
+                ),
+                Group(
+                    connection=conn_name,
+                    name="baz",
+                    members=[],
+                    perms=[
+                        GroupPermission(name="perm6"),
+                        GroupPermission(name="perm7"),
+                        GroupPermission(name="perm1"),
+                    ],
+                ),
+            ]
+        )
+        session.commit()
+        await conn.permissions.reload()
+        cmd_event = CommandEvent(
+            text="foo",
+            cmd_prefix=".",
+            triggered_command="gperms",
+            hook=MagicMock(),
+            base_event=Event(
+                conn=conn,
+                bot=conn.bot,
+                channel="#foo",
+                nick="foobar",
+                hook=MagicMock(),
+            ),
+        )
+        assert wrap_hook_response(
+            admin_bot.get_group_permissions, cmd_event
+        ) == [
+            ("return", "Group foo has permissions ['perm1', 'perm2', 'perm3']")
+        ]
+        assert conn.mock_calls == []
+
+    async def test_no_perms(self, mock_db: MockDB, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(
+            MockClient, name="testconn", nick="testconn"
+        )
+        conn_name = conn.name
+
+        session: sa_orm.Session = mock_db.session()
+
+        session.add_all(
+            [Group(connection=conn_name, name="foo", members=[], perms=[])]
+        )
+        session.commit()
+        await conn.permissions.reload()
+        cmd_event = CommandEvent(
+            text="foo",
+            cmd_prefix=".",
+            triggered_command="gperms",
+            hook=MagicMock(),
+            base_event=Event(
+                conn=conn,
+                bot=conn.bot,
+                channel="#foo",
+                nick="foobar",
+                hook=MagicMock(),
+            ),
+        )
+        assert wrap_hook_response(
+            admin_bot.get_group_permissions, cmd_event
+        ) == [("return", "Group foo exists, but has no permissions")]
+        assert conn.mock_calls == []
+
+    async def test_no_group(self, mock_db: MockDB, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(
+            MockClient, name="testconn", nick="testconn"
+        )
+        conn_name = conn.name
+
+        session: sa_orm.Session = mock_db.session()
+
+        session.add_all(
+            [Group(connection=conn_name, name="bar", members=[], perms=[])]
+        )
+        session.commit()
+        await conn.permissions.reload()
+        cmd_event = CommandEvent(
+            text="foo",
+            cmd_prefix=".",
+            triggered_command="gperms",
+            hook=MagicMock(),
+            base_event=Event(
+                conn=conn,
+                bot=conn.bot,
+                channel="#foo",
+                nick="foobar",
+                hook=MagicMock(),
+            ),
+        )
+        assert wrap_hook_response(
+            admin_bot.get_group_permissions, cmd_event
+        ) == [("notice_or_pm", ("foobar", "Unknown group 'foo'"))]
+        assert conn.mock_calls == []
+
+
+class TestGetGroupUsers:
+    async def test_users(self, mock_db: MockDB, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(
+            MockClient, name="testconn", nick="testconn"
+        )
+        conn_name = conn.name
+
+        session: sa_orm.Session = mock_db.session()
+
+        session.add_all(
+            [
+                Group(
+                    connection=conn_name,
+                    name="foo",
+                    members=[
+                        GroupMember(mask="a!b@c"),
+                        GroupMember(mask="user!name@host"),
+                    ],
+                    perms=[],
+                ),
+                Group(
+                    connection=conn_name,
+                    name="bar",
+                    members=[GroupMember(mask="user1!name1@host")],
+                    perms=[],
+                ),
+                Group(
+                    connection=conn_name,
+                    name="baz",
+                    members=[GroupMember(mask="user2!name@host")],
+                    perms=[
+                        GroupPermission(name="perm6"),
+                        GroupPermission(name="perm7"),
+                        GroupPermission(name="perm1"),
+                    ],
+                ),
+            ]
+        )
+        session.commit()
+        await conn.permissions.reload()
+        cmd_event = CommandEvent(
+            text="foo",
+            cmd_prefix=".",
+            triggered_command="gusers",
+            hook=MagicMock(),
+            base_event=Event(
+                conn=conn,
+                bot=conn.bot,
+                channel="#foo",
+                nick="foobar",
+                hook=MagicMock(),
+            ),
+        )
+        assert wrap_hook_response(admin_bot.get_group_users, cmd_event) == [
+            ("return", "Group foo has members: ['a!b@c', 'user!name@host']")
+        ]
+        assert conn.mock_calls == []
+
+    async def test_no_users(self, mock_db: MockDB, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(
+            MockClient, name="testconn", nick="testconn"
+        )
+        conn_name = conn.name
+
+        session: sa_orm.Session = mock_db.session()
+
+        session.add_all(
+            [Group(connection=conn_name, name="foo", members=[], perms=[])]
+        )
+        session.commit()
+        await conn.permissions.reload()
+        cmd_event = CommandEvent(
+            text="foo",
+            cmd_prefix=".",
+            triggered_command="gusers",
+            hook=MagicMock(),
+            base_event=Event(
+                conn=conn,
+                bot=conn.bot,
+                channel="#foo",
+                nick="foobar",
+                hook=MagicMock(),
+            ),
+        )
+        assert wrap_hook_response(admin_bot.get_group_users, cmd_event) == [
+            ("return", "Group foo exists, but has no members")
+        ]
+        assert conn.mock_calls == []
+
+    async def test_no_group(self, mock_db: MockDB, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(
+            MockClient, name="testconn", nick="testconn"
+        )
+        conn_name = conn.name
+
+        session: sa_orm.Session = mock_db.session()
+
+        session.add_all(
+            [Group(connection=conn_name, name="bar", members=[], perms=[])]
+        )
+        session.commit()
+        await conn.permissions.reload()
+        cmd_event = CommandEvent(
+            text="foo",
+            cmd_prefix=".",
+            triggered_command="gusers",
+            hook=MagicMock(),
+            base_event=Event(
+                conn=conn,
+                bot=conn.bot,
+                channel="#foo",
+                nick="foobar",
+                hook=MagicMock(),
+            ),
+        )
+        assert wrap_hook_response(admin_bot.get_group_users, cmd_event) == [
+            ("notice_or_pm", ("foobar", "Unknown group 'foo'"))
+        ]
+        assert conn.mock_calls == []
+
+
+@pytest.fixture
+def setup_db(mock_db: MockDB) -> None:
+    mock_db.create_table(Group)
+    mock_db.create_table(GroupMember)
+    mock_db.create_table(GroupPermission)
+
+
+@pytest.mark.usefixtures("setup_db")
+class TestGetUserPermissions(CommandTest):
+    async def test_self_multi_groups(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add_all(
+            [
+                Group(
+                    connection="testconn",
+                    name="foo",
+                    members=[
+                        GroupMember(mask="a!b@c"),
+                        GroupMember(mask="nick!*@*"),
+                    ],
+                    perms=[
+                        GroupPermission(name="perm1"),
+                        GroupPermission(name="perm2"),
+                    ],
+                ),
+                Group(
+                    connection="testconn",
+                    name="bar",
+                    members=[GroupMember(mask="*!*@host")],
+                    perms=[
+                        GroupPermission(name="perm1"),
+                        GroupPermission(name="perm3"),
+                    ],
+                ),
+                Group(
+                    connection="testconn",
+                    name="baz",
+                    members=[GroupMember(mask="nick*!name@host")],
+                    perms=[
+                        GroupPermission(name="perm6"),
+                        GroupPermission(name="perm7"),
+                        GroupPermission(name="perm1"),
+                    ],
+                ),
+            ]
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.get_user_permissions, ""
+        ) == (
+            [
+                (
+                    "return",
+                    "User nick!user@host has permissions: {'perm2', 'perm3', 'perm1'}",
+                )
+            ],
+            [],
+        )
+
+    async def test_self_single_group(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add_all(
+            [
+                Group(
+                    connection="testconn",
+                    name="foo",
+                    members=[
+                        GroupMember(mask="a!b@c"),
+                        GroupMember(mask="nick!*@*"),
+                    ],
+                    perms=[
+                        GroupPermission(name="perm1"),
+                        GroupPermission(name="perm2"),
+                    ],
+                )
+            ]
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.get_user_permissions, ""
+        ) == (
+            [
+                (
+                    "return",
+                    "User nick!user@host has permissions: {'perm2', 'perm1'}",
+                )
+            ],
+            [],
+        )
+
+    async def test_self_no_group(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add_all(
+            [
+                Group(
+                    connection="testconn",
+                    name="foo",
+                    members=[
+                        GroupMember(mask="a!b@c"),
+                        GroupMember(mask="foobar!*@*"),
+                    ],
+                    perms=[
+                        GroupPermission(name="perm1"),
+                        GroupPermission(name="perm2"),
+                    ],
+                )
+            ]
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.get_user_permissions, ""
+        ) == (
+            [("return", "User nick!user@host has no elevated permissions")],
+            [],
+        )
+
+    async def test_other_no_perm(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add_all(
+            [
+                Group(
+                    connection="testconn",
+                    name="foo",
+                    members=[
+                        GroupMember(mask="a!b@c"),
+                        GroupMember(mask="foobar!*@*"),
+                    ],
+                    perms=[
+                        GroupPermission(name="perm1"),
+                        GroupPermission(name="perm2"),
+                    ],
+                )
+            ]
+        )
+        assert await self.run_command_hook(
+            mock_bot,
+            admin_bot.get_user_permissions,
+            "other!user@host",
+            has_perm_return=False,
+        ) == (
+            [
+                (
+                    "notice_or_pm",
+                    (
+                        "nick",
+                        "Sorry, you are not allowed to use this command on another user",
+                    ),
+                )
+            ],
+            [],
+        )
+
+    async def test_other_no_group(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add_all(
+            [
+                Group(
+                    connection="testconn",
+                    name="foo",
+                    members=[
+                        GroupMember(mask="a!b@c"),
+                        GroupMember(mask="foobar!*@*"),
+                    ],
+                    perms=[
+                        GroupPermission(name="perm1"),
+                        GroupPermission(name="perm2"),
+                    ],
+                )
+            ]
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.get_user_permissions, "other!user@host"
+        ) == (
+            [("return", "User other!user@host has no elevated permissions")],
+            [],
+        )
+
+    async def test_other_single_group(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add_all(
+            [
+                Group(
+                    connection="testconn",
+                    name="foo",
+                    members=[
+                        GroupMember(mask="a!b@c"),
+                        GroupMember(mask="other!*@*"),
+                    ],
+                    perms=[
+                        GroupPermission(name="perm1"),
+                        GroupPermission(name="perm2"),
+                    ],
+                )
+            ]
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.get_user_permissions, "other!user@host"
+        ) == (
+            [
+                (
+                    "return",
+                    "User other!user@host has permissions: {'perm2', 'perm1'}",
+                )
+            ],
+            [],
+        )
+
+
+@pytest.mark.usefixtures("setup_db")
+class TestGetUserGroups(CommandTest):
+    async def test_self_multi_groups(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add_all(
+            [
+                Group(
+                    connection="testconn",
+                    name="foo",
+                    members=[GroupMember(mask="nick!*@*")],
+                ),
+                Group(
+                    connection="testconn",
+                    name="bar",
+                    members=[GroupMember(mask="*!*@host")],
+                ),
+                Group(
+                    connection="testconn",
+                    name="baz",
+                    members=[GroupMember(mask="nick*!name@host")],
+                ),
+            ]
+        )
+        out, calls = await self.run_command_hook(
+            mock_bot, admin_bot.get_user_groups, ""
+        )
+        assert out == [
+            ("return", "User nick!user@host is in groups: ['bar', 'foo']")
+        ]
+        assert calls == []
+
+    async def test_self_no_group(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add(
+            Group(
+                connection="testconn",
+                name="foo",
+                members=[GroupMember(mask="other!*@*")],
+            )
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.get_user_groups, ""
+        ) == (
+            [("return", "User nick!user@host is in no permission groups")],
+            [],
+        )
+
+    async def test_other_connection(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add(
+            Group(
+                connection="otherconn",
+                name="foo",
+                members=[GroupMember(mask="nick!*@*")],
+            )
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.get_user_groups, ""
+        ) == (
+            [("return", "User nick!user@host is in no permission groups")],
+            [],
+        )
+
+    async def test_other_no_perm(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add(
+            Group(
+                connection="testconn",
+                name="foo",
+                members=[GroupMember(mask="other!*@*")],
+            )
+        )
+        assert await self.run_command_hook(
+            mock_bot,
+            admin_bot.get_user_groups,
+            "other!user@host",
+            has_perm_return=False,
+        ) == (
+            [
+                (
+                    "notice_or_pm",
+                    (
+                        "nick",
+                        "Sorry, you are not allowed to use this command on another user",
+                    ),
+                )
+            ],
+            [],
+        )
+
+    async def test_other_single_group(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add_all(
+            [
+                Group(
+                    connection="testconn",
+                    name="foo",
+                    members=[GroupMember(mask="other!*@*")],
+                ),
+                Group(
+                    connection="testconn",
+                    name="bar",
+                    members=[GroupMember(mask="nick!*@*")],
+                ),
+            ]
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.get_user_groups, "other!user@host"
+        ) == ([("return", "User other!user@host is in groups: ['foo']")], [])
+
+
+@pytest.mark.usefixtures("setup_db")
+class TestRemovePermissionUser(CommandTest):
+    async def test_unknown_group(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add(
+            Group(
+                connection="testconn",
+                name="foo",
+                members=[GroupMember(mask="other!*@*")],
+            )
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.remove_permission_user, "other!user@host bar"
+        ) == ([("notice_or_pm", ("nick", "Unknown group 'bar'"))], [])
+        assert mock_db.get_data(GroupMember) == [
+            ("testconn", "foo", "other!*@*", False)
+        ]
+
+    @pytest.mark.parametrize("text", ["other!user@host", "other!user@host foo"])
+    async def test_no_match(
+        self, mock_db: MockDB, mock_bot: MockBot, text: str
+    ) -> None:
+        mock_db.add(
+            Group(
+                connection="testconn",
+                name="foo",
+                members=[GroupMember(mask="a!b@c")],
+            )
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.remove_permission_user, text
+        ) == (
+            [
+                (
+                    "message",
+                    (
+                        "#chan",
+                        "(nick) No masks with elevated permissions matched other!user@host",
+                    ),
+                )
+            ],
+            [],
+        )
+        assert mock_db.get_data(GroupMember) == [
+            ("testconn", "foo", "a!b@c", False)
+        ]
+
+    async def test_single_group(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add_all(
+            [
+                Group(
+                    connection="testconn",
+                    name="foo",
+                    members=[GroupMember(mask="other!*@*")],
+                ),
+                Group(
+                    connection="testconn",
+                    name="bar",
+                    members=[GroupMember(mask="other!*@*")],
+                ),
+            ]
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.remove_permission_user, "other!user@host foo"
+        ) == (
+            [("message", ("#chan", "(nick) Removed other!*@* from foo"))],
+            [
+                (
+                    "admin_log",
+                    ("nick used deluser remove other!*@* from foo.",),
+                    {"console": True},
+                )
+            ],
+        )
+        assert mock_db.get_data(GroupMember) == [
+            ("testconn", "bar", "other!*@*", False)
+        ]
+
+    async def test_all_groups(self, mock_db: MockDB, mock_bot: MockBot) -> None:
+        mock_db.add_all(
+            [
+                Group(
+                    connection="testconn",
+                    name="bar",
+                    members=[GroupMember(mask="other!*@*")],
+                ),
+                Group(
+                    connection="testconn",
+                    name="foo",
+                    members=[
+                        GroupMember(mask="*!*@host"),
+                        GroupMember(mask="a!b@c"),
+                    ],
+                ),
+            ]
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.remove_permission_user, "other!user@host"
+        ) == (
+            [
+                ("message", ("#chan", "(nick) Removed other!*@* from bar")),
+                ("message", ("#chan", "(nick) Removed *!*@host from foo")),
+            ],
+            [
+                (
+                    "admin_log",
+                    ("nick used deluser remove other!*@* from bar.",),
+                    {"console": True},
+                ),
+                (
+                    "admin_log",
+                    ("nick used deluser remove *!*@host from foo.",),
+                    {"console": True},
+                ),
+            ],
+        )
+        assert mock_db.get_data(GroupMember) == [
+            ("testconn", "foo", "a!b@c", False)
+        ]
+
+    async def test_multiple_masks(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add(
+            Group(
+                connection="testconn",
+                name="foo",
+                members=[
+                    GroupMember(mask="*!*@host"),
+                    GroupMember(mask="other!*@*"),
+                ],
+            )
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.remove_permission_user, "other!user@host foo"
+        ) == (
+            [
+                (
+                    "message",
+                    ("#chan", "(nick) Removed *!*@host and other!*@* from foo"),
+                )
+            ],
+            [
+                (
+                    "admin_log",
+                    (
+                        "nick used deluser remove *!*@host and other!*@* from foo.",
+                    ),
+                    {"console": True},
+                )
+            ],
+        )
+        assert mock_db.get_data(GroupMember) == []
+
+
+@pytest.mark.usefixtures("setup_db")
+class TestAddPermissionsUser(CommandTest):
+    @pytest.mark.parametrize(
+        ("text", "message"),
+        [
+            ("", "Not enough arguments"),
+            ("other!user@host", "Not enough arguments"),
+            ("other!user@host foo bar", "Too many arguments"),
+            ("other foo", "The user must be in the format 'nick!user@host'"),
+            (
+                "other!user foo",
+                "The user must be in the format 'nick!user@host'",
+            ),
+            (
+                "user@host foo",
+                "The user must be in the format 'nick!user@host'",
+            ),
+        ],
+    )
+    async def test_invalid_args(
+        self, mock_db: MockDB, mock_bot: MockBot, text: str, message: str
+    ) -> None:
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.add_permissions_user, text
+        ) == ([("notice_or_pm", ("nick", message))], [])
+        assert mock_db.get_data(Group) == []
+        assert mock_db.get_data(GroupMember) == []
+
+    async def test_existing_group(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add(
+            Group(
+                connection="testconn",
+                name="foo",
+                members=[GroupMember(mask="a!b@c")],
+            )
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.add_permissions_user, "other!*@host foo"
+        ) == (
+            [
+                (
+                    "message",
+                    ("#chan", "(nick) User other!*@host added to group foo"),
+                )
+            ],
+            [
+                (
+                    "admin_log",
+                    ("nick used adduser to add other!*@host to foo.",),
+                    {"console": True},
+                )
+            ],
+        )
+        assert mock_db.get_data(Group) == [("testconn", "foo", False)]
+        assert mock_db.get_data(GroupMember) == [
+            ("testconn", "foo", "a!b@c", False),
+            ("testconn", "foo", "other!*@host", False),
+        ]
+
+    async def test_new_group(self, mock_db: MockDB, mock_bot: MockBot) -> None:
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.add_permissions_user, "other!*@host foo"
+        ) == (
+            [
+                (
+                    "message",
+                    (
+                        "#chan",
+                        "(nick) Group foo created with user other!*@host",
+                    ),
+                )
+            ],
+            [
+                (
+                    "admin_log",
+                    (
+                        "nick used adduser to create group foo and add other!*@host to it.",
+                    ),
+                    {"console": True},
+                )
+            ],
+        )
+        assert mock_db.get_data(Group) == [("testconn", "foo", False)]
+        assert mock_db.get_data(GroupMember) == [
+            ("testconn", "foo", "other!*@host", False)
+        ]
+
+    async def test_already_matched(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.add(
+            Group(
+                connection="testconn",
+                name="foo",
+                members=[GroupMember(mask="*!*@host")],
+            )
+        )
+        assert await self.run_command_hook(
+            mock_bot, admin_bot.add_permissions_user, "other!user@host foo"
+        ) == (
+            [
+                (
+                    "message",
+                    (
+                        "#chan",
+                        "(nick) User other!user@host is already matched in group foo",
+                    ),
+                )
+            ],
+            [],
+        )
+        assert mock_db.get_data(GroupMember) == [
+            ("testconn", "foo", "*!*@host", False)
+        ]
