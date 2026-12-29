@@ -85,7 +85,7 @@ def test_delete_status(mock_db: MockDB) -> None:
         assert regex_chans.status_cache == {}
 
 
-def test_listregex(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_listregex(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(regex_chans.RegexChans)
     with mock_db.session() as session:
         mock_db.load_data(
@@ -113,7 +113,7 @@ def test_listregex(mock_db: MockDB, mock_bot: MockBot) -> None:
 
         regex_chans.load_cache(session)
 
-        conn = MockClient(bot=mock_bot, name="net")
+        conn = await mock_bot.build_client(MockClient, name="net")
         assert (
             regex_chans.listregex(conn)
             == "#chan: DISABLED, #chan1: ENABLED, #chan2: DISABLED, #chan3: DISABLED"
@@ -121,91 +121,7 @@ def test_listregex(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 class TestRegexStatus:
-    def test_current_chan(self, mock_db: MockDB, mock_bot: MockBot) -> None:
-        mock_db.create_table(regex_chans.RegexChans)
-        with mock_db.session() as session:
-            mock_db.load_data(
-                regex_chans.RegexChans,
-                [
-                    {
-                        "connection": "net",
-                        "channel": "#chan",
-                        "status": "DISABLED",
-                    },
-                    {
-                        "connection": "net",
-                        "channel": "#chan1",
-                        "status": "ENABLED",
-                    },
-                    {
-                        "connection": "net",
-                        "channel": "#chan2",
-                        "status": "DISABLED",
-                    },
-                    {
-                        "connection": "net",
-                        "channel": "#chan3",
-                        "status": "DISABLED",
-                    },
-                    {
-                        "connection": "net1",
-                        "channel": "#chan3",
-                        "status": "DISABLED",
-                    },
-                ],
-            )
-
-            regex_chans.load_cache(session)
-
-            conn = MockClient(bot=mock_bot, name="net")
-            assert (
-                regex_chans.regexstatus("", conn, "#chan")
-                == "Regex status for #chan: DISABLED"
-            )
-
-    def test_other_chan(self, mock_db: MockDB, mock_bot: MockBot) -> None:
-        mock_db.create_table(regex_chans.RegexChans)
-        with mock_db.session() as session:
-            mock_db.load_data(
-                regex_chans.RegexChans,
-                [
-                    {
-                        "connection": "net",
-                        "channel": "#chan",
-                        "status": "DISABLED",
-                    },
-                    {
-                        "connection": "net",
-                        "channel": "#chan1",
-                        "status": "ENABLED",
-                    },
-                    {
-                        "connection": "net",
-                        "channel": "#chan2",
-                        "status": "DISABLED",
-                    },
-                    {
-                        "connection": "net",
-                        "channel": "#chan3",
-                        "status": "DISABLED",
-                    },
-                    {
-                        "connection": "net1",
-                        "channel": "#chan3",
-                        "status": "DISABLED",
-                    },
-                ],
-            )
-
-            regex_chans.load_cache(session)
-
-            conn = MockClient(bot=mock_bot, name="net")
-            assert (
-                regex_chans.regexstatus("#chan1", conn, "#chan")
-                == "Regex status for #chan1: ENABLED"
-            )
-
-    def test_other_chan_no_prefix(
+    async def test_current_chan(
         self, mock_db: MockDB, mock_bot: MockBot
     ) -> None:
         mock_db.create_table(regex_chans.RegexChans)
@@ -243,7 +159,93 @@ class TestRegexStatus:
 
             regex_chans.load_cache(session)
 
-            conn = MockClient(bot=mock_bot, name="net")
+            conn = await mock_bot.build_client(MockClient, name="net")
+            assert (
+                regex_chans.regexstatus("", conn, "#chan")
+                == "Regex status for #chan: DISABLED"
+            )
+
+    async def test_other_chan(self, mock_db: MockDB, mock_bot: MockBot) -> None:
+        mock_db.create_table(regex_chans.RegexChans)
+        with mock_db.session() as session:
+            mock_db.load_data(
+                regex_chans.RegexChans,
+                [
+                    {
+                        "connection": "net",
+                        "channel": "#chan",
+                        "status": "DISABLED",
+                    },
+                    {
+                        "connection": "net",
+                        "channel": "#chan1",
+                        "status": "ENABLED",
+                    },
+                    {
+                        "connection": "net",
+                        "channel": "#chan2",
+                        "status": "DISABLED",
+                    },
+                    {
+                        "connection": "net",
+                        "channel": "#chan3",
+                        "status": "DISABLED",
+                    },
+                    {
+                        "connection": "net1",
+                        "channel": "#chan3",
+                        "status": "DISABLED",
+                    },
+                ],
+            )
+
+            regex_chans.load_cache(session)
+
+            conn = await mock_bot.build_client(MockClient, name="net")
+            assert (
+                regex_chans.regexstatus("#chan1", conn, "#chan")
+                == "Regex status for #chan1: ENABLED"
+            )
+
+    async def test_other_chan_no_prefix(
+        self, mock_db: MockDB, mock_bot: MockBot
+    ) -> None:
+        mock_db.create_table(regex_chans.RegexChans)
+        with mock_db.session() as session:
+            mock_db.load_data(
+                regex_chans.RegexChans,
+                [
+                    {
+                        "connection": "net",
+                        "channel": "#chan",
+                        "status": "DISABLED",
+                    },
+                    {
+                        "connection": "net",
+                        "channel": "#chan1",
+                        "status": "ENABLED",
+                    },
+                    {
+                        "connection": "net",
+                        "channel": "#chan2",
+                        "status": "DISABLED",
+                    },
+                    {
+                        "connection": "net",
+                        "channel": "#chan3",
+                        "status": "DISABLED",
+                    },
+                    {
+                        "connection": "net1",
+                        "channel": "#chan3",
+                        "status": "DISABLED",
+                    },
+                ],
+            )
+
+            regex_chans.load_cache(session)
+
+            conn = await mock_bot.build_client(MockClient, name="net")
             assert (
                 regex_chans.regexstatus("chan2", conn, "#chan")
                 == "Regex status for #chan2: DISABLED"
@@ -556,7 +558,7 @@ class SetStatusBase:
         mock_db.create_table(regex_chans.RegexChans)
         mock_db.load_data(regex_chans.RegexChans, self.get_initial_db_data())
 
-        conn = MockClient(bot=mock_bot, name="net")
+        conn = await mock_bot.build_client(MockClient, name="net")
 
         plugin = MagicMock()
         plugin.configure_mock(title="foo")

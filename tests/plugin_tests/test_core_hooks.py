@@ -15,14 +15,14 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot
 
 
-def test_autohelp(mock_bot: MockBot) -> None:
+async def test_autohelp(mock_bot: MockBot) -> None:
     def f() -> None:
         """foo"""
 
     plugin = Plugin("", "", "", MockModule())
     raw_hook = RawFuncHook(f)
     raw_hook.add_hook("FOO", {})
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     event = Event(hook=RawHook(plugin, raw_hook), bot=mock_bot)
     res = core_hooks.cmd_autohelp(event.bot, event, event.hook)
     assert res is event

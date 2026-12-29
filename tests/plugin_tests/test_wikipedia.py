@@ -17,10 +17,10 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot
 
 
-def do_search(
+async def do_search(
     query: str, mock_bot: MockBot, results: list[HookResult] | None = None
 ) -> list[HookResult]:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
 
     cmd_event = CommandEvent(
         text=query,
@@ -44,10 +44,12 @@ def make_search_url(query) -> str:
     return f"http://en.wikipedia.org/w/api.php?action=query&format=json&list=search&redirect=1&srsearch={query}"
 
 
-def test_search(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
+async def test_search(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
     err_results: list[HookResult] = []
     with pytest.raises(RequestException):
-        do_search("some failed query", mock_bot=mock_bot, results=err_results)
+        await do_search(
+            "some failed query", mock_bot=mock_bot, results=err_results
+        )
 
     assert err_results == [
         ("message", ("#foo", "(foobaruser) Could not get Wikipedia page"))
@@ -57,7 +59,7 @@ def test_search(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         "GET", make_search_url("some search"), json={"query": {"search": []}}
     )
 
-    results = do_search("some search", mock_bot=mock_bot)
+    results = await do_search("some search", mock_bot=mock_bot)
 
     assert results == [("return", "No results found.")]
 
@@ -87,7 +89,7 @@ def test_search(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         },
     )
 
-    results = do_search("a search", mock_bot=mock_bot)
+    results = await do_search("a search", mock_bot=mock_bot)
 
     assert results == [("return", "A title :: Some description :: Some url")]
 
@@ -101,6 +103,6 @@ def test_search(mock_requests: RequestsMock, mock_bot: MockBot) -> None:
         },
     )
 
-    results = do_search("a search", mock_bot=mock_bot)
+    results = await do_search("a search", mock_bot=mock_bot)
 
     assert results == [("return", "A title :: (No Summary) :: Some url")]

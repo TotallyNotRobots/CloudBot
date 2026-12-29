@@ -14,8 +14,8 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot
 
 
-def test_ban_no_char(mock_bot: MockBot) -> None:
-    conn = MockIrcClient(bot=mock_bot)
+async def test_ban_no_char(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockIrcClient)
     hook = MagicMock(required_args=[])
     event = Event(
         channel="#bar", nick="test", bot=mock_bot, conn=conn, hook=hook
@@ -40,8 +40,8 @@ def test_ban_no_char(mock_bot: MockBot) -> None:
     assert conn.mock_calls == []
 
 
-def test_ban(mock_bot: MockBot) -> None:
-    conn = MockIrcClient(bot=mock_bot)
+async def test_ban(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockIrcClient)
     serv_info = server_info.get_server_info(conn)
     serv_info.channel_modes["b"] = ChannelMode("b", ModeType.A)
     hook = MagicMock(required_args=[])
@@ -65,8 +65,8 @@ def test_ban(mock_bot: MockBot) -> None:
     ]
 
 
-def test_ban_other_chan(mock_bot: MockBot) -> None:
-    conn = MockIrcClient(bot=mock_bot)
+async def test_ban_other_chan(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockIrcClient)
     serv_info = server_info.get_server_info(conn)
     serv_info.channel_modes["b"] = ChannelMode("b", ModeType.A)
     hook = MagicMock(required_args=[])
@@ -90,8 +90,8 @@ def test_ban_other_chan(mock_bot: MockBot) -> None:
     ]
 
 
-def test_lock(mock_bot: MockBot) -> None:
-    conn = MockIrcClient(bot=mock_bot)
+async def test_lock(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockIrcClient)
     serv_info = server_info.get_server_info(conn)
     serv_info.channel_modes["i"] = ChannelMode("i", ModeType.D)
     hook = MagicMock(required_args=[])
@@ -113,8 +113,8 @@ def test_lock(mock_bot: MockBot) -> None:
     ]
 
 
-def test_quiet(mock_bot: MockBot) -> None:
-    conn = MockIrcClient(bot=mock_bot)
+async def test_quiet(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockIrcClient)
     event = Event(
         channel="#bar",
         nick="test",

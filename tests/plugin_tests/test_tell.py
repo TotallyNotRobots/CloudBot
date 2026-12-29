@@ -103,7 +103,7 @@ async def test_showtells(
 ) -> None:
     init_tables(mock_db)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     server = conn.name.lower()
     sender = "foo"
     nick = target = "other"
@@ -148,7 +148,7 @@ async def test_showtells(
 async def test_showtells_no_tells(mock_db: MockDB, mock_bot: MockBot) -> None:
     init_tables(mock_db)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "other"
     event = MagicMock()
     res = tell.showtells(nick, event.notice, db, conn)
@@ -157,10 +157,10 @@ async def test_showtells_no_tells(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_tellinput_showtells(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_tellinput_showtells(mock_db: MockDB, mock_bot: MockBot) -> None:
     init_tables(mock_db)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "other"
     event = MagicMock()
     content = ". showtells 1 2 3"
@@ -170,10 +170,10 @@ def test_tellinput_showtells(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_tellinput_no_tells(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_tellinput_no_tells(mock_db: MockDB, mock_bot: MockBot) -> None:
     init_tables(mock_db)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "other"
     event = MagicMock()
     content = "aa"
@@ -184,10 +184,10 @@ def test_tellinput_no_tells(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_tellinput_bad_cache(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_tellinput_bad_cache(mock_db: MockDB, mock_bot: MockBot) -> None:
     init_tables(mock_db)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "other"
     event = MagicMock()
     content = "aa"
@@ -198,10 +198,10 @@ def test_tellinput_bad_cache(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_tellinput(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_tellinput(mock_db: MockDB, mock_bot: MockBot) -> None:
     init_tables(mock_db)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     sender = "foo"
     nick = "other"
     message = "bar"
@@ -215,12 +215,12 @@ def test_tellinput(mock_db: MockDB, mock_bot: MockBot) -> None:
     ]
 
 
-def test_read_tell_spam(
+async def test_read_tell_spam(
     mock_db: MockDB, freeze_time: FrozenDateTimeFactory, mock_bot: MockBot
 ) -> None:
     init_tables(mock_db)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     conn.config.command_prefix = "."
     sender = "foo"
     nick = "other"
@@ -287,10 +287,10 @@ def test_read_tell_spam(
 
 
 @with_frozen_time()
-def test_tellinput_multiple(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_tellinput_multiple(mock_db: MockDB, mock_bot: MockBot) -> None:
     init_tables(mock_db)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     conn.config.command_prefix = "."
     sender = "foo"
     nick = "other"
@@ -345,7 +345,7 @@ def test_tellinput_multiple(mock_db: MockDB, mock_bot: MockBot) -> None:
 async def test_can_send_to_user(mock_db: MockDB, mock_bot: MockBot) -> None:
     init_tables(mock_db)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     target = "otheruser"
     sender_mask = "foo!bar@baz"
     tell.add_ignore(db, conn, target, "foo")
@@ -358,7 +358,7 @@ async def test_can_send_to_user_disabled(
 ) -> None:
     init_tables(mock_db)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     target = "otheruser"
     sender_mask = "foo!bar@baz"
     assert tell.can_send_to_user(conn, sender_mask, target) is True
@@ -373,7 +373,7 @@ async def test_can_send_to_user_ignored(
 ) -> None:
     init_tables(mock_db)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     target = "otheruser"
     sender_mask = "foo!bar@baz"
     assert tell.can_send_to_user(conn, sender_mask, target) is True
@@ -404,7 +404,7 @@ def test_load_disabled(mock_db: MockDB) -> None:
 async def test_add_disabled(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(tell.TellDisable)
     session = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     now = dt.datetime.now()
     tell.add_disable(session, conn, "foo", "bar", now=now)
 
@@ -418,7 +418,7 @@ async def test_add_disabled(mock_db: MockDB, mock_bot: MockBot) -> None:
 async def test_del_disabled(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(tell.TellDisable)
     session = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     mock_db.add_row(
         tell.TellDisable,
         conn=conn.name.lower(),
@@ -459,7 +459,7 @@ async def test_tell_disable(mock_db: MockDB, mock_bot: MockBot) -> None:
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
     event.has_permission.return_value = True
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     db = mock_db.session()
     text = ""
     nick = "foo"
@@ -477,7 +477,7 @@ async def test_tell_disable_self(mock_db: MockDB, mock_bot: MockBot) -> None:
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
     event.has_permission.return_value = True
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     db = mock_db.session()
     nick = "foo"
     text = nick
@@ -497,7 +497,7 @@ async def test_tell_disable_no_perms(
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
     event.has_permission.return_value = False
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     db = mock_db.session()
     nick = "foo"
     text = "other"
@@ -517,7 +517,7 @@ async def test_tell_disable_other(mock_db: MockDB, mock_bot: MockBot) -> None:
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
     event.has_permission.return_value = True
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     db = mock_db.session()
     nick = "foo"
     text = "other"
@@ -538,7 +538,7 @@ async def test_tell_disable_already_disabled(
     mock_db.create_table(tell.TellDisable)
     nick = "foo"
     text = ""
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     mock_db.add_row(
         tell.TellDisable,
         conn=conn.name.lower(),
@@ -566,7 +566,7 @@ async def test_tell_disable_already_disabled_other(
     mock_db.create_table(tell.TellDisable)
     nick = "foo"
     text = "other"
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     mock_db.add_row(
         tell.TellDisable,
         conn=conn.name.lower(),
@@ -590,7 +590,7 @@ async def test_tell_enable(mock_db: MockDB, mock_bot: MockBot) -> None:
     event = MagicMock()
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     text = ""
     nick = "foo"
     mock_db.add_row(
@@ -615,7 +615,7 @@ async def test_tell_enable_self(mock_db: MockDB, mock_bot: MockBot) -> None:
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
     event.has_permission.return_value = True
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     db = mock_db.session()
     nick = "foo"
     text = nick
@@ -639,7 +639,7 @@ async def test_tell_enable_no_perms(mock_db: MockDB, mock_bot: MockBot) -> None:
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
     event.has_permission.return_value = False
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     db = mock_db.session()
     nick = "foo"
     text = "other"
@@ -659,7 +659,7 @@ async def test_tell_enable_other(mock_db: MockDB, mock_bot: MockBot) -> None:
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
     event.has_permission.return_value = True
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     db = mock_db.session()
     nick = "foo"
     text = "other"
@@ -686,7 +686,7 @@ async def test_tell_enable_already_enabled(
     mock_db.create_table(tell.TellDisable)
     nick = "foo"
     text = ""
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     event.has_permission.return_value = True
     db = mock_db.session()
     res = tell.tell_enable(conn, db, text, event, nick)
@@ -704,7 +704,7 @@ async def test_tell_enable_already_enabled_other(
     mock_db.create_table(tell.TellDisable)
     nick = "foo"
     text = "other"
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     event.has_permission.return_value = True
     db = mock_db.session()
     res = tell.tell_enable(conn, db, text, event, nick)
@@ -722,7 +722,7 @@ async def test_tell_list_disabled(
     tell.disable_cache.clear()
     mock_db.create_table(tell.TellDisable)
     event.has_permission.return_value = True
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     db = mock_db.session()
     nick = "foo"
     text = "other"
@@ -753,7 +753,7 @@ async def test_tell_ignore(mock_db: MockDB, mock_bot: MockBot) -> None:
     tell.ignore_cache.clear()
     mock_db.create_table(tell.TellIgnore)
     event.has_permission.return_value = True
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     text = "other"
     db = mock_db.session()
@@ -774,7 +774,7 @@ async def test_tell_ignore_existing(mock_db: MockDB, mock_bot: MockBot) -> None:
     tell.ignore_cache.clear()
     mock_db.create_table(tell.TellIgnore)
     event.has_permission.return_value = True
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     text = "other"
     db = mock_db.session()
@@ -797,7 +797,7 @@ async def test_tell_unignore_not_Set(
     tell.ignore_cache.clear()
     mock_db.create_table(tell.TellIgnore)
     event.has_permission.return_value = True
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     text = "other"
     db = mock_db.session()
@@ -816,7 +816,7 @@ async def test_tell_unignore(mock_db: MockDB, mock_bot: MockBot) -> None:
     tell.ignore_cache.clear()
     mock_db.create_table(tell.TellIgnore)
     event.has_permission.return_value = True
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     text = "other"
     db = mock_db.session()
@@ -840,7 +840,7 @@ async def test_tell_list_ignores(mock_db: MockDB, mock_bot: MockBot) -> None:
     tell.ignore_cache.clear()
     mock_db.create_table(tell.TellIgnore)
     event.has_permission.return_value = True
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     text = "other"
     mock_db.add_row(
@@ -864,7 +864,7 @@ async def test_tell_list_ignores_empty(
     tell.ignore_cache.clear()
     mock_db.create_table(tell.TellIgnore)
     event.has_permission.return_value = True
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "foo"
     tell.load_ignores(mock_db.session())
     res = tell.list_tell_ignores(conn, nick)

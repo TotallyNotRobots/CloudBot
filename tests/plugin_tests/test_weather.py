@@ -122,7 +122,7 @@ async def test_rounding(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MockClient(bot=mock_bot, name="foo")
+    conn = await mock_bot.build_client(MockClient, name="foo")
     conn_name = conn.name
 
     cmd_event = CommandEvent(
@@ -188,7 +188,7 @@ async def test_weather_no_args(
         "address": "123 Test St, Example City, CA",
     }
 
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     cmd_event = CommandEvent(
         text="",
         cmd_prefix=".",
@@ -228,7 +228,7 @@ async def test_find_location(
         "address": "123 Test St, Example City, CA",
     }
 
-    conn = MockClient(bot=mock_bot, name="foo")
+    conn = await mock_bot.build_client(MockClient, name="foo")
     cmd_event = CommandEvent(
         text="",
         cmd_prefix=".",
@@ -295,7 +295,7 @@ async def test_api_error(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MockClient(bot=mock_bot, name="foo")
+    conn = await mock_bot.build_client(MockClient, name="foo")
     conn_name = conn.name
 
     cmd_event = CommandEvent(
@@ -344,7 +344,7 @@ async def test_no_owm_key(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MockClient(bot=mock_bot, name="foo")
+    conn = await mock_bot.build_client(MockClient, name="foo")
     conn_name = conn.name
 
     cmd_event = CommandEvent(
@@ -389,7 +389,7 @@ async def test_no_google_key(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MockClient(bot=mock_bot, name="foo")
+    conn = await mock_bot.build_client(MockClient, name="foo")
     conn_name = conn.name
 
     cmd_event = CommandEvent(
@@ -435,7 +435,7 @@ async def test_db_save(
         mock_requests, mock_db, asyncio.get_running_loop(), mock_bot_factory
     )
 
-    conn = MockClient(bot=mock_bot, name="foo")
+    conn = await mock_bot.build_client(MockClient, name="foo")
     conn_name = conn.name
 
     cmd_event = CommandEvent(
@@ -487,7 +487,7 @@ async def test_update_location(mock_db: MockDB, mock_bot: MockBot) -> None:
 
     nick = "testuser"
     loc = "testloc"
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     mock_db.add_row(weather.WeatherLocation, nick=nick, loc=loc, conn=conn.name)
     weather.load_cache(db)
 
@@ -524,7 +524,7 @@ async def test_parse_no_results(
     weather.create_maps_api(mock_bot)
     weather.create_owm_api(mock_bot)
 
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
 
     cmd_event = CommandEvent(
         text="myloc",

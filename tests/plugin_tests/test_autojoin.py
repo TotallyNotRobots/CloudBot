@@ -14,7 +14,7 @@ async def test_add_chan(mock_db: MockDB, mock_bot: MockBot) -> None:
     autojoin.chan_cache.clear()
     mock_db.create_table(autojoin.Autojoin)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     chan = "#foo"
     nick = conn.nick
     autojoin.add_chan(db, conn, chan, nick)
@@ -25,7 +25,7 @@ async def test_add_chan_again(mock_db: MockDB, mock_bot: MockBot) -> None:
     autojoin.chan_cache.clear()
     mock_db.create_table(autojoin.Autojoin)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     chan = "#foo"
     nick = conn.nick
     autojoin.add_chan(db, conn, chan, nick)
@@ -38,7 +38,7 @@ async def test_add_chan_other_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
     autojoin.chan_cache.clear()
     mock_db.create_table(autojoin.Autojoin)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     chan = "#foo"
     nick = "other"
     autojoin.add_chan(db, conn, chan, nick)
@@ -48,7 +48,7 @@ async def test_add_chan_other_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
 async def test_kick(mock_db: MockDB, mock_bot: MockBot) -> None:
     autojoin.chan_cache.clear()
     mock_db.create_table(autojoin.Autojoin)
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     chan = "#foo"
     db = mock_db.session()
     mock_db.add_row(
@@ -63,7 +63,7 @@ async def test_kick(mock_db: MockDB, mock_bot: MockBot) -> None:
 async def test_kick_other(mock_db: MockDB, mock_bot: MockBot) -> None:
     autojoin.chan_cache.clear()
     mock_db.create_table(autojoin.Autojoin)
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     chan = "#foo"
     db = mock_db.session()
     mock_db.add_row(
@@ -78,7 +78,7 @@ async def test_kick_other(mock_db: MockDB, mock_bot: MockBot) -> None:
 async def test_joins(mock_db: MockDB, mock_bot: MockBot) -> None:
     autojoin.chan_cache.clear()
     mock_db.create_table(autojoin.Autojoin)
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     chan = "#foo"
     db = mock_db.session()
     mock_db.add_row(

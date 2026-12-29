@@ -14,10 +14,12 @@ if TYPE_CHECKING:
 
 
 @with_frozen_time()
-def test_seen_track_correction(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_seen_track_correction(
+    mock_db: MockDB, mock_bot: MockBot
+) -> None:
     mock_db.create_table(seen.SeenUser)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     event = Event(
         bot=mock_bot,
         conn=conn,
@@ -33,10 +35,10 @@ def test_seen_track_correction(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_seen_track_pm(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_seen_track_pm(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(seen.SeenUser)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     event = Event(
         bot=mock_bot,
         conn=conn,
@@ -52,10 +54,10 @@ def test_seen_track_pm(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_seen_track(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_seen_track(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(seen.SeenUser)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     event = Event(
         bot=mock_bot,
         conn=conn,
@@ -73,7 +75,7 @@ def test_seen_track(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_seen_track_update(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_seen_track_update(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(seen.SeenUser)
     nick = "bar"
     chan = "#foo"
@@ -89,7 +91,7 @@ def test_seen_track_update(mock_db: MockDB, mock_bot: MockBot) -> None:
         ("bar", 123.0, "foo", "#foo", "foo.bar")
     ]
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     event = Event(
         bot=mock_bot,
         conn=conn,
@@ -107,10 +109,10 @@ def test_seen_track_update(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_seen_track_action(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_seen_track_action(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(seen.SeenUser)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     event = Event(
         bot=mock_bot,
         conn=conn,
@@ -128,9 +130,9 @@ def test_seen_track_action(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_seen_bot(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_seen_bot(mock_db: MockDB, mock_bot: MockBot) -> None:
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     event = CommandEvent(
         base_event=Event(
             bot=mock_bot,
@@ -151,9 +153,9 @@ def test_seen_bot(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_seen_self(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_seen_self(mock_db: MockDB, mock_bot: MockBot) -> None:
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "bar"
     event = CommandEvent(
         base_event=Event(
@@ -175,10 +177,10 @@ def test_seen_self(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_seen_not_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_seen_not_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(seen.SeenUser)
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "bar"
     event = CommandEvent(
         base_event=Event(
@@ -200,7 +202,7 @@ def test_seen_not_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(seen.SeenUser)
     chan = "#foo"
     mock_db.add_row(
@@ -213,7 +215,7 @@ def test_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
     )
 
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "bar"
     event = CommandEvent(
         base_event=Event(
@@ -237,7 +239,7 @@ def test_seen(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_seen_bad_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_seen_bad_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(seen.SeenUser)
     chan = "#foo"
     mock_db.add_row(
@@ -250,7 +252,7 @@ def test_seen_bad_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
     )
 
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot, is_nick_valid_return=False)
+    conn = await mock_bot.build_client(MockClient, is_nick_valid_return=False)
     nick = "bar"
     event = CommandEvent(
         base_event=Event(
@@ -275,7 +277,7 @@ def test_seen_bad_nick(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_seen_action(mock_db: MockDB, mock_bot: MockBot) -> None:
+async def test_seen_action(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(seen.SeenUser)
     chan = "#foo"
     mock_db.add_row(
@@ -288,7 +290,7 @@ def test_seen_action(mock_db: MockDB, mock_bot: MockBot) -> None:
     )
 
     db = mock_db.session()
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     nick = "bar"
     event = CommandEvent(
         base_event=Event(

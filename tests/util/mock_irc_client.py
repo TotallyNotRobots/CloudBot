@@ -15,8 +15,8 @@ if TYPE_CHECKING:
 class MockIrcClient(IrcClient):
     def __init__(
         self,
-        *,
         bot: AbstractBot,
+        *,
         nick: str | None = None,
         name: str | None = None,
         config: ConnConfig | None = None,

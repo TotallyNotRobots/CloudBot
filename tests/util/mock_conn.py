@@ -15,8 +15,8 @@ if TYPE_CHECKING:
 class MockClient(Client):
     def __init__(
         self,
-        *,
         bot: AbstractBot,
+        *,
         nick: str | None = None,
         name: str | None = None,
         config: ConnConfig | None = None,

@@ -76,6 +76,9 @@ class MockBot(AbstractBot):
         self._user_agent = "User agent"
         self._connections: KeyFoldDict[Client] = KeyFoldDict()
 
+    async def create_connections(self) -> None:
+        pass
+
     @property
     @override
     def observer(self) -> BaseObserver:

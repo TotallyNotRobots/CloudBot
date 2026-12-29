@@ -736,7 +736,7 @@ class TestSend:
     async def test_empty_string_sieve_return_aborts_send(
         self, mock_bot: MockBot
     ) -> None:
-        conn = MockIrcClient(bot=mock_bot)
+        conn = await mock_bot.build_client(MockIrcClient)
         proto = irc._IrcProtocol(conn)
         transport = MagicMock()
         proto.connection_made(transport)
@@ -756,7 +756,7 @@ class TestSend:
     async def test_none_sieve_return_aborts_send(
         self, mock_bot: MockBot
     ) -> None:
-        conn = MockIrcClient(bot=mock_bot)
+        conn = await mock_bot.build_client(MockIrcClient)
         proto = irc._IrcProtocol(conn)
         transport = MagicMock()
         proto.connection_made(transport)
@@ -774,7 +774,7 @@ class TestSend:
         assert transport.mock_calls == []
 
     async def test_sieve_returns_non_utf8(self, mock_bot: MockBot) -> None:
-        conn = MockIrcClient(bot=mock_bot)
+        conn = await mock_bot.build_client(MockIrcClient)
         proto = irc._IrcProtocol(conn)
         transport = MagicMock()
         proto.connection_made(transport)

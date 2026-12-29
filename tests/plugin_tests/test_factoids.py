@@ -20,7 +20,7 @@ async def test_add_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     mock_db.create_table(factoids.Factoid)
     factoids.load_cache(mock_db.session())
     hook = MagicMock(required_args=["db"])
-    conn = MockClient(bot=mock_bot, name="net")
+    conn = await mock_bot.build_client(MockClient, name="net")
     event = CommandEvent(
         base_event=Event(
             bot=mock_bot, conn=conn, channel="#chan", nick="nick", hook=hook
@@ -57,7 +57,7 @@ async def test_update_fact(mock_db: MockDB, mock_bot: MockBot) -> None:
     )
     factoids.load_cache(mock_db.session())
     hook = MagicMock(required_args=["db"])
-    conn = MockClient(bot=mock_bot, name="net")
+    conn = await mock_bot.build_client(MockClient, name="net")
     event = CommandEvent(
         base_event=Event(
             bot=mock_bot, conn=conn, channel="#chan", nick="nick", hook=hook

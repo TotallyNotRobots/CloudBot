@@ -13,12 +13,14 @@ if TYPE_CHECKING:
     from tests.util.mock_db import MockDB
 
 
-def make_conn(mock_bot: MockBot) -> MockIrcClient:
-    return MockIrcClient(bot=mock_bot, name="conn", nick="foobot")
+async def make_conn(mock_bot: MockBot) -> MockIrcClient:
+    return await mock_bot.build_client(
+        MockIrcClient, name="conn", nick="foobot"
+    )
 
 
 async def test_load_keys(mock_bot: MockBot, mock_db: MockDB) -> None:
-    conn = make_conn(mock_bot)
+    conn = await make_conn(mock_bot)
     db = mock_db.session()
     mock_db.create_table(chan_key_db.ChannelKey)
     mock_db.add_row(
@@ -36,7 +38,7 @@ async def test_load_keys(mock_bot: MockBot, mock_db: MockDB) -> None:
 
 
 async def test_handle_modes(mock_bot: MockBot, mock_db: MockDB) -> None:
-    conn = make_conn(mock_bot)
+    conn = await make_conn(mock_bot)
     db = mock_db.session()
     mock_db.create_table(chan_key_db.ChannelKey)
     server_info.clear_isupport(conn)
@@ -96,7 +98,7 @@ async def test_handle_modes(mock_bot: MockBot, mock_db: MockDB) -> None:
 
 
 async def test_check_send_key(mock_bot: MockBot, mock_db: MockDB) -> None:
-    conn = make_conn(mock_bot)
+    conn = await make_conn(mock_bot)
     db = mock_db.session()
     mock_db.create_table(chan_key_db.ChannelKey)
     msg = Message(None, None, "JOIN", ["#foo,#bar", "bing"])
@@ -121,7 +123,7 @@ async def test_check_send_key(mock_bot: MockBot, mock_db: MockDB) -> None:
 
 
 async def test_key_use(mock_bot: MockBot, mock_db: MockDB) -> None:
-    conn = make_conn(mock_bot)
+    conn = await make_conn(mock_bot)
     db = mock_db.session()
     mock_db.create_table(chan_key_db.ChannelKey)
     mock_db.add_row(

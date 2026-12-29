@@ -18,8 +18,8 @@ if TYPE_CHECKING:
 
 
 @with_frozen_time()
-def test_note_add(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_add(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
     nick = "bar"
@@ -41,8 +41,8 @@ def test_note_add(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_add_multiple(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_add_multiple(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
     event = Event(hook=hook, bot=mock_bot, conn=conn, nick="bar")
@@ -75,8 +75,8 @@ def test_note_add_multiple(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_del(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_del(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     mock_db.create_table(notes.Note)
     nick = "bar"
     initial_data: list[dict[str, Any]] = [
@@ -111,10 +111,10 @@ def test_note_del(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 @pytest.mark.parametrize("alias", ["del", "delete", "remove"])
 @with_frozen_time()
-def test_note_del_non_numeric(
+async def test_note_del_non_numeric(
     mock_db: MockDB, mock_bot: MockBot, alias: str
 ) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+    conn = await mock_bot.build_client(MockClient, name="test")
     mock_db.create_table(notes.Note)
     nick = "bar"
     initial_data: list[dict[str, Any]] = [
@@ -147,8 +147,8 @@ def test_note_del_non_numeric(
 
 
 @with_frozen_time()
-def test_note_del_no_text(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_del_no_text(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     db = mock_db.session()
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
@@ -173,8 +173,8 @@ def test_note_del_no_text(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_get(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_get(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     db = mock_db.session()
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
@@ -202,8 +202,8 @@ def test_note_get(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_get_non_numeric(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_get_non_numeric(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     db = mock_db.session()
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
@@ -228,8 +228,8 @@ def test_note_get_non_numeric(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_get_no_id(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_get_no_id(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     db = mock_db.session()
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
@@ -254,8 +254,8 @@ def test_note_get_no_id(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_get_bad_id(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_get_bad_id(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     db = mock_db.session()
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
@@ -277,8 +277,8 @@ def test_note_get_bad_id(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_show_no_id(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_show_no_id(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     db = mock_db.session()
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
@@ -300,8 +300,8 @@ def test_note_show_no_id(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_show_bad_id(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_show_bad_id(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     db = mock_db.session()
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
@@ -324,8 +324,8 @@ def test_note_show_bad_id(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_share(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_share(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     db = mock_db.session()
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
@@ -348,10 +348,10 @@ def test_note_share(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 @pytest.mark.parametrize("alias", ["del", "delete", "remove"])
 @with_frozen_time()
-def test_note_share_non_numeric(
+async def test_note_share_non_numeric(
     mock_db: MockDB, mock_bot: MockBot, alias: str
 ) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+    conn = await mock_bot.build_client(MockClient, name="test")
     db = mock_db.session()
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
@@ -373,8 +373,8 @@ def test_note_share_non_numeric(
 
 
 @with_frozen_time()
-def test_note_bad_cmd(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_bad_cmd(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
     event = Event(hook=hook, bot=mock_bot, conn=conn, nick="bar")
@@ -394,8 +394,8 @@ def test_note_bad_cmd(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_list(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_list(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     db = mock_db.session()
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
@@ -428,8 +428,8 @@ def test_note_list(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_listall(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_listall(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     db = mock_db.session()
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
@@ -466,8 +466,8 @@ def test_note_listall(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_list_no_notes(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_list_no_notes(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
     event = Event(hook=hook, bot=mock_bot, conn=conn, nick="bar")
@@ -486,8 +486,10 @@ def test_note_list_no_notes(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_listall_no_notes(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_listall_no_notes(
+    mock_db: MockDB, mock_bot: MockBot
+) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
     nick = "bar"
@@ -507,8 +509,8 @@ def test_note_listall_no_notes(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_clear(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_clear(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     db = mock_db.session()
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
@@ -535,8 +537,8 @@ def test_note_clear(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_del_no_note(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_del_no_note(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
     nick = "bar"
@@ -557,8 +559,8 @@ def test_note_del_no_note(mock_db: MockDB, mock_bot: MockBot) -> None:
 
 
 @with_frozen_time()
-def test_note_add_no_text(mock_db: MockDB, mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, name="test")
+async def test_note_add_no_text(mock_db: MockDB, mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, name="test")
     mock_db.create_table(notes.Note)
     hook = MagicMock(required_args=["db"])
     nick = "bar"

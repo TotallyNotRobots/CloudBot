@@ -27,7 +27,7 @@ async def test_help_command(
     tmp_path: Path,
     mock_bot: MockBot,
 ) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     manager = conn.bot.plugin_manager
 
     @hook.command("foo")
@@ -79,7 +79,7 @@ async def test_help_command_single(
     patch_import_reload: PatchImportReload,
     mock_bot: MockBot,
 ) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     manager = conn.bot.plugin_manager
 
     @hook.command("foo")
@@ -122,7 +122,7 @@ async def test_help_command_single_no_doc(
     tmp_path: Path,
     mock_bot: MockBot,
 ) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     manager = conn.bot.plugin_manager
 
     @hook.command("foo")
@@ -168,7 +168,7 @@ async def test_cmdinfo(
     tmp_path: Path,
     mock_bot: MockBot,
 ) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     manager = conn.bot.plugin_manager
 
     @hook.command("foo")
@@ -217,7 +217,7 @@ async def test_cmdinfo_perms(
     tmp_path: Path,
     mock_bot: MockBot,
 ) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     manager = conn.bot.plugin_manager
 
     @hook.command("foo", permissions=["foo"])

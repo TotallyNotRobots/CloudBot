@@ -11,16 +11,16 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot
 
 
-def test_mock_no_message(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_mock_no_message(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     event = MagicMock()
     res = mock_plugin.mock("bar", "#foo", conn, event.message)
     assert res == "Nothing found in recent history for bar"
     assert event.mock_calls == []
 
 
-def test_mock_no_matching_message(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_mock_no_matching_message(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     event = MagicMock()
     chan = "#foo"
     target = "bar"
@@ -30,8 +30,8 @@ def test_mock_no_matching_message(mock_bot: MockBot) -> None:
     assert event.mock_calls == []
 
 
-def test_mock(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_mock(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     chan = "#foo"
     target = "bar"
     conn.history[chan] = deque([(target, 123, "Hello this is a test")])
@@ -41,8 +41,8 @@ def test_mock(mock_bot: MockBot) -> None:
     assert event.mock_calls == [call.message("<bar> hElLo tHiS Is a tEsT")]
 
 
-def test_mock_action(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_mock_action(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     chan = "#foo"
     target = "bar"
     conn.history[chan] = deque(

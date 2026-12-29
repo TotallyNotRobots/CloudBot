@@ -57,13 +57,13 @@ def test_confucious() -> None:
     assert event.mock_calls == [call.message("Confucious say foobar")]
 
 
-def test_yo_mamma(mock_bot: MockBot) -> None:
+async def test_yo_mamma(mock_bot: MockBot) -> None:
     jokes.joke_lines.clear()
     jokes.joke_lines["yo_momma"] = ["foobar"]
     event = MagicMock()
     event.is_nick_valid.return_value = True
     nick = "foo"
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     text = "bar"
     res = jokes.yomomma(text, nick, conn, event.is_nick_valid)
     assert res == "bar, foobar"
@@ -112,8 +112,8 @@ def test_boobies(text: str, out) -> None:
     assert jokes.boobies(text) == out
 
 
-def test_awesome(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_awesome(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     res = jokes.awesome("foo", conn.is_nick_valid)
     assert res == (
         "foo: I am blown away by your recent awesome action(s). Please read "
@@ -121,8 +121,8 @@ def test_awesome(mock_bot: MockBot) -> None:
     )
 
 
-def test_awesome_bad_nick(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot, is_nick_valid_return=False)
+async def test_awesome_bad_nick(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient, is_nick_valid_return=False)
     res = jokes.awesome("foo", conn.is_nick_valid)
     assert res == "Sorry I can't tell foo how awesome they are."
 

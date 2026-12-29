@@ -17,8 +17,8 @@ if TYPE_CHECKING:
     from tests.util.mock_bot import MockBot
 
 
-def test_sasl_available_enabled(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_sasl_available_enabled(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     event = CapEvent(
         cap="sasl",
         cap_param=None,
@@ -32,8 +32,8 @@ def test_sasl_available_enabled(mock_bot: MockBot) -> None:
     assert sasl.sasl_available(event.conn) is True
 
 
-def test_sasl_available_disabled(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_sasl_available_disabled(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     event = CapEvent(
         cap="sasl",
         cap_param=None,
@@ -47,7 +47,7 @@ def test_sasl_available_disabled(mock_bot: MockBot) -> None:
     assert sasl.sasl_available(event.conn) is False
 
 
-def test_sasl_available_no_config(mock_bot: MockBot) -> None:
+async def test_sasl_available_no_config(mock_bot: MockBot) -> None:
     event = CapEvent(
         cap="sasl",
         cap_param=None,
@@ -56,14 +56,16 @@ def test_sasl_available_no_config(mock_bot: MockBot) -> None:
             CapAvailableFuncHook(sasl.sasl_available),
         ),
         base_event=Event(
-            conn=MockClient(bot=mock_bot), bot=mock_bot, hook=MagicMock()
+            conn=await mock_bot.build_client(MockClient),
+            bot=mock_bot,
+            hook=MagicMock(),
         ),
     )
     assert sasl.sasl_available(event.conn) is False
 
 
 async def test_sasl_ack_plain(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     event = CapEvent(
         cap="sasl",
         cap_param=None,

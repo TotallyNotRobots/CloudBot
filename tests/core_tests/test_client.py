@@ -18,8 +18,8 @@ if TYPE_CHECKING:
 class FailingMockClient(MockClient):
     def __init__(
         self,
-        *,
         bot: AbstractBot,
+        *,
         nick: str | None = None,
         name: str | None = None,
         channels: ConfigChannelList | None = None,
@@ -39,8 +39,8 @@ class FailingMockClient(MockClient):
 
 
 async def test_reload(mock_bot: MockBot) -> None:
-    client = MockClient(
-        bot=mock_bot, name="foo", nick="foobot", channels=["#foo"]
+    client = await mock_bot.build_client(
+        MockClient, name="foo", nick="foobot", channels=["#foo"]
     )
     client.permissions = MagicMock()
     Client.reload(client)
@@ -48,8 +48,8 @@ async def test_reload(mock_bot: MockBot) -> None:
 
 
 async def test_client_no_config(mock_bot: MockBot) -> None:
-    client = MockClient(
-        bot=mock_bot, name="foo", nick="foobot", channels=["#foo"]
+    client = await mock_bot.build_client(
+        MockClient, name="foo", nick="foobot", channels=["#foo"]
     )
     with pytest.deprecated_call():
         # pyrefly: ignore[deprecated]
@@ -57,8 +57,8 @@ async def test_client_no_config(mock_bot: MockBot) -> None:
 
 
 async def test_client(mock_bot: MockBot) -> None:
-    client = MockClient(
-        bot=mock_bot, name="foo", nick="foobot", channels=["#foo"]
+    client = await mock_bot.build_client(
+        MockClient, name="foo", nick="foobot", channels=["#foo"]
     )
 
     assert client.config_channels == ["#foo"]
@@ -75,8 +75,8 @@ async def test_client(mock_bot: MockBot) -> None:
 
 async def test_client_connect_exc(mock_bot: MockBot) -> None:
     with patch("random.randrange", return_value=1):
-        client = FailingMockClient(
-            bot=mock_bot,
+        client = await mock_bot.build_client(
+            FailingMockClient,
             name="foo",
             nick="foobot",
             channels=["#foo"],
@@ -86,8 +86,8 @@ async def test_client_connect_exc(mock_bot: MockBot) -> None:
 
 
 async def test_try_connect(mock_bot: MockBot) -> None:
-    client = MockClient(
-        bot=mock_bot, name="foo", nick="foobot", channels=["#foo"]
+    client = await mock_bot.build_client(
+        MockClient, name="foo", nick="foobot", channels=["#foo"]
     )
 
     client.active = True
@@ -95,8 +95,8 @@ async def test_try_connect(mock_bot: MockBot) -> None:
 
 
 async def test_auto_reconnect(mock_bot: MockBot) -> None:
-    client = MockClient(
-        bot=mock_bot,
+    client = await mock_bot.build_client(
+        MockClient,
         name="foo",
         nick="foobot",
         channels=["#foo"],
@@ -116,23 +116,23 @@ async def test_auto_reconnect(mock_bot: MockBot) -> None:
     assert client.connected is True
 
 
-def test_notice_or_pm_avoid_notices(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_notice_or_pm_avoid_notices(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     conn.config.avoid_notices = True
     conn.notice_or_pm("mytarget", "mymessage")
     assert conn.mock_calls == [("message", ("mytarget", "mymessage"), {})]
 
 
-def test_notice_or_pm_dont_avoid_notices(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_notice_or_pm_dont_avoid_notices(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     conn.config.avoid_notices = False
     conn.notice_or_pm("mytarget", "mymessage")
     assert conn.mock_calls == [("notice", ("mytarget", "mymessage"), {})]
 
 
 class TestMatchCommand:
-    def test_exact_match(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot)
+    async def test_exact_match(self, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(MockClient)
         cmd1 = MagicMock()
         cmd2 = MagicMock()
 
@@ -141,8 +141,8 @@ class TestMatchCommand:
 
         assert conn.match_command("mycommand") == [("mycommand", cmd1)]
 
-    def test_no_match(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot)
+    async def test_no_match(self, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(MockClient)
         cmd1 = MagicMock()
         cmd2 = MagicMock()
 
@@ -151,8 +151,8 @@ class TestMatchCommand:
 
         assert conn.match_command("differentcommand") == []
 
-    def test_partial_single_match(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot)
+    async def test_partial_single_match(self, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(MockClient)
         cmd1 = MagicMock()
         cmd2 = MagicMock()
 
@@ -161,8 +161,10 @@ class TestMatchCommand:
 
         assert conn.match_command("myc") == [("mycommand", cmd1)]
 
-    def test_partial_single_match_no_partials(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot)
+    async def test_partial_single_match_no_partials(
+        self, mock_bot: MockBot
+    ) -> None:
+        conn = await mock_bot.build_client(MockClient)
         conn.config.allow_partial_commands = False
         cmd1 = MagicMock()
         cmd2 = MagicMock()
@@ -172,8 +174,8 @@ class TestMatchCommand:
 
         assert conn.match_command("myc") == []
 
-    def test_partial_multi_match(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot)
+    async def test_partial_multi_match(self, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(MockClient)
         cmd1 = MagicMock()
         cmd2 = MagicMock()
 
@@ -185,8 +187,10 @@ class TestMatchCommand:
             ("myothercommand", cmd2),
         ]
 
-    def test_partial_multi_match_no_partials(self, mock_bot: MockBot) -> None:
-        conn = MockClient(bot=mock_bot)
+    async def test_partial_multi_match_no_partials(
+        self, mock_bot: MockBot
+    ) -> None:
+        conn = await mock_bot.build_client(MockClient)
         conn.config.allow_partial_commands = False
         cmd1 = MagicMock()
         cmd2 = MagicMock()
@@ -196,10 +200,10 @@ class TestMatchCommand:
 
         assert conn.match_command("my") == []
 
-    def test_partial_multi_match_bot_no_partials(
+    async def test_partial_multi_match_bot_no_partials(
         self, mock_bot: MockBot
     ) -> None:
-        conn = MockClient(bot=mock_bot)
+        conn = await mock_bot.build_client(MockClient)
         conn.bot.settings.allow_partial_commands = False
         cmd1 = MagicMock()
         cmd2 = MagicMock()
@@ -209,10 +213,10 @@ class TestMatchCommand:
 
         assert conn.match_command("my") == []
 
-    def test_partial_match_same_cmd_multiple_aliases(
+    async def test_partial_match_same_cmd_multiple_aliases(
         self, mock_bot: MockBot
     ) -> None:
-        conn = MockClient(bot=mock_bot)
+        conn = await mock_bot.build_client(MockClient)
         cmd1 = MagicMock()
 
         mock_bot.plugin_manager.commands["mycommand"] = cmd1

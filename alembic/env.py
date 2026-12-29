@@ -35,7 +35,7 @@ def run_migrations_online() -> None:
     """
     bot: CloudBot | None = config.attributes.get("bot")
     if bot is None:
-        bot = CloudBot(create_connections=False, base_dir=Path.cwd())
+        bot = CloudBot(base_dir=Path.cwd())
         # Only load tables if we create the bot, otherwise assume they were loaded
         # by whoever called us
         bot.plugin_manager.get_plugin_tables(bot.plugin_dir)

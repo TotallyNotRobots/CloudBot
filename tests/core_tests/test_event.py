@@ -38,8 +38,8 @@ def test_event_copy() -> None:
     assert len(new_event) == len(event)
 
 
-def test_event_message_no_rarget(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_event_message_no_rarget(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     event = Event(conn=conn, bot=mock_bot, hook=MagicMock())
     with pytest.raises(ValueError, match="Target must be specified"):
         event.message("foobar")
@@ -47,8 +47,8 @@ def test_event_message_no_rarget(mock_bot: MockBot) -> None:
     assert conn.mock_calls == []
 
 
-def test_event_reply_no_rarget(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_event_reply_no_rarget(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     event = Event(conn=conn, bot=mock_bot, hook=MagicMock())
     with pytest.raises(ValueError, match="Target must be specified"):
         event.reply("foobar")
@@ -56,8 +56,8 @@ def test_event_reply_no_rarget(mock_bot: MockBot) -> None:
     assert conn.mock_calls == []
 
 
-def test_event_action_no_rarget(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_event_action_no_rarget(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     event = Event(conn=conn, bot=mock_bot, hook=MagicMock())
     with pytest.raises(ValueError, match="Target must be specified"):
         event.action("foobar")
@@ -65,8 +65,8 @@ def test_event_action_no_rarget(mock_bot: MockBot) -> None:
     assert conn.mock_calls == []
 
 
-def test_event_ctcp_no_rarget(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_event_ctcp_no_rarget(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     event = Event(conn=conn, bot=mock_bot, hook=MagicMock())
     with pytest.raises(ValueError, match="Target must be specified"):
         event.ctcp("foobar", "PING")
@@ -76,7 +76,7 @@ def test_event_ctcp_no_rarget(mock_bot: MockBot) -> None:
 
 @pytest.mark.usefixtures("caplog_bot")
 async def test_check_permission(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     event = Event(conn=conn, mask="n!u@h", bot=mock_bot, hook=MagicMock())
     has_perm_mask = MagicMock()
     has_perm_mask.return_value = True
@@ -88,7 +88,7 @@ async def test_check_permission(mock_bot: MockBot) -> None:
 
 @pytest.mark.usefixtures("caplog_bot")
 async def test_check_permission_no_hooks(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     event = Event(conn=conn, mask="n!u@h", bot=mock_bot, hook=MagicMock())
     res = await event.check_permission("foo")
     assert res is False
@@ -99,7 +99,7 @@ async def test_check_permission_no_hooks(mock_bot: MockBot) -> None:
 async def test_check_permission_hooks(
     mock_bot: MockBot, patch_import_module: PatchImportModule
 ) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     event = Event(conn=conn, mask="n!u@h", bot=mock_bot, hook=MagicMock())
 
     @hook.permission("foo")
@@ -120,16 +120,18 @@ async def test_check_permission_hooks(
     assert conn.mock_calls == []
 
 
-def test_event_notice_with_rarget(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_event_notice_with_rarget(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     event = Event(conn=conn, bot=mock_bot, hook=MagicMock())
     event.notice("foobar", target="foo")
 
     assert conn.mock_calls == [("notice", ("foo", "foobar"), {})]
 
 
-def test_event_notice_with_target_avoid_notices(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_event_notice_with_target_avoid_notices(
+    mock_bot: MockBot,
+) -> None:
+    conn = await mock_bot.build_client(MockClient)
     conn.config.avoid_notices = True
     event = Event(conn=conn, bot=mock_bot, hook=MagicMock())
     event.notice("foobar", target="foo")
@@ -137,8 +139,8 @@ def test_event_notice_with_target_avoid_notices(mock_bot: MockBot) -> None:
     assert conn.mock_calls == [("message", ("foo", "foobar"), {})]
 
 
-def test_event_notice_no_rarget(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_event_notice_no_rarget(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     event = Event(conn=conn, bot=mock_bot, hook=MagicMock())
     with pytest.raises(ValueError, match="Target must be specified"):
         event.notice("foobar")
@@ -184,7 +186,7 @@ def test_event_notice_no_rarget(mock_bot: MockBot) -> None:
         ),
     ],
 )
-def test_reply(
+async def test_reply(
     reply_ping: bool,
     messages: list[str],
     chan: str,
@@ -193,7 +195,7 @@ def test_reply(
     calls: tuple[str, tuple[Any, ...], dict[str, Any]],
     mock_bot: MockBot,
 ) -> None:
-    conn = MockClient(bot=mock_bot)
+    conn = await mock_bot.build_client(MockClient)
     conn.config.reply_ping = reply_ping
     event = Event(
         channel=chan, conn=conn, nick=nick, bot=mock_bot, hook=MagicMock()
@@ -202,8 +204,8 @@ def test_reply(
     assert conn.mock_calls == calls
 
 
-def test_event_message(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_event_message(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     event = Event(channel="#foo", conn=conn, bot=mock_bot, hook=MagicMock())
     event.message("foobar")
     assert conn.mock_calls == [("message", ("#foo", "foobar"), {})]
@@ -262,8 +264,8 @@ async def test_irc_out_prepare_error(mock_bot: MockBot) -> None:
     assert event.parsed_line is None
 
 
-def test_notice_doc(mock_bot: MockBot) -> None:
-    conn = MockClient(bot=mock_bot)
+async def test_notice_doc(mock_bot: MockBot) -> None:
+    conn = await mock_bot.build_client(MockClient)
     event = CommandEvent(
         hook=MagicMock(doc=None),
         text="",
@@ -284,9 +286,11 @@ def test_notice_doc(mock_bot: MockBot) -> None:
     ]
 
 
-def test_admin_log_single_conn(mock_bot: MockBot) -> None:
+async def test_admin_log_single_conn(mock_bot: MockBot) -> None:
     conns = [
-        MockClient(bot=mock_bot, name=f"conn{i}", connected=i % 2 == 0)
+        await mock_bot.build_client(
+            MockClient, name=f"conn{i}", connected=i % 2 == 0
+        )
         for i in range(5)
     ]
     for conn in conns:
@@ -303,9 +307,11 @@ def test_admin_log_single_conn(mock_bot: MockBot) -> None:
     assert conns[4].mock_calls == []
 
 
-def test_admin_log_single_conn_not_connected(mock_bot: MockBot) -> None:
+async def test_admin_log_single_conn_not_connected(mock_bot: MockBot) -> None:
     conns = [
-        MockClient(bot=mock_bot, name=f"conn{i}", connected=i % 2 == 0)
+        await mock_bot.build_client(
+            MockClient, name=f"conn{i}", connected=i % 2 == 0
+        )
         for i in range(5)
     ]
     for conn in conns:
@@ -320,9 +326,11 @@ def test_admin_log_single_conn_not_connected(mock_bot: MockBot) -> None:
     assert conns[4].mock_calls == []
 
 
-def test_admin_log_broadcast(mock_bot: MockBot) -> None:
+async def test_admin_log_broadcast(mock_bot: MockBot) -> None:
     conns = [
-        MockClient(bot=mock_bot, name=f"conn{i}", connected=i % 2 == 0)
+        await mock_bot.build_client(
+            MockClient, name=f"conn{i}", connected=i % 2 == 0
+        )
         for i in range(5)
     ]
     for conn in conns:

@@ -13,14 +13,15 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from logging import Logger
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, final
+from typing import TYPE_CHECKING, Any, Concatenate, final
 
 from sqlalchemy import create_engine, delete, insert, select
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import scoped_session, sessionmaker
-from typing_extensions import deprecated, override
+from typing_extensions import ParamSpec, TypeVar, deprecated, override
 from watchdog.observers import Observer
 
+from cloudbot.client import Client
 from cloudbot.config import CloudBotConfig, Config, ConnConfig
 from cloudbot.event import (
     CommandEvent,
@@ -37,18 +38,20 @@ from cloudbot.util.database import create_table
 from cloudbot.util.mapping import KeyFoldDict, MapView
 
 if TYPE_CHECKING:
-    from collections.abc import Coroutine, Mapping
+    from collections.abc import Callable, Coroutine, Mapping
 
     from sqlalchemy.engine import Engine
     from watchdog.observers.api import BaseObserver
 
-    from cloudbot.client import Client
     from cloudbot.plugin_hooks import Hook
     from cloudbot.typedefs import StrPath
 
 __all__ = ["bot", "bot_instance", "AbstractBot", "CloudBot"]
 
 logger = logging.getLogger("cloudbot")
+
+_ClientT = TypeVar("_ClientT", bound=Client)
+_P = ParamSpec("_P")
 
 
 class AbstractBot(ABC):
@@ -57,6 +60,15 @@ class AbstractBot(ABC):
     ) -> None:
         self._config: Config = config
         self._loop: AbstractEventLoop | None = loop
+
+    async def build_client(
+        self,
+        cls: Callable[Concatenate[AbstractBot, _P], _ClientT],
+        /,
+        *args: _P.args,
+        **kwargs: _P.kwargs,
+    ) -> _ClientT:
+        return cls(self, *args, **kwargs)
 
     @property
     @deprecated(
@@ -283,11 +295,7 @@ def get_cmd_regex(event: IncomingEvent) -> re.Pattern[str]:
 
 class CloudBot(AbstractBot):
     def __init__(
-        self,
-        *,
-        loop: AbstractEventLoop | None = None,
-        base_dir: StrPath,
-        create_connections: bool = True,
+        self, *, loop: AbstractEventLoop | None = None, base_dir: StrPath
     ) -> None:
         if bot_instance.get():
             raise GlobalBotAlreadySet
@@ -352,10 +360,6 @@ class CloudBot(AbstractBot):
 
         # TODO: Move client load to init routine
         self.load_clients()
-
-        # create bot connections
-        if create_connections:
-            self.create_connections()
 
         self._observer: BaseObserver = Observer()
 
@@ -448,16 +452,31 @@ class CloudBot(AbstractBot):
     def register_client(self, name: str, cls: type[Client]) -> None:
         self.clients[name] = cls
 
-    def create_connections(self) -> None:
-        """Create a BotConnection for all the networks defined in the config"""
-        for name, config in self.get_connection_configs().items():
-            nick = config.nick
-            _type = config.type
+    async def _create_connection(self, name: str, config: ConnConfig) -> None:
+        nick = config.nick
+        _type = config.type
 
-            self._connections[name] = self.get_client(_type)(
-                self, _type, name, nick, config=config, channels=config.channels
-            )
-            logger.debug("[%s] Created connection.", name)
+        self.add_connection(
+            name,
+            await self.build_client(
+                self.get_client(_type),
+                _type,
+                name,
+                nick,
+                config=config,
+                channels=config.channels,
+            ),
+        )
+        logger.debug("[%s] Created connection.", name)
+
+    async def create_connections(self) -> None:
+        """Create a BotConnection for all the networks defined in the config"""
+        await asyncio.gather(
+            *[
+                self._create_connection(name, config)
+                for name, config in self.get_connection_configs().items()
+            ]
+        )
 
     @override
     async def stop(
@@ -537,6 +556,8 @@ class CloudBot(AbstractBot):
             self.config_reloader.start()
 
         self.observer.start()
+
+        await self.create_connections()
 
         for conn in self._connections.values():
             if conn.config.enabled:
