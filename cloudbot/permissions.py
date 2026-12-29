@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import TYPE_CHECKING
 
@@ -121,6 +122,7 @@ class PermissionManager:
         self.name: str = conn.name
         self.config: ConnConfig = conn.config
         self.bot: AbstractBot = conn.bot
+        self._reload_lock: asyncio.Lock = asyncio.Lock()
 
     async def setup(self) -> None:
         """Run async setup."""
@@ -128,7 +130,8 @@ class PermissionManager:
 
     async def reload(self) -> None:
         """Reload permissions."""
-        await self.bot.run_in_db_worker_thread(self._reload)
+        async with self._reload_lock:
+            await self.bot.run_in_db_worker_thread(self._reload)
 
     def _reload(self) -> None:
         with make_session() as session:

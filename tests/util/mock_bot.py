@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -71,6 +72,8 @@ class MockBot(AbstractBot):
             self.stopped_future: Awaitable[bool] | None = loop.create_future()
         else:
             self.stopped_future = None
+
+        self._reloading_lock: asyncio.Lock = asyncio.Lock()
 
         self._db_engine: Engine = db.engine
 

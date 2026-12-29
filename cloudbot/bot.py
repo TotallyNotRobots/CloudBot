@@ -359,6 +359,7 @@ class CloudBot(AbstractBot):
         self.clients: dict[str, type[Client]] = {}
         # future which will be called when the bot stopsIf you
         self.stopped_future: asyncio.Future[bool] | None = None
+        self._reloading_lock: asyncio.Lock = asyncio.Lock()
 
         # stores each bot server connection
         self._connections: KeyFoldDict[Client] = KeyFoldDict()
@@ -783,18 +784,19 @@ class CloudBot(AbstractBot):
         await asyncio.gather(*tasks)
 
     async def reload_config(self) -> None:
-        self.config_manager.load_config()
+        async with self._reloading_lock:
+            self.config_manager.load_config()
 
-        # reload permissions
-        for connection in self.connections.values():
-            await connection.reload()
+            # reload permissions
+            for connection in self.connections.values():
+                await connection.reload()
 
-        tasks = [
-            self.plugin_manager.launch(hook, Event(bot=self, hook=hook))
-            for hook in self.plugin_manager.config_hooks
-        ]
+            tasks = [
+                self.plugin_manager.launch(hook, Event(bot=self, hook=hook))
+                for hook in self.plugin_manager.config_hooks
+            ]
 
-        await asyncio.gather(*tasks)
+            await asyncio.gather(*tasks)
 
     def migrate_db(self, *, old_db_url: str) -> None:
         logger.info("Migrating database")
