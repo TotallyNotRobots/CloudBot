@@ -400,9 +400,7 @@ async def test_duck_stats(mock_db: MockDB, mock_bot: MockBot) -> None:
         ],
     )
 
-    event.prepare_threaded()
     res = wrap_hook_response(duckhunt.duck_stats, event)
-    event.close_threaded()
     assert res == [
         (
             "message",
