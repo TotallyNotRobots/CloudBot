@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+import datetime as dt
 import logging
 import random
 from collections import defaultdict
 from threading import RLock
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, final
 
-from sqlalchemy import Column, String, Table, insert, select
+from sqlalchemy import insert, select
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Mapped, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import database
@@ -21,14 +23,16 @@ if TYPE_CHECKING:
 
 search_pages: dict[str, dict[str, CommandPager]] = defaultdict(dict)
 
-table = Table(
-    "grab",
-    database.metadata,
-    Column("name", String),
-    Column("time", String),
-    Column("quote", String),
-    Column("chan", String),
-)
+
+@final
+class Grab(database.Base):
+    __tablename__ = "grab"
+
+    name: Mapped[str] = mapped_column(primary_key=True)
+    time: Mapped[dt.datetime]
+    quote: Mapped[str] = mapped_column(primary_key=True)
+    chan: Mapped[str] = mapped_column(primary_key=True)
+
 
 grab_cache: dict[str, dict[str, list[str]]] = {}
 grab_locks: dict[str, dict[str, RLock]] = defaultdict(dict)
@@ -42,11 +46,10 @@ logger = logging.getLogger("cloudbot")
 def load_cache(db: Session) -> None:
     new_cache = grab_cache.copy()
     new_cache.clear()
-    for row in db.execute(select(table).order_by(table.c.time)):
-        name = row.name.lower()
-        quote = row.quote
-        chan = row.chan
-        new_cache.setdefault(chan, {}).setdefault(name, []).append(quote)
+    for row in db.scalars(select(Grab).order_by(Grab.time)):
+        name = row.name.casefold()
+        chan = row.chan.casefold()
+        new_cache.setdefault(chan, {}).setdefault(name, []).append(row.quote)
 
     with cache_lock:
         grab_cache.clear()
@@ -54,20 +57,20 @@ def load_cache(db: Session) -> None:
 
 
 @hook.command("moregrab", autohelp=False)
-def moregrab(text: str, chan, conn: Client) -> str | list[str]:
+def moregrab(text: str, chan: str, conn: Client) -> str | list[str]:
     """[page] - if a grab search has lots of results the results are pagintated. If the most recent search is paginated
     the pages are stored for retrieval. If no argument is given the next page will be returned else a page number can
     be specified."""
-    pages = search_pages[conn.name].get(chan)
+    pages = search_pages[conn.name.casefold()].get(chan.casefold())
     if not pages:
         return "There are no grabsearch pages to show."
 
     return pages.handle_lookup(text)
 
 
-def check_grabs(name, quote, chan) -> bool:
+def check_grabs(name: str, quote: str, chan: str) -> bool:
     try:
-        if quote in grab_cache[chan][name]:
+        if quote in grab_cache[chan.casefold()][name.casefold()]:
             return True
 
         return False
@@ -75,26 +78,35 @@ def check_grabs(name, quote, chan) -> bool:
         return False
 
 
-def grab_add(nick, time, msg, chan, db: Session) -> None:
+def grab_add(nick: str, time: float, msg: str, chan: str, db: Session) -> None:
     # Adds a quote to the grab table
-    db.execute(insert(table).values(name=nick, time=time, quote=msg, chan=chan))
+    db.execute(
+        insert(Grab).values(
+            name=nick.casefold(),
+            time=dt.datetime.fromtimestamp(time),
+            quote=msg,
+            chan=chan.casefold(),
+        )
+    )
     db.commit()
     load_cache(db)
 
 
-def get_latest_line(conn: Client, chan: str, nick: str):
+def get_latest_line(
+    conn: Client, chan: str, nick: str
+) -> tuple[str, float, str] | None:
     history = conn.history[chan]
     for name, timestamp, msg in reversed(history):
         if nick.casefold() == name.casefold():
             return name, timestamp, msg
 
-    return None, None, None
+    return None
 
 
 @hook.command()
-def grab(text: str, nick, chan, db: Session, conn: Client) -> str:
+def grab(text: str, nick: str, chan: str, db: Session, conn: Client) -> str:
     """<nick> - grabs the last message from the specified nick and adds it to the quote database"""
-    if text.lower() == nick.lower():
+    if text.casefold() == nick.casefold():
         return "Didn't your mother teach you not to grab yourself?"
 
     with grab_locks_lock:
@@ -103,28 +115,30 @@ def grab(text: str, nick, chan, db: Session, conn: Client) -> str:
         )
 
     with grab_lock:
-        name, timestamp, msg = get_latest_line(conn, chan, text)
-        if not msg:
+        latest = get_latest_line(conn, chan, text)
+        if latest is None or not latest[2]:
             return f"I couldn't find anything from {text} in recent history."
 
-        if check_grabs(text.casefold(), msg, chan):
+        name, timestamp, msg = latest
+        if check_grabs(text, msg, chan):
             return f"I already have that quote from {text} in the database"
 
         try:
-            grab_add(name.casefold(), timestamp, msg, chan, db)
+            grab_add(name, timestamp, msg, chan, db)
         except SQLAlchemyError:
+            db.rollback()
             logger.exception(
                 "Error occurred when grabbing %s in %s", name, chan
             )
             return "Error occurred."
 
-        if check_grabs(name.casefold(), msg, chan):
+        if check_grabs(name, msg, chan):
             return "the operation succeeded."
 
         return "the operation failed"
 
 
-def format_grab(name, quote) -> str:
+def format_grab(name: str, quote: str) -> str:
     # add nonbreaking space to nicks to avoid highlighting people with printed grabs
     name = f"{name[0]}\u200b{name[1:]}"
     if quote.startswith("\x01ACTION") or quote.startswith("*"):
@@ -135,11 +149,11 @@ def format_grab(name, quote) -> str:
 
 
 @hook.command("lastgrab", "lgrab")
-def lastgrab(text: str, chan, message: EventMessage) -> str | None:
+def lastgrab(text: str, chan: str, message: EventMessage) -> str | None:
     """<nick> - prints the last grabbed quote from <nick>."""
     try:
         with cache_lock:
-            lgrab = grab_cache[chan][text.lower()][-1]
+            lgrab = grab_cache[chan.casefold()][text.casefold()][-1]
     except (KeyError, IndexError):
         return f"{text} has never been grabbed."
 
@@ -150,11 +164,11 @@ def lastgrab(text: str, chan, message: EventMessage) -> str | None:
 
 
 @hook.command("grabrandom", "grabr", autohelp=False)
-def grabrandom(text: str, chan, message: EventMessage) -> str | None:
+def grabrandom(text: str, chan: str, message: EventMessage) -> str | None:
     """[nick] - grabs a random quote from the grab database"""
     with cache_lock:
         try:
-            chan_grabs = grab_cache[chan]
+            chan_grabs = grab_cache[chan.casefold()]
         except KeyError:
             return f"I couldn't find any grabs in {chan}."
 
@@ -163,7 +177,7 @@ def grabrandom(text: str, chan, message: EventMessage) -> str | None:
         if text:
             for nick in text.split():
                 try:
-                    quotes = chan_grabs[nick.lower()]
+                    quotes = chan_grabs[nick.casefold()]
                 except LookupError:
                     pass
                 else:
@@ -185,25 +199,26 @@ def grabrandom(text: str, chan, message: EventMessage) -> str | None:
 
 
 @hook.command("grabsearch", "grabs", autohelp=False)
-def grabsearch(text: str, chan, conn: Client) -> list[str] | str:
+def grabsearch(text: str, chan: str, conn: Client) -> list[str] | str:
     """[text] - matches "text" against nicks or grab strings in the database"""
     result: list[tuple[str, str]] = []
     lower_text = text.lower()
+    search_name = text.casefold()
     with cache_lock:
         try:
-            chan_grabs = grab_cache[chan]
+            chan_grabs = grab_cache[chan.casefold()]
         except LookupError:
             return f"I couldn't find any grabs in {chan}."
 
         try:
-            quotes = chan_grabs[lower_text]
+            quotes = chan_grabs[search_name]
         except KeyError:
             pass
         else:
             result.extend((text, quote) for quote in quotes)
 
         for name, quotes in chan_grabs.items():
-            if name != lower_text:
+            if name != search_name:
                 result.extend(
                     (name, quote)
                     for quote in quotes
@@ -215,13 +230,13 @@ def grabsearch(text: str, chan, conn: Client) -> list[str] | str:
 
     grabs: list[str] = []
     for name, quote in result:
-        if lower_text == name:
+        if name == search_name:
             name = text
 
         grabs.append(format_grab(name, quote))
 
     pager = paginated_list(grabs, pager_cls=CommandPager)
-    search_pages[conn.name][chan] = pager
+    search_pages[conn.name.casefold()][chan.casefold()] = pager
     page = pager.next()
     if page is None:
         return "No results"

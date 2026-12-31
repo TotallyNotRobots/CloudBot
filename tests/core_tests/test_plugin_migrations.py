@@ -1,0 +1,227 @@
+"""Tests for migrations which move existing plugin data"""
+
+from __future__ import annotations
+
+import datetime as dt
+from pathlib import Path
+from typing import TYPE_CHECKING, Final
+
+import alembic.command
+import alembic.config
+import pytest
+import sqlalchemy as sa
+
+from cloudbot.util.database import Base, get_table
+from plugins import grab
+
+if TYPE_CHECKING:
+    from collections.abc import Generator, Sequence
+
+    from tests.util.mock_bot import MockBotFactory
+    from tests.util.mock_db import MockDB
+
+FORMATTED_MESSAGE = "\U0001f600 \xfcber https://example.com/?q=1&b=%20 \x02bold\x02 \x0304red\x03"
+ACTION = "\x01ACTION waves at everyone\x01"
+
+
+@pytest.fixture
+async def alembic_config(
+    mock_db: MockDB, mock_bot_factory: MockBotFactory
+) -> alembic.config.Config:
+    bot = mock_bot_factory(db=mock_db, base_dir=Path.cwd())
+    return alembic.config.Config(
+        "alembic.ini", "pyproject.toml", attributes={"bot": bot}
+    )
+
+
+def get_schema(
+    engine: sa.Engine, name: str
+) -> tuple[list[tuple[str, str, bool]], list[str]]:
+    """Get the columns and primary key of a table"""
+    inspector = sa.inspect(engine)
+    return (
+        [
+            (column["name"], str(column["type"]), column["nullable"])
+            for column in inspector.get_columns(name)
+        ],
+        inspector.get_pk_constraint(name)["constrained_columns"],
+    )
+
+
+def get_model_schema(
+    model: type[Base],
+) -> tuple[list[tuple[str, str, bool]], list[str]]:
+    """Get the schema which would be created for a new database"""
+    table = get_table(model)
+    engine = sa.create_engine("sqlite://")
+    try:
+        table.create(engine)
+        return get_schema(engine, table.name)
+    finally:
+        engine.dispose()
+
+
+class TestGrabMigration:
+    revision: Final = "ab5171c8f1d3"
+    previous: Final = "1dd19c045639"
+
+    # The table definition used by the plugin before the migration
+    old_table: Final = sa.Table(
+        "grab",
+        sa.MetaData(),
+        sa.Column("name", sa.String),
+        sa.Column("time", sa.String),
+        sa.Column("quote", sa.String),
+        sa.Column("chan", sa.String),
+    )
+
+    @pytest.fixture(autouse=True)
+    def clear_cache(self) -> Generator[None]:
+        grab.grab_cache.clear()
+        yield
+        grab.grab_cache.clear()
+
+    def add_old_rows(
+        self, mock_db: MockDB, rows: Sequence[tuple[str, float, str, str]]
+    ) -> None:
+        """Add rows using the same insert as the old plugin
+
+        The time was passed as the float returned from `time.time()`
+        """
+        with mock_db.engine.begin() as conn:
+            for name, time, quote, chan in rows:
+                conn.execute(
+                    sa.insert(self.old_table).values(
+                        name=name, time=time, quote=quote, chan=chan
+                    )
+                )
+
+    def upgrade(self, config: alembic.config.Config) -> None:
+        alembic.command.stamp(config, self.previous)
+        alembic.command.upgrade(config, self.revision)
+
+    def load_cache(self, mock_db: MockDB) -> dict[str, dict[str, list[str]]]:
+        with mock_db.session() as session:
+            grab.load_cache(session)
+
+        return grab.grab_cache
+
+    @pytest.fixture
+    def old_schema(self, mock_db: MockDB) -> None:
+        self.old_table.create(mock_db.engine)
+
+    @pytest.fixture
+    def untyped_schema(self, mock_db: MockDB) -> None:
+        """The table created by the first version of the plugin, times are stored as floats"""
+        with mock_db.engine.begin() as conn:
+            conn.execute(sa.text("create table grab(name, time, quote, chan)"))
+
+    @pytest.mark.parametrize("schema", ["old_schema", "untyped_schema"])
+    def test_data(
+        self,
+        mock_db: MockDB,
+        alembic_config: alembic.config.Config,
+        request: pytest.FixtureRequest,
+        schema: str,
+    ) -> None:
+        request.getfixturevalue(schema)
+        now = 1767139200.123456
+        self.add_old_rows(
+            mock_db,
+            [
+                ("linuxdaemon", now, FORMATTED_MESSAGE, "#cloudbot"),
+                ("linuxdaemon", now + 1, ACTION, "#cloudbot"),
+                ("linuxdaemon", 1429000000.5, "old", "#cloudbot"),
+                ("[foo]^", now, FORMATTED_MESSAGE, "#cloudbot"),
+                ("linuxdaemon", now, FORMATTED_MESSAGE, "##other"),
+            ],
+        )
+
+        self.upgrade(alembic_config)
+
+        assert self.load_cache(mock_db) == {
+            "#cloudbot": {
+                "linuxdaemon": ["old", FORMATTED_MESSAGE, ACTION],
+                "[foo]^": [FORMATTED_MESSAGE],
+            },
+            "##other": {"linuxdaemon": [FORMATTED_MESSAGE]},
+        }
+        with mock_db.session() as session:
+            times = session.scalars(
+                sa.select(grab.Grab.time)
+                .where(grab.Grab.name == "linuxdaemon")
+                .where(grab.Grab.chan == "#cloudbot")
+                .order_by(grab.Grab.time)
+            ).all()
+
+        # SQLite rounds the floats when storing them as text
+        assert [time.timestamp() for time in times] == pytest.approx(
+            [1429000000.5, now, now + 1], rel=0, abs=0.001
+        )
+
+    @pytest.mark.usefixtures("old_schema")
+    def test_casefolds_and_keeps_newest_duplicate(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        self.add_old_rows(
+            mock_db,
+            [
+                ("LinuxDaemon", 1429000000.5, "first", "#CloudBot"),
+                ("linuxdaemon", 1429000001.5, "second", "#cloudbot"),
+                ("linuxdaemon", 1429000002.5, "first", "#cloudbot"),
+            ],
+        )
+
+        self.upgrade(alembic_config)
+
+        assert mock_db.session().execute(
+            sa.select(get_table(grab.Grab)).order_by(grab.Grab.time)
+        ).fetchall() == [
+            (
+                "linuxdaemon",
+                dt.datetime.fromtimestamp(1429000001.5),
+                "second",
+                "#cloudbot",
+            ),
+            (
+                "linuxdaemon",
+                dt.datetime.fromtimestamp(1429000002.5),
+                "first",
+                "#cloudbot",
+            ),
+        ]
+
+    @pytest.mark.usefixtures("old_schema")
+    def test_empty_table(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        self.upgrade(alembic_config)
+
+        assert mock_db.get_data(grab.Grab) == []
+        assert get_schema(mock_db.engine, "grab") == get_model_schema(grab.Grab)
+
+    def test_missing_table(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        self.upgrade(alembic_config)
+        alembic.command.downgrade(alembic_config, self.previous)
+
+        assert not sa.inspect(mock_db.engine).has_table("grab")
+
+    @pytest.mark.usefixtures("old_schema")
+    def test_downgrade(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        old_schema = get_schema(mock_db.engine, "grab")
+        rows = [
+            ("linuxdaemon", 1429000000.5, FORMATTED_MESSAGE, "#cloudbot"),
+            ("linuxdaemon", 1429000001.5, ACTION, "#cloudbot"),
+        ]
+        self.add_old_rows(mock_db, rows)
+        old_data = mock_db.get_data(self.old_table)
+
+        self.upgrade(alembic_config)
+        alembic.command.downgrade(alembic_config, self.previous)
+
+        assert get_schema(mock_db.engine, "grab") == old_schema
+        assert mock_db.get_data(self.old_table) == old_data
