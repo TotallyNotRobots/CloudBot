@@ -13,10 +13,16 @@ from itertools import chain
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
+import anyio
 from irclib.parser import Message
 from typing_extensions import override
 
-from cloudbot.client import Client, ClientConnectError, client
+from cloudbot.client import (
+    Client,
+    ClientClosedError,
+    ClientConnectError,
+    client,
+)
 from cloudbot.event import Event, EventType, IncomingEvent, IrcOutEvent
 from cloudbot.util import colors
 
@@ -239,6 +245,8 @@ class IrcClient(Client):
         while self.active and not self.connected:
             try:
                 await self.connect(self._timeout)
+            except ClientClosedError:
+                return
             except TimeoutError:
                 logger.error(
                     "[%s] Timeout occurred while connecting to %s",
@@ -271,6 +279,9 @@ class IrcClient(Client):
         """
         Connects to the IRC server, or reconnects if already connected.
         """
+        if self.closed:
+            raise ClientClosedError(self.name)
+
         if self._connecting:
             raise ValueError(
                 "Attempted to connect while another connect attempt is happening"
@@ -307,7 +318,14 @@ class IrcClient(Client):
         if timeout is not None:
             coro = asyncio.wait_for(coro, timeout)
 
-        self._transport, self._protocol = await coro
+        transport, protocol = await coro
+        if self.closed:
+            # The client was closed while we were connecting
+            protocol.close()
+            raise ClientClosedError(self.name)
+
+        self._transport = transport
+        self._protocol = protocol
 
         tasks = [
             self.bot.plugin_manager.launch(
@@ -318,6 +336,11 @@ class IrcClient(Client):
         ]
         # TODO stop connecting if a connect hook fails?
         await asyncio.gather(*tasks)
+
+    @override
+    async def wait_for_disconnect(self) -> None:
+        if self._protocol and self._protocol.connected:
+            await self._protocol.disconnected.wait()
 
     @override
     def quit(
@@ -454,6 +477,9 @@ class _IrcProtocol(asyncio.Protocol):
         self._connected: bool = False
         self._connecting: bool = True
 
+        # set once this connection is lost, each connection gets a new protocol
+        self.disconnected: anyio.Event = anyio.Event()
+
         # transport
         self._transport: asyncio.Transport | None = None
 
@@ -474,6 +500,8 @@ class _IrcProtocol(asyncio.Protocol):
         self._connected = False
         if exc:
             logger.error("[%s] Connection lost: %s", self.conn.name, exc)
+
+        self.disconnected.set()
 
         asyncio.ensure_future(self.conn.auto_reconnect(), loop=self.loop)
 

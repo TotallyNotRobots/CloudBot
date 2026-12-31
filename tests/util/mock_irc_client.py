@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 from typing_extensions import override
 
 from cloudbot.clients.irc import IrcClient
-from cloudbot.config import ConnConfig, ConnectionConfig
+from cloudbot.config import ConfigChannelList, ConnConfig, ConnectionConfig
 
 if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
@@ -16,10 +16,12 @@ class MockIrcClient(IrcClient):
     def __init__(
         self,
         bot: AbstractBot,
+        _type: str = "irc",
         *,
         nick: str | None = None,
         name: str | None = None,
         config: ConnConfig | None = None,
+        channels: ConfigChannelList | None = None,
     ) -> None:
         name = name or "testconn"
         nick = nick or "TestBot"
@@ -27,15 +29,16 @@ class MockIrcClient(IrcClient):
             connection=ConnectionConfig(server="foo.invalid"),
             name=name,
             nick=nick,
+            channels=channels or [],
         )
         bot._create_core_tables()
         super().__init__(
             bot=bot,
-            _type="irc",
+            _type=_type,
             name=name,
             nick=nick,
             config=config,
-            channels=[],
+            channels=channels or config.channels,
         )
         self._mock = MagicMock(spec=IrcClient)
         self._client: IrcClient = cast("IrcClient", self._mock)

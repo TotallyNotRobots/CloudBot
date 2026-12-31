@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from typing_extensions import override
 
-from cloudbot.client import Client
+from cloudbot.client import Client, ClientClosedError
 from cloudbot.permissions import PermissionManager
 from tests.util.mock_conn import MockClient
 
@@ -84,6 +84,16 @@ async def test_client_connect_exc(mock_bot: MockBot) -> None:
             fail_count=1,
         )
         await client.try_connect()
+
+
+async def test_try_connect_closed(mock_bot: MockBot) -> None:
+    client = await mock_bot.build_client(MockClient, connected=False)
+    with patch.object(
+        client, "connect", side_effect=ClientClosedError("testconn")
+    ) as mock_connect:
+        await Client.try_connect(client)
+
+    assert mock_connect.call_count == 1
 
 
 async def test_try_connect(mock_bot: MockBot) -> None:
