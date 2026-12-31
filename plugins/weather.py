@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from pyowm.weatherapi30.weather import Weather
 
     from cloudbot.bot import AbstractBot
+    from cloudbot.client import Client
     from cloudbot.event import CommandEvent
     from cloudbot.event_functions import EventReply
 
@@ -187,25 +188,22 @@ def get_location(nick: str, conn: str) -> str | None:
     return location_cache.get((conn.lower(), nick.lower()))
 
 
-def check_and_parse(event: CommandEvent, db: Session):
+def check_and_parse(event: CommandEvent, db: Session, conn: Client):
     """
     Check for the API keys and parse the location from user input
     """
-    if event.conn is None:
-        raise ValueError("Missing connection in weather command")
-
     if event.nick is None:
         raise ValueError("Missing nick in weather command")
 
     # If no input try the db
     if not event.text:
-        location = get_location(event.nick, event.conn.name)
+        location = get_location(event.nick, conn.name)
         if not location:
             event.notice_doc()
             return None, None
     else:
         location = event.text
-        add_location(event.nick, location, event.conn.name, db)
+        add_location(event.nick, location, conn.name, db)
 
     # Change this in the config to a ccTLD code (eg. uk, nz)
     # to make results more targeted towards that specific country.
@@ -242,10 +240,14 @@ def check_and_parse(event: CommandEvent, db: Session):
 
 @hook.command("weather", "we", autohelp=False)
 def weather(
-    reply: EventReply, db: Session, triggered_prefix: str, event: CommandEvent
+    reply: EventReply,
+    db: Session,
+    triggered_prefix: str,
+    event: CommandEvent,
+    conn: Client,
 ) -> str | None:
     """<location> - Gets weather data for <location>."""
-    res, err = check_and_parse(event, db)
+    res, err = check_and_parse(event, db, conn)
     if not res:
         return err
 
@@ -305,9 +307,11 @@ def weather(
 
 
 @hook.command("forecast", "fc", autohelp=False)
-def forecast(reply: EventReply, db: Session, event: CommandEvent) -> str | None:
+def forecast(
+    reply: EventReply, db: Session, event: CommandEvent, conn: Client
+) -> str | None:
     """<location> - Gets forecast data for <location>."""
-    res, err = check_and_parse(event, db)
+    res, err = check_and_parse(event, db, conn)
     if not res:
         return err
 

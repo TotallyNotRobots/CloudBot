@@ -111,7 +111,9 @@ def parse_args(text: str, chan: str) -> str:
     return channel
 
 
-def change_status(db: Session, event: CommandEvent, status) -> None:
+def change_status(
+    db: Session, event: CommandEvent, status: bool, conn: Client
+) -> None:
     channel = parse_args(event.text, event.chan)
     action = "Enabling" if status else "Disabling"
     event.message(
@@ -120,7 +122,7 @@ def change_status(db: Session, event: CommandEvent, status) -> None:
     )
 
     event.notice(f"{action} regex matching (youtube, etc) in channel {channel}")
-    set_status(db, event.conn.name, channel, status)
+    set_status(db, conn.name, channel, status)
 
 
 @hook.sieve()
@@ -131,8 +133,10 @@ def sieve_regex(
 ) -> Event | None:
     if (
         _hook.type == HookType.REGEX
+        and event.chan is not None
         and event.chan.startswith("#")
         and _hook.plugin.title != "factoids"
+        and event.conn is not None
     ):
         if not get_status(event.conn, event.chan):
             logger.info(
@@ -154,15 +158,15 @@ def sieve_regex(
 
 
 @hook.command(autohelp=False, permissions=["botcontrol"])
-def enableregex(db: Session, event: CommandEvent) -> None:
+def enableregex(db: Session, event: CommandEvent, conn: Client) -> None:
     """[chan] - Enable regex hooks in [chan] (default: current channel)"""
-    return change_status(db, event, True)
+    return change_status(db, event, True, conn)
 
 
 @hook.command(autohelp=False, permissions=["botcontrol"])
-def disableregex(db: Session, event: CommandEvent) -> None:
+def disableregex(db: Session, event: CommandEvent, conn: Client) -> None:
     """[chan] - Disable regex hooks in [chan] (default: current channel)"""
-    return change_status(db, event, False)
+    return change_status(db, event, False, conn)
 
 
 @hook.command(autohelp=False, permissions=["botcontrol"])

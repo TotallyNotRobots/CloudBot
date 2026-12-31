@@ -63,7 +63,7 @@ async def test_log_irc_join(mock_bot: MockBot) -> None:
     )
     expected = "[testconn:#chan] -!- nick [user@mask] has joined"
     with patch.object(log, "get_log_stream") as mocked:
-        log.log(event)
+        log.log(event, conn)
         assert mocked.mock_calls == [
             call("testconn", "#chan"),
             call().write(f"{expected}{os.linesep}"),
@@ -80,5 +80,74 @@ async def test_log_file_log_disabled(mock_bot: MockBot) -> None:
         incoming_event=incoming_event, hook=MagicMock()
     )
     with patch.object(log, "get_log_stream") as mocked:
-        log.log(event)
+        log.log(event, conn)
+        assert mocked.mock_calls == []
+
+
+def parse_event(conn: MockIrcClient, line: str) -> Event:
+    return Event.from_incoming_event(
+        incoming_event=irc._IrcProtocol(conn).parse_line(line), hook=MagicMock()
+    )
+
+
+class TestRawLog:
+    line = ":nick!user@mask JOIN #chan"
+
+    async def test_enabled(self, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(MockIrcClient)
+        conn.bot.settings.logging.raw_file_log = True
+        event = parse_event(conn, self.line)
+        with patch.object(log, "get_raw_log_stream") as mocked:
+            log.log_raw(event, conn)
+
+        assert mocked.mock_calls == [
+            call("testconn"),
+            call().write(f"{self.line}{os.linesep}"),
+            call().flush(),
+        ]
+
+    async def test_disabled(self, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(MockIrcClient)
+        conn.bot.settings.logging.raw_file_log = False
+        event = parse_event(conn, self.line)
+        with patch.object(log, "get_raw_log_stream") as mocked:
+            log.log_raw(event, conn)
+
+        assert mocked.mock_calls == []
+
+
+class TestConsoleLog:
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            (
+                ":nick!user@mask PRIVMSG #chan :Hello \x02there",
+                "[testconn:#chan] <nick> Hello there",
+            ),
+            (
+                ":nick!user@mask TOPIC #chan :New topic",
+                "[testconn:#chan] -!- nick has changed the topic to: New topic",
+            ),
+            (
+                ":irc.example.com 001 TestBot :Welcome",
+                "[testconn] :irc.example.com 001 TestBot :Welcome",
+            ),
+        ],
+    )
+    async def test_logged(
+        self, mock_bot: MockBot, line: str, expected: str
+    ) -> None:
+        conn = await mock_bot.build_client(MockIrcClient)
+        event = parse_event(conn, line)
+        with patch.object(log, "logger") as mocked:
+            await log.console_log(event, conn)
+
+        assert mocked.mock_calls == [call.info(expected)]
+
+    async def test_ignored(self, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(MockIrcClient)
+        event = parse_event(conn, "PING :irc.example.com")
+        with patch.object(log, "logger") as mocked:
+            await log.console_log(event, conn)
+
         assert mocked.mock_calls == []

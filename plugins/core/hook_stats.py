@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Callable
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from cloudbot import hook
 from cloudbot.hook import Priority
@@ -19,7 +19,10 @@ from cloudbot.util.web import Syntax
 
 if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
+    from cloudbot.event import Event
     from cloudbot.event_functions import EventNoticeDoc
+    from cloudbot.plugin_hooks import Hook
+    from cloudbot.typedefs import OptExcInfo
 
 
 def default_hook_counter():
@@ -49,7 +52,12 @@ def get_stats(bot: AbstractBot):
 
 
 @hook.post_hook(priority=Priority.HIGHEST)
-def stats_sieve(launched_event, error, bot: AbstractBot, launched_hook) -> None:
+def stats_sieve(
+    launched_event: Event,
+    error: OptExcInfo | None,
+    bot: AbstractBot,
+    launched_hook: Hook[Any, Any],
+) -> None:
     chan = launched_event.chan
     status = "success" if error is None else "failure"
     stats = get_stats(bot)
