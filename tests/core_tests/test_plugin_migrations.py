@@ -12,7 +12,7 @@ import pytest
 import sqlalchemy as sa
 
 from cloudbot.util.database import Base, get_table
-from plugins import grab
+from plugins import grab, profile
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -225,3 +225,177 @@ class TestGrabMigration:
 
         assert get_schema(mock_db.engine, "grab") == old_schema
         assert mock_db.get_data(self.old_table) == old_data
+
+
+class TestProfileMigration:
+    revision: Final = "624c7e692bd7"
+    previous: Final = "ab5171c8f1d3"
+
+    # The table definition used by the plugin before the migration
+    old_table: Final = sa.Table(
+        "profile",
+        sa.MetaData(),
+        sa.Column("chan", sa.String),
+        sa.Column("nick", sa.String),
+        sa.Column("category", sa.String),
+        sa.Column("text", sa.String),
+    )
+
+    @pytest.fixture(autouse=True)
+    def clear_cache(self) -> Generator[None]:
+        profile.profile_cache.clear()
+        yield
+        profile.profile_cache.clear()
+
+    def add_old_rows(
+        self, mock_db: MockDB, rows: Sequence[tuple[str, str, str, str]]
+    ) -> None:
+        """Add rows using the same insert as the old plugin"""
+        with mock_db.engine.begin() as conn:
+            for chan, nick, category, text in rows:
+                conn.execute(
+                    sa.insert(self.old_table).values(
+                        chan=chan, nick=nick, category=category, text=text
+                    )
+                )
+
+    def upgrade(self, config: alembic.config.Config) -> None:
+        alembic.command.stamp(config, self.previous)
+        alembic.command.upgrade(config, self.revision)
+
+    def load_cache(
+        self, mock_db: MockDB
+    ) -> dict[str, dict[str, dict[str, str]]]:
+        with mock_db.session() as session:
+            profile.load_cache(session)
+
+        return profile.profile_cache
+
+    @pytest.fixture
+    def old_schema(self, mock_db: MockDB) -> None:
+        self.old_table.create(mock_db.engine)
+
+    @pytest.mark.usefixtures("old_schema")
+    def test_data(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        self.add_old_rows(
+            mock_db,
+            [
+                ("#cloudbot", "linuxdaemon", "os", FORMATTED_MESSAGE),
+                ("#cloudbot", "linuxdaemon", "editor", "vim  +  tmux"),
+                ("#cloudbot", "[foo]^", "os", "BSD"),
+                ("##other", "linuxdaemon", "os", "Debian"),
+            ],
+        )
+
+        self.upgrade(alembic_config)
+
+        assert self.load_cache(mock_db) == {
+            "#cloudbot": {
+                "linuxdaemon": {
+                    "editor": "vim  +  tmux",
+                    "os": FORMATTED_MESSAGE,
+                },
+                "[foo]^": {"os": "BSD"},
+            },
+            "##other": {"linuxdaemon": {"os": "Debian"}},
+        }
+
+    @pytest.mark.usefixtures("old_schema")
+    def test_casefolds(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        self.add_old_rows(
+            mock_db, [("#CloudBot", "LinuxDaemon", "OS", "Debian 13")]
+        )
+
+        self.upgrade(alembic_config)
+
+        assert mock_db.get_data(profile.Profile) == [
+            ("#cloudbot", "linuxdaemon", "os", "Debian 13")
+        ]
+
+    @pytest.mark.usefixtures("old_schema")
+    @pytest.mark.parametrize(
+        "rows",
+        [
+            pytest.param(
+                [
+                    ("#CloudBot", "LinuxDaemon", "OS", "old"),
+                    ("#cloudbot", "linuxdaemon", "os", "current"),
+                ],
+                id="casefolded-last",
+            ),
+            pytest.param(
+                [
+                    ("#cloudbot", "linuxdaemon", "os", "current"),
+                    ("#CloudBot", "LinuxDaemon", "OS", "old"),
+                ],
+                id="casefolded-first",
+            ),
+            pytest.param(
+                [
+                    ("#CloudBot", "LinuxDaemon", "OS", "old"),
+                    ("#CloudBot", "LinuxDaemon", "os", "current"),
+                ],
+                id="none-casefolded",
+            ),
+            pytest.param(
+                [
+                    ("#cloudbot", "linuxdaemon", "os", "old"),
+                    ("#cloudbot", "linuxdaemon", "os", "current"),
+                ],
+                id="identical-keys",
+            ),
+        ],
+    )
+    def test_duplicates(
+        self,
+        mock_db: MockDB,
+        alembic_config: alembic.config.Config,
+        rows: list[tuple[str, str, str, str]],
+    ) -> None:
+        self.add_old_rows(mock_db, rows)
+
+        self.upgrade(alembic_config)
+
+        assert mock_db.get_data(profile.Profile) == [
+            ("#cloudbot", "linuxdaemon", "os", "current")
+        ]
+
+    @pytest.mark.usefixtures("old_schema")
+    def test_empty_table(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        self.upgrade(alembic_config)
+
+        assert mock_db.get_data(profile.Profile) == []
+        assert get_schema(mock_db.engine, "profile") == get_model_schema(
+            profile.Profile
+        )
+
+    def test_missing_table(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        self.upgrade(alembic_config)
+        alembic.command.downgrade(alembic_config, self.previous)
+
+        assert not sa.inspect(mock_db.engine).has_table("profile")
+
+    @pytest.mark.usefixtures("old_schema")
+    def test_downgrade(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        old_schema = get_schema(mock_db.engine, "profile")
+        rows = [
+            ("#cloudbot", "linuxdaemon", "editor", "vim"),
+            ("#cloudbot", "linuxdaemon", "os", FORMATTED_MESSAGE),
+        ]
+        self.add_old_rows(mock_db, rows)
+
+        self.upgrade(alembic_config)
+        alembic.command.downgrade(alembic_config, self.previous)
+
+        assert get_schema(mock_db.engine, "profile") == old_schema
+        assert sorted(mock_db.get_data(self.old_table)) == rows

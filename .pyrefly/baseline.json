@@ -2346,20 +2346,6 @@
       "severity": "error"
     },
     {
-      "column": 20,
-      "path": "plugins/profile.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`format_profile` is missing an annotation for parameter `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 26,
-      "path": "plugins/profile.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`format_profile` is missing an annotation for parameter `category`",
-      "severity": "error"
-    },
-    {
       "column": 14,
       "path": "plugins/profiling.py",
       "name": "implicit-any-parameter",

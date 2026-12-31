@@ -4,18 +4,10 @@ import random
 import re
 import string
 from collections import defaultdict
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, final
 
-from sqlalchemy import (
-    Column,
-    String,
-    Table,
-    and_,
-    delete,
-    insert,
-    select,
-    update,
-)
+from sqlalchemy import and_, delete, insert, select, update
+from sqlalchemy.orm import Mapped, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import database
@@ -33,14 +25,16 @@ data_re = re.compile(rf"({category_re})\s(.+)")
 cat_pages: dict[str, dict[str, CommandPager]] = defaultdict(dict)
 confirm_keys: dict[str, dict[str, str]] = defaultdict(dict)
 
-table = Table(
-    "profile",
-    database.metadata,
-    Column("chan", String),
-    Column("nick", String),
-    Column("category", String),
-    Column("text", String),
-)
+
+@final
+class Profile(database.Base):
+    __tablename__ = "profile"
+
+    chan: Mapped[str] = mapped_column(primary_key=True)
+    nick: Mapped[str] = mapped_column(primary_key=True)
+    category: Mapped[str] = mapped_column(primary_key=True)
+    text: Mapped[str]
+
 
 profile_cache: dict[str, dict[str, dict[str, str]]] = {}
 
@@ -49,18 +43,17 @@ profile_cache: dict[str, dict[str, dict[str, str]]] = {}
 def load_cache(db: Session) -> None:
     new_cache = profile_cache.copy()
     new_cache.clear()
-    for row in db.execute(select(table).order_by(table.c.category)):
-        nick = row.nick.lower()
-        cat = row.category
-        text = row.text
-        chan = row.chan
-        new_cache.setdefault(chan, {}).setdefault(nick, {})[cat] = text
+    for row in db.scalars(select(Profile).order_by(Profile.category)):
+        nick = row.nick.casefold()
+        cat = row.category.casefold()
+        chan = row.chan.casefold()
+        new_cache.setdefault(chan, {}).setdefault(nick, {})[cat] = row.text
 
     profile_cache.clear()
     profile_cache.update(new_cache)
 
 
-def format_profile(nick, category, text: str) -> str:
+def format_profile(nick: str, category: str, text: str) -> str:
     # Add zwsp to avoid pinging users
     nick = f"{nick[0]}\u200b{nick[1:]}"
     return f"{nick}->{category}: {text}"
@@ -156,7 +149,7 @@ def profileadd(
     cat, data = match.groups()
     if cat.casefold() not in user_profile:
         db.execute(
-            insert(table).values(
+            insert(Profile).values(
                 chan=chan.casefold(),
                 nick=nick.casefold(),
                 category=cat.casefold(),
@@ -168,13 +161,13 @@ def profileadd(
         return f"Created new profile category {cat}"
 
     db.execute(
-        update(table)
+        update(Profile)
         .values(text=data)
         .where(
             and_(
-                table.c.nick == nick.casefold(),
-                table.c.chan == chan.casefold(),
-                table.c.category == cat.casefold(),
+                Profile.nick == nick.casefold(),
+                Profile.chan == chan.casefold(),
+                Profile.category == cat.casefold(),
             )
         )
     )
@@ -200,11 +193,11 @@ def profiledel(
         return None
 
     db.execute(
-        delete(table).where(
+        delete(Profile).where(
             and_(
-                table.c.nick == nick.casefold(),
-                table.c.chan == chan.casefold(),
-                table.c.category == category.casefold(),
+                Profile.nick == nick.casefold(),
+                Profile.chan == chan.casefold(),
+                Profile.category == category.casefold(),
             )
         )
     )
@@ -223,15 +216,15 @@ def profileclear(
 
     if text:
         if (
-            nick in confirm_keys[chan.casefold()]
+            nick.casefold() in confirm_keys[chan.casefold()]
             and text == confirm_keys[chan.casefold()][nick.casefold()]
         ):
             del confirm_keys[chan.casefold()][nick.casefold()]
             db.execute(
-                delete(table).where(
+                delete(Profile).where(
                     and_(
-                        table.c.nick == nick.casefold(),
-                        table.c.chan == chan.casefold(),
+                        Profile.nick == nick.casefold(),
+                        Profile.chan == chan.casefold(),
                     )
                 )
             )
