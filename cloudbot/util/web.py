@@ -234,8 +234,10 @@ class Shortener:
             r = requests.get(url, allow_redirects=False)
             r.raise_for_status()
         except HTTPError as e:
-            r = e.response
-            raise ServiceHTTPError(r.reason, r) from e
+            if e.response is not None:
+                raise ServiceHTTPError(e.response.reason, e.response) from e
+
+            raise ServiceError(e.request, "Unknown HTTP error occurred") from e
         except RequestException as e:
             raise ServiceError(e.request, "Connection error occurred") from e
 
@@ -270,8 +272,10 @@ class Isgd(Shortener):
             r = requests.get("https://is.gd/create.php", params=p)
             r.raise_for_status()
         except HTTPError as e:
-            r = e.response
-            raise ServiceHTTPError(r.reason, r) from e
+            if e.response is not None:
+                raise ServiceHTTPError(e.response.reason, e.response) from e
+
+            raise ServiceError(e.request, "Unknown HTTP error occurred") from e
         except RequestException as e:
             raise ServiceError(e.request, "Connection error occurred") from e
 
@@ -292,8 +296,10 @@ class Isgd(Shortener):
             r = requests.get("https://is.gd/forward.php", params=p)
             r.raise_for_status()
         except HTTPError as e:
-            r = e.response
-            raise ServiceHTTPError(r.reason, r) from e
+            if e.response is not None:
+                raise ServiceHTTPError(e.response.reason, e.response) from e
+
+            raise ServiceError(e.request, "Unknown HTTP error occurred") from e
         except RequestException as e:
             raise ServiceError(e.request, "Connection error occurred") from e
 

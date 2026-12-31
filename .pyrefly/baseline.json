@@ -106,48 +106,6 @@
       "severity": "error"
     },
     {
-      "column": 36,
-      "path": "cloudbot/util/web.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `reason`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "cloudbot/util/web.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Response | None` is not assignable to parameter `response` with type `Response` in function `ServiceHTTPError.__init__`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "cloudbot/util/web.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `reason`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "cloudbot/util/web.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Response | None` is not assignable to parameter `response` with type `Response` in function `ServiceHTTPError.__init__`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "cloudbot/util/web.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `reason`",
-      "severity": "error"
-    },
-    {
-      "column": 46,
-      "path": "cloudbot/util/web.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Response | None` is not assignable to parameter `response` with type `Response` in function `ServiceHTTPError.__init__`",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/admin_bot.py",
       "name": "implicit-any-parameter",
@@ -1744,13 +1702,6 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/github.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `status_code`",
-      "severity": "error"
-    },
-    {
       "column": 20,
       "path": "plugins/google_translate.py",
       "name": "implicit-any-parameter",
@@ -2213,13 +2164,6 @@
       "severity": "error"
     },
     {
-      "column": 40,
-      "path": "plugins/myfitnesspal.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `status_code`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/myfitnesspal.py",
       "name": "implicit-any-parameter",
@@ -2395,13 +2339,6 @@
       "severity": "error"
     },
     {
-      "column": 24,
-      "path": "plugins/reddit_info.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`moremod` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
       "column": 21,
       "path": "plugins/reddit_info.py",
       "name": "implicit-any-parameter",
@@ -2409,24 +2346,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/reddit_info.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `status_code`",
-      "severity": "error"
-    },
-    {
       "column": 16,
       "path": "plugins/reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`moderates` is missing an annotation for parameter `chan`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/reddit_info.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `status_code`",
       "severity": "error"
     },
     {
@@ -2441,13 +2364,6 @@
       "path": "plugins/reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_user_data` is missing an annotation for parameter `user`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/reddit_info.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `status_code`",
       "severity": "error"
     },
     {
@@ -2469,13 +2385,6 @@
       "path": "plugins/reddit_info.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_sub_data` is missing an annotation for parameter `sub`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/reddit_info.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `status_code`",
       "severity": "error"
     },
     {
@@ -2637,13 +2546,6 @@
       "path": "plugins/spotify.py",
       "name": "no-matching-overload",
       "concise_description": "No matching overload found for function `requests.auth.HTTPBasicAuth.__init__` called with arguments: (Unknown | None, Unknown | None)",
-      "severity": "error"
-    },
-    {
-      "column": 51,
-      "path": "plugins/spotify.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `status_code`",
       "severity": "error"
     },
     {
@@ -2836,31 +2738,10 @@
       "severity": "error"
     },
     {
-      "column": 16,
-      "path": "plugins/tvdb.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `status_code`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/tvdb.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `status_code`",
-      "severity": "error"
-    },
-    {
       "column": 31,
       "path": "plugins/tvdb.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_episodes` is missing an annotation for parameter `reverse`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "plugins/tvdb.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `status_code`",
       "severity": "error"
     },
     {
@@ -2966,13 +2847,6 @@
       "path": "plugins/wikipedia.py",
       "name": "implicit-any-parameter",
       "concise_description": "`get_info` is missing an annotation for parameter `title`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "plugins/wolframalpha.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `status_code`",
       "severity": "error"
     },
     {

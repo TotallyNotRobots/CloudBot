@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
 import pytest
+from requests import HTTPError
 
 from plugins import spotify
 
@@ -158,3 +159,28 @@ def test_format_search_track(data, output, mock_requests: RequestsMock) -> None:
     assert spotify.spotify("foo", reply) == output
 
     reply.assert_not_called()
+
+
+@pytest.mark.usefixtures("setup_api")
+class TestSearchErrors:
+    def test_status(self, mock_requests: RequestsMock) -> None:
+        mock_requests.add(
+            "GET", "https://api.spotify.com/v1/search", status=500
+        )
+        reply = MagicMock()
+        with pytest.raises(HTTPError):
+            spotify._search("foo", "track", reply)
+
+        reply.assert_called_once_with("Could not get track information: 500")
+
+    def test_no_response(self, mock_requests: RequestsMock) -> None:
+        mock_requests.add(
+            "GET", "https://api.spotify.com/v1/search", body=HTTPError("Failed")
+        )
+        reply = MagicMock()
+        with pytest.raises(HTTPError, match="Failed"):
+            spotify._search("foo", "track", reply)
+
+        reply.assert_called_once_with(
+            "Unknown HTTP error fetching track information"
+        )

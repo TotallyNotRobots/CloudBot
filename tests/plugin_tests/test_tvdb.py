@@ -649,3 +649,37 @@ class TestPrev(_Base):
 
     def get_func(self) -> Callable[..., str]:
         return tvdb.tv_last
+
+
+@pytest.mark.usefixtures("enable_api")
+class TestHTTPErrorWithoutResponse:
+    """`HTTPError.response` is optional, the original error should be raised"""
+
+    def test_refresh_token(
+        self, mock_requests: RequestsMock, mock_api_keys: MockApiKeys
+    ) -> None:
+        mock_requests.add(
+            "GET",
+            "https://api.thetvdb.com/refresh_token",
+            body=requests.HTTPError("Failed"),
+        )
+        with pytest.raises(requests.HTTPError, match="Failed"):
+            tvdb.api.refresh_token(mock_api_keys)
+
+    def test_find_series(self, mock_requests: RequestsMock) -> None:
+        mock_requests.add(
+            "GET",
+            "https://api.thetvdb.com/search/series",
+            body=requests.HTTPError("Failed"),
+        )
+        with pytest.raises(requests.HTTPError, match="Failed"):
+            tvdb.api.find_series("foo")
+
+    def test_get_episodes(self, mock_requests: RequestsMock) -> None:
+        mock_requests.add(
+            "GET",
+            "https://api.thetvdb.com/series/5/episodes",
+            body=requests.HTTPError("Failed"),
+        )
+        with pytest.raises(requests.HTTPError, match="Failed"):
+            list(tvdb.api.get_episodes("5"))

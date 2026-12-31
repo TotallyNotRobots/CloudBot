@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
 import pytest
-from requests import HTTPError
+from requests import HTTPError, Response
 
 from cloudbot.event import CommandEvent, Event
 from plugins import reddit_info
@@ -475,3 +475,110 @@ def test_cake_day(mock_requests: RequestsMock) -> None:
             "\x02foo's\x02 cake day is July 25, they have been a redditor for 14 years.",
         )
     ]
+
+
+class TestStatusCheck:
+    @pytest.mark.parametrize(
+        ("status", "expected"),
+        [
+            (404, "It appears r/foo does not exist."),
+            (403, "Sorry r/foo is set to private and I cannot access it."),
+            (
+                429,
+                "Reddit appears to be rate-limiting me. Please try again in a few minutes.",
+            ),
+            (
+                503,
+                "Reddit is having problems, it would be best to check back later.",
+            ),
+            (500, "Reddit returned an error, response: 500"),
+        ],
+    )
+    def test_status(self, status: int, expected: str) -> None:
+        response = Response()
+        response.status_code = status
+        assert reddit_info.statuscheck(response, "r/foo") == expected
+
+    def test_no_response(self) -> None:
+        assert reddit_info.statuscheck(None, "r/foo") == "Unknown HTTP error"
+
+
+class TestPostURLErrors:
+    url = "https://reddit.com/comments/bar.json"
+
+    def call(self) -> str | None:
+        match = reddit_info.post_re.search("reddit.com/r/foo/comments/bar")
+        assert match
+        return reddit_info.reddit_post_url(match)
+
+    @pytest.mark.parametrize("status", [403, 404])
+    def test_unavailable(
+        self, mock_requests: RequestsMock, status: int
+    ) -> None:
+        mock_requests.add("GET", self.url, status=status)
+        assert self.call() is None
+
+    def test_other_status(self, mock_requests: RequestsMock) -> None:
+        mock_requests.add("GET", self.url, status=500)
+        with pytest.raises(HTTPError):
+            self.call()
+
+    def test_no_response(self, mock_requests: RequestsMock) -> None:
+        mock_requests.add("GET", self.url, body=HTTPError("Failed"))
+        with pytest.raises(HTTPError, match="Failed"):
+            self.call()
+
+
+class TestUserErrors:
+    def test_moderates(self, mock_requests: RequestsMock) -> None:
+        mock_requests.add(
+            "GET",
+            "https://reddit.com/user/foo/moderated_subreddits.json",
+            status=404,
+        )
+        reply = MagicMock()
+        with pytest.raises(HTTPError):
+            reddit_info.moderates("/u/foo", "#chan", MagicMock(), reply)
+
+        reply.assert_called_once_with("It appears foo does not exist.")
+
+    def test_karma(self, mock_requests: RequestsMock) -> None:
+        mock_requests.add(
+            "GET", "https://reddit.com/user/foo/about.json", status=429
+        )
+        reply = MagicMock()
+        with pytest.raises(HTTPError):
+            reddit_info.karma("/u/foo", reply)
+
+        reply.assert_called_once_with(
+            "Reddit appears to be rate-limiting me. Please try again in a few minutes."
+        )
+
+
+class TestSubErrors:
+    url = "https://reddit.com/r/foo/about.json"
+
+    @pytest.mark.parametrize(
+        ("status", "expected"),
+        [
+            (404, "It appears r/foo does not exist."),
+            (403, "Sorry r/foo is set to private and I cannot access it."),
+        ],
+    )
+    def test_unavailable(
+        self, mock_requests: RequestsMock, status: int, expected: str
+    ) -> None:
+        mock_requests.add("GET", self.url, status=status)
+        reply = MagicMock()
+        assert reddit_info.subinfo("/r/foo", reply) is None
+        reply.assert_called_once_with(expected)
+
+    def test_other_status(self, mock_requests: RequestsMock) -> None:
+        mock_requests.add("GET", self.url, status=503)
+        reply = MagicMock()
+        with pytest.raises(HTTPError):
+            reddit_info.subinfo("/r/foo", reply)
+
+        reply.assert_called_once_with(
+            "Reddit is having problems, it would be best to check back later."
+        )

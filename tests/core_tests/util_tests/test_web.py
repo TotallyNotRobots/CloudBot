@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
 import pytest
+from requests import HTTPError
 
 from cloudbot.util import web
 
@@ -198,3 +199,58 @@ def test_remove_paste() -> None:
     assert registry.get("test") is obj
     registry.remove("test")
     assert registry.get("test") is None
+
+
+class TestHTTPErrorWithoutResponse:
+    """`HTTPError.response` is optional, so it can't be relied on in handlers"""
+
+    def test_shortener_expand(self, mock_requests: RequestsMock) -> None:
+        mock_requests.add(
+            "GET", "http://my.shortener/foobar", body=HTTPError("Failed")
+        )
+
+        with pytest.raises(
+            web.ServiceError, match="Unknown HTTP error occurred"
+        ) as exc:
+            web.expand("http://my.shortener/foobar")
+
+        assert not isinstance(exc.value, web.ServiceHTTPError)
+        assert isinstance(exc.value.__cause__, HTTPError)
+
+    def test_isgd_shorten(self, mock_requests: RequestsMock) -> None:
+        mock_requests.add(
+            "GET", "https://is.gd/create.php", body=HTTPError("Failed")
+        )
+
+        with pytest.raises(
+            web.ServiceError, match="Unknown HTTP error occurred"
+        ) as exc:
+            web.shorten("https://example.com", service="is.gd")
+
+        assert not isinstance(exc.value, web.ServiceHTTPError)
+        assert isinstance(exc.value.__cause__, HTTPError)
+
+    def test_isgd_expand(self, mock_requests: RequestsMock) -> None:
+        mock_requests.add(
+            "GET", "https://is.gd/forward.php", body=HTTPError("Failed")
+        )
+
+        with pytest.raises(
+            web.ServiceError, match="Unknown HTTP error occurred"
+        ) as exc:
+            web.expand("https://is.gd/foobar", service="is.gd")
+
+        assert not isinstance(exc.value, web.ServiceHTTPError)
+        assert isinstance(exc.value.__cause__, HTTPError)
+
+    def test_try_shorten_returns_original(
+        self, mock_requests: RequestsMock
+    ) -> None:
+        mock_requests.add(
+            "GET", "https://is.gd/create.php", body=HTTPError("Failed")
+        )
+
+        assert (
+            web.try_shorten("https://example.com", service="is.gd")
+            == "https://example.com"
+        )

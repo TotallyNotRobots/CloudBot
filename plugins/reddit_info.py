@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 import requests
-from requests import HTTPError
+from requests import HTTPError, Response
 from yarl import URL
 
 from cloudbot import hook
@@ -48,14 +48,14 @@ post_re = re.compile(
 )
 
 
-def get_user(text: str):
+def get_user(text: str) -> str | None:
     if match := user_re.match(text):
         return match.group("name")
 
     return None
 
 
-def get_sub(text: str):
+def get_sub(text: str) -> str | None:
     if match := sub_re.match(text):
         return match.group("name")
 
@@ -104,8 +104,12 @@ def format_output(item, show_url=False):
     ).format_map(item)
 
 
-def statuscheck(status, item):
+def statuscheck(response: Response | None, item: str | None) -> str:
     """since we are doing this a lot might as well return something more meaningful"""
+    if response is None:
+        return "Unknown HTTP error"
+
+    status = response.status_code
     if status == 404:
         out = f"It appears {item} does not exist."
     elif status == 403:
@@ -121,7 +125,7 @@ def statuscheck(status, item):
 
 
 @hook.command("moremod", autohelp=False)
-def moremod(text: str, chan, conn: Client) -> str | list[str]:
+def moremod(text: str, chan: str, conn: Client) -> str | list[str]:
     """[page] - if a sub or mod list has lots of results the results are pagintated. If the most recent search is
     paginated the pages are stored for retrieval. If no argument is given the next page will be returned else a page
     number can be specified."""
@@ -139,7 +143,7 @@ def reddit_post_url(match) -> str | None:
     try:
         data = get_post(post_id)
     except HTTPError as e:
-        if e.response.status_code in (403, 404):
+        if e.response is not None and e.response.status_code in (403, 404):
             return None
 
         raise
@@ -208,7 +212,7 @@ def moderates(
     try:
         r.raise_for_status()
     except HTTPError as e:
-        reply(statuscheck(e.response.status_code, user))
+        reply(statuscheck(e.response, user))
         raise
 
     data = r.json()
@@ -233,7 +237,7 @@ def get_user_data(page, user, reply: EventReply):
     try:
         r.raise_for_status()
     except HTTPError as e:
-        reply(statuscheck(e.response.status_code, user))
+        reply(statuscheck(e.response, user))
         raise
 
     return r.json()
@@ -313,9 +317,8 @@ def get_sub_data(url, sub, reply: EventReply):
     try:
         r.raise_for_status()
     except HTTPError as e:
-        code = e.response.status_code
-        reply(statuscheck(code, f"r/{sub}"))
-        if code not in (404, 403):
+        reply(statuscheck(e.response, f"r/{sub}"))
+        if e.response is None or e.response.status_code not in (404, 403):
             raise
 
         return None
