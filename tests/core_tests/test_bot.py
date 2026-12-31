@@ -7,6 +7,7 @@ from itertools import product
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock, Mock, call, patch
 
+import anyio
 import pytest
 from irclib.parser import ParamList
 from sqlalchemy import Column, String, Table
@@ -20,8 +21,9 @@ from cloudbot.bot import (
     clean_name,
     get_cmd_regex,
 )
-from cloudbot.client import Client
-from cloudbot.config import ConnConfig
+from cloudbot.client import Client, ClientConnectError
+from cloudbot.clients.irc import IrcClient
+from cloudbot.config import ConnConfig, ConnectionConfig
 from cloudbot.event import EventType, IncomingEvent
 from cloudbot.hook import (
     Action,
@@ -41,7 +43,11 @@ from cloudbot.plugin_hooks import (
 from cloudbot.reloader import ConfigReloader, PluginReloader
 from cloudbot.util import database
 from cloudbot.util.database import create_table
-from tests.util.mock_bot import MockBot, MockBotFactory
+from tests.util.mock_bot import (
+    CloudBotLogCaptureFixture,
+    MockBot,
+    MockBotFactory,
+)
 from tests.util.mock_config import MockConfig
 from tests.util.mock_conn import MockClient
 from tests.util.mock_db import MockDB
@@ -159,9 +165,11 @@ async def test_migrate_db(
 async def test_connect_clients(mock_bot: MockBot) -> None:
     conn = await mock_bot.build_client(MockClient)
     mock_bot.add_connection("foo", conn)
-    mock_bot.plugin_manager.load_all = load_mock = AsyncMock()
-    load_mock.return_value = True
-    await CloudBot._init_routine(mock_bot)
+    with patch.object(
+        mock_bot.plugin_manager, "load_all", new_callable=AsyncMock
+    ) as load_mock:
+        await CloudBot._init_routine(mock_bot.as_cloudbot())
+
     assert load_mock.mock_calls == [call(mock_bot.base_dir / "plugins")]
     assert conn.mock_calls == [("try_connect", (), {})]
 
@@ -586,6 +594,7 @@ class TestReloadConfig:
         assert "foo" in mock_bot.connections
         conn = mock_bot.connections["foo"]
         assert isinstance(conn, MockIrcClient)
+        await asyncio.gather(*mock_bot._connect_tasks)
         assert conn.mock_calls == [("try_connect", (), {})]
 
     async def test_remove_existing_conns(self, mock_bot: MockBot) -> None:
@@ -594,6 +603,140 @@ class TestReloadConfig:
         assert len(mock_bot.connections) == 1
         await CloudBot.reload_config(mock_bot.as_cloudbot())
         assert len(mock_bot.connections) == 0
+        assert conn.closed
+        assert conn.mock_calls == [
+            ("quit", ("Connection removed", True), {}),
+            ("close", (), {}),
+        ]
+
+    @staticmethod
+    def set_connections(mock_bot: MockBot, *conns: ConnConfig) -> None:
+        new_config = deepcopy(mock_bot.settings)
+        new_config.connections = list(conns)
+        mock_bot.config_manager.update(
+            new_config.model_dump(mode="json", by_alias=True)
+        )
+
+    async def test_remove_missing_conn(self, mock_bot: MockBot) -> None:
+        assert not await mock_bot.remove_connection("foo")
+
+    async def test_unreachable_server_doesnt_block_reload(
+        self, mock_bot: MockBot
+    ) -> None:
+        """A new connection which never connects can be fixed by another reload"""
+        await mock_bot.create_core_tables()
+        self.set_connections(
+            mock_bot,
+            ConnConfig(
+                name="foo",
+                nick="nick",
+                connection=ConnectionConfig(server="foo.invalid"),
+            ),
+        )
+        attempted = anyio.Event()
+
+        async def fail(*_args: object, **_kwargs: object) -> None:
+            attempted.set()
+            raise OSError("unreachable")
+
+        with (
+            patch.object(mock_bot, "get_client", return_value=IrcClient),
+            patch.object(mock_bot.loop, "create_connection", fail),
+            patch("random.randrange", return_value=60),
+        ):
+            with anyio.fail_after(5):
+                await CloudBot.reload_config(mock_bot.as_cloudbot())
+                await attempted.wait()
+                (task,) = mock_bot._connect_tasks
+                assert not task.done()
+
+                # Removing it wakes the retry loop, rather than waiting it out
+                self.set_connections(mock_bot)
+                await CloudBot.reload_config(mock_bot.as_cloudbot())
+                await task
+
+        assert len(mock_bot.connections) == 0
+        assert mock_bot._connect_tasks == set()
+
+    async def test_bad_connection_doesnt_affect_others(
+        self, mock_bot: MockBot, caplog_bot: CloudBotLogCaptureFixture
+    ) -> None:
+        good = ConnConfig(name="good", nick="nick")
+        bad = ConnConfig(name="bad", nick="nick", type="unknown")
+        last = ConnConfig(name="last", nick="nick")
+        self.set_connections(mock_bot, good, bad, last)
+
+        def get_client(name: str) -> type[Client]:
+            return {"irc": MockIrcClient}[name]
+
+        with patch.object(mock_bot, "get_client", get_client):
+            await CloudBot.reload_config(mock_bot.as_cloudbot())
+            await asyncio.gather(*mock_bot._connect_tasks)
+            assert set(mock_bot.connections) == {"good", "last"}
+            for conn in mock_bot.connections.values():
+                assert isinstance(conn, MockIrcClient)
+                assert conn.mock_calls == [("try_connect", (), {})]
+
+            assert "[bad] Unable to create connection." in caplog_bot.messages
+
+            # Fixing the entry creates it on the next reload
+            bad.type = "irc"
+            self.set_connections(mock_bot, good, bad, last)
+            await CloudBot.reload_config(mock_bot.as_cloudbot())
+            await asyncio.gather(*mock_bot._connect_tasks)
+            assert set(mock_bot.connections) == {"good", "bad", "last"}
+
+    async def test_create_connections_raises_by_default(
+        self, mock_bot: MockBot
+    ) -> None:
+        self.set_connections(mock_bot, ConnConfig(name="bad", nick="nick"))
+        with (
+            patch.object(mock_bot, "get_client", side_effect=KeyError("irc")),
+            pytest.raises(KeyError),
+        ):
+            await mock_bot.create_connections()
+
+    async def test_connect_error_doesnt_abort_reload(
+        self, mock_bot: MockBot, caplog_bot: CloudBotLogCaptureFixture
+    ) -> None:
+        self.set_connections(mock_bot, ConnConfig(name="foo", nick="nick"))
+        config_hook = MagicMock()
+        mock_bot.plugin_manager.config_hooks.append(config_hook)
+        with (
+            patch.object(
+                MockIrcClient,
+                "try_connect",
+                side_effect=ClientConnectError("foo", "server"),
+            ),
+            patch.object(
+                mock_bot.plugin_manager, "launch", new_callable=AsyncMock
+            ) as launch,
+        ):
+            await CloudBot.reload_config(mock_bot.as_cloudbot())
+            await asyncio.gather(*mock_bot._connect_tasks)
+
+        assert [c.args[0] for c in launch.mock_calls] == [config_hook]
+        assert "[foo] Unable to connect." in caplog_bot.messages
+        assert "foo" in mock_bot.connections
+
+    async def test_change_connections_while_iterating(
+        self, mock_bot: MockBot
+    ) -> None:
+        for name in ("a", "b"):
+            mock_bot.add_connection(
+                name, await mock_bot.build_client(MockClient, name=name)
+            )
+
+        new_conn = await mock_bot.build_client(MockClient, name="c")
+        seen: list[str] = []
+        for conn in mock_bot.connections.values():
+            seen.append(conn.name)
+            if conn.name == "a":
+                await mock_bot.remove_connection("b")
+                mock_bot.add_connection("c", new_conn)
+
+        assert seen == ["a", "b"]
+        assert set(mock_bot.connections) == {"a", "c"}
 
 
 @pytest.mark.parametrize(

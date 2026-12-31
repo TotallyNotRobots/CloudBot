@@ -387,7 +387,11 @@ class CloudBot(AbstractBot):
         self._reloading_lock: asyncio.Lock = asyncio.Lock()
 
         # stores each bot server connection
+        # This is replaced, never mutated, so it's safe to iterate across awaits and threads
         self._connections: KeyFoldDict[Client] = KeyFoldDict()
+
+        # connection attempts started by a config reload
+        self._connect_tasks: set[asyncio.Task[None]] = set()
 
         # for plugins
         self.logger: Logger = logger
@@ -465,7 +469,9 @@ class CloudBot(AbstractBot):
 
     @override
     def add_connection(self, name: str, conn: Client) -> None:
-        self._connections[name] = conn
+        connections = KeyFoldDict[Client](self._connections)
+        connections[name] = conn
+        self._connections = connections
 
     @property
     @override
@@ -534,8 +540,13 @@ class CloudBot(AbstractBot):
     def register_client(self, name: str, cls: type[Client]) -> None:
         self.clients[name] = cls
 
-    async def create_connections(self) -> list[Client]:
-        """Create a BotConnection for all the networks defined in the config"""
+    async def create_connections(
+        self, *, skip_failed: bool = False
+    ) -> list[Client]:
+        """Create a BotConnection for all the networks defined in the config
+
+        :param skip_failed: Log and skip connections which can't be created, instead of raising
+        """
         new_connections: list[Client] = []
         existing_connections = set(self.connections.keys())
         for name, config in self.get_connection_configs().items():
@@ -543,7 +554,15 @@ class CloudBot(AbstractBot):
                 # Connection already exists, reload_configs() will handle it.
                 continue
 
-            new_conn = await self._create_connection(name, config)
+            try:
+                new_conn = await self._create_connection(name, config)
+            except Exception:
+                if not skip_failed:
+                    raise
+
+                logger.exception("[%s] Unable to create connection.", name)
+                continue
+
             new_connections.append(new_conn)
 
         return new_connections
@@ -588,6 +607,9 @@ class CloudBot(AbstractBot):
         logger.debug("Closing clients")
         for connection in self._connections.values():
             connection.close()
+
+        for task in self._connect_tasks:
+            task.cancel()
 
         logger.debug("All clients closed")
 
@@ -646,6 +668,24 @@ class CloudBot(AbstractBot):
 
         # Connect to servers
         await asyncio.gather(*[conn.try_connect() for conn in connections])
+
+    def _start_connections_in_background(
+        self, connections: Iterable[Client], /
+    ) -> None:
+        """Start connections without waiting for them, as connecting retries until it succeeds"""
+        for conn in connections:
+            if conn.config.enabled:
+                conn.active = True
+
+            task = asyncio.create_task(self._try_connect_logged(conn))
+            self._connect_tasks.add(task)
+            task.add_done_callback(self._connect_tasks.discard)
+
+    async def _try_connect_logged(self, conn: Client) -> None:
+        try:
+            await conn.try_connect()
+        except Exception:
+            logger.exception("[%s] Unable to connect.", conn.name)
 
     def load_clients(self) -> None:
         """
@@ -805,17 +845,22 @@ class CloudBot(AbstractBot):
         await asyncio.gather(*run_before_tasks)
         await asyncio.gather(*tasks)
 
+    @override
     async def remove_connection(self, name: str) -> bool:
         if name not in self._connections:
             return False
 
         conn = self._connections[name]
+        # Stop any pending connection attempts before disconnecting
+        conn.mark_closed()
         conn.quit("Connection removed", set_inactive=True)
         with move_on_after(1):
             await conn.wait_for_disconnect()
 
         conn.close()
-        del self._connections[conn.name]
+        connections = KeyFoldDict[Client](self._connections)
+        del connections[name]
+        self._connections = connections
         return True
 
     async def reload_config(self) -> None:
@@ -833,9 +878,9 @@ class CloudBot(AbstractBot):
                     await connection.reload()
 
             # Create newly-defined connections
-            new_conns = await self.create_connections()
-            # Connect new connections
-            await self._start_connections(new_conns)
+            new_conns = await self.create_connections(skip_failed=True)
+            # Don't wait for these to connect, an unreachable server would block all future reloads
+            self._start_connections_in_background(new_conns)
 
             tasks = [
                 self.plugin_manager.launch(hook, Event(bot=self, hook=hook))

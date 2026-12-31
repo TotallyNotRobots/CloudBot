@@ -9,7 +9,6 @@ from asyncio import AbstractEventLoop, Future
 from collections import defaultdict, deque
 from typing import TYPE_CHECKING, Any
 
-import anyio
 from typing_extensions import TypeVar
 
 from cloudbot.permissions import PermissionManager
@@ -45,6 +44,14 @@ class ClientConnectError(Exception):
         )
         self.client_name: str = client_name
         self.server: str = server
+
+
+class ClientClosedError(Exception):
+    """Raised when attempting to connect a client that has been permanently closed"""
+
+    def __init__(self, client_name: str) -> None:
+        super().__init__(f"Client {client_name} has been closed")
+        self.client_name: str = client_name
 
 
 class Client(ABC):
@@ -96,9 +103,9 @@ class Client(ABC):
         self.ready: bool = False
 
         self._active = False
+        self._closed = False
 
         self.cancelled_future: Future[None] = self.loop.create_future()
-        self.disconnected: anyio.Event = anyio.Event()
 
     async def setup(self) -> None:
         await self.permissions.setup()
@@ -118,6 +125,8 @@ class Client(ABC):
         while self.active and not self.connected:
             try:
                 await self.connect(timeout)
+            except ClientClosedError:
+                return
             except Exception:
                 logger.exception(
                     "[%s] Error occurred while connecting.", self.name
@@ -134,11 +143,24 @@ class Client(ABC):
         """
         raise NotImplementedError
 
+    @abstractmethod
     async def wait_for_disconnect(self) -> None:
         """Wait until the connection is disconnected.
 
-        Generally, this should be called within move_on_after() or fail_after(), as it may block indefinitely."""
-        await self.disconnected.wait()
+        Generally, this should be called within move_on_after() or fail_after(), as it may block indefinitely.
+        Returns immediately if the client is not connected."""
+        raise NotImplementedError
+
+    def mark_closed(self) -> None:
+        """
+        Permanently prevent this client from connecting, and wake any pending connection retry.
+
+        This does not close an existing connection, use quit() and close() for that.
+        """
+        self._closed = True
+        self._active = False
+        if not self.cancelled_future.done():
+            self.cancelled_future.set_result(None)
 
     @abstractmethod
     def quit(
@@ -232,7 +254,23 @@ class Client(ABC):
         return self._type
 
     @property
+    def closed(self) -> bool:
+        """
+        Whether this client has been permanently closed, see mark_closed().
+
+        Unlike `active`, this is never reset, a closed client can't be connected again.
+        """
+        return self._closed
+
+    @property
     def active(self) -> bool:
+        """
+        Whether this client should currently be connected, or retrying its connection.
+
+        Setting this to False stops automatic reconnects, but it isn't permanent: it's also
+        False briefly during a normal reconnect, and connecting may set it to True again.
+        Use mark_closed() to prevent the client from ever connecting again.
+        """
         return self._active
 
     @active.setter

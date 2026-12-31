@@ -5,6 +5,7 @@ import time
 from typing import TYPE_CHECKING
 
 from cloudbot import hook
+from cloudbot.client import ClientClosedError
 from cloudbot.util import colors
 
 if TYPE_CHECKING:
@@ -13,7 +14,7 @@ if TYPE_CHECKING:
     from cloudbot.event_functions import EventAdminLog
 
 
-async def do_reconnect(conn: Client, auto=True) -> str:
+async def do_reconnect(conn: Client, auto: bool = True) -> str:
     if conn.connected:
         conn.quit("Reconnecting...")
         await asyncio.sleep(5)
@@ -28,6 +29,8 @@ async def do_reconnect(conn: Client, auto=True) -> str:
 
     try:
         await coro
+    except ClientClosedError:
+        return f"Connection '{conn.name}' has been closed"
     except TimeoutError:
         if auto:
             raise

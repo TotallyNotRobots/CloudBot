@@ -4,11 +4,13 @@ import asyncio
 from asyncio import CancelledError, Future
 from dataclasses import fields
 from typing import TYPE_CHECKING, Any
-from unittest.mock import AsyncMock, MagicMock, call
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
+import anyio
 import pytest
+from anyio.abc import SocketAttribute
 
-from cloudbot.client import ClientConnectError
+from cloudbot.client import ClientClosedError, ClientConnectError
 from cloudbot.clients import irc
 from cloudbot.config import ConnConfig, ConnectionConfig
 from cloudbot.event import EventType, IncomingEvent
@@ -20,6 +22,10 @@ from tests.util.mock_irc_client import MockIrcClient
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from anyio.abc import SocketStream
+
     from cloudbot.clients.irc import _IrcProtocol
     from tests.util.mock_bot import CloudBotLogCaptureFixture, MockBot
 
@@ -814,3 +820,124 @@ class TestSend:
         assert transport.mock_calls == [
             call.write(b"PRIVMSG #foo bar\xe2\x80\xa2\r\n")
         ]
+
+
+class TestDisconnect:
+    """Test disconnecting using a real socket"""
+
+    @staticmethod
+    async def make_client(mock_bot: MockBot, port: int = 6667) -> irc.IrcClient:
+        await mock_bot.create_core_tables()
+        client = await mock_bot.build_client(
+            irc.IrcClient,
+            "irc",
+            name="foo",
+            nick="bar",
+            config=ConnConfig(
+                name="foo",
+                nick="bar",
+                connection=ConnectionConfig(server="127.0.0.1", port=port),
+            ),
+            channels=[],
+        )
+        mock_bot.add_connection("foo", client)
+        return client
+
+    async def test_wait_for_disconnect(self, mock_bot: MockBot) -> None:
+        async def handler(stream: SocketStream) -> None:
+            # Close the connection once the client sends QUIT
+            async with stream:
+                await stream.receive()
+
+        async with (
+            await anyio.create_tcp_listener(local_host="127.0.0.1") as listener,
+            anyio.create_task_group() as tg,
+        ):
+            tg.start_soon(listener.serve, handler)
+            client = await self.make_client(
+                mock_bot,
+                listener.extra(SocketAttribute.local_port),  # noqa: S610 # Not a Django queryset
+            )
+            with anyio.fail_after(5):
+                # Not connected, so there's nothing to wait for
+                await client.wait_for_disconnect()
+
+                # Run twice to check that each connection is waited for separately
+                for _ in range(2):
+                    await client.connect()
+                    assert client.connected
+                    client.quit("bye")
+                    await client.wait_for_disconnect()
+                    assert not client.connected
+
+            tg.cancel_scope.cancel()
+
+    async def test_replaced_connection_lost(self, mock_bot: MockBot) -> None:
+        """Losing an old connection doesn't affect the one that replaced it"""
+        client = await self.make_client(mock_bot)
+        old_proto = irc._IrcProtocol(client)
+        new_proto = irc._IrcProtocol(client)
+        new_proto.connection_made(MagicMock(spec=asyncio.Transport))
+        client._protocol = new_proto
+        done = anyio.Event()
+
+        async def waiter() -> None:
+            await client.wait_for_disconnect()
+            done.set()
+
+        with anyio.fail_after(5):
+            async with anyio.create_task_group() as tg:
+                tg.start_soon(waiter)
+                await anyio.wait_all_tasks_blocked()
+                old_proto.connection_lost(None)
+                await anyio.wait_all_tasks_blocked()
+                assert not done.is_set()
+
+                new_proto.connection_lost(None)
+                await done.wait()
+
+    async def test_remove_while_connecting(self, mock_bot: MockBot) -> None:
+        client = await self.make_client(mock_bot)
+        connecting = anyio.Event()
+        finish = anyio.Event()
+        transport = MagicMock(spec=asyncio.Transport)
+
+        async def create_connection(
+            factory: Callable[[], asyncio.Protocol], **_kwargs: object
+        ) -> tuple[asyncio.Transport, asyncio.Protocol]:
+            connecting.set()
+            await finish.wait()
+            proto = factory()
+            proto.connection_made(transport)
+            return transport, proto
+
+        with (
+            patch.object(mock_bot.loop, "create_connection", create_connection),
+            patch.object(
+                mock_bot.plugin_manager, "connect_hooks", [MagicMock()]
+            ),
+            patch.object(
+                mock_bot.plugin_manager, "launch", new_callable=AsyncMock
+            ) as launch,
+        ):
+            client.active = True
+            with anyio.fail_after(5):
+                async with anyio.create_task_group() as tg:
+                    tg.start_soon(client.try_connect)
+                    await connecting.wait()
+                    assert await mock_bot.remove_connection("foo")
+                    finish.set()
+
+        assert launch.mock_calls == []
+        transport.close.assert_called_once_with()
+        assert not client.connected
+        assert not client.active
+        assert "foo" not in mock_bot.connections
+
+    async def test_connect_after_closed(self, mock_bot: MockBot) -> None:
+        client = await self.make_client(mock_bot)
+        client.mark_closed()
+        with pytest.raises(ClientClosedError):
+            await client.connect()
+
+        assert not client.active

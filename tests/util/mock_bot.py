@@ -95,9 +95,14 @@ class MockBot(AbstractBot):
         self._repo_link = "https://github.com/foobar/baz"
         self._user_agent = "User agent"
         self._connections: KeyFoldDict[Client] = KeyFoldDict()
+        self._connect_tasks: set[asyncio.Task[None]] = set()
 
-    async def create_connections(self) -> list[Client]:
-        return await CloudBot.create_connections(self.as_cloudbot())
+    async def create_connections(
+        self, *, skip_failed: bool = False
+    ) -> list[Client]:
+        return await CloudBot.create_connections(
+            self.as_cloudbot(), skip_failed=skip_failed
+        )
 
     @property
     @override
@@ -126,9 +131,17 @@ class MockBot(AbstractBot):
     async def _start_connections(self, conns: Iterable[Client], /) -> None:
         await CloudBot._start_connections(self.as_cloudbot(), conns)
 
+    def _start_connections_in_background(
+        self, conns: Iterable[Client], /
+    ) -> None:
+        CloudBot._start_connections_in_background(self.as_cloudbot(), conns)
+
+    async def _try_connect_logged(self, conn: Client) -> None:
+        await CloudBot._try_connect_logged(self.as_cloudbot(), conn)
+
     @override
     def add_connection(self, name: str, conn: Client) -> None:
-        self._connections[name] = conn
+        CloudBot.add_connection(self.as_cloudbot(), name, conn)
 
     @property
     @override

@@ -112,10 +112,16 @@ class MockClient(Client):
         raise NotImplementedError
 
     @override
+    async def wait_for_disconnect(self) -> None:
+        # quit() disconnects immediately
+        assert not self.connected
+
+    @override
     def quit(
         self, reason: str | None = None, set_inactive: bool = True
     ) -> None:
         self._client.quit(reason, set_inactive)
+        self._connected = False
 
     @override
     def set_nick(self, nick: str) -> None:

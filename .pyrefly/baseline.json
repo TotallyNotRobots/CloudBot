@@ -820,13 +820,6 @@
       "severity": "error"
     },
     {
-      "column": 38,
-      "path": "plugins/core/check_conn.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`do_reconnect` is missing an annotation for parameter `auto`",
-      "severity": "error"
-    },
-    {
       "column": 17,
       "path": "plugins/core/check_conn.py",
       "name": "missing-attribute",
@@ -3277,20 +3270,6 @@
       "severity": "error"
     },
     {
-      "column": 5,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "method-assign",
-      "concise_description": "Cannot assign to method `load_all`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `self` with type `CloudBot` in function `cloudbot.bot.CloudBot._init_routine`",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "tests/core_tests/test_bot.py",
       "name": "bad-argument-type",
@@ -3344,20 +3323,6 @@
       "path": "tests/core_tests/test_bot.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `MockBot` is not assignable to parameter `self` with type `CloudBot` in function `cloudbot.bot.CloudBot.process`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "method-assign",
-      "concise_description": "Cannot assign to method `load_config`",
-      "severity": "error"
-    },
-    {
-      "column": 34,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `self` with type `CloudBot` in function `cloudbot.bot.CloudBot.reload_config`",
       "severity": "error"
     },
     {
