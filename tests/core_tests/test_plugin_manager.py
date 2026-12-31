@@ -157,6 +157,36 @@ def test_plugin_load(
     assert plugin.code is newmod
 
 
+def test_plugin_load_failure_unregisters_tables(
+    mock_manager: PluginManager, patch_import_module: MagicMock
+) -> None:
+    table_name = "test_failed_load_table"
+    attempts = 0
+
+    def import_module(_name: str) -> MockModule:
+        nonlocal attempts
+        attempts += 1
+        table = Table(table_name, database.metadata, Column("a", String))
+        if attempts == 1:
+            raise RuntimeError("plugin failed to load")
+
+        return MockModule(table=table)
+
+    patch_import_module.side_effect = import_module
+    path = mock_manager.bot.plugin_dir / "test.py"
+
+    try:
+        mock_manager.bot.loop.run_until_complete(mock_manager.load_plugin(path))
+        assert mock_manager.get_plugin(path) is None
+        assert table_name not in database.metadata.tables
+
+        mock_manager.bot.loop.run_until_complete(mock_manager.load_plugin(path))
+        assert mock_manager.get_plugin(path) is not None
+    finally:
+        if table_name in database.metadata.tables:
+            database.metadata.remove(database.metadata.tables[table_name])
+
+
 async def test_get_plugin_tables_reentrant(mock_bot: MockBot) -> None:
     await anyio.Path(mock_bot.plugin_dir).mkdir(parents=True, exist_ok=True)
     mock_manager = mock_bot.plugin_manager
