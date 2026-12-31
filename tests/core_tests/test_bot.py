@@ -124,6 +124,12 @@ class TestMigrateDB:
         with MockDB(f"sqlite:///{tmp_path / 'old.db'!s}", True) as db:
             yield db
 
+    @pytest.fixture(autouse=True)
+    async def import_plugins(self, mock_bot_factory: MockBotFactory) -> None:
+        """Plugins can't be imported for the first time with `temp_metadata`"""
+        bot = mock_bot_factory(base_dir=Path.cwd())
+        bot.plugin_manager.get_plugin_tables(bot.plugin_dir)
+
     @pytest.fixture
     def make_bot(
         self, mock_db: MockDB, old_db: MockDB, mock_bot_factory: MockBotFactory
