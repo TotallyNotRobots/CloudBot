@@ -31,8 +31,8 @@ def wolframalpha(text: str, bot: AbstractBot, reply: EventReply) -> str:
 
     try:
         request.raise_for_status()
-    except HTTPError as e:
-        reply(f"Error getting query: {e.response.status_code}")
+    except HTTPError:
+        reply(f"Error getting query: {request.status_code}")
         raise
 
     if request.status_code != requests.codes.ok:

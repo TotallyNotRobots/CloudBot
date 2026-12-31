@@ -95,7 +95,11 @@ def _search(text: str, _type, reply: EventReply):
     try:
         request = api.search(params)
     except HTTPError as e:
-        reply(f"Could not get track information: {e.response.status_code}")
+        if e.response is not None:
+            reply(f"Could not get track information: {e.response.status_code}")
+        else:
+            reply("Unknown HTTP error fetching track information")
+
         raise
 
     results = request.json()[TYPE_MAP[_type]]["items"]
