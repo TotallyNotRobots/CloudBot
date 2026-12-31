@@ -206,8 +206,6 @@ async def test_weather_no_args(
     cmd_event.hook.required_args = ["db"]
     cmd_event.hook.doc = "- foobar"
 
-    cmd_event.prepare_threaded()
-
     assert wrap_hook_response(weather.weather, cmd_event) == [
         ("notice_or_pm", ("foobar", ".we - foobar"), {})
     ]
@@ -245,8 +243,6 @@ async def test_find_location(
 
     cmd_event.hook.required_args = ["db"]
     cmd_event.hook.doc = "- foobar"
-
-    cmd_event.prepare_threaded()
 
     weather.location_cache[(conn.name, "foobar")] = "test location"
 
@@ -315,8 +311,6 @@ async def test_api_error(
     cmd_event.hook.required_args = ["db"]
     cmd_event.hook.doc = "- foobar"
 
-    cmd_event.prepare_threaded()
-
     weather.location_cache[(conn_name, "foobar")] = "test location"
 
     mock_requests.reset()
@@ -364,8 +358,6 @@ async def test_no_owm_key(
     cmd_event.hook.required_args = ["db"]
     cmd_event.hook.doc = "- foobar"
 
-    cmd_event.prepare_threaded()
-
     weather.location_cache[(conn_name, "foobar")] = "test location"
 
     mock_bot.settings.api_keys["openweathermap"] = None
@@ -408,8 +400,6 @@ async def test_no_google_key(
 
     cmd_event.hook.required_args = ["db"]
     cmd_event.hook.doc = "- foobar"
-
-    cmd_event.prepare_threaded()
 
     weather.location_cache[(conn_name, "foobar")] = "test location"
 
@@ -542,8 +532,6 @@ async def test_parse_no_results(
 
     cmd_event.hook.required_args = ["event", "db"]
     cmd_event.hook.doc = "- foobar"
-
-    cmd_event.prepare_threaded()
 
     res = wrap_hook_response(weather.check_and_parse, cmd_event)
     assert res == [("return", (None, "Unable to find location 'myloc'"))]

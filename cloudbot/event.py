@@ -3,7 +3,14 @@ from __future__ import annotations
 import concurrent.futures
 import enum
 import logging
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import (
+    AsyncGenerator,
+    Callable,
+    Generator,
+    Iterator,
+    Mapping,
+)
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 from functools import cached_property, partial
 from typing import TYPE_CHECKING, Any, Generic, Self, overload
@@ -268,6 +275,22 @@ class Event(Mapping[str, Any]):
             return getattr(self, item)
         except AttributeError as e:
             raise KeyError(item) from e
+
+    @asynccontextmanager
+    async def async_session(self) -> AsyncGenerator[None]:
+        await self.prepare()
+        try:
+            yield
+        finally:
+            await self.close()
+
+    @contextmanager
+    def threaded_session(self) -> Generator[None]:
+        self.prepare_threaded()
+        try:
+            yield
+        finally:
+            self.close_threaded()
 
     async def prepare(self) -> None:
         """

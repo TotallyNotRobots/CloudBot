@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from contextlib import suppress
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 from irclib.parser import Message
+from typing_extensions import override
 
 from cloudbot import hook
 from cloudbot.event import CommandEvent, Event, EventType, IrcOutEvent
@@ -388,3 +390,64 @@ def test_hook_none_no_base_event_not_allowed() -> None:
     ):
         # pyrefly: ignore[no-matching-overload]
         Event(base_event=None, bot=MagicMock(), hook=None, conn=MagicMock())
+
+
+class MyEvent(Event):
+    def __init__(self, base_event: Event) -> None:
+        super().__init__(base_event=base_event)
+        self.calls: list[str] = []
+
+    @override
+    async def prepare(self) -> None:
+        self.calls.append("prepare")
+
+    @override
+    async def close(self) -> None:
+        self.calls.append("close")
+
+    @override
+    def prepare_threaded(self) -> None:
+        self.calls.append("prepare_threaded")
+
+    @override
+    def close_threaded(self) -> None:
+        self.calls.append("close_threaded")
+
+
+class TestSession:
+    """Test async_session/threaded_session context managers."""
+
+    async def test_async_prepares_and_closes(self) -> None:
+        event = MyEvent(base_event=Event(bot=MagicMock(), hook=MagicMock()))
+
+        async with event.async_session():
+            assert event.calls == ["prepare"]
+
+        assert event.calls == ["prepare", "close"]
+
+    async def test_async_prepares_and_closes_on_error(self):
+        event = MyEvent(base_event=Event(bot=MagicMock(), hook=MagicMock()))
+
+        with suppress(ValueError):
+            async with event.async_session():
+                assert event.calls == ["prepare"]
+                raise ValueError
+
+        assert event.calls == ["prepare", "close"]
+
+    async def test_sync_prepares_and_closes(self) -> None:
+        event = MyEvent(base_event=Event(bot=MagicMock(), hook=MagicMock()))
+
+        with event.threaded_session():
+            assert event.calls == ["prepare_threaded"]
+
+        assert event.calls == ["prepare_threaded", "close_threaded"]
+
+    def test_sync_prepares_and_closes_on_error(self):
+        event = MyEvent(base_event=Event(bot=MagicMock(), hook=MagicMock()))
+
+        with suppress(ValueError), event.threaded_session():
+            assert event.calls == ["prepare_threaded"]
+            raise ValueError
+
+        assert event.calls == ["prepare_threaded", "close_threaded"]

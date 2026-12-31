@@ -309,13 +309,10 @@ def test_hook_args(hook: Hook[Any, Any], mock_bot: MockBot) -> None:
         assert False, f"Unhandled hook type '{hook.type}' in tests"  # noqa: PT015
 
     assert isinstance(event, _hook_type_to_event_type(hook.type))
-    event.prepare_threaded()
-    try:
+    with event.threaded_session():
         for arg in hook.required_args:
             has = hasattr(event, arg)
             assert has, f"Undefined parameter '{arg}' for hook function"
-    finally:
-        event.close_threaded()
 
 
 EXPECTED_ANNOTATIONS: dict[str, TypeForm[Any]] = {

@@ -627,23 +627,15 @@ class PluginManager:
         self, func: Callable[_P, _T], event: Event
     ) -> _T:
         """ """
-        event.prepare_threaded()
-
-        try:
+        with event.threaded_session():
             return call_with_args(func, event)
-        finally:
-            event.close_threaded()
 
     async def _execute_hook_sync(
         self, func: AsyncCallable[_P, _T], event: Event
     ) -> _T:
         """ """
-        await event.prepare()
-
-        try:
+        async with event.async_session():
             return await call_with_args(func, event)
-        finally:
-            await event.close()
 
     async def internal_launch(
         self, hook: Hook[Any, _T], event: Event
