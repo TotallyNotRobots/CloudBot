@@ -357,7 +357,7 @@ class PluginManager:
             plugin_module = self._load_mod(module_name)
         except Exception:
             logger.exception("Error loading %s:", title)
-            # drop any tables the failed import registered, so a retry can succeed
+            # drop tables the failed import registered, so a retry can succeed
             for table_name in set(database.metadata.tables) - known_tables:
                 database.metadata.remove(database.metadata.tables[table_name])
 
