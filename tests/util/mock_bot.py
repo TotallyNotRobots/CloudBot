@@ -24,10 +24,12 @@ from cloudbot.bot import AbstractBot, CloudBot
 from cloudbot.plugin import PluginManager
 from cloudbot.util.mapping import KeyFoldDict, MapView
 from tests.util.mock_config import MockConfig
+from tests.util.mock_conn import MockClient
+from tests.util.mock_irc_client import MockIrcClient
 
 if TYPE_CHECKING:
     from asyncio import AbstractEventLoop
-    from collections.abc import Awaitable, Callable, Mapping
+    from collections.abc import Awaitable, Callable, Iterable, Mapping
 
     from sqlalchemy.engine.base import Engine
     from watchdog.observers.api import BaseObserver
@@ -94,8 +96,8 @@ class MockBot(AbstractBot):
         self._user_agent = "User agent"
         self._connections: KeyFoldDict[Client] = KeyFoldDict()
 
-    async def create_connections(self) -> None:
-        pass
+    async def create_connections(self) -> list[Client]:
+        return await CloudBot.create_connections(self.as_cloudbot())
 
     @property
     @override
@@ -120,6 +122,9 @@ class MockBot(AbstractBot):
     @override
     def base_dir(self) -> Path:
         return self._base_dir
+
+    async def _start_connections(self, conns: Iterable[Client], /) -> None:
+        await CloudBot._start_connections(self.as_cloudbot(), conns)
 
     @override
     def add_connection(self, name: str, conn: Client) -> None:
@@ -189,6 +194,17 @@ class MockBot(AbstractBot):
         return await self.loop.run_in_executor(
             self._db_executor, partial(func, *args, **kwargs)
         )
+
+    @override
+    async def remove_connection(self, name: str) -> bool:
+        return await CloudBot.remove_connection(self.as_cloudbot(), name)
+
+    @override
+    def get_client(self, name: str) -> type[Client]:
+        if name == "irc":
+            return MockIrcClient
+
+        return MockClient
 
 
 class MockBotFactory(Protocol):

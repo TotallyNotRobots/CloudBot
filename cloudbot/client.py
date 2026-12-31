@@ -9,6 +9,7 @@ from asyncio import AbstractEventLoop, Future
 from collections import defaultdict, deque
 from typing import TYPE_CHECKING, Any
 
+import anyio
 from typing_extensions import TypeVar
 
 from cloudbot.permissions import PermissionManager
@@ -97,6 +98,7 @@ class Client(ABC):
         self._active = False
 
         self.cancelled_future: Future[None] = self.loop.create_future()
+        self.disconnected: anyio.Event = anyio.Event()
 
     async def setup(self) -> None:
         await self.permissions.setup()
@@ -131,6 +133,12 @@ class Client(ABC):
         Connects to the server, or reconnects if already connected.
         """
         raise NotImplementedError
+
+    async def wait_for_disconnect(self) -> None:
+        """Wait until the connection is disconnected.
+
+        Generally, this should be called within move_on_after() or fail_after(), as it may block indefinitely."""
+        await self.disconnected.wait()
 
     @abstractmethod
     def quit(

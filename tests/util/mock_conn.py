@@ -101,7 +101,7 @@ class MockClient(Client):
 
     @override
     def close(self) -> None:
-        raise NotImplementedError
+        self._client.close()
 
     @override
     def message(self, target: str, *text: str) -> None:
@@ -115,7 +115,7 @@ class MockClient(Client):
     def quit(
         self, reason: str | None = None, set_inactive: bool = True
     ) -> None:
-        raise NotImplementedError
+        self._client.quit(reason, set_inactive)
 
     @override
     def set_nick(self, nick: str) -> None:

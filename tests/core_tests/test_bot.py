@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import contextmanager
+from copy import deepcopy
 from itertools import product
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock, Mock, call, patch
@@ -44,6 +45,7 @@ from tests.util.mock_bot import MockBot, MockBotFactory
 from tests.util.mock_config import MockConfig
 from tests.util.mock_conn import MockClient
 from tests.util.mock_db import MockDB
+from tests.util.mock_irc_client import MockIrcClient
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -157,10 +159,8 @@ async def test_migrate_db(
 async def test_connect_clients(mock_bot: MockBot) -> None:
     conn = await mock_bot.build_client(MockClient)
     mock_bot.add_connection("foo", conn)
-    future = mock_bot.loop.create_future()
-    future.set_result(True)
-    mock_bot.plugin_manager.load_all = load_mock = MagicMock()
-    load_mock.return_value = future
+    mock_bot.plugin_manager.load_all = load_mock = AsyncMock()
+    load_mock.return_value = True
     await CloudBot._init_routine(mock_bot)
     assert load_mock.mock_calls == [call(mock_bot.base_dir / "plugins")]
     assert conn.mock_calls == [("try_connect", (), {})]
@@ -185,6 +185,7 @@ async def test_start_plugin_reload(tmp_path: Path) -> None:
         call.plugin_reloader.start(str(plugin_dir)),
         call.config_reloader.start(),
         call.observer.start(),
+        call._start_connections([]),
     ]
 
 
@@ -537,29 +538,62 @@ class TestProcessing:
         assert sorted(run_hooks, key=id) == sorted([full_hook], key=id)
 
 
-async def test_reload_config(mock_bot: MockBot) -> None:
-    conn = await mock_bot.build_client(MockClient)
-    mock_bot.add_connection("foo", conn)
-    mock_bot.config_manager.load_config = MagicMock()
-    runs: list[Hook[Any, Any]] = []
+class TestReloadConfig:
+    async def test_reload_config(self, mock_bot: MockBot) -> None:
+        existing_config = deepcopy(mock_bot.settings)
+        existing_config.connections.append(ConnConfig(name="foo", nick="nick"))
+        existing_config.repo_link = "foo"
 
-    @hook.config()
-    @hook.config()
-    async def coro(hook: Hook[Any, Any]) -> None:
-        runs.append(hook)
+        mock_bot.config_manager.update(
+            existing_config.model_dump(mode="json", by_alias=True)
+        )
+        conn = await mock_bot.build_client(MockClient, name="foo")
+        mock_bot.add_connection("foo", conn)
+        runs: list[Hook[Any, Any]] = []
 
-    plugin = MagicMock()
-    config_hook = ConfigHook(
-        plugin, ConfigFuncHook.get_hook(coro, raise_on_missing=True)
-    )
+        @hook.config()
+        @hook.config()
+        async def coro(hook: Hook[Any, Any]) -> None:
+            runs.append(hook)
 
-    mock_bot.plugin_manager.config_hooks.append(config_hook)
+        plugin = MagicMock()
+        config_hook = ConfigHook(
+            plugin, ConfigFuncHook.get_hook(coro, raise_on_missing=True)
+        )
 
-    mock_bot.config_manager.load_config.assert_not_called()
-    await CloudBot.reload_config(mock_bot)
-    assert conn.mock_calls == [("reload", (), {})]
-    mock_bot.config_manager.load_config.assert_called()
-    assert runs == [config_hook]
+        mock_bot.plugin_manager.config_hooks.append(config_hook)
+
+        new_config = deepcopy(mock_bot.settings)
+        new_config.repo_link = "foobar"
+        assert mock_bot.settings.repo_link == "foo"
+        mock_bot.config_manager.update(
+            new_config.model_dump(mode="json", by_alias=True)
+        )
+        await CloudBot.reload_config(mock_bot.as_cloudbot())
+        assert mock_bot.settings.repo_link == "foobar"
+        assert mock_bot.connections["foo"] is conn
+        assert conn.mock_calls == [("reload", (), {})]
+        assert runs == [config_hook]
+
+    async def test_create_new_connections(self, mock_bot: MockBot) -> None:
+        new_config = deepcopy(mock_bot.settings)
+        new_config.connections.append(ConnConfig(name="foo", nick="nick"))
+        mock_bot.config_manager.update(
+            new_config.model_dump(mode="json", by_alias=True)
+        )
+        assert len(mock_bot.connections) == 0
+        await CloudBot.reload_config(mock_bot.as_cloudbot())
+        assert "foo" in mock_bot.connections
+        conn = mock_bot.connections["foo"]
+        assert isinstance(conn, MockIrcClient)
+        assert conn.mock_calls == [("try_connect", (), {})]
+
+    async def test_remove_existing_conns(self, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(MockClient)
+        mock_bot.add_connection(conn.name, conn)
+        assert len(mock_bot.connections) == 1
+        await CloudBot.reload_config(mock_bot.as_cloudbot())
+        assert len(mock_bot.connections) == 0
 
 
 @pytest.mark.parametrize(
@@ -574,7 +608,6 @@ def test_clean_name(text: str, result: str) -> None:
     assert clean_name(text) == result
 
 
-@pytest.mark.asyncio
 async def test_get_cmd_regex(mock_bot: MockBot) -> None:
     event = IncomingEvent(
         bot=mock_bot,
