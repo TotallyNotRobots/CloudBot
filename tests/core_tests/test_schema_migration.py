@@ -6,13 +6,18 @@ from typing import TYPE_CHECKING
 import alembic
 import alembic.config
 import pytest
+from alembic.runtime.migration import MigrationContext
+from alembic.script import ScriptDirectory
+from sqlalchemy import Engine, inspect, text
 
 from cloudbot.db import db_init, get_db_version, get_schema_version
 from cloudbot.util import database
+from tests.util.mock_db import MockDB
 
 if TYPE_CHECKING:
-    from tests.util.mock_bot import MockBotFactory
-    from tests.util.mock_db import MockDB
+    from collections.abc import Generator
+
+    from tests.util.mock_bot import MockBot, MockBotFactory
 
 
 async def test_empty_init(
@@ -135,3 +140,152 @@ async def test_get_schema_version(
     )
     assert Path.cwd().resolve() == original_cwd
     assert get_schema_version(cfg) != ""
+
+
+class TestDatabaseMove:
+    """Test the checks done before moving data between databases"""
+
+    @pytest.fixture
+    def old_db(self, tmp_path: Path) -> Generator[MockDB]:
+        with MockDB(f"sqlite:///{tmp_path / 'old.db'!s}", True) as db:
+            yield db
+
+    @staticmethod
+    def add_table(engine: Engine) -> None:
+        with engine.begin() as conn:
+            conn.execute(text("create table some_data(a varchar)"))
+            conn.execute(text("insert into some_data values ('foo')"))
+
+    @staticmethod
+    def stamp(engine: Engine, revision: str = "heads") -> None:
+        cfg = alembic.config.Config("alembic.ini", "pyproject.toml")
+        with engine.begin() as conn:
+            MigrationContext.configure(conn).stamp(
+                ScriptDirectory.from_config(cfg), revision
+            )
+
+    @staticmethod
+    def get_bot(
+        factory: MockBotFactory,
+        mock_db: MockDB,
+        old_db: MockDB,
+        *,
+        migrate_db: bool = True,
+        upgrade_schema: bool = True,
+    ) -> MockBot:
+        return factory(
+            db=mock_db,
+            base_dir=Path.cwd(),
+            config={
+                "old_database": str(old_db.engine.url),
+                "migrate_db": migrate_db,
+                "upgrade_schema": upgrade_schema,
+            },
+        )
+
+    @staticmethod
+    def get_errors(caplog: pytest.LogCaptureFixture) -> list[str]:
+        return [
+            record.getMessage()
+            for record in caplog.records
+            if record.levelname == "CRITICAL"
+        ]
+
+    @pytest.mark.parametrize("revision", [None, "263108d18172"])
+    @pytest.mark.parametrize("upgrade_schema", [True, False])
+    async def test_old_database_outdated(
+        self,
+        mock_db: MockDB,
+        old_db: MockDB,
+        mock_bot_factory: MockBotFactory,
+        caplog_bot: pytest.LogCaptureFixture,
+        revision: str | None,
+        upgrade_schema: bool,
+    ) -> None:
+        self.add_table(old_db.engine)
+        if revision:
+            self.stamp(old_db.engine, revision)
+
+        bot = self.get_bot(
+            mock_bot_factory, mock_db, old_db, upgrade_schema=upgrade_schema
+        )
+
+        assert not db_init(bot)
+        [error] = self.get_errors(caplog_bot)
+        assert 'the schema of "old_database" is out of date' in error
+        # Neither database should be changed
+        assert inspect(mock_db.engine).get_table_names() == []
+        with old_db.engine.connect() as conn:
+            rows = conn.execute(text("select * from some_data")).fetchall()
+
+        assert rows == [("foo",)]
+
+    @pytest.mark.parametrize("revision", [None, "263108d18172", "heads"])
+    async def test_target_not_empty(
+        self,
+        mock_db: MockDB,
+        old_db: MockDB,
+        mock_bot_factory: MockBotFactory,
+        caplog_bot: pytest.LogCaptureFixture,
+        revision: str | None,
+    ) -> None:
+        self.add_table(old_db.engine)
+        self.stamp(old_db.engine)
+        self.add_table(mock_db.engine)
+        if revision:
+            self.stamp(mock_db.engine, revision)
+
+        tables = inspect(mock_db.engine).get_table_names()
+        bot = self.get_bot(mock_bot_factory, mock_db, old_db)
+
+        assert not db_init(bot)
+        [error] = self.get_errors(caplog_bot)
+        assert 'the target "database" is not empty' in error
+        assert inspect(mock_db.engine).get_table_names() == tables
+
+    async def test_target_table_without_rows(
+        self, mock_db: MockDB, old_db: MockDB, mock_bot_factory: MockBotFactory
+    ) -> None:
+        with mock_db.engine.begin() as conn:
+            conn.execute(text("create table some_data(a varchar)"))
+
+        assert not db_init(self.get_bot(mock_bot_factory, mock_db, old_db))
+
+    async def test_all_errors_reported(
+        self,
+        mock_db: MockDB,
+        old_db: MockDB,
+        mock_bot_factory: MockBotFactory,
+        caplog_bot: pytest.LogCaptureFixture,
+    ) -> None:
+        self.add_table(old_db.engine)
+        self.add_table(mock_db.engine)
+        bot = self.get_bot(mock_bot_factory, mock_db, old_db)
+
+        assert not db_init(bot)
+        assert len(self.get_errors(caplog_bot)) == 2
+
+    @pytest.mark.parametrize("target_stamped", [True, False])
+    async def test_allowed(
+        self,
+        mock_db: MockDB,
+        old_db: MockDB,
+        mock_bot_factory: MockBotFactory,
+        target_stamped: bool,
+    ) -> None:
+        """An empty target may have already been stamped by alembic"""
+        self.add_table(old_db.engine)
+        self.stamp(old_db.engine)
+        if target_stamped:
+            self.stamp(mock_db.engine)
+
+        assert db_init(self.get_bot(mock_bot_factory, mock_db, old_db))
+
+    async def test_move_disabled(
+        self, mock_db: MockDB, old_db: MockDB, mock_bot_factory: MockBotFactory
+    ) -> None:
+        self.add_table(old_db.engine)
+        self.add_table(mock_db.engine)
+        bot = self.get_bot(mock_bot_factory, mock_db, old_db, migrate_db=False)
+
+        assert db_init(bot)

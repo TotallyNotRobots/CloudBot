@@ -4,13 +4,18 @@ import asyncio
 from contextlib import contextmanager
 from copy import deepcopy
 from itertools import product
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock, Mock, call, patch
 
+import alembic.config
 import anyio
 import pytest
+from alembic.runtime.migration import MigrationContext
+from alembic.script import ScriptDirectory
 from irclib.parser import ParamList
-from sqlalchemy import Column, String, Table
+from sqlalchemy import Column, Engine, String, Table, event, inspect
+from sqlalchemy.exc import IntegrityError
 
 import cloudbot.bot
 from cloudbot import hook
@@ -24,6 +29,7 @@ from cloudbot.bot import (
 from cloudbot.client import Client, ClientConnectError
 from cloudbot.clients.irc import IrcClient
 from cloudbot.config import ConnConfig, ConnectionConfig
+from cloudbot.db import db_init
 from cloudbot.event import EventType, IncomingEvent
 from cloudbot.hook import (
     Action,
@@ -33,6 +39,7 @@ from cloudbot.hook import (
     Priority,
     RawFuncHook,
 )
+from cloudbot.permissions import Group, GroupMember, GroupPermission
 from cloudbot.plugin_hooks import (
     CommandHook,
     ConfigHook,
@@ -42,7 +49,7 @@ from cloudbot.plugin_hooks import (
 )
 from cloudbot.reloader import ConfigReloader, PluginReloader
 from cloudbot.util import database
-from cloudbot.util.database import create_table
+from plugins import karma
 from tests.util.mock_bot import (
     CloudBotLogCaptureFixture,
     MockBot,
@@ -54,8 +61,10 @@ from tests.util.mock_db import MockDB
 from tests.util.mock_irc_client import MockIrcClient
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
-    from pathlib import Path
+    from collections.abc import Callable, Generator
+
+    from sqlalchemy.engine.interfaces import DBAPIConnection
+    from sqlalchemy.pool import ConnectionPoolEntry
 
 
 async def test_loop_not_set_in_loop(tmp_path: Path, mock_db: MockDB) -> None:
@@ -107,59 +116,244 @@ def test_deprecated_bot_var() -> None:
         _ = cloudbot.bot.bot.get()
 
 
-async def test_migrate_db(
-    mock_db: MockDB, mock_bot_factory: MockBotFactory, tmp_path: Path
-) -> None:
-    old_db_url = f"sqlite:///{tmp_path / 'database1.db'!s}"
-    with MockDB(old_db_url, True) as old_db:
-        table = Table(
-            "foobar",
-            database.metadata,
-            Column("a", String, primary_key=True),
-            Column("b", String, default="bar"),
+class TestMigrateDB:
+    """Test moving data between databases"""
+
+    @pytest.fixture
+    def old_db(self, tmp_path: Path) -> Generator[MockDB]:
+        with MockDB(f"sqlite:///{tmp_path / 'old.db'!s}", True) as db:
+            yield db
+
+    @pytest.fixture
+    def make_bot(
+        self, mock_db: MockDB, old_db: MockDB, mock_bot_factory: MockBotFactory
+    ) -> Callable[..., MockBot]:
+        def _make_bot(**config: Any) -> MockBot:
+            old_db_url = str(old_db.engine.url)
+            bot = mock_bot_factory(
+                db=mock_db,
+                base_dir=Path.cwd(),
+                config={
+                    "old_database": old_db_url,
+                    "migrate_db": True,
+                    **config,
+                },
+            )
+            bot.do_db_migrate = True
+            bot.old_db = old_db_url
+            return bot
+
+        return _make_bot
+
+    @staticmethod
+    def add_permissions(db: MockDB) -> None:
+        for table in (Group, GroupMember, GroupPermission):
+            db.create_table(table)
+
+        db.add_row(Group, connection="net", name="admins", config=True)
+        db.add_row(
+            GroupMember,
+            connection="net",
+            group_id="admins",
+            mask="user!name@host",
+            config=True,
+        )
+        db.add_row(
+            GroupPermission,
+            connection="net",
+            group_id="admins",
+            name="botcontrol",
+            config=True,
         )
 
-        other_table = Table(
-            "foobar1",
-            database.metadata,
-            Column("a", String, primary_key=True),
-            Column("b", String, default="bar"),
-        )
+    @pytest.mark.usefixtures("temp_metadata")
+    async def test_move(
+        self, mock_db: MockDB, old_db: MockDB, make_bot: Callable[..., MockBot]
+    ) -> None:
+        def make_table(name: str) -> Table:
+            return Table(
+                name,
+                database.metadata,
+                Column("a", String, primary_key=True),
+                Column("b", String, default="bar"),
+            )
 
-        _ = Table(
-            "foobar2",
-            database.metadata,
-            Column("a", String, primary_key=True),
-            Column("b", String, default="bar"),
-        )
-
-        create_table(table, old_db.engine)
-        create_table(other_table, old_db.engine)
-        mock_bot = mock_bot_factory(
-            db=mock_db, config={"old_database": old_db_url, "migrate_db": True}
-        )
-
-        mock_bot.do_db_migrate = True
-        mock_bot.old_db = old_db_url
-
+        table = make_table("foobar")
+        empty_table = make_table("foobar1")
+        missing_table = make_table("foobar2")
+        old_db.create_table(table)
+        old_db.create_table(empty_table)
         old_db.add_row(table, a="blah")
-
         old_db.add_row(table, a="blah1", b="thing")
+        old_db.add_row(table, a="blah2", b=None)
+        data = [("blah", "bar"), ("blah1", "thing"), ("blah2", None)]
+        assert old_db.get_data(table) == data
+        old_db.session.remove()
 
-        old_db.add_row(table, a="blah2", b="thing2")
+        await CloudBot._init_routine(make_bot().as_cloudbot())
 
-        assert old_db.get_data(table) == [
-            ("blah", "bar"),
-            ("blah1", "thing"),
-            ("blah2", "thing2"),
-        ]
-        await CloudBot._init_routine(mock_bot)
-        assert mock_db.get_data(table) == [
-            ("blah", "bar"),
-            ("blah1", "thing"),
-            ("blah2", "thing2"),
-        ]
+        assert mock_db.get_data(table) == data
         assert old_db.get_data(table) == []
+        tables = inspect(mock_db.engine).get_table_names()
+        assert empty_table.name not in tables
+        assert missing_table.name not in tables
+
+    async def test_matching_config_permissions(
+        self, mock_db: MockDB, old_db: MockDB, make_bot: Callable[..., MockBot]
+    ) -> None:
+        """Groups from the config will already exist in the old database"""
+        self.add_permissions(old_db)
+        old_db.session.remove()
+        bot = make_bot(
+            connections=[
+                {
+                    "type": "irc",
+                    "name": "net",
+                    "nick": "TestBot",
+                    "connection": {"server": "irc.example.com"},
+                    "permissions": {
+                        "admins": {
+                            "users": ["user!name@host"],
+                            "perms": ["botcontrol"],
+                        }
+                    },
+                }
+            ]
+        )
+
+        await CloudBot._init_routine(bot.as_cloudbot())
+
+        assert mock_db.get_data(Group) == [("net", "admins", True)]
+        assert mock_db.get_data(GroupMember) == [
+            ("net", "admins", "user!name@host", True)
+        ]
+        assert mock_db.get_data(GroupPermission) == [
+            ("net", "admins", "botcontrol", True)
+        ]
+        assert old_db.get_data(Group) == []
+
+    async def test_foreign_keys(
+        self, mock_db: MockDB, old_db: MockDB, make_bot: Callable[..., MockBot]
+    ) -> None:
+        """Foreign keys are only enforced by default outside of SQLite"""
+
+        def enable_foreign_keys(
+            connection: DBAPIConnection, _record: ConnectionPoolEntry
+        ) -> None:
+            cursor = connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
+
+        event.listen(Engine, "connect", enable_foreign_keys)
+        try:
+            self.add_permissions(old_db)
+            old_db.session.remove()
+            await CloudBot._init_routine(make_bot().as_cloudbot())
+        finally:
+            event.remove(Engine, "connect", enable_foreign_keys)
+
+        for table in (Group, GroupMember, GroupPermission):
+            assert len(mock_db.get_data(table)) == 1
+            assert old_db.get_data(table) == []
+
+    @pytest.mark.usefixtures("temp_metadata")
+    async def test_failure_keeps_old_data(
+        self, mock_db: MockDB, old_db: MockDB, make_bot: Callable[..., MockBot]
+    ) -> None:
+        tables = [
+            Table(
+                name, database.metadata, Column("a", String, primary_key=True)
+            )
+            for name in ("first", "second")
+        ]
+        for table in tables:
+            old_db.create_table(table)
+            old_db.add_row(table, a="foo")
+
+        old_db.session.remove()
+        # Conflict with the last table, after the first has been copied
+        mock_db.create_table(tables[1])
+        mock_db.add_row(tables[1], a="foo")
+
+        with pytest.raises(IntegrityError):
+            await CloudBot._init_routine(make_bot().as_cloudbot())
+
+        for table in tables:
+            assert old_db.get_data(table) == [("foo",)]
+
+    async def test_disabled_plugin(
+        self, mock_db: MockDB, old_db: MockDB, make_bot: Callable[..., MockBot]
+    ) -> None:
+        old_db.create_table(karma.Karma)
+        old_db.add_row(
+            karma.Karma, name="nick", chan="#chan", thing="foo", score=1
+        )
+        old_db.session.remove()
+        bot = make_bot(
+            plugin_loading={"use_whitelist": False, "blacklist": ["karma"]}
+        )
+
+        await CloudBot._init_routine(bot.as_cloudbot())
+
+        assert mock_db.get_data(karma.Karma) == [("nick", "#chan", "foo", 1)]
+
+    async def test_bot_not_started(
+        self, mock_db: MockDB, old_db: MockDB, make_bot: Callable[..., MockBot]
+    ) -> None:
+        """Only the move should be done, without running any plugin hooks"""
+        old_db.create_table(karma.Karma)
+        # This row is removed by an on_start hook
+        old_db.add_row(
+            karma.Karma, name="nick", chan="nick", thing="foo", score=1
+        )
+        old_db.session.remove()
+        bot = make_bot(
+            connections=[
+                {
+                    "type": "irc",
+                    "name": "net",
+                    "nick": "TestBot",
+                    "connection": {"server": "irc.example.com"},
+                }
+            ]
+        )
+        bot.stopped_future = stopped = asyncio.Future[bool]()
+
+        with patch.object(
+            bot.plugin_manager,
+            "get_plugin_tables",
+            wraps=bot.plugin_manager.get_plugin_tables,
+        ) as get_tables:
+            await CloudBot._init_routine(bot.as_cloudbot())
+
+        assert get_tables.mock_calls == [call(bot.plugin_dir)]
+        assert stopped.result() is False
+        assert mock_db.get_data(karma.Karma) == [("nick", "nick", "foo", 1)]
+        assert dict(bot.connections) == {}
+        assert dict(bot.plugin_manager.plugins) == {}
+
+    async def test_startup_checks(
+        self, mock_db: MockDB, old_db: MockDB, make_bot: Callable[..., MockBot]
+    ) -> None:
+        """Test the whole process, then starting again with the same config"""
+        old_db.create_table(karma.Karma)
+        old_db.add_row(
+            karma.Karma, name="nick", chan="#chan", thing="foo", score=1
+        )
+        old_db.session.remove()
+        cfg = alembic.config.Config("alembic.ini", "pyproject.toml")
+        with old_db.engine.begin() as conn:
+            MigrationContext.configure(conn).stamp(
+                ScriptDirectory.from_config(cfg), "heads"
+            )
+
+        bot = make_bot(upgrade_schema=True)
+        assert db_init(bot)
+        await CloudBot._init_routine(bot.as_cloudbot())
+        assert mock_db.get_data(karma.Karma) == [("nick", "#chan", "foo", 1)]
+
+        # The target is no longer empty
+        assert not db_init(bot)
 
 
 async def test_connect_clients(mock_bot: MockBot) -> None:
