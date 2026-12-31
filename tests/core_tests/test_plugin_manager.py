@@ -726,10 +726,7 @@ async def test_launch(
     caplog_bot.clear()
     result = await mock_manager.launch(event.hook, event)
     if do_sieve:
-        if sieve_allow and not sieve_error:
-            expected_post = 2
-        else:
-            expected_post = 1
+        expected_post = 2 if sieve_allow and not sieve_error else 1
     else:
         expected_post = 1
 
@@ -820,10 +817,7 @@ async def test_launch_async(
     caplog_bot.clear()
     result = await mock_manager.launch(event.hook, event)
     if do_sieve:
-        if sieve_allow and not sieve_error:
-            expected_post = 2
-        else:
-            expected_post = 1
+        expected_post = 2 if sieve_allow and not sieve_error else 1
     else:
         expected_post = 1
 

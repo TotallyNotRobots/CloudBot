@@ -52,9 +52,7 @@ def upgrade() -> None:
         [
             {"conn": conn, "loc": row["loc"], "nick": row["nick"]}
             for row in bind.execute(sa.select(old_table)).mappings().all()
-            for conn in bot_instance.get_or_raise()
-            .get_connection_configs()
-            .keys()
+            for conn in bot_instance.get_or_raise().get_connection_configs()
         ],
     )
     op.drop_table(old_table.name)

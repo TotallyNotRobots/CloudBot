@@ -242,10 +242,7 @@ def join(
     parts = text.split(None, 1)
     target = parts.pop(0)
 
-    if parts:
-        key = parts.pop(0)
-    else:
-        key = None
+    key = parts.pop(0) if parts else None
 
     if not target.startswith("#"):
         target = f"#{target}"
@@ -256,10 +253,7 @@ def join(
 
 
 def parse_targets(text: str, chan):
-    if text:
-        targets = text
-    else:
-        targets = chan
+    targets = text or chan
 
     return targets.split()
 

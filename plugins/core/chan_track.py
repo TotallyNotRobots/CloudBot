@@ -422,10 +422,7 @@ def parse_names_item(
 
     user_status.sort(key=attrgetter("level"), reverse=True)
 
-    if has_userhost:
-        prefix = Prefix.parse(item)
-    else:
-        prefix = Prefix(item)
+    prefix = Prefix.parse(item) if has_userhost else Prefix(item)
 
     return prefix.nick, prefix.user, prefix.host, user_status
 
@@ -559,10 +556,7 @@ def perm_check(chan, conn: Client | None, nick) -> bool:
         return False
 
     status = memb.status
-    if status and status[0].level > 1:
-        return True
-
-    return False
+    return bool(status) and status[0].level > 1
 
 
 @hook.command(permissions=["botcontrol"], autohelp=False)
@@ -659,10 +653,8 @@ def clean_pms(bot: AbstractBot) -> None:
                 to_delete.add(nick)
 
         for nick in to_delete:
-            try:
+            with suppress(LookupError):
                 del pms.users[nick]
-            except LookupError:
-                pass
 
 
 @hook.irc_raw("JOIN", do_sieve=False)
@@ -782,10 +774,7 @@ def on_chghost(conn: Client, nick, irc_paramlist) -> None:
 
 @hook.irc_raw("AWAY", do_sieve=False)
 def on_away(conn: Client, nick, irc_paramlist) -> None:
-    if irc_paramlist:
-        reason = irc_paramlist[0]
-    else:
-        reason = None
+    reason = irc_paramlist[0] if irc_paramlist else None
 
     user = get_users(conn).getuser(nick)
     user.is_away = reason is not None

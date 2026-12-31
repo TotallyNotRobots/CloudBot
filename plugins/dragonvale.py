@@ -36,7 +36,7 @@ def dragonsearch(text: str, reply: EventReply) -> str:
         reply(f"The API returned error code {r.status_code}.")
         raise
 
-    if not r.status_code == 200:
+    if r.status_code != 200:
         return f"The API returned error code {r.status_code}."
 
     data = r.json()["items"][0]
@@ -66,8 +66,11 @@ def egg_calculator(text: str) -> str:
 
     r = requests.get(egg_calc_url, params=params, timeout=5)
     soup = parse_soup(r.text)
-    dragons: list[str] = []
-    for line in soup.find_all("td", {"class": "views-field views-field-title"}):
-        dragons.append(line.text.replace("\n", "").strip())
+    dragons: list[str] = [
+        line.text.replace("\n", "").strip()
+        for line in soup.find_all(
+            "td", {"class": "views-field views-field-title"}
+        )
+    ]
 
     return ", ".join(dragons)

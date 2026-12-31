@@ -253,10 +253,7 @@ class CoinMarketCapAPI:
         if currency not in self.get_fiat_currency_map().symbols:
             raise UnknownFiatCurrencyError(currency)
 
-        if self.show_btc:
-            convert = f"{currency},BTC"
-        else:
-            convert = currency
+        convert = f"{currency},BTC" if self.show_btc else currency
 
         data = self.request(
             "cryptocurrency/quotes/latest",
@@ -317,7 +314,7 @@ def init_api(bot: AbstractBot) -> None:
 
 
 class Alias:
-    __slots__ = ("name", "cmds")
+    __slots__ = ("cmds", "name")
 
     def __init__(self, symbol: str, *cmds: str) -> None:
         self.name = symbol
@@ -345,10 +342,7 @@ def crypto_command(text: str, event: CommandEvent) -> str:
     args = text.split()
     ticker = args.pop(0)
 
-    if args:
-        currency = args.pop(0).upper()
-    else:
-        currency = "USD"
+    currency = args.pop(0).upper() if args else "USD"
 
     try:
         data = api.get_quote(ticker, currency)

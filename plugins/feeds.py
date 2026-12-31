@@ -72,13 +72,7 @@ def rss(text: str) -> str:
     if not feed.entries:
         return "Feed not found."
 
-    out: list[str] = []
-    for item in feed.entries[:limit]:
-        out.append(format_item(item))
-
-    if "title" in feed.feed:
-        start = f"\x02{feed.feed.title}\x02: "
-    else:
-        start = ""
+    out: list[str] = [format_item(item) for item in feed.entries[:limit]]
+    start = f"\x02{feed.feed.title}\x02: " if "title" in feed.feed else ""
 
     return start + ", ".join(out)

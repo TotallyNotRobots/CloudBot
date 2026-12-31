@@ -67,7 +67,7 @@ def locate(text: str, bot: AbstractBot) -> str:
     tags = result["types"]
 
     # if 'political' is not the only tag, remove it.
-    if not tags == ["political"]:
+    if tags != ["political"]:
         tags = [x for x in result["types"] if x != "political"]
 
     tags = ", ".join(tags).replace("_", " ")

@@ -24,10 +24,7 @@ def xkcd_info(xkcd_id, url=False) -> str:
     )
     date_str = date.strftime("%d %B %Y")
 
-    if url:
-        url = f" | {XKCD_URL / xkcd_id.replace('/', '')}"
-    else:
-        url = ""
+    url = f" | {XKCD_URL / xkcd_id.replace('/', '')}" if url else ""
 
     return f"xkcd: \x02{data['title']}\x02 ({date_str}){url}"
 

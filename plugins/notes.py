@@ -87,10 +87,7 @@ def add_note(db: Session, server: str, user: str, text: str) -> None:
     )
     max_id = db.execute(id_query).scalar()
 
-    if max_id is None:
-        note_id = 1
-    else:
-        note_id = max_id + 1
+    note_id = 1 if max_id is None else max_id + 1
 
     db.add(
         Note(

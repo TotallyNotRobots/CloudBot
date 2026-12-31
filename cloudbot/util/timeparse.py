@@ -69,17 +69,13 @@ TIME_FORMATS = [
     rf"{SEC_CLOCK}",
 ]
 
-MULTIPLIERS = dict(
-    [
-        # ('years',  60 * 60 * 24 * 365),
-        # ('months', 60 * 60 * 24 * 30),
-        ("weeks", 60 * 60 * 24 * 7),
-        ("days", 60 * 60 * 24),
-        ("hours", 60 * 60),
-        ("mins", 60),
-        ("secs", 1),
-    ]
-)
+MULTIPLIERS: dict[str, int] = {
+    "weeks": 60 * 60 * 24 * 7,
+    "days": 60 * 60 * 24,
+    "hours": 60 * 60,
+    "mins": 60,
+    "secs": 1,
+}
 
 
 def _interpret_as_minutes(

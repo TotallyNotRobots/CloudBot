@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
     from cloudbot.typedefs import AsyncCallable
 
-__all__ = ["RegexHookKwargs", "RegexFuncHook", "regex"]
+__all__ = ["RegexFuncHook", "RegexHookKwargs", "regex"]
 
 _P = ParamSpec("_P")
 

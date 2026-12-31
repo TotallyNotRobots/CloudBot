@@ -167,9 +167,6 @@ def size(b: float, system: System = traditional) -> str | None:
     amount = int(b / factor)
     if isinstance(suffix, tuple):
         singular, multiple = suffix
-        if amount == 1:
-            suffix = singular
-        else:
-            suffix = multiple
+        suffix = singular if amount == 1 else multiple
 
     return str(amount) + suffix

@@ -147,10 +147,7 @@ async def do_joins(conn: IrcClient) -> None:
             key = channel.get("key")
         elif isinstance(channel, list):
             chan = channel[0]
-            if len(channel) > 1:
-                key = channel[1]
-            else:
-                key = None
+            key = channel[1] if len(channel) > 1 else None
         elif " " in channel:
             chan, key = channel.split(None, 1)
         else:

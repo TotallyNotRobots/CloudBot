@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     from sqlalchemy.engine import Engine
     from sqlalchemy.engine.mock import MockConnection
 
-__all__ = ("metadata", "base", "Base", "Session", "configure")
+__all__ = ("Base", "Session", "base", "configure", "metadata")
 
 
 class Base(MappedAsDataclass, DeclarativeBase):

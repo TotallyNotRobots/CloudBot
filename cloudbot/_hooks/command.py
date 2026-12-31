@@ -22,10 +22,10 @@ if TYPE_CHECKING:
     from cloudbot.typedefs import AsyncCallable
 
 __all__ = [
-    "valid_command_re",
-    "CommandHookKwargs",
     "CommandFuncHook",
+    "CommandHookKwargs",
     "command",
+    "valid_command_re",
 ]
 
 valid_command_re = re.compile(r"^\w+$")

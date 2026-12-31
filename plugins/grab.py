@@ -70,10 +70,7 @@ def moregrab(text: str, chan: str, conn: Client) -> str | list[str]:
 
 def check_grabs(name: str, quote: str, chan: str) -> bool:
     try:
-        if quote in grab_cache[chan.casefold()][name.casefold()]:
-            return True
-
-        return False
+        return quote in grab_cache[chan.casefold()][name.casefold()]
     except KeyError:
         return False
 
@@ -141,7 +138,7 @@ def grab(text: str, nick: str, chan: str, db: Session, conn: Client) -> str:
 def format_grab(name: str, quote: str) -> str:
     # add nonbreaking space to nicks to avoid highlighting people with printed grabs
     name = f"{name[0]}\u200b{name[1:]}"
-    if quote.startswith("\x01ACTION") or quote.startswith("*"):
+    if quote.startswith(("\x01ACTION", "*")):
         quote = quote.replace("\x01ACTION", "").replace("\x01", "")
         return f"* {name}{quote}"
 

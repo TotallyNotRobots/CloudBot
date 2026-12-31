@@ -15,9 +15,15 @@ if TYPE_CHECKING:
 
     from cloudbot.client import Client
 
+
+def _make_newline_trans_table() -> dict[int, None]:
+    charmap: dict[str, None] = dict.fromkeys(NEWLINE_CHARS)
+    return str.maketrans(charmap)
+
+
 NEWLINE_CHARS = "\r\n\0"
 BYTES_NEWLINE_CHARS = b"\r\n\0"
-NEW_LINE_TRANS_TBL = str.maketrans({c: None for c in NEWLINE_CHARS})
+NEW_LINE_TRANS_TBL = _make_newline_trans_table()
 BYTES_TRANS_TBL = bytes.maketrans(b"", b"")
 
 
