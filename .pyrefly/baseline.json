@@ -995,20 +995,6 @@
       "severity": "error"
     },
     {
-      "column": 33,
-      "path": "plugins/core/hook_stats.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`stats_sieve` is missing an annotation for parameter `error`",
-      "severity": "error"
-    },
-    {
-      "column": 58,
-      "path": "plugins/core/hook_stats.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`stats_sieve` is missing an annotation for parameter `launched_hook`",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/core/hook_stats.py",
       "name": "unsupported-operation",
@@ -1240,38 +1226,10 @@
       "severity": "error"
     },
     {
-      "column": 19,
-      "path": "plugins/core/log.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `name`",
-      "severity": "error"
-    },
-    {
-      "column": 36,
-      "path": "plugins/core/log.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`format_irc_event` is missing an annotation for parameter `args`",
-      "severity": "error"
-    },
-    {
       "column": 35,
       "path": "plugins/core/log.py",
       "name": "unsupported-operation",
       "concise_description": "`None` is not subscriptable",
-      "severity": "error"
-    },
-    {
-      "column": 38,
-      "path": "plugins/core/log.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `name`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "plugins/core/log.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `name`",
       "severity": "error"
     },
     {
@@ -1286,13 +1244,6 @@
       "path": "plugins/core/log.py",
       "name": "unsupported-operation",
       "concise_description": "`+` is not supported between `None` and `Literal['\\r\\n']`",
-      "severity": "error"
-    },
-    {
-      "column": 33,
-      "path": "plugins/core/log.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `name`",
       "severity": "error"
     },
     {
@@ -1387,59 +1338,10 @@
       "severity": "error"
     },
     {
-      "column": 53,
-      "path": "plugins/core/regex_chans.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`change_status` is missing an annotation for parameter `status`",
-      "severity": "error"
-    },
-    {
       "column": 38,
       "path": "plugins/core/regex_chans.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `str | None` is not assignable to parameter `chan` with type `str` in function `parse_args`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "plugins/core/regex_chans.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `name`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/core/regex_chans.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `startswith`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/core/regex_chans.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `Client | None` is not assignable to parameter `conn` with type `Client` in function `get_status`",
-      "severity": "error"
-    },
-    {
-      "column": 39,
-      "path": "plugins/core/regex_chans.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `str | None` is not assignable to parameter `chan` with type `str` in function `get_status`",
-      "severity": "error"
-    },
-    {
-      "column": 17,
-      "path": "plugins/core/regex_chans.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `name`",
-      "severity": "error"
-    },
-    {
-      "column": 13,
-      "path": "plugins/core/regex_chans.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `name`",
       "severity": "error"
     },
     {
@@ -3382,13 +3284,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/plugin_tests/test_cap.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `memory`",
-      "severity": "error"
-    },
-    {
       "column": 19,
       "path": "tests/plugin_tests/test_chan_log.py",
       "name": "implicit-any-parameter",
@@ -3564,13 +3459,6 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_call` is missing an annotation for parameter `func`",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "tests/plugin_tests/test_data_plugins.py",
       "name": "implicit-any-parameter",
@@ -3606,20 +3494,6 @@
       "severity": "error"
     },
     {
-      "column": 9,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `nick`",
-      "severity": "error"
-    },
-    {
-      "column": 9,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `nick`",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "tests/plugin_tests/test_data_plugins.py",
       "name": "implicit-any-parameter",
@@ -3645,20 +3519,6 @@
       "path": "tests/plugin_tests/test_data_plugins.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_message_reply` is missing an annotation for parameter `cmd`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `message`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `message`",
       "severity": "error"
     },
     {
@@ -3690,24 +3550,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `action`",
-      "severity": "error"
-    },
-    {
       "column": 23,
       "path": "tests/plugin_tests/test_data_plugins.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_drinks` is missing an annotation for parameter `seed`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `action`",
       "severity": "error"
     },
     {
@@ -3746,101 +3592,10 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `action`",
-      "severity": "error"
-    },
-    {
-      "column": 12,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `action`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `action`",
-      "severity": "error"
-    },
-    {
       "column": 24,
       "path": "tests/plugin_tests/test_data_plugins.py",
       "name": "implicit-any-parameter",
       "concise_description": "`test_attacks` is missing an annotation for parameter `attack`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `action`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `message`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `action`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `message`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `action`",
-      "severity": "error"
-    },
-    {
-      "column": 16,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `message`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `action`",
-      "severity": "error"
-    },
-    {
-      "column": 20,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `message`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `action`",
-      "severity": "error"
-    },
-    {
-      "column": 5,
-      "path": "tests/plugin_tests/test_data_plugins.py",
-      "name": "missing-attribute",
-      "concise_description": "Object of class `NoneType` has no attribute `message`",
       "severity": "error"
     },
     {

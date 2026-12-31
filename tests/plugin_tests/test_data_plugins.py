@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+import inspect
 import random
 from asyncio import AbstractEventLoop
 from typing import TYPE_CHECKING
@@ -9,20 +10,33 @@ from unittest.mock import MagicMock, patch
 
 import anyio
 import pytest
+from typing_extensions import TypeVar
 
 from cloudbot.event import CommandEvent, Event
-from cloudbot.util import async_util
 from plugins import attacks, foods
+from tests.util import HookResult, wrap_hook_response, wrap_hook_response_async
+from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from cloudbot.typedefs import AsyncCallable
     from tests.util.mock_bot import MockBotFactory
 
+_T = TypeVar("_T")
 
-async def _call(func, event: Event):
-    return await async_util.run_func_with_args(
-        asyncio.get_running_loop(), func, event
+
+async def _call(
+    func: Callable[..., _T] | AsyncCallable[..., _T],
+    event: Event,
+    results: list[HookResult] | None = None,
+) -> list[HookResult]:
+    if inspect.iscoroutinefunction(func):
+        return await wrap_hook_response_async(func, event, results=results)
+
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(
+        None, wrap_hook_response, func, event, results
     )
 
 
@@ -39,24 +53,20 @@ async def _do_test(
     is_nick_valid_return: bool | None = None,
     nick: str | None = None,
     bot_nick=None,
-):
+) -> tuple[list[HookResult], MockClient]:
     plugin = importlib.import_module(f"plugins.{plugin_name}")
     mock_bot = mock_bot_factory(base_dir=await anyio.Path.cwd(), loop=loop)
+    conn = await mock_bot.build_client(MockClient, nick=bot_nick or "TestBot")
     event = Event(
         hook=MagicMock(),
         bot=mock_bot,
-        conn=MagicMock(),
+        conn=conn,
         channel="#foo",
         nick=nick or "foobar",
     )
 
-    if bot_nick:
-        event.conn.nick = bot_nick
-    else:
-        event.conn.nick = "TestBot"
-
     if loader:
-        await _call(getattr(plugin, loader), event)
+        assert await _call(getattr(plugin, loader), event) == []
 
     if data_name:
         assert getattr(plugin, data_name)
@@ -76,11 +86,11 @@ async def _do_test(
 
     if is_nick_valid is not None:
         with patch.object(cmd_event, "is_nick_valid", new=is_nick_valid):
-            res = await _call(cmd_func, cmd_event), cmd_event
+            res = await _call(cmd_func, cmd_event)
     else:
-        res = await _call(cmd_func, cmd_event), cmd_event
+        res = await _call(cmd_func, cmd_event)
 
-    return res
+    return res, conn
 
 
 @pytest.mark.parametrize(
@@ -102,7 +112,7 @@ async def _do_test(
 async def test_message_reply(
     plugin_name, loader, data_name, cmd, mock_bot_factory: MockBotFactory
 ) -> None:
-    _, event = await _do_test(
+    res, conn = await _do_test(
         plugin_name,
         loader,
         data_name,
@@ -111,8 +121,10 @@ async def test_message_reply(
         mock_bot_factory,
         None,
     )
-    assert event.conn.message.called
-    _, event = await _do_test(
+    assert len(res) == 1
+    assert res[0].return_type == "message"
+    assert conn.mock_calls == []
+    res, conn = await _do_test(
         plugin_name,
         loader,
         data_name,
@@ -120,7 +132,9 @@ async def test_message_reply(
         asyncio.get_running_loop(),
         mock_bot_factory,
     )
-    assert event.conn.message.called
+    assert len(res) == 1
+    assert res[0].return_type == "message"
+    assert conn.mock_calls == []
 
 
 @pytest.mark.parametrize(
@@ -133,7 +147,7 @@ async def test_message_reply(
 async def test_action_reply(
     plugin_name, loader, data_name, cmd, mock_bot_factory: MockBotFactory
 ) -> None:
-    _, event = await _do_test(
+    res, conn = await _do_test(
         plugin_name,
         loader,
         data_name,
@@ -141,13 +155,15 @@ async def test_action_reply(
         asyncio.get_running_loop(),
         mock_bot_factory,
     )
-    assert event.conn.action.called
+    assert len(res) == 1
+    assert res[0].return_type == "action"
+    assert conn.mock_calls == []
 
 
 @pytest.mark.parametrize("seed", list(range(0, 100, 5)))
 async def test_drinks(seed, mock_bot_factory: MockBotFactory) -> None:
     random.seed(seed)
-    _, event = await _do_test(
+    res, conn = await _do_test(
         "drinks",
         "load_drinks",
         "drink_data",
@@ -155,7 +171,9 @@ async def test_drinks(seed, mock_bot_factory: MockBotFactory) -> None:
         asyncio.get_running_loop(),
         mock_bot_factory,
     )
-    assert event.conn.action.called
+    assert len(res) == 1
+    assert res[0].return_type == "action"
+    assert conn.mock_calls == []
 
 
 @pytest.mark.parametrize(
@@ -170,7 +188,7 @@ async def test_drinks(seed, mock_bot_factory: MockBotFactory) -> None:
 async def test_text_return(
     plugin_name, loader, data_name, cmd, mock_bot_factory: MockBotFactory
 ) -> None:
-    res, _ = await _do_test(
+    res, conn = await _do_test(
         plugin_name,
         loader,
         data_name,
@@ -178,12 +196,14 @@ async def test_text_return(
         asyncio.get_running_loop(),
         mock_bot_factory,
     )
-    assert res
+    assert len(res) == 1
+    assert res[0].return_type == "return"
+    assert conn.mock_calls == []
 
 
 @pytest.mark.parametrize("food", [food.name for food in foods.BASIC_FOOD])
 async def test_foods(food, mock_bot_factory: MockBotFactory) -> None:
-    _, event = await _do_test(
+    res, conn = await _do_test(
         "foods",
         "load_foods",
         "basic_food_data",
@@ -191,8 +211,10 @@ async def test_foods(food, mock_bot_factory: MockBotFactory) -> None:
         asyncio.get_running_loop(),
         mock_bot_factory,
     )
-    assert event.conn.action.called
-    _, event = await _do_test(
+    assert len(res) == 1
+    assert res[0].return_type == "action"
+    assert conn.mock_calls == []
+    res, conn = await _do_test(
         "foods",
         "load_foods",
         "basic_food_data",
@@ -201,8 +223,10 @@ async def test_foods(food, mock_bot_factory: MockBotFactory) -> None:
         mock_bot_factory,
         None,
     )
-    assert event.conn.action.called
-    res, event = await _do_test(
+    assert len(res) == 1
+    assert res[0].return_type == "action"
+    assert conn.mock_calls == []
+    res, conn = await _do_test(
         "foods",
         "load_foods",
         "basic_food_data",
@@ -211,13 +235,14 @@ async def test_foods(food, mock_bot_factory: MockBotFactory) -> None:
         mock_bot_factory,
         is_nick_valid_return=False,
     )
-    assert res
-    event.conn.action.assert_not_called()
+    assert len(res) == 1
+    assert res[0].return_type == "return"
+    assert conn.mock_calls == []
 
 
 @pytest.mark.parametrize("attack", [*attacks.ATTACKS])
 async def test_attacks(attack, mock_bot_factory: MockBotFactory) -> None:
-    _, event = await _do_test(
+    res, conn = await _do_test(
         "attacks",
         "load_attacks",
         "attack_data",
@@ -226,12 +251,16 @@ async def test_attacks(attack, mock_bot_factory: MockBotFactory) -> None:
         mock_bot_factory,
     )
 
-    if attack.response == attacks.RespType.ACTION:
-        assert event.conn.action.called
-    else:
-        assert event.conn.message.called
+    assert len(res) == 1
 
-    _, event = await _do_test(
+    if attack.response == attacks.RespType.ACTION:
+        assert res[0].return_type == "action"
+    else:
+        assert res[0].return_type == "message"
+
+    assert conn.mock_calls == []
+
+    res, conn = await _do_test(
         "attacks",
         "load_attacks",
         "attack_data",
@@ -240,12 +269,16 @@ async def test_attacks(attack, mock_bot_factory: MockBotFactory) -> None:
         mock_bot_factory,
     )
 
-    if attack.response == attacks.RespType.ACTION:
-        assert event.conn.action.called
-    else:
-        assert event.conn.message.called
+    assert len(res) == 1
 
-    _, event = await _do_test(
+    if attack.response == attacks.RespType.ACTION:
+        assert res[0].return_type == "action"
+    else:
+        assert res[0].return_type == "message"
+
+    assert conn.mock_calls == []
+
+    res, conn = await _do_test(
         "attacks",
         "load_attacks",
         "attack_data",
@@ -256,13 +289,17 @@ async def test_attacks(attack, mock_bot_factory: MockBotFactory) -> None:
         bot_nick="foobot",
     )
 
-    if attack.response is attacks.RespType.ACTION:
-        assert event.conn.action.called
+    assert len(res) == 1
+
+    if attack.response == attacks.RespType.ACTION:
+        assert res[0].return_type == "action"
     else:
-        assert event.conn.message.called
+        assert res[0].return_type == "message"
+
+    assert conn.mock_calls == []
 
     if not attack.require_target:
-        _, event = await _do_test(
+        res, conn = await _do_test(
             "attacks",
             "load_attacks",
             "attack_data",
@@ -272,12 +309,16 @@ async def test_attacks(attack, mock_bot_factory: MockBotFactory) -> None:
             None,
         )
 
-        if attack.response is attacks.RespType.ACTION:  # pragma: no cover
-            assert event.conn.action.called
-        else:
-            assert event.conn.message.called
+        assert len(res) == 1
 
-    res, event = await _do_test(
+        if attack.response == attacks.RespType.ACTION:
+            assert res[0].return_type == "action"
+        else:
+            assert res[0].return_type == "message"
+
+        assert conn.mock_calls == []
+
+    res, conn = await _do_test(
         "attacks",
         "load_attacks",
         "attack_data",
@@ -286,6 +327,6 @@ async def test_attacks(attack, mock_bot_factory: MockBotFactory) -> None:
         mock_bot_factory,
         is_nick_valid_return=False,
     )
-    assert res
-    event.conn.action.assert_not_called()
-    event.conn.message.assert_not_called()
+    assert len(res) == 1
+    assert res[0].return_type == "return"
+    assert conn.mock_calls == []
