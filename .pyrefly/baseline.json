@@ -3263,13 +3263,6 @@
       "severity": "warn"
     },
     {
-      "column": 38,
-      "path": "tests/core_tests/test_bot.py",
-      "name": "bad-argument-type",
-      "concise_description": "Argument `MockBot` is not assignable to parameter `self` with type `CloudBot` in function `cloudbot.bot.CloudBot._init_routine`",
-      "severity": "error"
-    },
-    {
       "column": 32,
       "path": "tests/core_tests/test_bot.py",
       "name": "bad-argument-type",

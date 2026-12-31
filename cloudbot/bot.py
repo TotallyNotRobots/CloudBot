@@ -20,7 +20,6 @@ from typing import TYPE_CHECKING, Any, Concatenate, final
 from anyio import move_on_after
 from sqlalchemy import create_engine, delete, insert, select
 from sqlalchemy import inspect as sa_inspect
-from sqlalchemy.orm import scoped_session, sessionmaker
 from typing_extensions import ParamSpec, TypeVar, deprecated, override
 from watchdog.observers import Observer
 
@@ -625,18 +624,22 @@ class CloudBot(AbstractBot):
         await self.stop(reason=reason, restart=True)
 
     async def _init_routine(self) -> None:
-        await self.create_core_tables()
-        await self.create_connections()
-
-        # Load plugins
-        await self.plugin_manager.load_all(self.plugin_dir)
-
         if self.old_db and self.do_db_migrate:
+            # This must happen before creating connections or running any hooks
+            # as they add data to the new database. Only the table definitions
+            # are needed, so the plugins are imported but not loaded.
+            self.plugin_manager.get_plugin_tables(self.plugin_dir)
             self.migrate_db(old_db_url=self.old_db)
             if self.stopped_future:
                 self.stopped_future.set_result(False)
 
             return
+
+        await self.create_core_tables()
+        await self.create_connections()
+
+        # Load plugins
+        await self.plugin_manager.load_all(self.plugin_dir)
 
         # If we we're stopped while loading plugins, cancel that and just stop
         if not self.running:
@@ -890,36 +893,37 @@ class CloudBot(AbstractBot):
             await asyncio.gather(*tasks)
 
     def migrate_db(self, *, old_db_url: str) -> None:
+        """Move all data from the old database to the current one
+
+        Data is only removed from the old database once everything is copied
+        """
         logger.info("Migrating database")
         engine: Engine = create_engine(old_db_url, future=True)
-        with (
-            scoped_session(
-                sessionmaker(bind=engine, future=True)
-            )() as old_session,
-            database.Session() as new_session,
-        ):
+        try:
             inspector = sa_inspect(engine)
-            for table in database.metadata.tables.values():
-                logger.info("Migrating table %s", table.name)
-                if not inspector.has_table(table.name):
-                    continue
+            # Sorted so that rows are added before anything which references them
+            tables = [
+                table
+                for table in database.metadata.sorted_tables
+                if inspector.has_table(table.name)
+            ]
+            with engine.begin() as old_conn, self.db_engine.begin() as new_conn:
+                for table in tables:
+                    logger.info("Migrating table %s", table.name)
+                    old_data = [
+                        row._asdict() for row in old_conn.execute(select(table))
+                    ]
+                    if not old_data:
+                        continue
 
-                old_data = (
-                    old_session.execute(select(table)).mappings().fetchall()
-                )
-                if not old_data:
-                    continue
+                    create_table(table, new_conn, checkfirst=True)
+                    new_conn.execute(insert(table), old_data)
 
-                create_table(table, self.db_engine, checkfirst=True)
-                new_session.execute(
-                    insert(table),
-                    [{k: row[k] for k in iter(row)} for row in old_data],
-                )
-                new_session.commit()
-                old_session.execute(delete(table))
-                old_session.commit()
-
-        engine.dispose()
+            with engine.begin() as old_conn:
+                for table in reversed(tables):
+                    old_conn.execute(delete(table))
+        finally:
+            engine.dispose()
 
     @property
     def plugin_dir(self) -> Path:
