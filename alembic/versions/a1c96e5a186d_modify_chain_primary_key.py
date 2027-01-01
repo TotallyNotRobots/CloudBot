@@ -13,8 +13,6 @@ from typing import TYPE_CHECKING
 import sqlalchemy as sa
 from alembic import op
 
-from cloudbot.util.database import Session
-
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
@@ -28,17 +26,17 @@ depends_on: str | Sequence[str] | None = None
 def upgrade() -> None:
     """Upgrade schema."""
     # Can't alter key, have to recreate
-    inspector = sa.inspect(op.get_bind())
+    engine = op.get_bind()
+    inspector = sa.inspect(engine)
     old_table = sa.table(
         "chain_commands",
         sa.column("hook", sa.String),
         sa.column("allowed", sa.Boolean),
     )
     if inspector.has_table(old_table.name):
-        with Session(bind=op.get_bind()) as session:
-            old_commands = (
-                session.execute(sa.select(old_table)).mappings().fetchall()
-            )
+        old_commands = (
+            engine.execute(sa.select(old_table)).mappings().fetchall()
+        )
 
         op.drop_table("chain_commands_v2", if_exists=True)
         new_table = op.create_table(
@@ -61,17 +59,17 @@ def upgrade() -> None:
 def downgrade() -> None:
     """Downgrade schema."""
     # Can't alter key, have to recreate
-    inspector = sa.inspect(op.get_bind())
+    engine = op.get_bind()
+    inspector = sa.inspect(engine)
     old_table = sa.table(
         "chain_commands_v2",
         sa.column("hook", sa.String),
         sa.column("allowed", sa.Boolean),
     )
     if inspector.has_table(old_table.name):
-        with Session(bind=op.get_bind()) as session:
-            old_commands = (
-                session.execute(sa.select(old_table)).mappings().fetchall()
-            )
+        old_commands = (
+            engine.execute(sa.select(old_table)).mappings().fetchall()
+        )
 
         op.drop_table("chain_commands", if_exists=True)
         new_table = op.create_table(

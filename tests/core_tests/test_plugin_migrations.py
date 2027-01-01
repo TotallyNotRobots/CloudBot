@@ -557,3 +557,222 @@ class TestPermissionsMigration:
             ("admins", "added!*@*", False),
             ("older", "older!*@*", False),
         ]
+
+
+class TestQuoteBooleanMigration:
+    revision: Final = "18971030c3e0"
+    previous: Final = "60f88c7765e0"
+
+    # The table definition used by the plugin before the migration
+    old_table: Final = sa.Table(
+        "quote",
+        sa.MetaData(),
+        sa.Column("chan", sa.String(25)),
+        sa.Column("nick", sa.String(25)),
+        sa.Column("add_nick", sa.String(25)),
+        sa.Column("msg", sa.String(500)),
+        sa.Column("time", sa.REAL),
+        sa.Column("deleted", sa.String(5), default=0),
+        sa.PrimaryKeyConstraint("chan", "nick", "time"),
+    )
+    new_table: Final = sa.table(
+        "new_quote",
+        sa.column("chan", sa.String),
+        sa.column("nick", sa.String),
+        sa.column("add_nick", sa.String),
+        sa.column("msg", sa.String),
+        sa.column("time", sa.REAL),
+        sa.column("deleted", sa.Boolean),
+    )
+    old_rows: Final = [
+        ("#cloudbot", "foo", "bar", FORMATTED_MESSAGE, 1429000000.5, "0"),
+        ("#cloudbot", "foo", "bar", ACTION, 1429000001.5, "1"),
+    ]
+
+    @pytest.fixture
+    def upgraded(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        with mock_db.engine.begin() as conn:
+            self.old_table.create(conn)
+            conn.execute(sa.insert(self.old_table).values(self.old_rows))
+
+        alembic.command.stamp(alembic_config, self.previous)
+        alembic.command.upgrade(alembic_config, self.revision)
+
+    @pytest.mark.usefixtures("upgraded")
+    def test_data(self, mock_db: MockDB) -> None:
+        with mock_db.engine.connect() as conn:
+            rows = conn.execute(
+                sa.select(self.new_table).order_by(self.new_table.c.time)
+            ).fetchall()
+
+        assert rows == [
+            ("#cloudbot", "foo", "bar", FORMATTED_MESSAGE, 1429000000.5, False),
+            ("#cloudbot", "foo", "bar", ACTION, 1429000001.5, True),
+        ]
+        assert not sa.inspect(mock_db.engine).has_table("quote")
+
+    @pytest.mark.usefixtures("upgraded")
+    def test_downgrade(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        alembic.command.downgrade(alembic_config, self.previous)
+
+        assert sorted(mock_db.get_data(self.old_table)) == sorted(self.old_rows)
+        assert not sa.inspect(mock_db.engine).has_table("new_quote")
+
+
+class TestTellMessageIdMigration:
+    revision: Final = "e31beb6a9203"
+    previous: Final = "18971030c3e0"
+
+    # The table definition used by the plugin before the migration
+    old_table: Final = sa.Table(
+        "tells",
+        sa.MetaData(),
+        sa.Column("connection", sa.String, index=True),
+        sa.Column("sender", sa.String),
+        sa.Column("target", sa.String, index=True),
+        sa.Column("message", sa.String),
+        sa.Column("is_read", sa.Boolean, default=False, index=True),
+        sa.Column("time_sent", sa.DateTime),
+        sa.Column("time_read", sa.DateTime),
+    )
+    new_table: Final = sa.table(
+        "tell_messages",
+        sa.column("msg_id", sa.Integer),
+        sa.column("conn", sa.String),
+        sa.column("sender", sa.String),
+        sa.column("target", sa.String),
+        sa.column("message", sa.String),
+        sa.column("is_read", sa.Boolean),
+        sa.column("time_sent", sa.DateTime),
+        sa.column("time_read", sa.DateTime),
+    )
+    sent: Final = dt.datetime(2025, 11, 17, 21, 20, 53, 433195)
+    read: Final = dt.datetime(2025, 11, 18, 8, 0, 1)
+    old_rows: Final = [
+        ("net", "foo", "bar", FORMATTED_MESSAGE, False, sent, None),
+        ("net", "bar", "foo", ACTION, True, sent, read),
+    ]
+
+    @pytest.fixture
+    def upgraded(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        with mock_db.engine.begin() as conn:
+            self.old_table.create(conn)
+            conn.execute(sa.insert(self.old_table).values(self.old_rows))
+
+        alembic.command.stamp(alembic_config, self.previous)
+        alembic.command.upgrade(alembic_config, self.revision)
+
+    @pytest.mark.usefixtures("upgraded")
+    def test_data(self, mock_db: MockDB) -> None:
+        with mock_db.engine.connect() as conn:
+            rows = conn.execute(
+                sa.select(self.new_table).order_by(self.new_table.c.msg_id)
+            ).fetchall()
+
+        assert rows == [
+            (msg_id, *row) for msg_id, row in enumerate(self.old_rows, start=1)
+        ]
+        assert not sa.inspect(mock_db.engine).has_table("tells")
+
+    @pytest.mark.usefixtures("upgraded")
+    def test_downgrade(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        alembic.command.downgrade(alembic_config, self.previous)
+
+        assert mock_db.get_data(self.old_table) == self.old_rows
+        assert not sa.inspect(mock_db.engine).has_table("tell_messages")
+
+
+class TestChainMigration:
+    revision: Final = "a1c96e5a186d"
+    previous: Final = "7ddf6215d3dd"
+
+    # The table definition used by the plugin before the migration
+    old_table: Final = sa.Table(
+        "chain_commands",
+        sa.MetaData(),
+        sa.Column("hook", sa.String),
+        sa.Column("allowed", sa.Boolean, default=True),
+        sa.PrimaryKeyConstraint("hook", "allowed"),
+    )
+    new_table: Final = sa.table(
+        "chain_commands_v2",
+        sa.column("hook", sa.String),
+        sa.column("allowed", sa.Boolean),
+    )
+    rows: Final = [("admin_bot.say", False), ("utility.reverse", True)]
+
+    @pytest.fixture
+    def upgraded(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        with mock_db.engine.begin() as conn:
+            self.old_table.create(conn)
+            conn.execute(sa.insert(self.old_table).values(self.rows))
+
+        alembic.command.stamp(alembic_config, self.previous)
+        alembic.command.upgrade(alembic_config, self.revision)
+
+    @pytest.mark.usefixtures("upgraded")
+    def test_data(self, mock_db: MockDB) -> None:
+        with mock_db.engine.connect() as conn:
+            rows = conn.execute(
+                sa.select(self.new_table).order_by(self.new_table.c.hook)
+            ).fetchall()
+
+        assert rows == self.rows
+        assert not sa.inspect(mock_db.engine).has_table("chain_commands")
+
+    @pytest.mark.usefixtures("upgraded")
+    def test_downgrade(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        alembic.command.downgrade(alembic_config, self.previous)
+
+        assert sorted(mock_db.get_data(self.old_table)) == self.rows
+        assert not sa.inspect(mock_db.engine).has_table("chain_commands_v2")
+
+
+class TestMultipleMigrations:
+    """Test moving the data of several plugins in a single upgrade"""
+
+    previous: Final = TestQuoteBooleanMigration.previous
+    revision: Final = TestChainMigration.revision
+
+    def test_round_trip(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        data: list[tuple[sa.Table, Sequence[tuple[object, ...]]]] = [
+            (
+                TestQuoteBooleanMigration.old_table,
+                TestQuoteBooleanMigration.old_rows,
+            ),
+            (
+                TestTellMessageIdMigration.old_table,
+                TestTellMessageIdMigration.old_rows,
+            ),
+            (TestChainMigration.old_table, TestChainMigration.rows),
+        ]
+        with mock_db.engine.begin() as conn:
+            for table, rows in data:
+                table.create(conn)
+                conn.execute(sa.insert(table).values(rows))
+
+        alembic.command.stamp(alembic_config, self.previous)
+        alembic.command.upgrade(alembic_config, self.revision)
+
+        inspector = sa.inspect(mock_db.engine)
+        for table, _ in data:
+            assert not inspector.has_table(table.name)
+
+        alembic.command.downgrade(alembic_config, self.previous)
+
+        for table, rows in data:
+            assert sorted(mock_db.get_data(table)) == sorted(rows)

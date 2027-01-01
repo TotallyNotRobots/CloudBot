@@ -13,8 +13,6 @@ from typing import TYPE_CHECKING
 import sqlalchemy as sa
 from alembic import op
 
-from cloudbot.util.database import Session
-
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
@@ -27,7 +25,8 @@ depends_on: str | Sequence[str] | None = None
 
 def upgrade() -> None:
     """Upgrade schema."""
-    inspector = sa.inspect(op.get_bind())
+    engine = op.get_bind()
+    inspector = sa.inspect(engine)
     old_table = sa.table(
         "tells",
         sa.column("connection", sa.String),
@@ -39,10 +38,7 @@ def upgrade() -> None:
         sa.column("time_read", sa.DateTime),
     )
     if inspector.has_table(old_table.name):
-        with Session(bind=op.get_bind()) as session:
-            old_tells = (
-                session.execute(sa.select(old_table)).mappings().fetchall()
-            )
+        old_tells = engine.execute(sa.select(old_table)).mappings().fetchall()
 
         op.drop_table("tell_messages", if_exists=True)
         new_table = op.create_table(
@@ -80,7 +76,8 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Downgrade schema."""
-    inspector = sa.inspect(op.get_bind())
+    engine = op.get_bind()
+    inspector = sa.inspect(engine)
     new_table = sa.table(
         "tell_messages",
         sa.column("msg_id", sa.Integer),
@@ -94,10 +91,7 @@ def downgrade() -> None:
     )
 
     if inspector.has_table(new_table.name):
-        with Session(bind=op.get_bind()) as session:
-            new_tells = (
-                session.execute(sa.select(new_table)).mappings().fetchall()
-            )
+        new_tells = engine.execute(sa.select(new_table)).mappings().fetchall()
 
         op.drop_table("tells", if_exists=True)
         old_table = op.create_table(
