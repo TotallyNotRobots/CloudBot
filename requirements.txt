@@ -1,3 +1,4 @@
+aiosqlite==0.22.1
 alembic==1.20.1
 anyio==4.17.0
 beautifulsoup4==4.15.0
@@ -16,7 +17,7 @@ pydantic-extra-types==2.11.1
 pydantic[email]==2.14.4
 pyowm==3.5.0
 requests==2.34.2
-sqlalchemy==2.1.10
+sqlalchemy[asyncio]==2.1.10
 typing_extensions==4.16.0
 urllib3==2.8.1
 watchdog==7.1.1

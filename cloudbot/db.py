@@ -10,6 +10,7 @@ from sqlalchemy import Engine, create_engine, inspect
 
 import cloudbot
 from cloudbot.bot import AbstractBot, CloudBot, bot_instance
+from cloudbot.util.database import get_sync_url
 
 
 def get_db_version(cfg: alembic.config.Config) -> str:
@@ -66,7 +67,7 @@ def check_db_move(bot: AbstractBot, cfg: alembic.config.Config) -> bool:
         return True
 
     logger = logging.getLogger("cloudbot")
-    old_engine = create_engine(old_db_url)
+    old_engine = create_engine(get_sync_url(old_db_url))
     try:
         old_outdated = needs_schema_upgrade(cfg, old_engine)
     finally:
@@ -87,11 +88,17 @@ def check_db_move(bot: AbstractBot, cfg: alembic.config.Config) -> bool:
 
 
 def db_init(bot: AbstractBot | None = None) -> bool:
-    if bot is None:
-        bot = CloudBot(base_dir=Path.cwd())
-        bot.plugin_manager.get_plugin_tables(bot.plugin_dir)
+    if bot is not None:
+        return upgrade_db_schema(bot)
 
-    return upgrade_db_schema(bot)
+    bot = CloudBot(base_dir=Path.cwd())
+    try:
+        bot.plugin_manager.get_plugin_tables(bot.plugin_dir)
+        return upgrade_db_schema(bot)
+    finally:
+        # This bot is only used for the checks, so don't leave its connections
+        # open once the real one starts
+        bot.db_engine.dispose()
 
 
 def upgrade_db_schema(bot: AbstractBot) -> bool:
