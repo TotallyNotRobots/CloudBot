@@ -5,6 +5,7 @@ from collections.abc import Generator, Mapping
 from pathlib import Path
 from typing import Annotated, Any, NoReturn, NotRequired, TypeAlias
 
+import anyio.to_thread
 from annotated_types import Gt, Lt
 from pydantic import AliasChoices, BaseModel, Field
 from typing_extensions import TypedDict, deprecated, override
@@ -227,7 +228,7 @@ class Config(Mapping[str, Any]):
 
         # populate self with config data
         try:
-            self._config: CloudBotConfig = self._load_config()
+            self._config: CloudBotConfig = self._load_config_sync()
         except FileNotFoundError:
             self._exit_missing_config()
 
@@ -273,18 +274,26 @@ class Config(Mapping[str, Any]):
         time.sleep(5)
         sys.exit()
 
-    def _load_config(self) -> CloudBotConfig:
+    def _load_config_sync(self) -> CloudBotConfig:
         out = CloudBotConfig.model_validate_json(
             self.path.read_text(encoding="utf-8")
         )
         logger.debug("Config loaded from file.")
         return out
 
-    def load_config(self) -> None:
-        """(re)loads the bot config from the config file
+    async def load_config(self) -> None:
+        """(re)loads the bot config from the config file, without blocking the event loop
 
         If the file is missing or invalid, this raises and the current values are kept.
-        This reads from disk, so it should be run in a worker thread.
         """
-        self._config = self._load_config()
+        await anyio.to_thread.run_sync(self.load_config_sync)
+
+    def load_config_sync(self) -> None:
+        """(re)loads the bot config from the config file
+
+        This method uses blocking I/O, so can only be called from worker threads
+
+        If the file is missing or invalid, this raises and the current values are kept.
+        """
+        self._config = self._load_config_sync()
         self._api_keys.clear()

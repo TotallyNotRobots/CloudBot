@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import threading
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
+import anyio
 import pytest
 from pydantic import ValidationError
 
@@ -74,16 +76,45 @@ class TestReload:
 
     def test_new_values(self, conf: Config, config_file: Path) -> None:
         config_file.write_text('{"repo_link": "new", "api_keys": {"a": "new"}}')
-        conf.load_config()
+        conf.load_config_sync()
         assert conf.config.repo_link == "new"
         assert conf.get_api_key("a") == "new"
+
+    async def test_async(self, conf: Config, config_file: Path) -> None:
+        """The async version does the same load, off of the event loop thread"""
+        load_threads: list[int] = []
+        load = conf.load_config_sync
+
+        def load_config_sync() -> None:
+            load_threads.append(threading.get_ident())
+            load()
+
+        await anyio.Path(config_file).write_text(
+            '{"repo_link": "new", "api_keys": {"a": "new"}}'
+        )
+        with patch.object(conf, "load_config_sync", load_config_sync):
+            await conf.load_config()
+
+        assert len(load_threads) == 1
+        assert load_threads[0] != threading.get_ident()
+        assert conf.config.repo_link == "new"
+        assert conf.get_api_key("a") == "new"
+
+    async def test_async_missing_keeps_old_values(
+        self, conf: Config, config_file: Path
+    ) -> None:
+        await anyio.Path(config_file).unlink()
+        with pytest.raises(FileNotFoundError):
+            await conf.load_config()
+
+        assert conf.config.repo_link == "old"
 
     def test_missing_keeps_old_values(
         self, conf: Config, config_file: Path
     ) -> None:
         config_file.unlink()
         with patch("time.sleep") as sleep, pytest.raises(FileNotFoundError):
-            conf.load_config()
+            conf.load_config_sync()
 
         assert sleep.mock_calls == []
         assert conf.config.repo_link == "old"
@@ -95,7 +126,7 @@ class TestReload:
     ) -> None:
         config_file.write_text(text)
         with pytest.raises(ValidationError):
-            conf.load_config()
+            conf.load_config_sync()
 
         assert conf.config.repo_link == "old"
         assert conf.get_api_key("a") == "old"

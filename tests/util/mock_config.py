@@ -11,11 +11,11 @@ class MockConfig(Config):
         super().__init__()
 
     @override
-    def _load_config(self) -> CloudBotConfig:
+    def _load_config_sync(self) -> CloudBotConfig:
         return CloudBotConfig.model_validate(self._initial_data)
 
     @override
-    def load_config(self) -> None:
+    def load_config_sync(self) -> None:
         self._api_keys.clear()
 
     @override
