@@ -7,15 +7,13 @@ from collections import defaultdict
 from typing import TYPE_CHECKING, final
 
 from sqlalchemy import and_, delete, insert, select, update
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import database
 from cloudbot.util.pager import CommandPager, paginated_list
 
 if TYPE_CHECKING:
-    from sqlalchemy.orm import Session
-
     from cloudbot.event_functions import EventNotice
 
 category_re = r"[A-Za-z0-9]+"

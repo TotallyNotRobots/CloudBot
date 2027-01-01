@@ -4,6 +4,10 @@ from pathlib import Path
 
 def remove_tc_blocks(path: Path) -> None:
     text = path.read_text(encoding="utf-8")
+    if not text:
+        # Keep empty files empty
+        return
+
     out: list[str] = []
     in_tc = False
     for line in text.splitlines():

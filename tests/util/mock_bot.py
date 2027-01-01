@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from asyncio import AbstractEventLoop
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
@@ -28,7 +29,6 @@ from tests.util.mock_conn import MockClient
 from tests.util.mock_irc_client import MockIrcClient
 
 if TYPE_CHECKING:
-    from asyncio import AbstractEventLoop
     from collections.abc import Awaitable, Callable, Iterable, Mapping
 
     from sqlalchemy.engine.base import Engine
