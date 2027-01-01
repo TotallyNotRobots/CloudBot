@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+import importlib
 import itertools
 import logging
 import re
+import sys
 from asyncio import Task
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generic
@@ -1215,3 +1217,228 @@ async def test_post_hook_stops_others(
     event = Event(bot=mock_manager.bot, hook=cmd_hook)
     assert await mock_manager.launch(cmd_hook, event) is True
     assert called == ["first"]
+
+
+@pytest.mark.usefixtures("temp_metadata")
+class TestFailedLoadTableRollback:
+    @staticmethod
+    def _write_plugin(plugin_dir: Path, name: str, source: str) -> Path:
+        plugin_dir.mkdir(parents=True, exist_ok=True)
+        init_file = plugin_dir / "__init__.py"
+        if not init_file.exists():
+            init_file.write_text("", encoding="utf-8")
+
+        path = plugin_dir / f"{name}.py"
+        path.write_text(source, encoding="utf-8")
+        pycache = plugin_dir / "__pycache__"
+        if pycache.exists():
+            for pyc in pycache.glob(f"{name}.*.pyc"):
+                pyc.unlink()
+
+        return path
+
+    @pytest.mark.usefixtures("patch_import_reload")
+    async def test_core_table_unregistered_on_import_error(
+        self,
+        mock_bot_factory: MockBotFactory,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        mock_bot = mock_bot_factory(base_dir=tmp_path)
+        plugin_name = "_test_rollback_core"
+        mod_name = f"plugins.{plugin_name}"
+        monkeypatch.syspath_prepend(str(tmp_path))
+        path = self._write_plugin(
+            mock_bot.plugin_dir,
+            plugin_name,
+            """
+from sqlalchemy import Column, Integer, Table
+from cloudbot.util import database
+
+tbl = Table(
+    "rollback_core_tbl",
+    database.metadata,
+    Column("id", Integer, primary_key=True),
+)
+raise RuntimeError("boom")
+""",
+        )
+        try:
+            importlib.invalidate_caches()
+            result = await mock_bot.plugin_manager.load_plugin(path)
+            assert result.status is LoadStatus.FAILED
+            assert "rollback_core_tbl" not in database.metadata.tables
+
+            self._write_plugin(
+                mock_bot.plugin_dir,
+                plugin_name,
+                """
+from sqlalchemy import Column, Integer, Table
+from cloudbot.util import database
+
+tbl = Table(
+    "rollback_core_tbl",
+    database.metadata,
+    Column("id", Integer, primary_key=True),
+)
+""",
+            )
+            sys.modules.pop(mod_name, None)
+            importlib.invalidate_caches()
+            result = await mock_bot.plugin_manager.load_plugin(path)
+            assert result.status is LoadStatus.LOADED
+            assert "rollback_core_tbl" in database.metadata.tables
+        finally:
+            await mock_bot.plugin_manager.unload_plugin(path)
+            sys.modules.pop(mod_name, None)
+            sys.modules.pop("plugins", None)
+
+    async def test_orm_table_unregistered_on_import_error(
+        self,
+        mock_bot_factory: MockBotFactory,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        mock_bot = mock_bot_factory(base_dir=tmp_path)
+        plugin_name = "_test_rollback_orm"
+        mod_name = f"plugins.{plugin_name}"
+        monkeypatch.syspath_prepend(str(tmp_path))
+        path = self._write_plugin(
+            mock_bot.plugin_dir,
+            plugin_name,
+            """
+from sqlalchemy.orm import Mapped, mapped_column
+from cloudbot.util import database
+
+class RollbackOrmModel(database.Base):
+    __tablename__ = "rollback_orm_tbl"
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+raise RuntimeError("boom")
+""",
+        )
+        try:
+            importlib.invalidate_caches()
+            result = await mock_bot.plugin_manager.load_plugin(path)
+            assert result.status is LoadStatus.FAILED
+            assert "rollback_orm_tbl" not in database.metadata.tables
+            assert not list(database.Base.registry.mappers)
+
+            self._write_plugin(
+                mock_bot.plugin_dir,
+                plugin_name,
+                """
+from sqlalchemy.orm import Mapped, mapped_column
+from cloudbot.util import database
+
+class RollbackOrmModel(database.Base):
+    __tablename__ = "rollback_orm_tbl"
+    id: Mapped[int] = mapped_column(primary_key=True)
+""",
+            )
+            sys.modules.pop(mod_name, None)
+            importlib.invalidate_caches()
+            result = await mock_bot.plugin_manager.load_plugin(path)
+            assert result.status is LoadStatus.LOADED
+            assert "rollback_orm_tbl" in database.metadata.tables
+        finally:
+            await mock_bot.plugin_manager.unload_plugin(path)
+            sys.modules.pop(mod_name, None)
+            sys.modules.pop("plugins", None)
+
+    async def test_reload_failure_unregisters_tables(
+        self,
+        mock_bot_factory: MockBotFactory,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        mock_bot = mock_bot_factory(base_dir=tmp_path)
+        plugin_name = "_test_rollback_reload"
+        mod_name = f"plugins.{plugin_name}"
+        monkeypatch.syspath_prepend(str(tmp_path))
+        path = self._write_plugin(
+            mock_bot.plugin_dir,
+            plugin_name,
+            """
+from sqlalchemy import Column, Integer, Table
+from cloudbot.util import database
+
+tbl = Table(
+    "rollback_reload_tbl",
+    database.metadata,
+    Column("id", Integer, primary_key=True),
+)
+""",
+        )
+        try:
+            importlib.invalidate_caches()
+            result = await mock_bot.plugin_manager.load_plugin(path)
+            assert result.status is LoadStatus.LOADED
+            assert "rollback_reload_tbl" in database.metadata.tables
+
+            self._write_plugin(
+                mock_bot.plugin_dir,
+                plugin_name,
+                """
+from sqlalchemy import Column, Integer, Table
+from cloudbot.util import database
+
+tbl = Table(
+    "rollback_reload_tbl",
+    database.metadata,
+    Column("id", Integer, primary_key=True),
+)
+raise RuntimeError("reload boom")
+""",
+            )
+            importlib.invalidate_caches()
+            result = await mock_bot.plugin_manager.load_plugin(path)
+            assert result.status is LoadStatus.FAILED
+            assert "rollback_reload_tbl" not in database.metadata.tables
+
+            self._write_plugin(
+                mock_bot.plugin_dir,
+                plugin_name,
+                """
+from sqlalchemy import Column, Integer, Table
+from cloudbot.util import database
+
+tbl = Table(
+    "rollback_reload_tbl",
+    database.metadata,
+    Column("id", Integer, primary_key=True),
+)
+""",
+            )
+            importlib.invalidate_caches()
+            result = await mock_bot.plugin_manager.load_plugin(path)
+            assert result.status is LoadStatus.LOADED
+            assert "rollback_reload_tbl" in database.metadata.tables
+        finally:
+            await mock_bot.plugin_manager.unload_plugin(path)
+            sys.modules.pop(mod_name, None)
+            sys.modules.pop("plugins", None)
+
+    @pytest.mark.usefixtures("patch_import_reload")
+    async def test_create_tables_failure_unregisters_tables(
+        self,
+        mock_manager: PluginManager,
+        patch_import_module: PatchImportModule,
+    ) -> None:
+        def import_with_table(_name: str) -> MockModule:
+            table = Table(
+                "rollback_create_tbl", database.metadata, Column("a", String)
+            )
+            return MockModule(tbl=table)
+
+        patch_import_module.side_effect = import_with_table
+        path = mock_manager.bot.plugin_dir / "create_fail.py"
+        with (
+            patch.object(
+                Plugin, "create_tables", side_effect=RuntimeError("db error")
+            ),
+            pytest.raises(RuntimeError, match="db error"),
+        ):
+            await mock_manager.load_plugin(path)
+
+        assert "rollback_create_tbl" not in database.metadata.tables
