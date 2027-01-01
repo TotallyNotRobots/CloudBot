@@ -54,6 +54,9 @@ class TestPasteThread:
     async def test_command(
         self, mock_bot: MockBot, recorder: PasteRecorder
     ) -> None:
+        # Loading the plugin in another test removes its hooks, so make a new one
+        func_hook = CommandFuncHook(profiling.threaddump_command)
+        func_hook.add_hook("threaddump", {})
         hook = CommandHook(
             Plugin(
                 "plugins/profiling.py",
@@ -61,9 +64,7 @@ class TestPasteThread:
                 "profiling",
                 MockModule(),
             ),
-            CommandFuncHook.get_hook(
-                profiling.threaddump_command, raise_on_missing=True
-            ),
+            func_hook,
         )
         event = CommandEvent(
             base_event=Event(
