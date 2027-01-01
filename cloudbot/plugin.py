@@ -185,6 +185,7 @@ class PluginManager:
         """
         Creates a new PluginManager. You generally only need to do this from inside cloudbot.bot.CloudBot
         """
+        self._create_tables_lock: anyio.Lock = anyio.Lock()
         self.bot: AbstractBot = bot
 
         self.plugins: dict[str, Plugin] = {}
@@ -310,8 +311,17 @@ class PluginManager:
         # But ignore files starting with _
         path_list = plugin_dir.rglob("[!_]*.py")
         # Load plugins asynchronously :O
+        plugins = await asyncio.gather(
+            *[self._prepare_plugin(path) async for path in path_list]
+        )
+        # All of the tables have to be created first, otherwise hooks which use
+        # the database could time out waiting for it
         await asyncio.gather(
-            *[self.load_plugin(path) async for path in path_list]
+            *[
+                self._start_plugin(plugin)
+                for plugin in plugins
+                if plugin is not None
+            ]
         )
 
     async def unload_all(self) -> None:
@@ -337,6 +347,14 @@ class PluginManager:
         Loads a plugin from the given path and plugin object,
         then registers all hooks from that plugin.
         """
+        plugin = await self._prepare_plugin(path)
+        if plugin is not None:
+            await self._start_plugin(plugin)
+
+    async def _prepare_plugin(self, path: StrPath) -> Plugin | None:
+        """
+        Import a plugin and create its tables, without running any of its hooks
+        """
 
         file_path = await async_safe_resolve(path)
         file_name = file_path.name
@@ -345,7 +363,7 @@ class PluginManager:
         title = ".".join(plugin_path.parts[1:]).rsplit(".", 1)[0]
 
         if not self.can_load(title):
-            return
+            return None
 
         # make sure to unload the previously loaded plugin from this path, if it was loaded.
         if await self.async_get_plugin(file_path):
@@ -356,16 +374,22 @@ class PluginManager:
             plugin_module = self._load_mod(module_name)
         except Exception:
             logger.exception("Error loading %s:", title)
-            return
+            return None
 
         # create the plugin
         plugin = Plugin(str(file_path), file_name, title, plugin_module)
 
-        # proceed to register hooks
+        # create database tables, one plugin at a time. SQLite only allows one
+        # writer, and the others would time out if they have to wait too long
+        async with self._create_tables_lock:
+            await plugin.create_tables(self.bot)
 
-        # create database tables
-        await plugin.create_tables(self.bot)
+        return plugin
 
+    async def _start_plugin(self, plugin: Plugin) -> None:
+        """
+        Run the on_start hooks of a plugin, then register the rest of its hooks
+        """
         # run on_start hooks
         for on_start_hook in plugin.hooks.get(OnStartHook):
             success = await self.launch(

@@ -7,7 +7,7 @@ import re
 from asyncio import Task
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generic
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import anyio
 import pytest
@@ -471,6 +471,47 @@ async def test_load_all(
     assert stopped == 1
 
     assert "foo" not in mock_manager.commands
+
+
+@pytest.mark.usefixtures("patch_import_reload")
+class TestLoadAllTables:
+    """SQLite only allows one writer, so creating tables shouldn't compete with anything else"""
+
+    @staticmethod
+    async def load_plugins(
+        manager: PluginManager,
+        patch_import_module: PatchImportModule,
+        calls: list[str],
+    ) -> None:
+        manager.bot.plugin_dir.mkdir(exist_ok=True)
+        modules: dict[str, MockModule] = {}
+        for name in ("a", "b", "c"):
+
+            @hook.on_start()
+            async def start() -> None:
+                calls.append("on_start")
+
+            modules[f"plugins.{name}"] = MockModule(start=start)
+            (manager.bot.plugin_dir / f"{name}.py").touch()
+
+        async def create_tables(_bot: AbstractBot) -> None:
+            calls.append("create")
+            await asyncio.sleep(0.01)
+            calls.append("created")
+
+        patch_import_module.side_effect = modules.__getitem__
+        with patch.object(Plugin, "create_tables", side_effect=create_tables):
+            await manager.load_all(manager.bot.plugin_dir)
+
+    async def test_order(
+        self,
+        mock_manager: PluginManager,
+        patch_import_module: PatchImportModule,
+    ) -> None:
+        calls: list[str] = []
+        await self.load_plugins(mock_manager, patch_import_module, calls)
+        assert calls == ["create", "created"] * 3 + ["on_start"] * 3
+        assert len(mock_manager.plugins) == 3
 
 
 @pytest.mark.usefixtures("patch_import_reload")
