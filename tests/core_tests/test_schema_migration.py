@@ -2,13 +2,14 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 import alembic
 import alembic.config
 import pytest
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
-from sqlalchemy import Engine, inspect, text
+from sqlalchemy import Engine, event, inspect, text
 
 from cloudbot.db import db_init, get_db_version, get_schema_version
 from cloudbot.util import database
@@ -80,6 +81,34 @@ async def test_init_no_upgrade(
             "config. NOTE: ALWAYS take a backup of the database before upgrading!",
         )
     ]
+
+
+@pytest.mark.parametrize("upgrade_schema", [True, False])
+async def test_init_closes_connections(
+    mock_db: MockDB, mock_bot_factory: MockBotFactory, upgrade_schema: bool
+) -> None:
+    """The bot created for the checks shouldn't leave any connections open"""
+    bot = mock_bot_factory(
+        db=mock_db,
+        base_dir=Path.cwd(),
+        config={"upgrade_schema": upgrade_schema},
+    )
+    opened: list[object] = []
+    closed: list[object] = []
+
+    def on_connect(dbapi_conn: object, _record: object) -> None:
+        opened.append(dbapi_conn)
+
+    def on_close(dbapi_conn: object, _record: object) -> None:
+        closed.append(dbapi_conn)
+
+    event.listen(mock_db.engine, "connect", on_connect)
+    event.listen(mock_db.engine, "close", on_close)
+    with patch("cloudbot.db.CloudBot", return_value=bot):
+        assert db_init() is upgrade_schema
+
+    assert opened
+    assert closed == opened
 
 
 @pytest.mark.usefixtures("caplog_bot")

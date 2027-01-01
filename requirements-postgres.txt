@@ -1,2 +1,2 @@
-psycopg2-binary==2.9.13
+psycopg[binary]==3.3.11
 -r requirements.txt

@@ -425,7 +425,9 @@ class CloudBot(AbstractBot):
 
         # setup db
         db_path = self.settings.database
-        self._db_engine: Engine = create_engine(db_path, future=True)
+        self._db_engine: Engine = create_engine(
+            database.get_sync_url(db_path), future=True
+        )
         database.configure(self.db_engine)
 
         logger.debug("Database system initialised.")
@@ -887,7 +889,9 @@ class CloudBot(AbstractBot):
         Data is only removed from the old database once everything is copied
         """
         logger.info("Migrating database")
-        engine: Engine = create_engine(old_db_url, future=True)
+        engine: Engine = create_engine(
+            database.get_sync_url(old_db_url), future=True
+        )
         try:
             inspector = sa_inspect(engine)
             # Sorted so that rows are added before anything which references them
