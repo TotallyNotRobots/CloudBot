@@ -664,8 +664,12 @@ class TestConnect:
     ) -> None:
         client, mock_bot = await self.make_client()
         mock_bot.loop.create_connection = mock = MagicMock()
-        fut: Future[tuple[None, None]] = asyncio.Future(loop=client.loop)
-        fut.set_result((None, None))
+        fut: Future[tuple[asyncio.Transport, irc._IrcProtocol]] = (
+            asyncio.Future(loop=client.loop)
+        )
+        fut.set_result(
+            (MagicMock(spec=asyncio.Transport), irc._IrcProtocol(client))
+        )
         mock.return_value = fut
 
         await client.connect()
@@ -895,6 +899,76 @@ class TestDisconnect:
 
                 new_proto.connection_lost(None)
                 await done.wait()
+
+    async def test_ready_resets_on_reconnect(self, mock_bot: MockBot) -> None:
+        client = await self.make_client(mock_bot)
+        protocols: list[irc._IrcProtocol] = []
+        results: list[bool] = []
+
+        async def create_connection(
+            factory: Callable[[], irc._IrcProtocol], **_kwargs: object
+        ) -> tuple[asyncio.Transport, irc._IrcProtocol]:
+            transport = MagicMock(spec=asyncio.Transport)
+            proto = factory()
+            proto.connection_made(transport)
+            protocols.append(proto)
+            return transport, proto
+
+        async def waiter() -> None:
+            results.append(await client.wait_until_ready())
+
+        with (
+            patch.object(mock_bot.loop, "create_connection", create_connection),
+            patch.object(client, "auto_reconnect", new_callable=AsyncMock),
+            anyio.fail_after(5),
+        ):
+            # Never connected
+            assert not client.ready
+            assert await client.wait_until_ready() is False
+
+            await client.connect()
+            old = client.readiness
+            async with anyio.create_task_group() as tg:
+                tg.start_soon(waiter)
+                await anyio.wait_all_tasks_blocked()
+                assert results == []
+                # Lost before it was ready
+                protocols[0].connection_lost(None)
+
+            assert results == [False]
+
+            await client.connect()
+            # Something still running for the old connection
+            old.mark_ready()
+            assert not client.ready
+
+            client.readiness.mark_ready()
+            assert client.ready
+            # Not affected by the old connection
+            protocols[0].connection_lost(None)
+            assert client.ready
+            assert await client.wait_until_ready() is True
+
+            # No longer ready as soon as it's lost, without waiting for a reconnect
+            protocols[1].connection_lost(None)
+            assert not client.ready
+
+    async def test_close_while_waiting(self, mock_bot: MockBot) -> None:
+        client = await self.make_client(mock_bot)
+        proto = irc._IrcProtocol(client)
+        client.readiness = proto.readiness
+        results: list[bool] = []
+
+        async def waiter() -> None:
+            results.append(await client.wait_until_ready())
+
+        with anyio.fail_after(5):
+            async with anyio.create_task_group() as tg:
+                tg.start_soon(waiter)
+                await anyio.wait_all_tasks_blocked()
+                proto.close()
+
+        assert results == [False]
 
     async def test_remove_while_connecting(self, mock_bot: MockBot) -> None:
         client = await self.make_client(mock_bot)

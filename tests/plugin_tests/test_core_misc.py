@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
-from unittest.mock import call
+from unittest.mock import MagicMock, call, patch
 
+import anyio
 import pytest
 from irclib.parser import ParamList
 
+from cloudbot.client import Readiness
 from cloudbot.config import ChannelConfig, ConnConfig
 from plugins.core import core_misc
 from tests.util.mock_conn import MockClient
@@ -30,7 +32,7 @@ async def test_do_joins(mock_bot: MockBot) -> None:
         ],
     )
 
-    client.ready = True
+    client.readiness.mark_ready()
     client.config.join_throttle = 0
 
     await core_misc.do_joins(client)
@@ -122,3 +124,40 @@ async def test_on_connect(
     assert res is None
 
     assert conn.mock_calls == calls
+
+
+class TestReadiness:
+    async def test_do_joins_disconnected(self, mock_bot: MockBot) -> None:
+        """Don't join channels if the connection is lost before it's ready"""
+        client = await mock_bot.build_client(MockClient, channels=["#foo"])
+        client.readiness = Readiness()
+        with anyio.fail_after(5):
+            async with anyio.create_task_group() as tg:
+                tg.start_soon(core_misc.do_joins, client)
+                await anyio.wait_all_tasks_blocked()
+                client.readiness.mark_lost()
+
+        assert client.mock_calls == []
+
+    async def test_onjoin_marks_ready(self, mock_bot: MockBot) -> None:
+        conn = await mock_bot.build_client(MockIrcClient)
+        conn.readiness = Readiness()
+        await core_misc.onjoin(conn)
+        assert conn.ready
+
+    async def test_onjoin_reconnected(self, mock_bot: MockBot) -> None:
+        """Only the connection that onjoin was started for is marked as ready"""
+        conn = await mock_bot.build_client(MockIrcClient)
+        conn.config.oper_user = "foo"
+        conn.config.oper_pw = "bar"
+        old = conn.readiness = Readiness()
+
+        async def reconnect(_delay: float) -> None:
+            old.mark_lost()
+            conn.readiness = Readiness()
+
+        with patch.object(core_misc, "asyncio", MagicMock(sleep=reconnect)):
+            await core_misc.onjoin(conn)
+
+        assert not old.ready
+        assert not conn.ready

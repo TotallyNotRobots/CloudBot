@@ -1,11 +1,18 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from unittest.mock import call
 
+import anyio
+import pytest
+
+from cloudbot.client import Readiness
 from plugins.core import autojoin
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
+
     from tests.util.mock_bot import MockBot
     from tests.util.mock_db import MockDB
 
@@ -88,3 +95,29 @@ async def test_joins(mock_db: MockDB, mock_bot: MockBot) -> None:
     autojoin.load_cache(db)
     await autojoin.do_joins(conn)
     assert conn.mock_calls == [("join", ("#foo", None), {})]
+
+
+class TestDoJoins:
+    @pytest.fixture(autouse=True)
+    def channels(self) -> Generator[None]:
+        autojoin.chan_cache.clear()
+        autojoin.chan_cache["testconn"].add("#foo")
+        yield
+        autojoin.chan_cache.clear()
+
+    @pytest.mark.parametrize("ready", [True, False])
+    async def test_waits(self, mock_bot: MockBot, ready: bool) -> None:
+        conn = await mock_bot.build_client(MockClient)
+        conn.config.join_throttle = 0
+        conn.readiness = Readiness()
+        with anyio.fail_after(5):
+            async with anyio.create_task_group() as tg:
+                tg.start_soon(autojoin.do_joins, conn)
+                await anyio.wait_all_tasks_blocked()
+                assert conn.mock_calls == []
+                if ready:
+                    conn.readiness.mark_ready()
+                else:
+                    conn.readiness.mark_lost()
+
+        assert conn.mock_calls == ([call.join("#foo", None)] if ready else [])

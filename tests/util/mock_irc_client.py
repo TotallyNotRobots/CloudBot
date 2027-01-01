@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 
 from typing_extensions import override
 
+from cloudbot.client import Readiness
 from cloudbot.clients.irc import IrcClient
 from cloudbot.config import ConfigChannelList, ConnConfig, ConnectionConfig
 
@@ -41,8 +42,9 @@ class MockIrcClient(IrcClient):
             channels=channels or config.channels,
         )
         self._mock = MagicMock(spec=IrcClient)
+        self.readiness = Readiness()
         self._client: IrcClient = cast("IrcClient", self._mock)
-        self.ready = True
+        self.readiness.mark_ready()
         self.active: bool = True
 
     @override
