@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
 import warnings
 from http.cookiejar import CookieJar
-from typing import TYPE_CHECKING, Any, Literal, overload
+from typing import TYPE_CHECKING, Any, Final, Literal, overload
 from urllib.parse import quote_plus as _quote_plus
 
 from bs4 import BeautifulSoup
@@ -22,6 +23,15 @@ if TYPE_CHECKING:
     from lxml.etree import _Element
     from lxml.html import HtmlElement
     from typing_extensions import Buffer
+
+# Links can start anywhere that isn't part of another host, URL or email address.
+# The digits of an IRC color code can come right before a link.
+_LINK_BOUNDARY: Final = (
+    r"(?<![\w.\-/@=])"
+    r"|(?<=\x03\d)|(?<=\x03\d\d)"
+    r"|(?<=\x03\d,\d)|(?<=\x03\d,\d\d)"
+    r"|(?<=\x03\d\d,\d)|(?<=\x03\d\d,\d\d)"
+)
 
 # security
 parser: etree.XMLParser = etree.XMLParser(
@@ -459,3 +469,42 @@ def compare_urls(a: UrlOrStr, b: UrlOrStr) -> bool:
 
 
 GetParams = dict[str, str | int]
+
+
+def _host_regex(host: str) -> str:
+    domain = host.removeprefix("*.")
+    subdomains = "" if domain == host else r"(?:[\w\-]+\.)*"
+    return f"{subdomains}{re.escape(domain)}(?::[0-9]+)?"
+
+
+def link_regex(
+    *hosts: str | tuple[str, str], path: str, last: bool = False
+) -> re.Pattern[str]:
+    """
+    Build a regex to find a link to specific hosts anywhere in a message, with
+    or without a scheme. Use it with `search()`, as regex hooks do.
+
+    Only the exact hosts match. Start a host with `*.` to also match all of its
+    subdomains. Links inside of another URL don't match.
+
+    :param hosts: The hosts to match. If they don't all use the same path, a host
+        can be a tuple of the host and a regex to match between it and `path`
+    :param path: Regex for what follows the host, including the leading `/`
+    :param last: If a message has multiple links, match the last one, preferring
+        links with a scheme, instead of the first one
+    """
+    host_re = "|".join(
+        _host_regex(host)
+        if isinstance(host, str)
+        else _host_regex(host[0]) + host[1]
+        for host in hosts
+    )
+    start = rf"(?:{_LINK_BOUNDARY})"
+    scheme = r"\w*://"
+    if last:
+        # Without the anchor, a failed search is retried from every character
+        start = f"^(?:.*{start}{scheme}|.*{start})"
+    else:
+        start += f"(?:{scheme})?"
+
+    return re.compile(f"{start}(?:{host_re}){path}", re.I)

@@ -83,20 +83,46 @@ def test_search_no_results(mock_requests: RequestsMock) -> None:
     assert xkcd.xkcd("foo") == "No results found!"
 
 
-@pytest.mark.parametrize(
-    ("text", "value"),
-    [
-        ("", None),
-        ("https://xkcd.com/2345", "/2345"),
-        ("://xkcd.com/2345", "/2345"),
-        ("xkcd.com/2345", None),
-        ("https://fakexkcd.com/2345", None),
-        ("https://xkcd.com.my.evil.domain", None),
-    ],
-)
-def test_url_regex(text: str, value: str | None) -> None:
-    match = xkcd.xkcd_re.search(text)
-    if match is None:
-        assert value is None
-    else:
-        assert match.group(3) == value
+class TestURLRegex:
+    @pytest.mark.parametrize(
+        ("text", "value"),
+        [
+            ("https://xkcd.com/2345", "2345"),
+            ("http://xkcd.com/2345", "2345"),
+            ("://xkcd.com/2345", "2345"),
+            ("xkcd.com/2345", "2345"),
+            ("look at https://xkcd.com/2345 it is good", "2345"),
+            ("look at xkcd.com/2345 it is good", "2345"),
+            ("(xkcd.com/2345/)", "2345"),
+            ("https://www.xkcd.com/2345", "2345"),
+            ("www.xkcd.com/2345", "2345"),
+            ("https://xkcd.com:443/2345/", "2345"),
+            ("https://xkcd.com/1 https://xkcd.com/2", "2"),
+            ("https://xkcd.com/1 xkcd.com/2", "1"),
+        ],
+    )
+    def test_match(self, text: str, value: str) -> None:
+        match = xkcd.xkcd_re.search(text)
+        assert match is not None
+        assert match.group(1) == value
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "https://fakexkcd.com/2345",
+            "fakexkcd.com/2345",
+            "fake-xkcd.com/2345",
+            "https://xkcdxcom/2345",
+            "https://xkcd.com.example.com/2345",
+            "https://example.com/xkcd.com/2345",
+            "https://example.com/?u=xkcd.com/2345",
+            "foo@xkcd.com/2345",
+            "https://what-if.xkcd.com/5",
+            "what-if.xkcd.com/5",
+            "https://xkcd.com",
+            "I like xkcd.com a lot",
+        ],
+    )
+    def test_no_match(self, text: str) -> None:
+        assert xkcd.xkcd_re.search(text) is None

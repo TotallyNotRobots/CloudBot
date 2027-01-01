@@ -4,7 +4,7 @@ import random
 import re
 from collections import defaultdict
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 import requests
 from requests import HTTPError, Response
@@ -13,6 +13,7 @@ from yarl import URL
 from cloudbot import hook
 from cloudbot.util import colors, formatting, timeformat
 from cloudbot.util.formatting import pluralize_auto
+from cloudbot.util.http import link_regex
 from cloudbot.util.pager import CommandPager, paginated_list
 
 if TYPE_CHECKING:
@@ -35,16 +36,10 @@ agent = {
     "User-Agent": "gonzobot a cloudbot (IRCbot) implementation for snoonet.org by /u/bloodygonzo"
 }
 
-post_re = re.compile(
-    r"""
-    (?:\.|[^a-z0-9]|^)  # Don't allow 'fakereddit.com' or anything else
-    (?:
-        redd\.it|
-        reddit\.com/(?:r/[^/\s]+/)?comments
-    )
-    /([a-z0-9]+)
-    """,
-    re.IGNORECASE | re.VERBOSE,
+post_re: Final = link_regex(
+    ("redd.it", "/"),
+    ("*.reddit.com", r"/(?:r/[^/\s]+/)?comments/"),
+    path="([a-z0-9]+)",
 )
 
 

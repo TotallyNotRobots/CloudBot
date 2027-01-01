@@ -54,3 +54,51 @@ def test_format_game(
         "http://store.steampowered.com/app/foobar/",
     ]
     assert res == " - ".join(filter(None, parts))
+
+
+class TestURLRegex:
+    @pytest.mark.parametrize(
+        ("text", "value"),
+        [
+            ("https://store.steampowered.com/app/440", "440"),
+            ("http://store.steampowered.com/app/440", "440"),
+            ("://store.steampowered.com/app/440", "440"),
+            ("store.steampowered.com/app/440", "440"),
+            (
+                "look at https://store.steampowered.com/app/440 it is good",
+                "440",
+            ),
+            ("look at store.steampowered.com/app/440 it is good", "440"),
+            ("(store.steampowered.com/app/440)", "440"),
+            ("https://store.steampowered.com/app/440/Team_Fortress_2/", "440"),
+            (
+                "https://store.steampowered.com/app/1 https://store.steampowered.com/app/2",
+                "2",
+            ),
+            (
+                "https://store.steampowered.com/app/1 store.steampowered.com/app/2",
+                "1",
+            ),
+        ],
+    )
+    def test_match(self, text: str, value: str) -> None:
+        match = steam_store.steam_re.search(text)
+        assert match is not None
+        assert match.group(1) == value
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "https://fakestore.steampowered.com/app/440",
+            "fakestore.steampowered.com/app/440",
+            "fake-store.steampowered.com/app/440",
+            "https://storexsteampowered.com/app/440",
+            "https://store.steampowered.com.example.com/app/440",
+            "https://example.com/store.steampowered.com/app/440",
+            "https://example.com/?u=store.steampowered.com/app/440",
+            "foo@store.steampowered.com/app/440",
+        ],
+    )
+    def test_no_match(self, text: str) -> None:
+        assert steam_store.steam_re.search(text) is None

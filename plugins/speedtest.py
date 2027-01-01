@@ -1,12 +1,13 @@
-import re
+from typing import Final
 
 import requests
 from lxml import html
 
 from cloudbot import hook
+from cloudbot.util.http import link_regex
 
-speedtest_re = re.compile(
-    r".*://www\.speedtest\.net/my-result/([0-9]+)?.*", re.I
+speedtest_re: Final = link_regex(
+    "www.speedtest.net", path=r"/my-result/([0-9]+)?", last=True
 )
 base_url = "http://www.speedtest.net/my-result/{}"
 

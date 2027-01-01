@@ -84,19 +84,38 @@ def test_with_likes(patch_get_json) -> None:
     assert result == expected
 
 
-@pytest.mark.parametrize(
-    ("text", "value"),
-    [
-        ("", None),
-        ("fakevimeo.com/2345", None),
-        ("vimeo.com/2345", "2345"),
-        ("https://vimeo.com/5678", "5678"),
-        ("https://www.vimeo.com/11225", "11225"),
-    ],
-)
-def test_url_regex(text: str, value: str | None) -> None:
-    match = vimeo.url_re.search(text)
-    if match is None:
-        assert value is None
-    else:
+class TestURLRegex:
+    @pytest.mark.parametrize(
+        ("text", "value"),
+        [
+            ("https://vimeo.com/2345", "2345"),
+            ("http://vimeo.com/2345", "2345"),
+            ("://vimeo.com/2345", "2345"),
+            ("vimeo.com/2345", "2345"),
+            ("look at https://vimeo.com/2345 it is good", "2345"),
+            ("look at vimeo.com/2345 it is good", "2345"),
+            ("(vimeo.com/2345)", "2345"),
+            ("https://www.vimeo.com/11225", "11225"),
+            ("www.vimeo.com/11225", "11225"),
+            ("https://vimeo.com/1 https://vimeo.com/2", "1"),
+        ],
+    )
+    def test_match(self, text: str, value: str) -> None:
+        match = vimeo.url_re.search(text)
+        assert match is not None
         assert match.group(1) == value
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "https://fakevimeo.com/2345",
+            "fakevimeo.com/2345",
+            "fake-vimeo.com/2345",
+            "https://vimeoxcom/2345",
+            "https://vimeo.com.example.com/2345",
+            "https://vimeo.com/about",
+        ],
+    )
+    def test_no_match(self, text: str) -> None:
+        assert vimeo.url_re.search(text) is None

@@ -265,3 +265,112 @@ class TestGetVideoDescription:
             youtube.youtube("test video", reply)
 
         reply.assert_called_with("API Error (foo/bar)")
+
+
+class TestPlaylistURL:
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "https://www.youtube.com/playlist?list=PLfoo",
+            "https://youtube.com/playlist?list=PLfoo",
+            "://youtube.com/playlist?list=PLfoo",
+            "www.youtube.com/playlist?list=PLfoo",
+            "youtube.com/playlist?list=PLfoo",
+            "look at https://youtube.com/playlist?list=PLfoo it is good",
+            "look at youtube.com/playlist?list=PLfoo it is good",
+        ],
+    )
+    @with_mock_api_keys()
+    def test_match(self, mock_requests: RequestsMock, text: str) -> None:
+        mock_requests.add(
+            "GET",
+            "https://www.googleapis.com/youtube/v3/playlists",
+            match=[
+                query_param_matcher(
+                    {
+                        "maxResults": "1",
+                        "id": "PLfoo",
+                        "part": "contentDetails,snippet",
+                        "key": "APIKEY",
+                    }
+                )
+            ],
+            json={
+                "items": [
+                    {
+                        "snippet": {"title": "Foo", "channelTitle": "Bar"},
+                        "contentDetails": {"itemCount": 2},
+                    }
+                ]
+            },
+        )
+        match = youtube.ytpl_re.search(text)
+        assert match is not None
+        assert (
+            youtube.ytplaylist_url(match)
+            == "\x02Foo\x02  - \x022\x02 videos - \x02Bar\x02"
+        )
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "https://fakeyoutube.com/playlist?list=PLfoo",
+            "fakeyoutube.com/playlist?list=PLfoo",
+            "https://youtubexcom/playlist?list=PLfoo",
+            "https://wwwxyoutube.com/playlist?list=PLfoo",
+            "https://example.com/youtube.com/playlist?list=PLfoo",
+            "https://youtube.com.example.com/playlist?list=PLfoo",
+        ],
+    )
+    def test_no_match(self, text: str) -> None:
+        assert youtube.ytpl_re.search(text) is None
+
+
+class TestVideoURL:
+    @pytest.mark.parametrize(
+        ("text", "value"),
+        [
+            ("https://youtu.be/phL7P6gtZRM", "phL7P6gtZRM"),
+            ("youtu.be/phL7P6gtZRM?t=5", "phL7P6gtZRM"),
+            ("https://www.youtube.com/watch?v=phL7P6gtZRM", "phL7P6gtZRM"),
+            ("youtube.com/watch?v=phL7P6gtZRM", "phL7P6gtZRM"),
+            (
+                "https://youtube.com/watch?t=5&v=phL7P6gtZRM&list=PL1",
+                "phL7P6gtZRM",
+            ),
+            ("https://m.youtube.com/watch?v=phL7P6gtZRM", "phL7P6gtZRM"),
+            ("https://music.youtube.com/watch?v=phL7P6gtZRM", "phL7P6gtZRM"),
+            ("https://youtube.com/?v=phL7P6gtZRM", "phL7P6gtZRM"),
+            ("https://youtube.com/v/phL7P6gtZRM", "phL7P6gtZRM"),
+            ("https://www.youtube-nocookie.com/v/phL7P6gtZRM", "phL7P6gtZRM"),
+            (
+                "http://yooouuutuuube.com/v/?rows=5&id=phL7P6gtZRM",
+                "phL7P6gtZRM",
+            ),
+            ("look at https://youtu.be/phL7P6gtZRM it is good", "phL7P6gtZRM"),
+            (
+                "https://youtu.be/phL7P6gtZRM https://youtu.be/foo",
+                "phL7P6gtZRM",
+            ),
+        ],
+    )
+    def test_match(self, text: str, value: str) -> None:
+        match = youtube.youtube_re.search(text)
+        assert match is not None
+        assert match.group(1) == value
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "https://notyoutu.be/foo",
+            "https://fakeyoutube.com/watch?v=foo",
+            "https://youtube.com.example.com/watch?v=foo",
+            "youtube is great, see example.com/?v=foo",
+            "https://www.youtube.com/@foo https://example.com/?v=2",
+            "https://www.youtube.com/@foo?rev=2",
+            "https://example.com/youtu.be/foo",
+        ],
+    )
+    def test_no_match(self, text: str) -> None:
+        assert youtube.youtube_re.search(text) is None

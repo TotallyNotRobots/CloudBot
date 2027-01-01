@@ -1,13 +1,15 @@
 import datetime as dt
-import re
+from typing import Final
 
 import requests
 from yarl import URL
 
 from cloudbot import hook
-from cloudbot.util.http import parse_soup
+from cloudbot.util.http import link_regex, parse_soup
 
-xkcd_re = re.compile(r"(.*:)//(www\.xkcd\.com|xkcd\.com)(/.*)?\b", re.I)
+xkcd_re: Final = link_regex(
+    "xkcd.com", "www.xkcd.com", path=r"/([^\s/]*)", last=True
+)
 
 XKCD_URL = URL("http://www.xkcd.com/")
 ONR_URL = URL("http://www.ohnorobot.com/")
@@ -58,7 +60,7 @@ def xkcd_search(term):
 
 @hook.regex(xkcd_re)
 def xkcd_url(match) -> str:
-    xkcd_id = match.group(3).split(" ")[0].split("/")[1]
+    xkcd_id = match.group(1)
     return xkcd_info(xkcd_id)
 
 

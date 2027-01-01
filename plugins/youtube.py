@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import re
 from collections.abc import Iterable, Mapping
-from re import Match
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 import isodate
 import requests
@@ -13,17 +11,24 @@ from cloudbot import hook
 from cloudbot.bot import bot_instance
 from cloudbot.util import colors, timeformat
 from cloudbot.util.formatting import pluralize_suffix
+from cloudbot.util.http import link_regex
 
 if TYPE_CHECKING:
+    from re import Match
+
     from cloudbot.event_functions import EventReply
 
-youtube_re = re.compile(
-    r"(?:youtube.*?(?:v=|/v/)|youtu\.be/|yooouuutuuube.*?id=)([-_a-zA-Z0-9]+)",
-    re.I,
+# The "v" query parameter, or a "/v/" path
+VIDEO_PATH: Final = r"(?=[/?#])\S*?(?:[?&;#!]v=|/v/)"
+youtube_re: Final = link_regex(
+    ("youtu.be", "/"),
+    ("*.youtube.com", VIDEO_PATH),
+    ("*.youtube-nocookie.com", VIDEO_PATH),
+    ("*.yooouuutuuube.com", r"/\S*?id="),
+    path="([-_a-zA-Z0-9]+)",
 )
-ytpl_re = re.compile(
-    r"(.*:)//(www\.youtube\.com/playlist|youtube\.com/playlist)(:[0-9]+)?(.*)",
-    re.I,
+ytpl_re: Final = link_regex(
+    "youtube.com", "www.youtube.com", path=r"/playlist(\S*)", last=True
 )
 
 
@@ -256,7 +261,7 @@ def youtime(text: str, reply: EventReply) -> str:
 
 @hook.regex(ytpl_re)
 def ytplaylist_url(match: Match[str]) -> str | None:
-    location = match.group(4).split("=")[-1]
+    location = match.group(1).split("=")[-1]
     request = get_playlist(location, ["contentDetails", "snippet"])
     raise_api_errors(request)
 
