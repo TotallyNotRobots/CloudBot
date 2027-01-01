@@ -2,11 +2,12 @@ from __future__ import annotations
 
 from operator import itemgetter
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, assert_never
 
 import anyio
 
 from cloudbot import hook
+from cloudbot.plugin import LoadStatus
 from cloudbot.util import web
 from cloudbot.util.formatting import gen_markdown_table
 
@@ -40,12 +41,27 @@ async def pluginload(bot: AbstractBot, text: str, reply: EventReply) -> str:
     coro = bot.plugin_manager.load_plugin(path)
 
     try:
-        await coro
+        res = await coro
     except Exception:
         reply("Plugin failed to load.")
         raise
-    else:
-        return f"Plugin {'re' if was_loaded else ''}loaded successfully."
+
+    match res.status:
+        case LoadStatus.DISABLED:
+            return "Plugin is disabled, not loaded."
+        case LoadStatus.FAILED:
+            if res.exc_info:
+                exc = res.exc_info[1]
+                # Some errors have multiple lines
+                msg = " ".join(f"{type(exc).__name__}: {exc}".split())
+            else:
+                msg = "on_start hook errored, check the logs for details"
+
+            return f"Plugin failed to load: {msg}"
+        case LoadStatus.LOADED:
+            return f"Plugin {'re' if was_loaded else ''}loaded successfully."
+        case _:
+            assert_never(res.status)
 
 
 @hook.command(permissions=["botcontrol"])
