@@ -1,17 +1,17 @@
-import re
+from typing import Final
 from urllib.parse import unquote
 
 from cloudbot import hook
+from cloudbot.util.http import link_regex
 
-spamurl = re.compile(r".*(((www\.)?google\.com/url\?)[^ ]+)", re.I)
+spamurl: Final = link_regex(
+    "google.com", "www.google.com", path=r"(/url\?[^ ]+)", last=True
+)
 
 
 @hook.regex(spamurl)
 def google_url(match) -> str:
-    matches = match.group(1)
-    url = matches
-
-    url = f"http://{url}"
+    url = match.group(1)
     return (
         "".join(
             [

@@ -582,3 +582,34 @@ class TestSubErrors:
         reply.assert_called_once_with(
             "Reddit is having problems, it would be best to check back later."
         )
+
+
+class TestPostRegex:
+    @pytest.mark.parametrize(
+        ("text", "value"),
+        [
+            ("https://redd.it/abc", "abc"),
+            ("redd.it/abc", "abc"),
+            ("https://old.reddit.com/r/foo/comments/abc/some_title/", "abc"),
+            ("https://www.reddit.com/comments/abc", "abc"),
+            ("look at https://reddit.com/r/foo/comments/abc it is good", "abc"),
+            ("https://redd.it/abc https://redd.it/def", "abc"),
+        ],
+    )
+    def test_match(self, text: str, value: str) -> None:
+        match = reddit_info.post_re.search(text)
+        assert match is not None
+        assert match.group(1) == value
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "https://fakeredd.it/abc",
+            "https://fake-reddit.com/r/foo/comments/abc",
+            "https://i.redd.it/abc.png",
+            "https://example.com/redd.it/abc",
+            "https://web.archive.org/web/https://redd.it/abc",
+        ],
+    )
+    def test_no_match(self, text: str) -> None:
+        assert reddit_info.post_re.search(text) is None

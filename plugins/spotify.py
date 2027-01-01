@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timedelta
 from threading import RLock
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 import requests
 from requests import HTTPError
@@ -11,16 +11,17 @@ from requests.auth import HTTPBasicAuth
 from yarl import URL
 
 from cloudbot import hook
+from cloudbot.util.http import link_regex
 
 if TYPE_CHECKING:
     from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventReply
 
 spotify_re = re.compile(
-    r"(spotify:(track|album|artist|user):([a-zA-Z0-9]+))", re.I
+    r"spotify:(track|album|artist|user):([a-zA-Z0-9]+)", re.I
 )
-http_re = re.compile(
-    r"(open\.spotify\.com/(track|album|artist|user)/([a-zA-Z0-9]+))", re.I
+http_re: Final = link_regex(
+    "open.spotify.com", path="/(track|album|artist|user)/([a-zA-Z0-9]+)"
 )
 
 TYPE_MAP = {
@@ -198,8 +199,8 @@ def spartist(text: str, reply: EventReply) -> str:
 @hook.regex(http_re)
 @hook.regex(spotify_re)
 def spotify_url(match) -> str:
-    _type = match.group(2)
-    spotify_id = match.group(3)
+    _type = match.group(1)
+    spotify_id = match.group(2)
 
     request = api.request(f"{TYPE_MAP[_type]}/{spotify_id}")
 

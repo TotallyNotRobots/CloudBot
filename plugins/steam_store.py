@@ -1,19 +1,20 @@
 from __future__ import annotations
 
-import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 import requests
 
 from cloudbot import hook
 from cloudbot.util import formatting, web
-from cloudbot.util.http import parse_soup
+from cloudbot.util.http import link_regex, parse_soup
 
 if TYPE_CHECKING:
     from cloudbot.event_functions import EventReply
 
 # CONSTANTS
-steam_re = re.compile(r".*://store.steampowered.com/app/([0-9]+)?.*", re.I)
+steam_re: Final = link_regex(
+    "store.steampowered.com", path=r"/app/([0-9]+)?", last=True
+)
 
 API_URL = "http://store.steampowered.com/api/appdetails/"
 STORE_URL = "http://store.steampowered.com/app/{}/"

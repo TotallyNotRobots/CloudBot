@@ -23,8 +23,8 @@ if TYPE_CHECKING:
 def test_http_re(text: str, item_type, item_id) -> None:
     match = spotify.http_re.search(text)
     assert match
-    assert match.group(2) == item_type
-    assert match.group(3) == item_id
+    assert match.group(1) == item_type
+    assert match.group(2) == item_id
 
 
 @pytest.mark.parametrize(
@@ -34,8 +34,8 @@ def test_http_re(text: str, item_type, item_id) -> None:
 def test_spotify_re(text: str, item_type, item_id) -> None:
     match = spotify.spotify_re.search(text)
     assert match
-    assert match.group(2) == item_type
-    assert match.group(3) == item_id
+    assert match.group(1) == item_type
+    assert match.group(2) == item_id
 
 
 @pytest.mark.parametrize(
@@ -184,3 +184,39 @@ class TestSearchErrors:
         reply.assert_called_once_with(
             "Unknown HTTP error fetching track information"
         )
+
+
+class TestHTTPRegex:
+    @pytest.mark.parametrize(
+        ("text", "value"),
+        [
+            ("https://open.spotify.com/track/abc123", ("track", "abc123")),
+            ("open.spotify.com/track/abc123", ("track", "abc123")),
+            (
+                "look at https://open.spotify.com/track/abc123?si=1 it is good",
+                ("track", "abc123"),
+            ),
+            (
+                "https://open.spotify.com/track/abc123 https://open.spotify.com/album/5",
+                ("track", "abc123"),
+            ),
+            ("open.spotify.com/album/5", ("album", "5")),
+        ],
+    )
+    def test_match(self, text: str, value: tuple[str, str]) -> None:
+        match = spotify.http_re.search(text)
+        assert match is not None
+        assert match.group(1, 2) == value
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "https://fakeopen.spotify.com/track/abc",
+            "fakeopen.spotify.com/track/abc",
+            "https://openxspotify.com/track/abc",
+            "https://example.com/open.spotify.com/track/abc",
+            "https://open.spotify.com/playlist/abc",
+        ],
+    )
+    def test_no_match(self, text: str) -> None:
+        assert spotify.http_re.search(text) is None

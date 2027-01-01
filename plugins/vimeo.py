@@ -1,9 +1,10 @@
-import re
+from typing import Final
 
 from cloudbot import hook
 from cloudbot.util import http, timeformat
+from cloudbot.util.http import link_regex
 
-url_re = re.compile(r"vimeo\.com/([0-9]+)")
+url_re: Final = link_regex("vimeo.com", "www.vimeo.com", path=r"/([0-9]+)")
 api_url = "http://vimeo.com/api/v2/video/{id}.json"
 
 
