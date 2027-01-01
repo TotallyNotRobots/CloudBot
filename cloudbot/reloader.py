@@ -120,9 +120,18 @@ class ConfigReloader(Reloader):
     def reload(self, path: str | bytes) -> None:
         if self.bot.running:
             logger.info("Config changed, triggering reload.")
-            asyncio.run_coroutine_threadsafe(
-                self.bot.reload_config(), self.bot.loop
-            ).result()
+            # An exception here would kill the observer thread, and the bot
+            # would miss any later changes which fix the config
+            try:
+                asyncio.run_coroutine_threadsafe(
+                    self.bot.reload_config(), self.bot.loop
+                ).result()
+            except FileNotFoundError:
+                logger.warning(
+                    "Config file not found, keeping the current config until it is restored."
+                )
+            except Exception:
+                logger.exception("Error reloading config.")
 
 
 class ReloadHandler(PatternMatchingEventHandler):

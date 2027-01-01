@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
+from pydantic import ValidationError
 
 from cloudbot.config import Config
 
@@ -56,3 +57,45 @@ def test_len_extra_fields(tmp_path: Path) -> None:
     assert list(conf) == ["a"]
 
     assert len(conf) == 1
+
+
+class TestReload:
+    @pytest.fixture
+    def config_file(self, tmp_path: Path) -> Path:
+        config_file = tmp_path / "config.json"
+        config_file.write_text('{"repo_link": "old", "api_keys": {"a": "old"}}')
+        return config_file
+
+    @pytest.fixture
+    def conf(self, config_file: Path) -> Config:
+        conf = Config(filename=str(config_file))
+        assert conf.get_api_key("a") == "old"
+        return conf
+
+    def test_new_values(self, conf: Config, config_file: Path) -> None:
+        config_file.write_text('{"repo_link": "new", "api_keys": {"a": "new"}}')
+        conf.load_config()
+        assert conf.config.repo_link == "new"
+        assert conf.get_api_key("a") == "new"
+
+    def test_missing_keeps_old_values(
+        self, conf: Config, config_file: Path
+    ) -> None:
+        config_file.unlink()
+        with patch("time.sleep") as sleep, pytest.raises(FileNotFoundError):
+            conf.load_config()
+
+        assert sleep.mock_calls == []
+        assert conf.config.repo_link == "old"
+        assert conf.get_api_key("a") == "old"
+
+    @pytest.mark.parametrize("text", ["", '{"repo_link": "ne'])
+    def test_partial_file_keeps_old_values(
+        self, conf: Config, config_file: Path, text: str
+    ) -> None:
+        config_file.write_text(text)
+        with pytest.raises(ValidationError):
+            conf.load_config()
+
+        assert conf.config.repo_link == "old"
+        assert conf.get_api_key("a") == "old"

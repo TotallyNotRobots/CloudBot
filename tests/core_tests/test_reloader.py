@@ -4,10 +4,25 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, call, patch
 
+import anyio
+import pytest
+from watchdog.events import (
+    FileCreatedEvent,
+    FileDeletedEvent,
+    FileModifiedEvent,
+    FileMovedEvent,
+)
+
+from cloudbot.bot import CloudBot
+from cloudbot.config import Config
 from cloudbot.reloader import ConfigReloader, PluginReloader
 
 if TYPE_CHECKING:
-    from tests.util.mock_bot import MockBot
+    from collections.abc import Generator
+
+    from watchdog.events import FileSystemEvent
+
+    from tests.util.mock_bot import CloudBotLogCaptureFixture, MockBot
 
 
 class TestConfigReload:
@@ -40,6 +55,110 @@ class TestConfigReload:
             )
 
             assert mocked.mock_calls == []
+
+
+class TestConfigFileReplaced:
+    """Run file events through to a real config, like the observer thread does"""
+
+    @pytest.fixture
+    def config_file(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> anyio.Path:
+        # The bot watches the working directory, so events have relative paths
+        monkeypatch.chdir(tmp_path)
+        config_file = tmp_path / "config.json"
+        config_file.write_text('{"repo_link": "old"}')
+        return anyio.Path(config_file)
+
+    @pytest.fixture
+    def reloader(
+        self, mock_bot: MockBot, config_file: anyio.Path
+    ) -> Generator[ConfigReloader]:
+        async def reload_config() -> None:
+            await CloudBot.reload_config(mock_bot.as_cloudbot())
+
+        with (
+            patch.object(
+                mock_bot, "_config", Config(filename=config_file.name)
+            ),
+            patch.object(mock_bot, "reload_config", reload_config),
+        ):
+            yield ConfigReloader(mock_bot)
+
+    @staticmethod
+    async def dispatch(
+        reloader: ConfigReloader, event: FileSystemEvent
+    ) -> None:
+        await reloader.bot.run_in_worker_thread(
+            reloader.event_handler.dispatch, event
+        )
+
+    async def test_delete_and_restore(
+        self,
+        mock_bot: MockBot,
+        reloader: ConfigReloader,
+        config_file: anyio.Path,
+        caplog_bot: CloudBotLogCaptureFixture,
+    ) -> None:
+        await config_file.unlink()
+        await self.dispatch(reloader, FileDeletedEvent(config_file.name))
+        assert mock_bot.settings.repo_link == "old"
+        assert (
+            "Config file not found, keeping the current config until it is restored."
+            in caplog_bot.messages
+        )
+
+        await config_file.write_text('{"repo_link": "new"}')
+        await self.dispatch(reloader, FileCreatedEvent(config_file.name))
+        assert mock_bot.settings.repo_link == "new"
+
+    async def test_restored_before_contents_written(
+        self,
+        mock_bot: MockBot,
+        reloader: ConfigReloader,
+        config_file: anyio.Path,
+        caplog_bot: CloudBotLogCaptureFixture,
+    ) -> None:
+        await config_file.write_text("")
+        await self.dispatch(reloader, FileCreatedEvent(config_file.name))
+        assert mock_bot.settings.repo_link == "old"
+        assert "Error reloading config." in caplog_bot.messages
+
+        await config_file.write_text('{"repo_link": "new"}')
+        await self.dispatch(reloader, FileModifiedEvent(config_file.name))
+        assert mock_bot.settings.repo_link == "new"
+
+    async def test_moved_away_and_back(
+        self,
+        mock_bot: MockBot,
+        reloader: ConfigReloader,
+        config_file: anyio.Path,
+    ) -> None:
+        backup = config_file.with_name("config.json.bak")
+        await config_file.rename(backup)
+        await self.dispatch(
+            reloader, FileMovedEvent(config_file.name, backup.name)
+        )
+        assert mock_bot.settings.repo_link == "old"
+
+        await backup.write_text('{"repo_link": "new"}')
+        await backup.rename(config_file)
+        await self.dispatch(
+            reloader, FileMovedEvent(backup.name, config_file.name)
+        )
+        assert mock_bot.settings.repo_link == "new"
+
+    async def test_missing_keeps_connections(
+        self,
+        mock_bot: MockBot,
+        reloader: ConfigReloader,
+        config_file: anyio.Path,
+    ) -> None:
+        await config_file.unlink()
+        with patch.object(mock_bot, "create_connections") as create:
+            await self.dispatch(reloader, FileDeletedEvent(config_file.name))
+
+        assert create.mock_calls == []
 
 
 class TestPluginReload:
