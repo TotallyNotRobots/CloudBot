@@ -89,7 +89,6 @@ ignore = [
     "ANN205", # missing return type for staticmethod
     "ANN206", # missing return type for classmethod
     "ANN401", # dynamically typed expressions
-    "ASYNC110", # use asyncio.Event
     "ASYNC251", # no time.sleep in async func
     "B007", # unused loop var
     "B011", # don't assert False

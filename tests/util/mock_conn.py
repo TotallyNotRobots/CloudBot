@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 from typing_extensions import override
 
-from cloudbot.client import Client
+from cloudbot.client import Client, Readiness
 from cloudbot.config import ConfigChannelList, ConnConfig
 
 if TYPE_CHECKING:
@@ -42,7 +42,10 @@ class MockClient(Client):
         self._mock = MagicMock(spec=Client)
         self._client: Client = cast("Client", self._mock)
         self.active: bool = True
-        self.ready: bool = connected
+        self.readiness = Readiness()
+        if connected:
+            self.readiness.mark_ready()
+
         self._connected: bool = connected
 
     @property
@@ -122,6 +125,7 @@ class MockClient(Client):
     ) -> None:
         self._client.quit(reason, set_inactive)
         self._connected = False
+        self.readiness.mark_lost()
 
     @override
     def set_nick(self, nick: str) -> None:

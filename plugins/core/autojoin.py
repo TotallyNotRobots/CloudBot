@@ -42,8 +42,8 @@ def load_cache(db: Session) -> None:
 
 @hook.irc_raw("376")
 async def do_joins(conn: Client) -> None:
-    while not conn.ready:
-        await asyncio.sleep(1)
+    if not await conn.wait_until_ready():
+        return
 
     join_throttle = conn.config.join_throttle
     for chan in copy(chan_cache[conn.name]):

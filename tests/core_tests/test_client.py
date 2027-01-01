@@ -3,10 +3,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
+import anyio
 import pytest
 from typing_extensions import override
 
-from cloudbot.client import Client, ClientClosedError
+from cloudbot.client import Client, ClientClosedError, Readiness
 from cloudbot.permissions import PermissionManager
 from tests.util.mock_conn import MockClient
 
@@ -237,3 +238,62 @@ class TestMatchCommand:
             ("mycommand", cmd1),
             ("myothercommand", cmd1),
         ]
+
+
+class TestReadiness:
+    async def test_ready(self) -> None:
+        readiness = Readiness()
+        assert not readiness.ready
+        readiness.mark_ready()
+        assert readiness.ready
+        with anyio.fail_after(5):
+            assert await readiness.wait() is True
+
+    async def test_lost(self) -> None:
+        readiness = Readiness()
+        readiness.mark_ready()
+        readiness.mark_lost()
+        assert not readiness.ready
+        with anyio.fail_after(5):
+            assert await readiness.wait() is False
+
+        # A lost connection can't come back
+        readiness.mark_ready()
+        assert not readiness.ready
+
+    @pytest.mark.parametrize("ready", [True, False])
+    async def test_wakes_waiters(self, ready: bool) -> None:
+        readiness = Readiness()
+        results: list[bool] = []
+
+        async def waiter() -> None:
+            results.append(await readiness.wait())
+
+        with anyio.fail_after(5):
+            async with anyio.create_task_group() as tg:
+                tg.start_soon(waiter)
+                tg.start_soon(waiter)
+                await anyio.wait_all_tasks_blocked()
+                assert results == []
+                if ready:
+                    readiness.mark_ready()
+                else:
+                    readiness.mark_lost()
+
+        assert results == [ready, ready]
+
+    async def test_lost_before_waiter_resumes(self) -> None:
+        readiness = Readiness()
+        results: list[bool] = []
+
+        async def waiter() -> None:
+            results.append(await readiness.wait())
+
+        with anyio.fail_after(5):
+            async with anyio.create_task_group() as tg:
+                tg.start_soon(waiter)
+                await anyio.wait_all_tasks_blocked()
+                readiness.mark_ready()
+                readiness.mark_lost()
+
+        assert results == [False]

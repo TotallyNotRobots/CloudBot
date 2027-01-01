@@ -22,6 +22,7 @@ from cloudbot.client import (
     Client,
     ClientClosedError,
     ClientConnectError,
+    Readiness,
     client,
 )
 from cloudbot.event import Event, EventType, IncomingEvent, IrcOutEvent
@@ -325,6 +326,7 @@ class IrcClient(Client):
 
         self._transport = transport
         self._protocol = protocol
+        self.readiness = protocol.readiness
 
         tasks = [
             self.bot.plugin_manager.launch(
@@ -478,6 +480,7 @@ class _IrcProtocol(asyncio.Protocol):
 
         # set once this connection is lost, each connection gets a new protocol
         self.disconnected: anyio.Event = anyio.Event()
+        self.readiness: Readiness = Readiness()
 
         # transport
         self._transport: asyncio.Transport | None = None
@@ -501,12 +504,14 @@ class _IrcProtocol(asyncio.Protocol):
             logger.error("[%s] Connection lost: %s", self.conn.name, exc)
 
         self.disconnected.set()
+        self.readiness.mark_lost()
 
         asyncio.ensure_future(self.conn.auto_reconnect(), loop=self.loop)
 
     def close(self) -> None:
         self._connecting = False
         self._connected = False
+        self.readiness.mark_lost()
         if self._transport:
             self._transport.close()
 

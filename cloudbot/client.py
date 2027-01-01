@@ -9,6 +9,7 @@ from asyncio import AbstractEventLoop, Future
 from collections import defaultdict, deque
 from typing import TYPE_CHECKING, Any
 
+import anyio
 from typing_extensions import TypeVar
 
 from cloudbot.permissions import PermissionManager
@@ -52,6 +53,47 @@ class ClientClosedError(Exception):
     def __init__(self, client_name: str) -> None:
         super().__init__(f"Client {client_name} has been closed")
         self.client_name: str = client_name
+
+
+class Readiness:
+    """
+    Tracks whether a single connection is ready to be used.
+
+    Each connection gets its own instance, so waiting on a connection that was
+    lost never ends up waiting for the next one.
+
+    Apart from reading `ready`, this must only be used from the event loop's thread.
+    """
+
+    def __init__(self) -> None:
+        self._resolved: anyio.Event = anyio.Event()
+        self._ready = False
+        self._lost = False
+
+    @property
+    def ready(self) -> bool:
+        return self._ready
+
+    def mark_ready(self) -> None:
+        """Mark the connection as ready, this does nothing if it was already lost"""
+        if not self._lost:
+            self._ready = True
+            self._resolved.set()
+
+    def mark_lost(self) -> None:
+        """Mark the connection as lost, it can't become ready after this"""
+        self._lost = True
+        self._ready = False
+        self._resolved.set()
+
+    async def wait(self) -> bool:
+        """
+        Wait until the connection is either ready or lost.
+
+        :return: Whether the connection is ready
+        """
+        await self._resolved.wait()
+        return self._ready
 
 
 class Client(ABC):
@@ -99,8 +141,10 @@ class Client(ABC):
         # for plugins to abuse
         self.memory: defaultdict[str, Any] = defaultdict()
 
-        # set when on_load in core_misc is done
-        self.ready: bool = False
+        # replaced for each new connection, marked as ready when onjoin in core_misc is done
+        self.readiness: Readiness = Readiness()
+        # there is no connection yet
+        self.readiness.mark_lost()
 
         self._active = False
         self._closed = False
@@ -248,6 +292,19 @@ class Client(ABC):
     @abstractmethod
     def connected(self) -> bool:
         raise NotImplementedError
+
+    @property
+    def ready(self) -> bool:
+        """Whether the current connection is ready to be used"""
+        return self.readiness.ready
+
+    async def wait_until_ready(self) -> bool:
+        """
+        Wait until the current connection is ready to be used.
+
+        :return: False if the connection was lost or there isn't one, this doesn't wait for a reconnect
+        """
+        return await self.readiness.wait()
 
     @property
     def type(self) -> str:

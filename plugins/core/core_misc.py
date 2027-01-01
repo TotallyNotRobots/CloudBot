@@ -70,6 +70,8 @@ def on_mode_change(
 # Identify to NickServ (or other service)
 @hook.irc_raw("004")
 async def onjoin(conn: IrcClient) -> None:
+    # If the bot reconnects while this is running, don't mark the new connection as ready
+    readiness = conn.readiness
     logger.info(
         "[%s|misc] Bot is sending join commands for network.", conn.name
     )
@@ -119,7 +121,7 @@ async def onjoin(conn: IrcClient) -> None:
 
         conn.join(log_chan, key)
 
-    conn.ready = True
+    readiness.mark_ready()
     logger.info(
         "[%s|misc] Bot has finished sending join commands for network.",
         conn.name,
@@ -133,8 +135,8 @@ async def do_joins(conn: IrcClient) -> None:
 
     :param cloudbot.client.Client conn: Connecting client
     """
-    while not conn.ready:
-        await asyncio.sleep(1)
+    if not await conn.wait_until_ready():
+        return
 
     chans = copy(conn.config_channels)
 
