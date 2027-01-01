@@ -1040,3 +1040,66 @@ class TestUnloadDuringPostHook:
             assert await task is True
 
         assert sorted(called) == ["second", "third"]
+
+    async def test_unloaded_post_hook_skipped(
+        self,
+        mock_manager: PluginManager,
+        patch_import_module: PatchImportModule,
+    ) -> None:
+        """Post hooks which were unloaded before their turn shouldn't be run"""
+        called: list[str] = []
+
+        @hook.command("foo")
+        async def foo() -> None:
+            """- foo"""
+
+        @hook.post_hook(priority=Priority.HIGHEST)
+        async def unload() -> None:
+            called.append("unload")
+            await mock_manager.unload_plugin(
+                mock_manager.bot.plugin_dir / "post.py"
+            )
+
+        started = asyncio.Event()
+        await self.load_plugins(
+            mock_manager,
+            patch_import_module,
+            MockModule(foo=foo, unload=unload),
+            started,
+        )
+        cmd_hook = mock_manager.commands["foo"]
+        event = Event(bot=mock_manager.bot, hook=cmd_hook)
+        async with asyncio.timeout(10):
+            assert await mock_manager.launch(cmd_hook, event) is True
+
+        assert called == ["unload"]
+        assert not started.is_set()
+
+
+async def test_post_hook_stops_others(
+    mock_manager: PluginManager, patch_import_module: PatchImportModule
+) -> None:
+    """Returning False from a post hook should stop the rest from running"""
+    called: list[str] = []
+
+    @hook.command("foo")
+    async def foo() -> None:
+        """- foo"""
+
+    @hook.post_hook(priority=Priority.HIGHEST)
+    async def first() -> bool:
+        called.append("first")
+        return False
+
+    @hook.post_hook(priority=Priority.LOWEST)
+    async def second() -> None:
+        called.append("second")
+
+    patch_import_module.return_value = MockModule(
+        foo=foo, first=first, second=second
+    )
+    await mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")
+    cmd_hook = mock_manager.commands["foo"]
+    event = Event(bot=mock_manager.bot, hook=cmd_hook)
+    assert await mock_manager.launch(cmd_hook, event) is True
+    assert called == ["first"]
