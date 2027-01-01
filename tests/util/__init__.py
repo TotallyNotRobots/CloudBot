@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import inspect
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -120,6 +121,10 @@ async def wrap_hook_response_async(
     if results is None:
         results = []
 
+    def run_threaded() -> Any:
+        with event.threaded_session():
+            return call_with_args(func, event)
+
     def add_result(
         name: str, value: tuple[Any], data: dict[str, Any] | None = None
     ) -> None:
@@ -143,10 +148,11 @@ async def wrap_hook_response_async(
     patch_action = patch.object(event.conn, "action", action)
 
     with patch_action, patch_message, patch_notice, patch_notice_or_pm:
-        async with event.async_session():
-            res = call_with_args(func, event)  # pyrefly: ignore[explicit-any-use] Hook functions can return anything
-            if inspect.isawaitable(res):
-                res = await res
+        if inspect.iscoroutinefunction(func):
+            async with event.async_session():
+                res = await call_with_args(func, event)
+        else:
+            res = await asyncio.to_thread(run_threaded)
 
         if res is not None:
             add_result("return", res)  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything

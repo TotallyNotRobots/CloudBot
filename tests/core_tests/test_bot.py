@@ -14,7 +14,7 @@ import pytest
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from irclib.parser import ParamList
-from sqlalchemy import Column, Engine, String, Table, event, inspect
+from sqlalchemy import Column, Engine, String, Table, event, inspect, text
 from sqlalchemy.exc import IntegrityError
 
 import cloudbot.bot
@@ -60,7 +60,7 @@ from tests.util.mock_db import MockDB
 from tests.util.mock_irc_client import MockIrcClient
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator
+    from collections.abc import AsyncGenerator, Callable, Generator
 
     from sqlalchemy.engine.interfaces import DBAPIConnection
     from sqlalchemy.pool import ConnectionPoolEntry
@@ -136,7 +136,7 @@ class TestMigrateDB:
 
     @pytest.fixture
     def old_db(self, tmp_path: Path) -> Generator[MockDB]:
-        with MockDB(f"sqlite:///{tmp_path / 'old.db'!s}", True) as db:
+        with MockDB(f"sqlite:///{tmp_path / 'old.db'!s}") as db:
             yield db
 
     @pytest.fixture(autouse=True)
@@ -1057,9 +1057,9 @@ async def test_load_clients(tmp_path: Path, mock_db: MockDB) -> None:
                 ]
             }
         ),
-        patch("cloudbot.bot.create_engine") as mock_create_engine,
+        patch("cloudbot.bot.create_async_engine") as mock_create_engine,
     ):
-        mock_create_engine.return_value = mock_db.engine
+        mock_create_engine.return_value = mock_db.async_engine
         (tmp_path / "data").mkdir(exist_ok=True, parents=True)
         bot = CloudBot(loop=asyncio.get_running_loop(), base_dir=tmp_path)
         await bot.create_core_tables()
@@ -1071,6 +1071,42 @@ async def test_load_clients(tmp_path: Path, mock_db: MockDB) -> None:
             assert bot.data_dir == str(tmp_path / "data")
 
         bot.observer.stop()
+
+
+class TestRun:
+    """Connections can't be closed after the event loop stops, so `run` has to do it"""
+
+    @pytest.fixture
+    async def bot(self, tmp_path: Path) -> AsyncGenerator[CloudBot]:
+        with patch_config({"connections": []}):
+            (tmp_path / "data").mkdir(exist_ok=True)
+            bot = CloudBot(loop=asyncio.get_running_loop(), base_dir=tmp_path)
+            yield bot
+            bot.observer.stop()
+
+    async def test_closes_database(self, bot: CloudBot) -> None:
+        async def init() -> None:
+            async with bot.async_db_engine.connect() as conn:
+                await conn.execute(text("SELECT 1"))
+
+            assert bot.stopped_future is not None
+            bot.stopped_future.set_result(False)
+
+        pool = bot.async_db_engine.pool
+        with patch.object(bot, "_init_routine", init):
+            assert await bot.run() is False
+
+        assert bot.async_db_engine.pool is not pool
+
+    async def test_closes_database_on_error(self, bot: CloudBot) -> None:
+        pool = bot.async_db_engine.pool
+        with (
+            patch.object(bot, "_init_routine", side_effect=ValueError("foo")),
+            pytest.raises(ValueError, match="foo"),
+        ):
+            await bot.run()
+
+        assert bot.async_db_engine.pool is not pool
 
 
 async def test_admin_log(mock_bot: MockBot) -> None:

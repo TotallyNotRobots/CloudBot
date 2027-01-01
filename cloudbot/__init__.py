@@ -140,6 +140,10 @@ def _setup(base_path: Path | None = None) -> None:
                 "propagate": False,
             }
             for name in logger_names
+        }
+        | {
+            # This logs every query, including the values, at the debug level
+            "aiosqlite": {"level": "INFO"}
         },
         "root": {
             "level": default_logger_level,

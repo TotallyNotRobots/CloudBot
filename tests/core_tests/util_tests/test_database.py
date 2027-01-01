@@ -13,12 +13,11 @@ if TYPE_CHECKING:
     from tests.util.mock_db import MockDB
 
 
-def test_database(mock_db: MockDB) -> None:
+def test_configure(mock_db: MockDB) -> None:
     database.configure()
-    assert database.Session().bind is None
-    engine = mock_db.engine
-    database.configure(engine)
-    assert database.Session().bind is engine
+    assert database.make_async_session().bind is None
+    database.configure(mock_db.async_engine)
+    assert database.make_async_session().bind is mock_db.async_engine
 
 
 class TestDatabaseURL:

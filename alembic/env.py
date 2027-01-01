@@ -42,9 +42,10 @@ def run_migrations_online() -> None:
 
     target_metadata = database.metadata
 
-    connectable = bot.db_engine
-
-    with connectable.connect() as connection:
+    with (
+        database.temporary_sync_engine(bot.async_db_engine.url) as engine,
+        engine.connect() as connection,
+    ):
         context.configure(
             connection=connection, target_metadata=target_metadata
         )

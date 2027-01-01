@@ -32,7 +32,6 @@ class MockIrcClient(IrcClient):
             nick=nick,
             channels=channels or [],
         )
-        bot._create_core_tables()
         super().__init__(
             bot=bot,
             _type=_type,
@@ -46,6 +45,11 @@ class MockIrcClient(IrcClient):
         self._client: IrcClient = cast("IrcClient", self._mock)
         self.readiness.mark_ready()
         self.active: bool = True
+
+    @override
+    async def setup(self) -> None:
+        await self.bot.create_core_tables()
+        await super().setup()
 
     @override
     @property

@@ -9,7 +9,7 @@ import pytest
 
 from cloudbot.event import CommandEvent, Event
 from plugins import notes
-from tests.util import with_frozen_time, wrap_hook_response
+from tests.util import with_frozen_time, wrap_hook_response_async
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
@@ -31,7 +31,7 @@ async def test_note_add(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "Note added!"))
     ]
     assert conn.mock_calls == []
@@ -60,10 +60,10 @@ async def test_note_add_multiple(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "Note added!"))
     ]
-    assert wrap_hook_response(notes.note, cmd_event1) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event1) == [
         ("notice_or_pm", ("bar", "Note added!"))
     ]
 
@@ -99,7 +99,7 @@ async def test_note_del(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "Note #1 deleted!"))
     ]
     assert conn.mock_calls == []
@@ -137,7 +137,7 @@ async def test_note_del_non_numeric(
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "Invalid note ID: 'abc', expected a number"))
     ]
     assert conn.mock_calls == []
@@ -162,7 +162,7 @@ async def test_note_del_no_text(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("return", "No note ID provided!")
     ]
 
@@ -188,7 +188,7 @@ async def test_note_get(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         (
             "notice_or_pm",
             ("bar", "\x02Note #1:\x02 testing - \x0222 Aug, 2019\x02"),
@@ -217,7 +217,7 @@ async def test_note_get_non_numeric(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "Invalid note ID: 'abc', expected a number"))
     ]
 
@@ -243,7 +243,7 @@ async def test_note_get_no_id(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "No note ID provided!"))
     ]
 
@@ -269,7 +269,7 @@ async def test_note_get_bad_id(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "2 is not a valid note ID."))
     ]
 
@@ -292,7 +292,7 @@ async def test_note_show_no_id(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "No note ID provided!"))
     ]
 
@@ -316,7 +316,7 @@ async def test_note_show_bad_id(mock_db: MockDB, mock_bot: MockBot) -> None:
         cmd_prefix=".",
     )
 
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "2 is not a valid note ID."))
     ]
 
@@ -339,7 +339,7 @@ async def test_note_share(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("return", "\x02Note #1:\x02 testing - \x0222 Aug, 2019\x02")
     ]
 
@@ -365,7 +365,7 @@ async def test_note_share_non_numeric(
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "Invalid note ID: 'abc', expected a number"))
     ]
 
@@ -385,7 +385,7 @@ async def test_note_bad_cmd(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "Unknown command: foo"))
     ]
 
@@ -412,7 +412,7 @@ async def test_note_list(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "All notes for bar:")),
         (
             "notice_or_pm",
@@ -446,7 +446,7 @@ async def test_note_listall(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "All notes for bar:")),
         (
             "notice_or_pm",
@@ -478,7 +478,7 @@ async def test_note_list_no_notes(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "You have no notes."))
     ]
 
@@ -501,7 +501,7 @@ async def test_note_listall_no_notes(
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "You have no notes."))
     ]
 
@@ -525,7 +525,7 @@ async def test_note_clear(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "All notes deleted!"))
     ]
 
@@ -550,7 +550,7 @@ async def test_note_del_no_note(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("notice_or_pm", ("bar", "#1 is not a valid note ID."))
     ]
 
@@ -572,7 +572,7 @@ async def test_note_add_no_text(mock_db: MockDB, mock_bot: MockBot) -> None:
         triggered_command="note",
         cmd_prefix=".",
     )
-    assert wrap_hook_response(notes.note, cmd_event) == [
+    assert await wrap_hook_response_async(notes.note, cmd_event) == [
         ("return", "No text provided!")
     ]
     assert conn.mock_calls == []

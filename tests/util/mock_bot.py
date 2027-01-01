@@ -31,7 +31,7 @@ from tests.util.mock_irc_client import MockIrcClient
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Iterable, Mapping
 
-    from sqlalchemy.engine.base import Engine
+    from sqlalchemy.ext.asyncio import AsyncEngine
     from watchdog.observers.api import BaseObserver
 
     from cloudbot.client import Client
@@ -77,7 +77,7 @@ class MockBot(AbstractBot):
 
         self._reloading_lock: asyncio.Lock = asyncio.Lock()
 
-        self._db_engine: Engine = db.engine
+        self._async_db_engine: AsyncEngine = db.async_engine
 
         self._running = True
         self.logger: Logger = logging.getLogger("cloudbot")
@@ -165,8 +165,8 @@ class MockBot(AbstractBot):
 
     @property
     @override
-    def db_engine(self) -> Engine:
-        return self._db_engine
+    def async_db_engine(self) -> AsyncEngine:
+        return self._async_db_engine
 
     def get_plugin_manager(self) -> PluginManager:
         return self._plugin_manager
@@ -174,8 +174,8 @@ class MockBot(AbstractBot):
     def close(self) -> None:
         self.observer.stop()
 
-    def migrate_db(self, *, old_db_url: str) -> None:
-        return CloudBot.migrate_db(self.as_cloudbot(), old_db_url=old_db_url)
+    async def migrate_db(self, *, old_db_url: str) -> None:
+        await CloudBot.migrate_db(self.as_cloudbot(), old_db_url=old_db_url)
 
     def as_cloudbot(self) -> CloudBot:
         return cast("CloudBot", cast("AbstractBot", self))

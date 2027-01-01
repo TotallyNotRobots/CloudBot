@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import asyncio
+import threading
 from contextlib import suppress
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 from irclib.parser import Message
+from sqlalchemy import text
 from typing_extensions import override
 
 from cloudbot import hook
@@ -15,6 +18,8 @@ from tests.util.mock_conn import MockClient
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
+    from sqlalchemy.ext.asyncio import AsyncSession
+
     from tests.util import PatchImportModule
     from tests.util.mock_bot import MockBot
 
@@ -37,7 +42,7 @@ def test_event_copy() -> None:
     assert event.conn is new_event.conn
     assert event.hook is new_event.hook
     assert event.nick == new_event.nick
-    assert len(event) == 19
+    assert len(event) == 18
     assert len(new_event) == len(event)
 
 
@@ -451,3 +456,110 @@ class TestSession:
             raise ValueError
 
         assert event.calls == ["prepare_threaded", "close_threaded"]
+
+
+@pytest.mark.usefixtures("mock_db")
+class TestDatabaseSession:
+    """Test the sessions opened for hooks which require them"""
+
+    @staticmethod
+    def make_event(bot: MockBot, *args: str) -> Event:
+        return Event(bot=bot, hook=MagicMock(required_args=args))
+
+    async def test_not_required(self, mock_bot: MockBot) -> None:
+        event = self.make_event(mock_bot)
+        async with event.async_session():
+            with pytest.raises(ValueError, match="DB not initialized"):
+                _ = event.async_db
+
+            with pytest.raises(ValueError, match="DB not initialized"):
+                _ = event["db"]
+
+    async def test_async_db_only(self, mock_bot: MockBot) -> None:
+        event = self.make_event(mock_bot, "async_db")
+        async with event.async_session():
+            assert await event.async_db.scalar(text("SELECT 1")) == 1
+            with pytest.raises(ValueError, match="DB not initialized"):
+                _ = event["db"]
+
+    async def test_shared_session(self, mock_bot: MockBot) -> None:
+        event = self.make_event(mock_bot, "db", "async_db")
+        async with event.async_session():
+            await asyncio.to_thread(event["db"].execute, text("SELECT 1"))
+            assert event.async_db.in_transaction()
+
+    async def test_db_deprecated(self, mock_bot: MockBot) -> None:
+        event = self.make_event(mock_bot, "db")
+        async with event.async_session():
+            with pytest.deprecated_call(match="use async_db instead"):
+                db = event.db  # pyrefly: ignore[deprecated]
+
+            assert db is event["db"]
+
+    async def test_closed(self, mock_bot: MockBot) -> None:
+        event = self.make_event(mock_bot, "db", "async_db")
+        async with event.async_session():
+            session = event.async_db
+            await session.execute(text("SELECT 1"))
+
+        assert not session.in_transaction()
+        with pytest.raises(ValueError, match="DB not initialized"):
+            _ = event.async_db
+
+        with pytest.raises(ValueError, match="DB not initialized"):
+            _ = event["db"]
+
+    async def test_closed_on_cancel(self, mock_bot: MockBot) -> None:
+        event = self.make_event(mock_bot, "async_db")
+        started = asyncio.Event()
+        sessions: list[AsyncSession] = []
+
+        async def run() -> None:
+            async with event.async_session():
+                sessions.append(event.async_db)
+                await event.async_db.execute(text("SELECT 1"))
+                started.set()
+                await asyncio.Event().wait()
+
+        task = asyncio.create_task(run())
+        await started.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+
+        assert not sessions[0].in_transaction()
+
+    async def test_threaded_open_until_thread_finishes(
+        self, mock_bot: MockBot
+    ) -> None:
+        """Cancelling a hook doesn't stop its thread, so the session must stay usable"""
+        event = self.make_event(mock_bot, "db", "async_db")
+        started = asyncio.Event()
+        finished = asyncio.Event()
+        resume = threading.Event()
+        sessions: list[AsyncSession] = []
+        results: list[int] = []
+
+        def run() -> None:
+            with event.threaded_session():
+                sessions.append(event.async_db)
+                event["db"].execute(text("SELECT 1"))
+                mock_bot.loop.call_soon_threadsafe(started.set)
+                resume.wait(10)
+                results.append(event["db"].scalar(text("SELECT 2")))
+
+            mock_bot.loop.call_soon_threadsafe(finished.set)
+
+        task = asyncio.create_task(asyncio.to_thread(run))
+        await started.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+
+        assert sessions[0].in_transaction()
+        resume.set()
+        async with asyncio.timeout(10):
+            await finished.wait()
+
+        assert results == [2]
+        assert not sessions[0].in_transaction()

@@ -265,7 +265,7 @@ def test_hook_doc(hook: Hook[Any, Any]) -> None:
             found_blank = True
 
 
-def test_hook_args(hook: Hook[Any, Any], mock_bot: MockBot) -> None:
+async def test_hook_args(hook: Hook[Any, Any], mock_bot: MockBot) -> None:
     re_match = re.match(".", "a")
     assert re_match is not None
     base_event = Event(bot=mock_bot, hook=hook)
@@ -306,9 +306,9 @@ def test_hook_args(hook: Hook[Any, Any], mock_bot: MockBot) -> None:
         assert False, f"Unhandled hook type '{hook.type}' in tests"  # noqa: PT015
 
     assert isinstance(event, _hook_type_to_event_type(hook.type))
-    with event.threaded_session():
+    async with event.async_session():
         for arg in hook.required_args:
-            has = hasattr(event, arg)
+            has = arg in event
             assert has, f"Undefined parameter '{arg}' for hook function"
 
 

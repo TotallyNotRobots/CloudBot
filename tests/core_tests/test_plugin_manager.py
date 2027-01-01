@@ -25,6 +25,8 @@ from tests.util.mock_module import MockModule
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from sqlalchemy.ext.asyncio import AsyncSession
+
     from cloudbot.bot import AbstractBot
     from cloudbot.plugin_hooks import Hook
     from tests.util import PatchImportModule, PatchImportReload
@@ -33,6 +35,7 @@ if TYPE_CHECKING:
         MockBot,
         MockBotFactory,
     )
+    from tests.util.mock_db import MockDB
 
 
 @pytest.fixture
@@ -881,9 +884,10 @@ async def test_launch(
 
     patch_import_module.return_value = mod
 
-    await mock_manager.load_plugin(
-        mock_manager.bot.base_dir / "plugins/test.py"
-    )
+    with pytest.deprecated_call(match="use 'async_db' instead"):
+        await mock_manager.load_plugin(
+            mock_manager.bot.base_dir / "plugins/test.py"
+        )
 
     event = CommandEvent(
         base_event=Event(bot=mock_manager.bot, hook=MagicMock()),
@@ -959,10 +963,10 @@ async def test_launch_async(
         return None
 
     @hook.post_hook()
-    async def post_hook(db: Session) -> None:
+    async def post_hook(async_db: AsyncSession) -> None:
         nonlocal post_called
         post_called += 1
-        assert db is not None
+        assert async_db is not None
 
     mod = MockModule()
 
@@ -1009,7 +1013,7 @@ async def test_launch_async(
 
 
 async def test_create_tables(
-    mock_bot: MockBot, caplog_bot: CloudBotLogCaptureFixture
+    mock_bot: MockBot, mock_db: MockDB, caplog_bot: CloudBotLogCaptureFixture
 ) -> None:
     table = Table("test", database.metadata, Column("a", String))
     plugin = MagicMock()
@@ -1020,7 +1024,7 @@ async def test_create_tables(
         ("cloudbot", 20, "Registering tables for test.py")
     ]
     assert plugin.mock_calls == []
-    inspector = inspect(mock_bot.db_engine)
+    inspector = inspect(mock_db.engine)
     assert inspector.has_table(table.name)
 
     caplog_bot.clear()
@@ -1271,3 +1275,33 @@ async def test_post_hook_stops_others(
     event = Event(bot=mock_manager.bot, hook=cmd_hook)
     assert await mock_manager.launch(cmd_hook, event) is True
     assert called == ["first"]
+
+
+class TestDeprecatedArgs:
+    """Test the warnings for hooks which use the sync database session"""
+
+    async def test_db(
+        self, mock_bot: MockBot, patch_import_module: PatchImportModule
+    ) -> None:
+        @hook.command("foo")
+        def foo(db: Session) -> None:
+            """- foo"""
+
+        patch_import_module.return_value = MockModule(foo=foo)
+        manager = mock_bot.plugin_manager
+        with pytest.warns(
+            DeprecationWarning, match=r"'db' argument used by test:foo"
+        ):
+            await manager.load_plugin(mock_bot.plugin_dir / "test.py")
+
+    async def test_async_db(
+        self, mock_bot: MockBot, patch_import_module: PatchImportModule
+    ) -> None:
+        @hook.command("foo")
+        async def foo(async_db: AsyncSession) -> None:
+            """- foo"""
+
+        patch_import_module.return_value = MockModule(foo=foo)
+        manager = mock_bot.plugin_manager
+        await manager.load_plugin(mock_bot.plugin_dir / "test.py")
+        assert manager.find_plugin("test") is not None

@@ -6,29 +6,34 @@ from typing import TYPE_CHECKING, Any, Self
 import pytest
 from sqlalchemy import Engine, RowMapping, Table, create_engine, insert, select
 from sqlalchemy import orm as sa_orm
-from sqlalchemy.orm import close_all_sessions, scoped_session, sessionmaker
+from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.orm import scoped_session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from cloudbot.util import database
-from cloudbot.util.database import Base, Session, create_table, get_table
+from cloudbot.util.database import Base, create_table, get_table
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
     from types import TracebackType
 
     from sqlalchemy.engine.row import Row
+    from sqlalchemy.ext.asyncio import AsyncEngine
 
 
 class MockDB(AbstractContextManager):
-    def __init__(
-        self, path: str = "sqlite:///:memory:", force_session: bool = False
-    ) -> None:
+    def __init__(self, path: str = "sqlite:///:memory:") -> None:
+        # Used by tests to set up and check the data. This is separate from the
+        # engine used by the bot, so it only sees what has been committed.
         self.engine: Engine = create_engine(path, future=True)
-        if force_session:
-            self.session: scoped_session[sa_orm.Session] = scoped_session(
-                sessionmaker(bind=self.engine, future=True)
-            )
-        else:
-            self.session = Session
+        self.session: scoped_session[sa_orm.Session] = scoped_session(
+            sessionmaker(bind=self.engine, future=True)
+        )
+        # Don't keep connections open, as they can't be closed after the test's
+        # event loop has stopped
+        self.async_engine: AsyncEngine = create_async_engine(
+            database.get_async_url(path), poolclass=NullPool
+        )
 
         self._configure_global: bool = False
 
@@ -38,7 +43,7 @@ class MockDB(AbstractContextManager):
 
     def __enter__(self) -> Self:
         if self._configure_global:
-            database.configure(self.engine)
+            database.configure(self.async_engine)
 
         return self
 
@@ -58,7 +63,6 @@ class MockDB(AbstractContextManager):
 
     def close(self) -> None:
         self.session.remove()
-        close_all_sessions()
         self.engine.dispose()
 
     def get_data(self, table: Table | type[Base]) -> Sequence[Row[Any]]:
