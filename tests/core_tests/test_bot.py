@@ -23,12 +23,11 @@ from cloudbot.bot import (
     CloudBot,
     GlobalBotAlreadySet,
     GlobalBotNotSet,
-    clean_name,
     get_cmd_regex,
 )
 from cloudbot.client import Client, ClientConnectError
 from cloudbot.clients.irc import IrcClient
-from cloudbot.config import ConnConfig, ConnectionConfig
+from cloudbot.config import ConnConfig, ConnectionConfig, clean_conn_name
 from cloudbot.db import db_init
 from cloudbot.event import EventType, IncomingEvent
 from cloudbot.hook import (
@@ -82,40 +81,39 @@ async def test_get_connection_configs(mock_bot_factory: MockBotFactory) -> None:
     mock_bot = mock_bot_factory(
         config={"connections": [{"name": "foo", "nick": "bar"}]}
     )
-    assert mock_bot.get_connection_configs() == {
-        "foo": ConnConfig(name="foo", nick="bar")
-    }
+    with pytest.deprecated_call(match="Use settings.connection_map instead"):
+        configs = mock_bot.get_connection_configs()  # pyrefly: ignore[deprecated]
+
+    assert configs == {"foo": ConnConfig(name="foo", nick="bar")}
 
 
-@pytest.mark.parametrize("name", ["", "###"])
-async def test_get_connection_configs_empty_name(
-    mock_bot_factory: MockBotFactory, name: str
-) -> None:
-    mock_bot = mock_bot_factory(
-        config={"connections": [{"name": name, "nick": "nick"}]}
-    )
-    with pytest.raises(
-        ValueError, match="Connection name must contain at least one"
-    ):
-        mock_bot.get_connection_configs()
+class TestConnectionNameWarning:
+    @staticmethod
+    async def get_warnings(
+        mock_bot: MockBot, caplog: CloudBotLogCaptureFixture, name: str
+    ) -> list[str]:
+        mock_bot.config_manager.update(
+            {"connections": [{"name": name, "nick": "bar"}]}
+        )
+        await mock_bot.create_connections()
+        return [
+            record.getMessage()
+            for record in caplog.records
+            if record.levelname == "WARNING"
+        ]
 
+    async def test_cleaned(
+        self, mock_bot: MockBot, caplog_bot: CloudBotLogCaptureFixture
+    ) -> None:
+        assert await self.get_warnings(mock_bot, caplog_bot, "My Net!") == [
+            "[my_net] Connection name 'My Net!' contains unsupported characters, using 'my_net' instead"
+        ]
+        assert list(mock_bot.connections) == ["my_net"]
 
-async def test_get_connection_configs_with_dupes(
-    mock_bot_factory: MockBotFactory,
-) -> None:
-    mock_bot = mock_bot_factory(
-        config={
-            "connections": [
-                {"name": "foo", "nick": "foo"},
-                {"name": "FOO", "nick": "foo"},
-            ]
-        }
-    )
-    with pytest.raises(
-        ValueError,
-        match="Duplicate connection names found after sanitize: 'FOO' and 'foo'",
-    ):
-        assert mock_bot.get_connection_configs() == {"foo": {"name": "FOO"}}
+    async def test_unchanged(
+        self, mock_bot: MockBot, caplog_bot: CloudBotLogCaptureFixture
+    ) -> None:
+        assert await self.get_warnings(mock_bot, caplog_bot, "My_Net") == []
 
 
 def test_no_instance_config() -> None:
@@ -960,8 +958,8 @@ class TestReloadConfig:
         ("c+onn ection", "conn_ection"),
     ],
 )
-def test_clean_name(text: str, result: str) -> None:
-    assert clean_name(text) == result
+def test_clean_conn_name(text: str, result: str) -> None:
+    assert clean_conn_name(text) == result
 
 
 async def test_get_cmd_regex(mock_bot: MockBot) -> None:

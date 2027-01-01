@@ -24,7 +24,7 @@ from typing_extensions import ParamSpec, TypeVar, deprecated, override
 from watchdog.observers import Observer
 
 from cloudbot.client import Client
-from cloudbot.config import CloudBotConfig, Config, ConnConfig
+from cloudbot.config import CloudBotConfig, Config, ConnConfig, clean_conn_name
 from cloudbot.event import (
     CommandEvent,
     Event,
@@ -146,28 +146,11 @@ class AbstractBot(ABC):
 
         return self._loop
 
+    @deprecated(
+        "Use settings.connection_map instead", category=DeprecationWarning
+    )
     def get_connection_configs(self) -> KeyFoldDict[ConnConfig]:
-        out = KeyFoldDict[ConnConfig]()
-        for config in self.settings.connections:
-            # strip all spaces and capitalization from the connection name
-            original_name = config.name
-            name = clean_name(original_name)
-            if not name:
-                # An empty name is used in the database for rows which apply to
-                # every connection
-                raise ValueError(
-                    f"Connection name must contain at least one letter, number, or underscore: {original_name!r}"
-                )
-
-            if name in out:
-                other_name = out[name].name
-                raise ValueError(
-                    f"Duplicate connection names found after sanitize: {original_name!r} and {other_name!r}"
-                )
-
-            out[name] = config
-
-        return out
+        return self.settings.connection_map
 
     @abstractmethod
     def get_plugin_manager(self) -> PluginManager:
@@ -261,6 +244,13 @@ class AbstractBot(ABC):
 
     async def _create_connection(self, name: str, config: ConnConfig) -> Client:
         _type = config.type
+        if clean_conn_name(config.name) != config.name:
+            logger.warning(
+                "[%s] Connection name %r contains unsupported characters, using %r instead",
+                name,
+                config.name,
+                name,
+            )
 
         conn = await self.build_client(
             self.get_client(_type),
@@ -333,11 +323,6 @@ def __getattr__(item: str) -> Any:
         return bot_instance
 
     raise AttributeError(item)
-
-
-def clean_name(n: str) -> str:
-    """strip all spaces and capitalization"""
-    return re.sub("[^A-Za-z0-9_]+", "", n.replace(" ", "_"))
 
 
 def get_cmd_regex(event: IncomingEvent) -> re.Pattern[str]:
@@ -555,7 +540,7 @@ class CloudBot(AbstractBot):
         """
         new_connections: list[Client] = []
         existing_connections = set(self.connections.keys())
-        for name, config in self.get_connection_configs().items():
+        for name, config in self.settings.connection_map.items():
             if name in existing_connections:
                 # Connection already exists, reload_configs() will handle it.
                 continue
@@ -874,7 +859,7 @@ class CloudBot(AbstractBot):
         async with self._reloading_lock:
             await self.config_manager.load_config()
 
-            conn_configs = self.get_connection_configs()
+            conn_configs = self.settings.connection_map
             # reload connections
             # Copy the connection map in case it's modified
             for connection in list(self.connections.values()):
