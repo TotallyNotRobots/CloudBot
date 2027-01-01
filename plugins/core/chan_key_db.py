@@ -90,6 +90,7 @@ def clear_key(db: Session, conn: Client, chan: str) -> None:
     Remove a channel's key from the DB
     """
     db.execute(delete(ChannelKey).where(make_clause(conn, chan)))
+    db.commit()
 
 
 def set_key(db: Session, conn: IrcClient, chan: str, key: str | None) -> None:

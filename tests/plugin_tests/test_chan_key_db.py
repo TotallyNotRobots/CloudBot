@@ -4,7 +4,9 @@ from typing import TYPE_CHECKING
 from unittest.mock import call
 
 from irclib.parser import Message, ParamList
+from sqlalchemy import select
 
+from cloudbot.util import database
 from plugins.core import chan_key_db, server_info
 from tests.util.mock_irc_client import MockIrcClient
 
@@ -95,6 +97,26 @@ async def test_handle_modes(mock_bot: MockBot, mock_db: MockDB) -> None:
     )
     assert conn.get_channel_key("#foo") is None
     assert mock_db.get_data(chan_key_db.ChannelKey) == []
+
+
+class TestClearKey:
+    async def test_saved(self, mock_bot: MockBot, mock_db: MockDB) -> None:
+        """The key is removed for other connections, so it isn't loaded again"""
+        conn = await make_conn(mock_bot)
+        mock_db.create_table(chan_key_db.ChannelKey)
+        for chan in ("#foo", "#bar"):
+            mock_db.add_row(
+                chan_key_db.ChannelKey, conn="conn", chan=chan, key="key"
+            )
+
+        chan_key_db.clear_key(mock_db.session(), conn, "#Foo")
+
+        with mock_db.engine.connect() as db_conn:
+            rows = db_conn.execute(
+                select(database.get_table(chan_key_db.ChannelKey))
+            ).fetchall()
+
+        assert rows == [("conn", "#bar", "key")]
 
 
 async def test_check_send_key(mock_bot: MockBot, mock_db: MockDB) -> None:
