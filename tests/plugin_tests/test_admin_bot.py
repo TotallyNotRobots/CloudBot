@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-import asyncio
 from typing import TYPE_CHECKING, Any, cast
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
+from pydantic import ValidationError
 
+from cloudbot.config import CloudBotConfig
 from cloudbot.event import CommandEvent, Event
 from cloudbot.hook import CommandFuncHook, CommandReturn
 from cloudbot.permissions import (
@@ -53,15 +54,61 @@ def test_parse_targets(text: str, chan, out) -> None:
     assert admin_bot.parse_targets(text, chan) == out
 
 
-async def test_reload_config() -> None:
-    mock_bot = MagicMock()
-    loop = asyncio.get_running_loop()
-    future = loop.create_future()
-    mock_bot.reload_config.return_value = future
-    future.set_result(True)
-    res = await admin_bot.rehash_config(mock_bot)
-    assert res == "Config reloaded."
-    assert mock_bot.mock_calls == [call.reload_config()]
+class TestRehash:
+    async def test_success(self) -> None:
+        mock_bot = MagicMock(reload_config=AsyncMock())
+        reply = MagicMock()
+        res = await admin_bot.rehash_config(mock_bot, reply)
+        assert res == "Config reloaded."
+        assert mock_bot.mock_calls == [call.reload_config()]
+        assert reply.mock_calls == []
+
+    @pytest.mark.parametrize(
+        ("error", "message"),
+        [
+            (
+                FileNotFoundError(2, "No such file", "/secret/config.json"),
+                "Config file not found",
+            ),
+            (
+                PermissionError(13, "Permission denied", "/secret/config.json"),
+                "Permission denied",
+            ),
+            (ValueError("secret"), "ValueError"),
+        ],
+    )
+    async def test_error(self, error: Exception, message: str) -> None:
+        mock_bot = MagicMock(reload_config=AsyncMock(side_effect=error))
+        reply = MagicMock()
+        with pytest.raises(type(error)):
+            await admin_bot.rehash_config(mock_bot, reply)
+
+        assert reply.mock_calls == [call(f"Error reloading config: {message}")]
+
+    @pytest.mark.parametrize(
+        ("text", "message"),
+        [
+            ("", "Invalid JSON: EOF while parsing a value at line 1 column 0"),
+            (
+                '{"thread_count": "secret"}',
+                "thread_count: Input should be a valid integer, unable to parse string as an integer",
+            ),
+            (
+                '{"api_keys": {"foo": ["secret"]}, "database": ["secret"]}',
+                "api_keys.foo: Input should be a valid string (and 1 more)",
+            ),
+        ],
+    )
+    async def test_invalid_config(self, text: str, message: str) -> None:
+        async def reload_config() -> None:
+            CloudBotConfig.model_validate_json(text)
+
+        mock_bot = MagicMock(reload_config=reload_config)
+        reply = MagicMock()
+        with pytest.raises(ValidationError):
+            await admin_bot.rehash_config(mock_bot, reply)
+
+        assert reply.mock_calls == [call(f"Error reloading config: {message}")]
 
 
 @pytest.mark.parametrize(
