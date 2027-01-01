@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-import asyncio
 from typing import TYPE_CHECKING
 
+import anyio.to_thread
 import pytest
 from sqlalchemy import Column, String, Table, insert, select
 from sqlalchemy.exc import IntegrityError
@@ -50,7 +50,9 @@ class TestSharedSession:
         db: sa_orm.Session,
         async_db: AsyncSession,
     ) -> None:
-        await asyncio.to_thread(db.execute, insert(table).values(a="foo"))
+        await anyio.to_thread.run_sync(
+            db.execute, insert(table).values(a="foo")
+        )
 
         res = await async_db.execute(select(table))
         assert res.all() == [("foo",)]
@@ -68,14 +70,14 @@ class TestSharedSession:
         async_db: AsyncSession,
     ) -> None:
         await async_db.execute(insert(table).values(a="foo"))
-        await asyncio.to_thread(db.commit)
+        await anyio.to_thread.run_sync(db.commit)
         assert mock_db.get_data(table) == [("foo",)]
 
     async def test_rollback(
         self, table: Table, db: sa_orm.Session, async_db: AsyncSession
     ) -> None:
         await async_db.execute(insert(table).values(a="foo"))
-        await asyncio.to_thread(db.rollback)
+        await anyio.to_thread.run_sync(db.rollback)
         res = await async_db.execute(select(table))
         assert res.all() == []
 
@@ -88,7 +90,7 @@ class TestTransactions:
             with db.begin():
                 db.execute(insert(table).values(a="foo"))
 
-        await asyncio.to_thread(run)
+        await anyio.to_thread.run_sync(run)
         assert mock_db.get_data(table) == [("foo",)]
 
     async def test_begin_rolls_back_on_error(
@@ -100,7 +102,7 @@ class TestTransactions:
                 raise ValueError("test error")
 
         with pytest.raises(ValueError, match="test error"):
-            await asyncio.to_thread(run)
+            await anyio.to_thread.run_sync(run)
 
         assert mock_db.get_data(table) == []
 
@@ -118,7 +120,7 @@ class TestTransactions:
 
             db.commit()
 
-        await asyncio.to_thread(run)
+        await anyio.to_thread.run_sync(run)
         assert mock_db.get_data(table) == [("foo",)]
 
     async def test_session_context_closes(
@@ -130,7 +132,7 @@ class TestTransactions:
 
             return db.in_transaction()
 
-        assert not await asyncio.to_thread(run)
+        assert not await anyio.to_thread.run_sync(run)
         assert mock_db.get_data(table) == []
 
 
@@ -147,7 +149,7 @@ class TestQuery:
                 row.a for row in query.order_by(table.c.a).all()
             ]
 
-        assert await asyncio.to_thread(run) == (2, ["bar", "foo"])
+        assert await anyio.to_thread.run_sync(run) == (2, ["bar", "foo"])
 
 
 class TestEventLoop:

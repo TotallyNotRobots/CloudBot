@@ -1,13 +1,17 @@
 from __future__ import annotations
 
-import asyncio
 import threading
 from contextlib import suppress
+from functools import partial
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
+import anyio
+import anyio.from_thread
+import anyio.to_thread
 import pytest
 from irclib.parser import Message
+from sqlalchemy import event as sa_event
 from sqlalchemy import text
 from typing_extensions import override
 
@@ -485,7 +489,9 @@ class TestDatabaseSession:
     async def test_shared_session(self, mock_bot: MockBot) -> None:
         event = self.make_event(mock_bot, "db", "async_db")
         async with event.async_session():
-            await asyncio.to_thread(event["db"].execute, text("SELECT 1"))
+            await anyio.to_thread.run_sync(
+                event["db"].execute, text("SELECT 1")
+            )
             assert event.async_db.in_transaction()
 
     async def test_db_deprecated(self, mock_bot: MockBot) -> None:
@@ -511,7 +517,7 @@ class TestDatabaseSession:
 
     async def test_closed_on_cancel(self, mock_bot: MockBot) -> None:
         event = self.make_event(mock_bot, "async_db")
-        started = asyncio.Event()
+        started = anyio.Event()
         sessions: list[AsyncSession] = []
 
         async def run() -> None:
@@ -519,23 +525,56 @@ class TestDatabaseSession:
                 sessions.append(event.async_db)
                 await event.async_db.execute(text("SELECT 1"))
                 started.set()
-                await asyncio.Event().wait()
+                await anyio.sleep_forever()
 
-        task = asyncio.create_task(run())
-        await started.wait()
-        task.cancel()
-        with pytest.raises(asyncio.CancelledError):
-            await task
+        with anyio.fail_after(10):
+            async with anyio.create_task_group() as tg:
+                tg.start_soon(run)
+                await started.wait()
+                assert sessions[0].in_transaction()
+                tg.cancel_scope.cancel()
 
         assert not sessions[0].in_transaction()
+
+    async def test_closed_on_unload(
+        self, mock_bot: MockBot, patch_import_module: PatchImportModule
+    ) -> None:
+        """Unloading a plugin cancels the tasks for its hooks"""
+        started = anyio.Event()
+        closed = anyio.Event()
+        sessions: list[AsyncSession] = []
+
+        def on_transaction_end(_session: object, _transaction: object) -> None:
+            closed.set()
+
+        @hook.periodic(60, initial_interval=0)
+        async def periodic(async_db: AsyncSession) -> None:
+            sessions.append(async_db)
+            sa_event.listen(
+                async_db.sync_session,
+                "after_transaction_end",
+                on_transaction_end,
+            )
+            await async_db.execute(text("SELECT 1"))
+            started.set()
+            await anyio.sleep_forever()
+
+        patch_import_module.return_value = MockModule(periodic=periodic)
+        path = mock_bot.plugin_dir / "test.py"
+        await mock_bot.plugin_manager.load_plugin(path)
+        with anyio.fail_after(10):
+            await started.wait()
+            assert sessions[0].in_transaction()
+            await mock_bot.plugin_manager.unload_plugin(path)
+            await closed.wait()
 
     async def test_threaded_open_until_thread_finishes(
         self, mock_bot: MockBot
     ) -> None:
         """Cancelling a hook doesn't stop its thread, so the session must stay usable"""
         event = self.make_event(mock_bot, "db", "async_db")
-        started = asyncio.Event()
-        finished = asyncio.Event()
+        started = anyio.Event()
+        finished = threading.Event()
         resume = threading.Event()
         sessions: list[AsyncSession] = []
         results: list[int] = []
@@ -544,22 +583,24 @@ class TestDatabaseSession:
             with event.threaded_session():
                 sessions.append(event.async_db)
                 event["db"].execute(text("SELECT 1"))
-                mock_bot.loop.call_soon_threadsafe(started.set)
+                anyio.from_thread.run_sync(started.set)
                 resume.wait(10)
                 results.append(event["db"].scalar(text("SELECT 2")))
 
-            mock_bot.loop.call_soon_threadsafe(finished.set)
+            finished.set()
 
-        task = asyncio.create_task(asyncio.to_thread(run))
-        await started.wait()
-        task.cancel()
-        with pytest.raises(asyncio.CancelledError):
-            await task
+        with anyio.fail_after(10):
+            async with anyio.create_task_group() as tg:
+                tg.start_soon(
+                    partial(
+                        anyio.to_thread.run_sync, run, abandon_on_cancel=True
+                    )
+                )
+                await started.wait()
+                tg.cancel_scope.cancel()
 
         assert sessions[0].in_transaction()
         resume.set()
-        async with asyncio.timeout(10):
-            await finished.wait()
-
+        assert await anyio.to_thread.run_sync(finished.wait, 10)
         assert results == [2]
         assert not sessions[0].in_transaction()

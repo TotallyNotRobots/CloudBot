@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-import asyncio
 import inspect
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, patch
 
+import anyio
+import anyio.to_thread
 import pytest
 
 from cloudbot.util.func_utils import call_with_args
@@ -152,7 +153,7 @@ async def wrap_hook_response_async(
             async with event.async_session():
                 res = await call_with_args(func, event)
         else:
-            res = await asyncio.to_thread(run_threaded)
+            res = await anyio.to_thread.run_sync(run_threaded)
 
         if res is not None:
             add_result("return", res)  # pyrefly: ignore[explicit-any-use] # Hook functions can return anything

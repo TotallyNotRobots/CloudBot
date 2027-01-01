@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import enum
 import logging
 from collections.abc import (
@@ -12,9 +11,10 @@ from collections.abc import (
 )
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
-from functools import cached_property, partial
+from functools import cached_property
 from typing import TYPE_CHECKING, Any, Generic, Self, overload
 
+import anyio
 from irclib.parser import Message, ParamList, TagList
 from typing_extensions import ParamSpec, TypeVar, deprecated, override
 
@@ -349,9 +349,9 @@ class Event(Mapping[str, Any]):
         self._db = None
         if self._async_db is not None:
             session, self._async_db = self._async_db, None
-            # Finish closing the session even if the hook was cancelled,
-            # otherwise the connection isn't returned to the pool
-            await asyncio.shield(asyncio.ensure_future(session.close()))
+            # Finish closing the session even if the hook was cancelled
+            with anyio.CancelScope(shield=True):
+                await session.close()
 
     def close_threaded(self) -> None:
         """
@@ -561,8 +561,7 @@ class Event(Mapping[str, Any]):
     async def async_call(
         self, func: Callable[_P, _T], *args: _P.args, **kwargs: _P.kwargs
     ) -> _T:
-        part = partial(func, *args, **kwargs)
-        return await self.loop.run_in_executor(None, part)
+        return await self.bot.run_in_worker_thread(func, *args, **kwargs)
 
     def is_nick_valid(self, nick: str) -> bool:
         """
