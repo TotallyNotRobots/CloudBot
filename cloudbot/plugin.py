@@ -663,6 +663,51 @@ class PluginManager:
                 logger.exception("Error in hook %s", hook.description)
                 return False, sys.exc_info()
 
+    async def _run_post_hooks(
+        self,
+        hook: Hook[Any, Any],
+        event: Event,
+        *,
+        result: Any,
+        error: OptExcInfo | None,
+    ) -> None:
+        """
+        Runs the post hooks for a hook which has finished, until one of them returns False
+        """
+        # Plugins can be unloaded while this is running, which changes the list
+        for post_hook in self.hook_hooks["post"].copy():
+            if post_hook not in self.hook_hooks["post"]:
+                continue
+
+            try:
+                success, res = await self.internal_launch(
+                    post_hook,
+                    PostHookEvent(
+                        hook=post_hook,
+                        launched_hook=hook,
+                        launched_event=event,
+                        base_event=Event(
+                            bot=event.bot, conn=event.conn, hook=post_hook
+                        ),
+                        result=result,
+                        error=error,
+                    ),
+                )
+            except asyncio.CancelledError:
+                current_task = asyncio.current_task()
+                if current_task is not None and current_task.cancelling():
+                    raise
+
+                # Only the post hook was cancelled, as its plugin was unloaded.
+                # That shouldn't stop the hook it was launched for.
+                logger.debug(
+                    "Post hook %s was cancelled", post_hook.description
+                )
+                continue
+
+            if success and res is False:
+                break
+
     async def _execute_hook(self, hook: Hook[Any, Any], event: Event) -> bool:
         """
         Runs the specific hook with the given bot and event.
@@ -676,22 +721,7 @@ class PluginManager:
         else:
             error = out
 
-        for post_hook in self.hook_hooks["post"]:
-            success, res = await self.internal_launch(
-                post_hook,
-                PostHookEvent(
-                    hook=post_hook,
-                    launched_hook=hook,
-                    launched_event=event,
-                    base_event=Event(
-                        bot=event.bot, conn=event.conn, hook=post_hook
-                    ),
-                    result=result,
-                    error=error,
-                ),
-            )
-            if success and res is False:
-                break
+        await self._run_post_hooks(hook, event, result=result, error=error)
 
         return ok
 
@@ -719,22 +749,7 @@ class PluginManager:
                 )
                 error = sys.exc_info()
 
-        for post_hook in self.hook_hooks["post"]:
-            success, res = await self.internal_launch(
-                post_hook,
-                PostHookEvent(
-                    hook=post_hook,
-                    launched_hook=sieve,
-                    launched_event=event,
-                    base_event=Event(
-                        bot=event.bot, conn=event.conn, hook=post_hook
-                    ),
-                    result=result,
-                    error=error,
-                ),
-            )
-            if success and res is False:
-                break
+        await self._run_post_hooks(sieve, event, result=result, error=error)
 
         return result
 
