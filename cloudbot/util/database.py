@@ -5,7 +5,8 @@ database - contains variables set by cloudbot to be easily access
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any, Final, NamedTuple, overload
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, Final, overload
 
 from sqlalchemy import (
     URL,
@@ -66,7 +67,8 @@ class UnsupportedDatabaseError(ValueError):
         self.drivername: str = drivername
 
 
-class Drivers(NamedTuple):
+@dataclass(frozen=True, kw_only=True)
+class Drivers:
     """The drivers used to connect to a type of database"""
 
     sync_driver: str
@@ -76,8 +78,10 @@ class Drivers(NamedTuple):
 
 
 DATABASE_DRIVERS: Final[dict[str, Drivers]] = {
-    "sqlite": Drivers("pysqlite", "aiosqlite"),
-    "postgresql": Drivers("psycopg", "psycopg", replaced=("psycopg2",)),
+    "sqlite": Drivers(sync_driver="pysqlite", async_driver="aiosqlite"),
+    "postgresql": Drivers(
+        sync_driver="psycopg", async_driver="psycopg", replaced=("psycopg2",)
+    ),
 }
 
 
