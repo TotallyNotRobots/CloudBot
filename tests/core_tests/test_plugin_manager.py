@@ -471,6 +471,62 @@ async def test_load_all(
     assert "foo" not in mock_manager.commands
 
 
+@pytest.mark.parametrize(
+    ("error", "message"),
+    [
+        (ValueError("foo"), "Error unloading plugin first"),
+        (asyncio.CancelledError(), "Unloading plugin first was cancelled"),
+    ],
+)
+async def test_unload_all_error(
+    mock_manager: PluginManager,
+    caplog_bot: CloudBotLogCaptureFixture,
+    error: BaseException,
+    message: str,
+) -> None:
+    """An error while unloading one plugin shouldn't stop the others"""
+    unloaded: list[str] = []
+
+    async def unload_plugin(path: str) -> bool:
+        if path == "first":
+            raise error
+
+        await anyio.sleep(0.01)
+        unloaded.append(path)
+        return True
+
+    with (
+        patch.object(
+            mock_manager, "plugins", dict.fromkeys(["first", "second"])
+        ),
+        patch.object(mock_manager, "unload_plugin", unload_plugin),
+    ):
+        await mock_manager.unload_all()
+
+    assert unloaded == ["second"]
+    assert caplog_bot.messages == [message]
+
+
+async def test_unload_all_cancelled(mock_manager: PluginManager) -> None:
+    """Cancelling this should still stop unloading the plugins"""
+    started = anyio.Event()
+
+    async def unload_plugin(_path: str) -> bool:
+        started.set()
+        await anyio.Event().wait()
+        return True
+
+    with (
+        patch.object(mock_manager, "plugins", dict.fromkeys(["first"])),
+        patch.object(mock_manager, "unload_plugin", unload_plugin),
+    ):
+        task = asyncio.create_task(mock_manager.unload_all())
+        await started.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+
+
 @pytest.mark.usefixtures("patch_import_reload")
 class TestLoadAllTables:
     """SQLite only allows one writer, so creating tables shouldn't compete with anything else"""

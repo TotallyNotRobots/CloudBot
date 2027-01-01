@@ -5,6 +5,7 @@ import gc
 import importlib
 import logging
 import re
+import signal
 import threading
 import time
 import warnings
@@ -15,8 +16,9 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from logging import Logger
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Concatenate, final
+from typing import TYPE_CHECKING, Any, Concatenate, Self, final
 
+import anyio
 from anyio import move_on_after
 from sqlalchemy import create_engine, delete, insert, select
 from sqlalchemy import inspect as sa_inspect
@@ -381,8 +383,13 @@ class CloudBot(AbstractBot):
         # This is replaced, never mutated, so it's safe to iterate across awaits and threads
         self._connections: KeyFoldDict[Client] = KeyFoldDict()
 
-        # connection attempts started by a config reload
+        # connection attempts started at startup, or by a config reload
         self._connect_tasks: set[asyncio.Task[None]] = set()
+
+        # the task which called `run`
+        self._run_task: asyncio.Task[Any] | None = None
+        # whether everything was cleaned up after the bot stopped
+        self._closed: bool = False
 
         # for plugins
         self.logger: Logger = logger
@@ -507,24 +514,161 @@ class CloudBot(AbstractBot):
         )
         return str(self.data_path)
 
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(self, *_exc: object) -> None:
+        if self._run_task is not None and self._run_task.cancelling() > 1:
+            # Ctrl+C was pressed again, so don't wait for anything
+            return
+
+        try:
+            if self.running:
+                # There was an error, or the bot was cancelled
+                await self.stop("Shutting down")
+        finally:
+            await self.close()
+
+        self._closed = True
+
+    def _close_clients(self) -> None:
+        """Close all clients, and cancel any which are still connecting"""
+        logger.debug("Closing clients")
+        for connection in self._connections.values():
+            try:
+                connection.close()
+            except Exception:
+                logger.exception(
+                    "[%s] Error closing connection.", connection.name
+                )
+
+        for task in self._connect_tasks:
+            # This is called again by `close`, don't interrupt their cleanup
+            if not task.cancelling():
+                task.cancel()
+
+        logger.debug("All clients closed")
+
+    async def close(self) -> None:
+        """Close all connections and unload all plugins.
+
+        This is also called if there is an error in the bot, which could be
+        before it finished starting. An error while closing one thing shouldn't
+        stop the rest from being closed.
+        """
+        self._close_clients()
+        await asyncio.gather(*self._connect_tasks, return_exceptions=True)
+
+        logger.debug("Waiting for plugin unload")
+        await self.plugin_manager.unload_all()
+        logger.debug("Unload complete")
+
+    def _close_database_sync(self) -> None:
+        """Close the database threads and connections.
+
+        Hooks can use the database until the event loop is closed, so this must
+        only be called after that.
+        """
+        try:
+            self._db_executor.shutdown()
+        finally:
+            self.db_engine.dispose()
+
+    def run_forever(self) -> bool:
+        """Run the bot in a new event loop, until it is stopped.
+
+        Ctrl+C stops the bot, and it won't restart. It cancels `run()`, which
+        cleans up, then `KeyboardInterrupt` is raised once that is done. A second
+        Ctrl+C raises it immediately, and skips the rest of the cleanup except
+        for closing the database. Only the second one is raised from here.
+        https://docs.python.org/3/library/asyncio-runner.html#handling-keyboard-interruption
+
+        :return: True if CloudBot should be restarted, False otherwise
+        """
+        if signal.getsignal(signal.SIGINT) is signal.SIG_IGN:
+            # Shell scripts start background commands with SIGINT ignored, and
+            # asyncio only handles it if the default handler is set
+            # https://www.gnu.org/software/bash/manual/html_node/Signals.html
+            # https://docs.python.org/3/library/asyncio-runner.html#handling-keyboard-interruption
+            signal.signal(signal.SIGINT, signal.default_int_handler)
+
+        try:
+            try:
+                return anyio.run(self.run)
+            finally:
+                self._close_database_sync()
+        except KeyboardInterrupt:
+            if not self._closed:
+                raise
+
+            logger.warning("Bot stopped by Ctrl+C")
+            return False
+
     async def run(self) -> bool:
         """
         Starts CloudBot.
         This will load plugins, connect to IRC, and process input.
+
+        Use `run_forever()` to start the bot outside of an event loop.
+
+        Cancelling this stops the bot, `CancelledError` is raised once that is done.
+        Cancelling it again skips the rest of the cleanup.
+
         :return: True if CloudBot should be restarted, False otherwise
         """
+        self._loop = asyncio.get_running_loop()
         self.stopped_future = asyncio.Future[bool]()
         self.loop.set_default_executor(self.executor)
         self.set_main_thread_ident()
-        # Initializes the bot, plugins and connections
-        await self._init_routine()
-        # Wait till the bot stops. The stopped_future will be set to True to restart, False otherwise
-        logger.debug("Init done")
-        restart = await self.stopped_future
-        logger.debug("Waiting for plugin unload")
-        await self.plugin_manager.unload_all()
-        logger.debug("Unload complete")
+        self._run_task = asyncio.current_task()
+
+        # Cancelling this stops the bot in the same way as any other stop, so
+        # plugins which are still loading can finish first. That needs the bot
+        # to be in its own task, which isn't cancelled.
+        task = asyncio.create_task(self._run())
+        stop_task: asyncio.Task[None] | None = None
+        cancelled: asyncio.CancelledError | None = None
+        while not task.done():
+            try:
+                # Unlike awaiting the task, this doesn't cancel it
+                # https://docs.python.org/3/library/asyncio-task.html#asyncio.wait
+                await asyncio.wait([task])
+            except asyncio.CancelledError as e:
+                if cancelled is None:
+                    stop_task = asyncio.create_task(self._stop_task(task))
+                else:
+                    task.cancel()
+
+                cancelled = e
+
+        if stop_task is not None:
+            await stop_task
+
+        restart = task.result()
+        if cancelled is not None:
+            raise cancelled
+
         return restart
+
+    async def _run(self) -> bool:
+        if self.stopped_future is None:
+            raise ValueError("The bot must be started using run()")
+
+        async with self:
+            # Initializes the bot, plugins and connections
+            await self._init_routine()
+            # Wait till the bot stops. The stopped_future will be set to True to restart, False otherwise
+            logger.debug("Init done")
+            return await self.stopped_future
+
+    async def _stop_task(self, task: asyncio.Task[bool]) -> None:
+        """Stop the bot which is running in a task, or cancel it if that fails"""
+        try:
+            await self.stop("Shutting down")
+        except Exception:
+            logger.exception("Error stopping bot.")
+            # It would never stop otherwise, this still runs the cleanup
+            task.cancel()
 
     @override
     def get_client(self, name: str) -> type[Client]:
@@ -579,37 +723,35 @@ class CloudBot(AbstractBot):
 
         logger.debug("Stopping connect loops and shutting down clients")
         for connection in self._connections.values():
-            connection.active = False
-            if not connection.cancelled_future.done():
-                connection.cancelled_future.set_result(None)
-
+            connection.mark_closed()
             if not connection.connected:
                 # Don't quit a connection that hasn't connected
                 continue
 
             logger.debug("[%s] Closing connection.", connection.name)
 
-            connection.quit(reason)
+            try:
+                connection.quit(reason)
+            except Exception:
+                logger.exception(
+                    "[%s] Error quitting connection.", connection.name
+                )
 
         logger.debug("Done.")
 
         logger.debug("Sleeping to let clients quit")
-        await asyncio.sleep(1.0)  # wait for 'QUIT' calls to take affect
+        await anyio.sleep(1.0)  # wait for 'QUIT' calls to take affect
         logger.debug("Sleep done.")
 
-        logger.debug("Closing clients")
-        for connection in self._connections.values():
-            connection.close()
+        # The bot could still be waiting for other clients to connect, so this
+        # can't wait for `run` to close them
+        self._close_clients()
 
-        for task in self._connect_tasks:
-            task.cancel()
-
-        logger.debug("All clients closed")
-
+        # Make sure cleanup doesn't call stop() again
         self._running = False
         # Give the stopped_future a result, so that run() will exit
         logger.debug("Setting future result for shutdown")
-        if self.stopped_future:
+        if self.stopped_future and not self.stopped_future.done():
             self.stopped_future.set_result(restart)
 
     @override
@@ -659,12 +801,26 @@ class CloudBot(AbstractBot):
     async def _start_connections(
         self, connections: Iterable[Client], /
     ) -> None:
+        tasks: list[asyncio.Task[None]] = []
         for conn in connections:
             if conn.config.enabled:
                 conn.active = True
 
+            task = asyncio.create_task(conn.try_connect())
+            self._connect_tasks.add(task)
+            task.add_done_callback(self._connect_tasks.discard)
+            tasks.append(task)
+
         # Connect to servers
-        await asyncio.gather(*[conn.try_connect() for conn in connections])
+        try:
+            await asyncio.gather(*tasks)
+        except asyncio.CancelledError:
+            current_task = asyncio.current_task()
+            if current_task is not None and current_task.cancelling():
+                raise
+
+            # Only the connection attempts were cancelled
+            logger.info("Stopped while connecting")
 
     def _start_connections_in_background(
         self, connections: Iterable[Client], /

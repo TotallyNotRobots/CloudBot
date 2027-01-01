@@ -7,7 +7,6 @@ from __future__ import annotations
 import importlib
 import inspect
 import re
-import typing
 from asyncio import AbstractEventLoop
 from enum import Enum, auto
 from functools import wraps
@@ -15,14 +14,14 @@ from numbers import Number
 from pathlib import Path
 from re import Match
 from types import GenericAlias, NoneType, UnionType
-from typing import Any, assert_never, get_type_hints
+from typing import TYPE_CHECKING, Any, assert_never
 from unittest.mock import patch
 
 import pytest
 import typing_extensions
 from irclib.parser import Message, ParamList, TagList
 from sqlalchemy.orm import Session
-from typing_extensions import ParamSpec, TypeVar
+from typing_extensions import ParamSpec, TypeForm, TypeVar
 
 import cloudbot.bot
 from cloudbot.bot import AbstractBot, CloudBot
@@ -129,11 +128,8 @@ from tests.util.mock_bot import MockBot
 from tests.util.mock_db import MockDB
 from tests.util.mock_module import MockModule
 
-if typing.TYPE_CHECKING:
+if TYPE_CHECKING:
     from collections.abc import Callable, Generator
-
-    from typing_extensions import TypeForm
-
 
 DOC_RE = re.compile(r"^(?:[<{\[][^-]+?[>}\]][^-]+?)*?-\s.+$")
 PLUGINS: list[Plugin] = []
@@ -380,7 +376,7 @@ def _check_type_match(
     spec_args: tuple[Any, ...] | None = None
     if isinstance(spec_, GenericAlias):
         spec_origin = typing_extensions.get_origin(spec_)
-        spec_args = typing.get_args(spec_)
+        spec_args = typing_extensions.get_args(spec_)
 
     return (
         isinstance(type_origin, type)
@@ -392,8 +388,8 @@ def _check_type_match(
 
 def _is_union_subset(sub: UnionType, union: UnionType) -> bool:
     return all(
-        any(_check_type_match(s, u) for u in typing.get_args(union))
-        for s in typing.get_args(sub)
+        any(_check_type_match(s, u) for u in typing_extensions.get_args(union))
+        for s in typing_extensions.get_args(sub)
     )
 
 
@@ -405,7 +401,7 @@ def _match_annotation(
     if annotation_type is AnnotationType.PARAM:
         if isinstance(actual, UnionType) and any(
             _match_annotation(item, expected, annotation_type)
-            for item in typing.get_args(actual)
+            for item in typing_extensions.get_args(actual)
         ):
             return True
 
@@ -420,7 +416,7 @@ def _match_annotation(
 
             if any(
                 _match_annotation(actual, item, annotation_type)
-                for item in typing.get_args(expected)
+                for item in typing_extensions.get_args(expected)
             ):
                 return True
 
@@ -540,7 +536,9 @@ def test_hook_annotations(hook: Hook[Any, Any]) -> None:
     event_type = _get_event_type(hook)
     client_type = _get_client_type(hook)
     return_type = _get_return_type(hook)
-    annotations = get_type_hints(hook.function, _forward_refs, _forward_refs)
+    annotations = typing_extensions.get_type_hints(
+        hook.function, _forward_refs, _forward_refs
+    )
     expected: dict[str, TypeForm[Any] | UnionType | None] = {
         "return": return_type,
         "conn": client_type,
