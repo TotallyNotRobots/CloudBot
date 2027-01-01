@@ -4,18 +4,15 @@ import signal
 import sys
 import threading
 from typing import TYPE_CHECKING
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
 from cloudbot.event import CommandEvent, Event
-from cloudbot.hook import CommandFuncHook
-from cloudbot.plugin import Plugin
-from cloudbot.plugin_hooks import CommandHook
 from cloudbot.util import web
 from plugins import profiling
+from tests.util import wrap_hook_response_async
 from tests.util.mock_conn import MockClient
-from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -54,31 +51,21 @@ class TestPasteThread:
     async def test_command(
         self, mock_bot: MockBot, recorder: PasteRecorder
     ) -> None:
-        # Loading the plugin in another test removes its hooks, so make a new one
-        func_hook = CommandFuncHook(profiling.threaddump_command)
-        func_hook.add_hook("threaddump", {})
-        hook = CommandHook(
-            Plugin(
-                "plugins/profiling.py",
-                "profiling.py",
-                "profiling",
-                MockModule(),
-            ),
-            func_hook,
-        )
         event = CommandEvent(
             base_event=Event(
                 bot=mock_bot,
                 conn=await mock_bot.build_client(MockClient),
-                hook=hook,
+                hook=MagicMock(),
             ),
-            hook=hook,
+            hook=MagicMock(),
             text="",
             triggered_command="threaddump",
             cmd_prefix=".",
         )
-        res = await mock_bot.plugin_manager.internal_launch(hook, event)
-        assert res == (True, "https://example.com/dump")
+        res = await wrap_hook_response_async(
+            profiling.threaddump_command, event
+        )
+        assert res == [("return", "https://example.com/dump")]
         assert recorder.thread is not None
         assert recorder.thread != threading.get_ident()
         assert self.main_thread_line() in recorder.data.splitlines()
