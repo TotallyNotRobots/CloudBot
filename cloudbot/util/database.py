@@ -4,7 +4,7 @@ database - contains variables set by cloudbot to be easily access
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, overload
+from typing import TYPE_CHECKING, Any, Final, overload
 
 from sqlalchemy import Column, Connection, MetaData, Table, inspect
 from sqlalchemy import orm as sa_orm
@@ -32,6 +32,10 @@ class Base(MappedAsDataclass, DeclarativeBase):
 base = Base
 
 metadata: MetaData = Base.metadata
+
+# Used as the connection for rows which were added before the table stored the
+# connection, these apply to every connection
+ANY_CONNECTION: Final = ""
 Session: scoped_session[sa_orm.Session] = scoped_session(
     sessionmaker(future=True)
 )

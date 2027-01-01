@@ -12,7 +12,7 @@ from cloudbot.util import database
 from cloudbot.util.database import make_session
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterable, Sequence
 
     from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
@@ -103,6 +103,11 @@ class GroupPermission(database.Base):
         return bool(self.name == name.lower())
 
 
+def _unique(names: Iterable[str]) -> list[str]:
+    """Remove duplicates, keeping the order"""
+    return list(dict.fromkeys(names))
+
+
 class PermissionManager:
     def __init__(self, conn: Client) -> None:
         logger.info(
@@ -112,6 +117,11 @@ class PermissionManager:
         )
 
         self.name: str = conn.name
+        # The connections to include when looking up permissions
+        self._connections: tuple[str, str] = (
+            conn.name.lower(),
+            database.ANY_CONNECTION,
+        )
         self.config: ConnConfig = conn.config
         self.bot: AbstractBot = conn.bot
         self._reload_lock: asyncio.Lock = asyncio.Lock()
@@ -239,9 +249,11 @@ class PermissionManager:
         )
 
     def _get_perm_users(self, session: Session, perm: str) -> list[GroupMember]:
+        names = {group.name for group in self._get_perm_groups(session, perm)}
         return [
             member
-            for group in self._get_perm_groups(session, perm)
+            for group in self._get_groups(session)
+            if group.name in names
             for member in group.members
         ]
 
@@ -251,9 +263,9 @@ class PermissionManager:
         This method uses blocking I/O, so can only be called from worker threads
         """
         with make_session() as session:
-            return [
+            return _unique(
                 member.mask for member in self._get_perm_users(session, perm)
-            ]
+            )
 
     async def get_perm_users(self, perm: str) -> list[str]:
         """Get all masks granted a specific permission."""
@@ -267,7 +279,7 @@ class PermissionManager:
             for binding in session.scalars(
                 select(GroupPermission).where(
                     and_(
-                        GroupPermission.connection == self.name.lower(),
+                        GroupPermission.connection.in_(self._connections),
                         GroupPermission.name == perm.lower(),
                     )
                 )
@@ -280,9 +292,9 @@ class PermissionManager:
         This method uses blocking I/O, so can only be called from worker threads
         """
         with make_session() as session:
-            return [
+            return _unique(
                 group.name for group in self._get_perm_groups(session, perm)
-            ]
+            )
 
     async def get_perm_groups(self, perm: str):
         """Get the groups which have a certain permission."""
@@ -292,7 +304,7 @@ class PermissionManager:
 
     def _get_groups(self, session: Session) -> Sequence[Group]:
         return session.scalars(
-            select(Group).where(Group.connection == self.name.lower())
+            select(Group).where(Group.connection.in_(self._connections))
         ).all()
 
     def get_groups_sync(self) -> list[str]:
@@ -301,7 +313,7 @@ class PermissionManager:
         This method uses blocking I/O, so can only be called from worker threads
         """
         with make_session() as session:
-            return [group.name for group in self._get_groups(session)]
+            return _unique(group.name for group in self._get_groups(session))
 
     async def get_groups(self) -> list[str]:
         """Get the groups defined for this connection."""
@@ -310,11 +322,11 @@ class PermissionManager:
     def _get_group_permissions(
         self, session: Session, name: str
     ) -> list[GroupPermission]:
-        group = self._get_group(session, name)
-        if group is None:
-            return []
-
-        return group.perms
+        return [
+            perm
+            for group in self._get_matching_groups(session, name)
+            for perm in group.perms
+        ]
 
     def get_group_permissions_sync(self, name: str) -> list[str]:
         """Get the permissions for a group.
@@ -322,9 +334,9 @@ class PermissionManager:
         This method uses blocking I/O, so can only be called from worker threads
         """
         with make_session() as session:
-            return [
+            return _unique(
                 perm.name for perm in self._get_group_permissions(session, name)
-            ]
+            )
 
     async def get_group_permissions(self, name: str) -> list[str]:
         """Get the permissions for a group."""
@@ -335,11 +347,11 @@ class PermissionManager:
     def _get_group_users(
         self, session: Session, name: str
     ) -> list[GroupMember]:
-        group = self._get_group(session, name)
-        if group is None:
-            return []
-
-        return group.members
+        return [
+            member
+            for group in self._get_matching_groups(session, name)
+            for member in group.members
+        ]
 
     def get_group_users_sync(self, name: str) -> list[str]:
         """Get the users in a group.
@@ -347,9 +359,9 @@ class PermissionManager:
         This method uses blocking I/O, so can only be called from worker threads
         """
         with make_session() as session:
-            return [
+            return _unique(
                 member.mask for member in self._get_group_users(session, name)
-            ]
+            )
 
     async def get_group_users(self, name: str) -> list[str]:
         """Get the users in a group."""
@@ -376,11 +388,9 @@ class PermissionManager:
         )
 
     def _get_user_groups(self, session: Session, user_mask: str) -> list[Group]:
-        return [
-            group
-            for group in self._get_groups(session)
-            if group.is_member(user_mask)
-        ]
+        groups = self._get_groups(session)
+        names = {group.name for group in groups if group.is_member(user_mask)}
+        return [group for group in groups if group.name in names]
 
     def get_user_groups_sync(self, user_mask: str) -> list[str]:
         """Get the groups a user belongs to.
@@ -388,10 +398,10 @@ class PermissionManager:
         This method uses blocking I/O, so can only be called from worker threads
         """
         with make_session() as session:
-            return [
+            return _unique(
                 group.name
                 for group in self._get_user_groups(session, user_mask)
-            ]
+            )
 
     async def get_user_groups(self, user_mask: str) -> list[str]:
         """Get the groups a user belongs to."""
@@ -399,7 +409,21 @@ class PermissionManager:
             self.get_user_groups_sync, user_mask
         )
 
+    def _get_matching_groups(
+        self, session: Session, group_id: str
+    ) -> Sequence[Group]:
+        """Get a group from this connection, and the one which applies to all connections"""
+        return session.scalars(
+            select(Group).where(
+                and_(
+                    Group.connection.in_(self._connections),
+                    Group.name == group_id.lower(),
+                )
+            )
+        ).all()
+
     def _get_group(self, session: Session, group_id: str) -> Group | None:
+        """Get a group which was added for this connection"""
         return session.get(
             Group, {"name": group_id.lower(), "connection": self.name.lower()}
         )
@@ -439,7 +463,7 @@ class PermissionManager:
         This method uses blocking I/O, so can only be called from worker threads
         """
         with make_session() as session:
-            return self._get_group(session, group) is not None
+            return bool(self._get_matching_groups(session, group))
 
     async def group_exists(self, group: str) -> bool:
         """Check whether a group exists."""
@@ -450,11 +474,10 @@ class PermissionManager:
     def _user_in_group(
         self, session: Session, user_mask: str, group_id: str
     ) -> bool:
-        group = self._get_group(session, group_id)
-        if not group:
-            return False
-
-        return group.is_member(user_mask)
+        return any(
+            group.is_member(user_mask)
+            for group in self._get_matching_groups(session, group_id)
+        )
 
     def user_in_group_sync(self, user_mask: str, group_id: str) -> bool:
         """Check whether a user is matched by any masks in a given group.
@@ -473,11 +496,11 @@ class PermissionManager:
     def _get_matching_group_bindings(
         self, session: Session, group_id: str, user_mask: str
     ) -> list[GroupMember]:
-        group = self._get_group(session, group_id)
-        if not group:
-            return []
-
-        return [member for member in group.members if member.match(user_mask)]
+        return [
+            member
+            for member in self._get_group_users(session, group_id)
+            if member.match(user_mask)
+        ]
 
     def remove_group_user_sync(
         self, group_id: str, user_mask: str
@@ -492,7 +515,7 @@ class PermissionManager:
             bindings = self._get_matching_group_bindings(
                 session, group_id, user_mask
             )
-            masks = [binding.mask for binding in bindings]
+            masks = _unique(binding.mask for binding in bindings)
             session.delete_all(bindings)
             session.commit()
             return masks
@@ -511,10 +534,10 @@ class PermissionManager:
     def _add_user_to_group(
         self, session: Session, user_mask: str, group_id: str
     ) -> bool:
-        group = self._add_group(session, group_id, check_first=True)
-        if group.is_member(user_mask):
+        if self._user_in_group(session, user_mask, group_id):
             return False
 
+        group = self._add_group(session, group_id, check_first=True)
         group.members.append(GroupMember(mask=user_mask.lower()))
 
         return True

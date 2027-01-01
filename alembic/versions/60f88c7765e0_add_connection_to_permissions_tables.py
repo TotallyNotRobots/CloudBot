@@ -13,8 +13,6 @@ from typing import TYPE_CHECKING, Any
 import sqlalchemy as sa
 from alembic import op
 
-from cloudbot.bot import bot_instance
-
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
@@ -96,38 +94,49 @@ def upgrade() -> None:
             ["name", "connection"],
         )
 
+    # Anything from the config is added again when the bot starts. Copying it
+    # would mean that it can't be revoked by removing it from the config.
+    perms = bind.execute(
+        sa.select(old_perm_table).where(old_perm_table.c.config.is_not(True))
+    ).all()
+    members = bind.execute(
+        sa.select(old_member_table).where(
+            old_member_table.c.config.is_not(True)
+        )
+    ).all()
+    used_groups = {row.group_id for row in (*perms, *members)}
+
+    # An empty connection matches all connections
     op.bulk_insert(
         group_table,
         [
-            {"connection": conn, "name": row.name, "config": row.config}
+            {"connection": "", "name": row.name, "config": False}
             for row in bind.execute(sa.select(old_group_table)).all()
-            for conn in bot_instance.get_or_raise().get_connection_configs()
+            if not row.config or row.name in used_groups
         ],
     )
     op.bulk_insert(
         perm_table,
         [
             {
-                "connection": conn,
+                "connection": "",
                 "name": row.name,
                 "group_id": row.group_id,
-                "config": row.config,
+                "config": False,
             }
-            for row in bind.execute(sa.select(old_perm_table)).all()
-            for conn in bot_instance.get_or_raise().get_connection_configs()
+            for row in perms
         ],
     )
     op.bulk_insert(
         member_table,
         [
             {
-                "connection": conn,
+                "connection": "",
                 "mask": row.mask,
                 "group_id": row.group_id,
-                "config": row.config,
+                "config": False,
             }
-            for row in bind.execute(sa.select(old_member_table)).all()
-            for conn in bot_instance.get_or_raise().get_connection_configs()
+            for row in members
         ],
     )
     op.drop_table(old_perm_table.name)

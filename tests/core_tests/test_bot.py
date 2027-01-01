@@ -87,6 +87,19 @@ async def test_get_connection_configs(mock_bot_factory: MockBotFactory) -> None:
     }
 
 
+@pytest.mark.parametrize("name", ["", "###"])
+async def test_get_connection_configs_empty_name(
+    mock_bot_factory: MockBotFactory, name: str
+) -> None:
+    mock_bot = mock_bot_factory(
+        config={"connections": [{"name": name, "nick": "nick"}]}
+    )
+    with pytest.raises(
+        ValueError, match="Connection name must contain at least one"
+    ):
+        mock_bot.get_connection_configs()
+
+
 async def test_get_connection_configs_with_dupes(
     mock_bot_factory: MockBotFactory,
 ) -> None:

@@ -17,6 +17,8 @@ from tests.util import HookResult, get_data_file, wrap_hook_response
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
+
     from responses import RequestsMock
 
     from tests.util.mock_bot import MockBot, MockBotFactory
@@ -535,3 +537,41 @@ async def test_parse_no_results(
 
     res = wrap_hook_response(weather.check_and_parse, cmd_event)
     assert res == [("return", (None, "Unable to find location 'myloc'"))]
+
+
+class TestGetLocation:
+    """Rows from before connections were stored have an empty connection"""
+
+    @pytest.fixture(autouse=True)
+    def locations(self, mock_db: MockDB) -> Generator[None]:
+        mock_db.create_table(weather.WeatherLocation)
+        mock_db.load_data(
+            weather.WeatherLocation,
+            [
+                {"conn": "", "nick": "foo", "loc": "old"},
+                {"conn": "", "nick": "bar", "loc": "old"},
+                {"conn": "net", "nick": "bar", "loc": "new"},
+            ],
+        )
+        weather.load_cache(mock_db.session())
+        yield
+        weather.location_cache.clear()
+
+    @pytest.mark.parametrize(
+        ("nick", "conn", "location"),
+        [
+            ("Foo", "Net", "old"),
+            ("foo", "other", "old"),
+            ("Bar", "Net", "new"),
+            ("bar", "other", "old"),
+            ("baz", "net", None),
+        ],
+    )
+    def test_lookup(self, nick: str, conn: str, location: str | None) -> None:
+        assert weather.get_location(nick, conn) == location
+
+    def test_new_location(self, mock_db: MockDB) -> None:
+        """Saving a location only changes it for that connection"""
+        weather.add_location("foo", "paris", "net", mock_db.session())
+        assert weather.get_location("foo", "net") == "paris"
+        assert weather.get_location("foo", "other") == "old"

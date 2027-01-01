@@ -11,8 +11,11 @@ import alembic.config
 import pytest
 import sqlalchemy as sa
 
+from cloudbot.config import ConnConfig, GroupConfig
+from cloudbot.permissions import Group, GroupMember, GroupPermission
 from cloudbot.util.database import Base, get_table
-from plugins import grab, profile
+from plugins import grab, profile, weather
+from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -399,3 +402,158 @@ class TestProfileMigration:
 
         assert get_schema(mock_db.engine, "profile") == old_schema
         assert sorted(mock_db.get_data(self.old_table)) == rows
+
+
+class TestWeatherMigration:
+    revision: Final = "4082d6d3845c"
+    previous: Final = "616fa007dc63"
+
+    old_table: Final = sa.Table(
+        "weather",
+        sa.MetaData(),
+        sa.Column("nick", sa.String, primary_key=True),
+        sa.Column("loc", sa.String, nullable=False),
+    )
+
+    def upgrade(self, config: alembic.config.Config) -> None:
+        alembic.command.stamp(config, self.previous)
+        alembic.command.upgrade(config, self.revision)
+
+    def test_data(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        """Locations are kept even if there are no connections in the config"""
+        rows = [("bar", "london"), ("foo", "paris")]
+        self.old_table.create(mock_db.engine)
+        with mock_db.engine.begin() as conn:
+            conn.execute(
+                sa.insert(self.old_table),
+                [{"nick": nick, "loc": loc} for nick, loc in rows],
+            )
+
+        self.upgrade(alembic_config)
+        assert mock_db.session().execute(
+            sa.select(
+                weather.WeatherLocation.conn,
+                weather.WeatherLocation.nick,
+                weather.WeatherLocation.loc,
+            ).order_by(weather.WeatherLocation.nick)
+        ).fetchall() == [("", nick, loc) for nick, loc in rows]
+        mock_db.session.remove()
+        assert get_schema(mock_db.engine, "weather") == get_model_schema(
+            weather.WeatherLocation
+        )
+
+        alembic.command.downgrade(alembic_config, self.previous)
+        assert mock_db.get_data(self.old_table) == rows
+
+
+class TestPermissionsMigration:
+    revision: Final = "60f88c7765e0"
+    previous: Final = "263108d18172"
+
+    old_metadata: Final = sa.MetaData()
+    old_group: Final = sa.Table(
+        "perm_group",
+        old_metadata,
+        sa.Column("name", sa.String, primary_key=True),
+        sa.Column("config", sa.Boolean),
+    )
+    old_perm: Final = sa.Table(
+        "group_perm",
+        old_metadata,
+        sa.Column(
+            "group_id", sa.ForeignKey("perm_group.name"), primary_key=True
+        ),
+        sa.Column("name", sa.String, primary_key=True),
+        sa.Column("config", sa.Boolean),
+    )
+    old_member: Final = sa.Table(
+        "group_member",
+        old_metadata,
+        sa.Column(
+            "group_id", sa.ForeignKey("perm_group.name"), primary_key=True
+        ),
+        sa.Column("mask", sa.String, primary_key=True),
+        sa.Column("config", sa.Boolean),
+    )
+
+    @pytest.fixture
+    def upgraded(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        self.old_metadata.create_all(mock_db.engine)
+        with mock_db.engine.begin() as conn:
+            for table, rows in {
+                self.old_group: [
+                    ("admins", True),
+                    ("unused", True),
+                    ("custom", False),
+                    ("older", None),
+                ],
+                self.old_perm: [
+                    ("admins", "botcontrol", True),
+                    ("custom", "ignore", False),
+                ],
+                self.old_member: [
+                    ("admins", "config!*@*", True),
+                    ("admins", "added!*@*", False),
+                    ("unused", "config!*@*", True),
+                    ("older", "older!*@*", None),
+                ],
+            }.items():
+                for row in rows:
+                    conn.execute(sa.insert(table).values(row))
+
+        alembic.command.stamp(alembic_config, self.previous)
+        alembic.command.upgrade(alembic_config, self.revision)
+
+    @pytest.mark.usefixtures("upgraded")
+    def test_data(self, mock_db: MockDB) -> None:
+        """Only rows which aren't from the config are kept"""
+        assert sorted(mock_db.get_data(Group)) == [
+            ("", "admins", False),
+            ("", "custom", False),
+            ("", "older", False),
+        ]
+        assert mock_db.get_data(GroupPermission) == [
+            ("", "custom", "ignore", False)
+        ]
+        assert sorted(mock_db.get_data(GroupMember)) == [
+            ("", "admins", "added!*@*", False),
+            ("", "older", "older!*@*", False),
+        ]
+
+    @pytest.mark.usefixtures("upgraded")
+    async def test_access(
+        self, mock_db: MockDB, mock_bot_factory: MockBotFactory
+    ) -> None:
+        """Users from the old config lose access once they are removed from the config"""
+        bot = mock_bot_factory(db=mock_db)
+        config = ConnConfig(
+            name="net",
+            nick="bot",
+            permissions={
+                "admins": GroupConfig(users=["new!*@*"], perms=["botcontrol"])
+            },
+        )
+        conn = await bot.build_client(MockClient, name="net", config=config)
+        perms = conn.permissions
+        assert await perms.has_perm_mask("new!a@b", "botcontrol")
+        assert await perms.has_perm_mask("added!a@b", "botcontrol")
+        assert not await perms.has_perm_mask("config!a@b", "botcontrol")
+
+    @pytest.mark.usefixtures("upgraded")
+    def test_downgrade(
+        self, mock_db: MockDB, alembic_config: alembic.config.Config
+    ) -> None:
+        alembic.command.downgrade(alembic_config, self.previous)
+        assert sorted(mock_db.get_data(self.old_group)) == [
+            ("admins", False),
+            ("custom", False),
+            ("older", False),
+        ]
+        assert sorted(mock_db.get_data(self.old_member)) == [
+            ("admins", "added!*@*", False),
+            ("older", "older!*@*", False),
+        ]

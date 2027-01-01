@@ -152,6 +152,13 @@ class AbstractBot(ABC):
             # strip all spaces and capitalization from the connection name
             original_name = config.name
             name = clean_name(original_name)
+            if not name:
+                # An empty name is used in the database for rows which apply to
+                # every connection
+                raise ValueError(
+                    f"Connection name must contain at least one letter, number, or underscore: {original_name!r}"
+                )
+
             if name in out:
                 other_name = out[name].name
                 raise ValueError(
