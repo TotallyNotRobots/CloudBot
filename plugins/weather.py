@@ -185,7 +185,12 @@ def create_owm_api(bot: AbstractBot) -> None:
 
 def get_location(nick: str, conn: str) -> str | None:
     """looks in location_cache for a saved location"""
-    return location_cache.get((conn.lower(), nick.lower()))
+    nick = nick.lower()
+    location = location_cache.get((conn.lower(), nick))
+    if location is None:
+        return location_cache.get((database.ANY_CONNECTION, nick))
+
+    return location
 
 
 def check_and_parse(event: CommandEvent, db: Session, conn: Client):

@@ -14,8 +14,6 @@ from typing import TYPE_CHECKING
 import sqlalchemy as sa
 from alembic import op
 
-from cloudbot.bot import bot_instance
-
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
@@ -50,9 +48,9 @@ def upgrade() -> None:
     op.bulk_insert(
         new_table,
         [
-            {"conn": conn, "loc": row["loc"], "nick": row["nick"]}
+            # An empty connection matches all connections
+            {"conn": "", "loc": row["loc"], "nick": row["nick"]}
             for row in bind.execute(sa.select(old_table)).mappings().all()
-            for conn in bot_instance.get_or_raise().get_connection_configs()
         ],
     )
     op.drop_table(old_table.name)

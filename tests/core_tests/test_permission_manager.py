@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Final, cast
 
 import pytest
 from sqlalchemy.exc import IntegrityError
@@ -679,3 +679,97 @@ class TestAddUserToGroup:
         assert mock_db.get_data(GroupMember) == [
             ("testconn", "foo", "*!*@host", False)
         ]
+
+
+class TestAnyConnection:
+    """Rows from before connections were stored have an empty connection, and apply to all of them"""
+
+    user: Final = "old!user@host"
+    mask: Final = "old!*@*"
+
+    @staticmethod
+    async def make_manager(
+        mock_bot: MockBot, name: str = "net", users: list[str] | None = None
+    ) -> PermissionManager:
+        config = ConnConfig(
+            name=name,
+            nick="bot",
+            permissions={
+                "admins": GroupConfig(users=users or [], perms=["botcontrol"])
+            },
+        )
+        conn = await mock_bot.build_client(MockClient, name=name, config=config)
+        return conn.permissions
+
+    @pytest.fixture(autouse=True)
+    async def old_rows(self, mock_db: MockDB, mock_bot: MockBot) -> None:
+        # Create the tables
+        await mock_bot.create_core_tables()
+        mock_db.add(
+            Group(
+                connection="",
+                name="admins",
+                members=[GroupMember(mask=self.mask)],
+            )
+        )
+        mock_db.add(
+            Group(
+                connection="",
+                name="old",
+                members=[GroupMember(mask=self.mask)],
+                perms=[GroupPermission(name="ignore")],
+            )
+        )
+
+    @pytest.mark.parametrize("name", ["net", "other"])
+    async def test_lookups(self, mock_bot: MockBot, name: str) -> None:
+        manager = await self.make_manager(mock_bot, name, ["new!*@*"])
+        user = self.user
+        assert sorted(await manager.get_groups()) == ["admins", "old"]
+        assert sorted(await manager.get_user_groups(user)) == ["admins", "old"]
+        assert await manager.group_exists("Old")
+        assert await manager.user_in_group(user, "admins")
+        assert await manager.get_group_permissions("old") == ["ignore"]
+        assert sorted(await manager.get_group_users("admins")) == [
+            "new!*@*",
+            self.mask,
+        ]
+        assert await manager.get_perm_groups("ignore") == ["old"]
+        # This is granted by the group from the config
+        assert await manager.get_user_permissions(user) == {
+            "botcontrol",
+            "ignore",
+        }
+        assert sorted(await manager.get_perm_users("botcontrol")) == [
+            "new!*@*",
+            self.mask,
+        ]
+
+    async def test_no_duplicates(self, mock_bot: MockBot) -> None:
+        manager = await self.make_manager(mock_bot, users=[self.mask])
+        assert await manager.get_group_users("admins") == [self.mask]
+        assert await manager.get_perm_users("botcontrol") == [self.mask]
+        assert await manager.remove_group_user("admins", self.user) == [
+            self.mask
+        ]
+
+    async def test_remove_user(self, mock_bot: MockBot) -> None:
+        """Removing a user must remove their access everywhere it came from an old row"""
+        manager = await self.make_manager(mock_bot)
+        other = await self.make_manager(mock_bot, "other")
+        assert await manager.has_perm_mask(self.user, "botcontrol")
+        assert await manager.remove_group_user("admins", self.user) == [
+            self.mask
+        ]
+        assert not await manager.has_perm_mask(self.user, "botcontrol")
+        assert not await other.has_perm_mask(self.user, "botcontrol")
+
+    async def test_add_user(self, mock_db: MockDB, mock_bot: MockBot) -> None:
+        """New users are only added to the group for the connection"""
+        manager = await self.make_manager(mock_bot)
+        other = await self.make_manager(mock_bot, "other")
+        assert not await manager.add_user_to_group(self.user, "old")
+        assert await manager.add_user_to_group("new!*@*", "old")
+        assert ("net", "old", "new!*@*", False) in mock_db.get_data(GroupMember)
+        assert await manager.get_user_permissions("new!a@b") == {"ignore"}
+        assert await other.get_user_permissions("new!a@b") == set()
