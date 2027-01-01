@@ -361,7 +361,7 @@ async def test_no_owm_key(
     weather.location_cache[(conn_name, "foobar")] = "test location"
 
     mock_bot.settings.api_keys["openweathermap"] = None
-    mock_bot.config_manager.load_config()
+    mock_bot.config_manager.load_config_sync()
     weather.create_maps_api(mock_bot)
     weather.create_owm_api(mock_bot)
     assert wrap_hook_response(weather.weather, cmd_event) == [
@@ -404,7 +404,7 @@ async def test_no_google_key(
     weather.location_cache[(conn_name, "foobar")] = "test location"
 
     mock_bot.settings.api_keys["google_dev_key"] = None
-    mock_bot.config_manager.load_config()
+    mock_bot.config_manager.load_config_sync()
     weather.create_maps_api(mock_bot)
     weather.create_owm_api(mock_bot)
     mock_requests.reset()

@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
+from pydantic import ValidationError
+
 from cloudbot import hook
 from cloudbot.util import formatting
 
@@ -223,10 +225,39 @@ async def restart(text: str, bot: AbstractBot) -> None:
         await bot.restart()
 
 
+def format_config_error(error: Exception) -> str:
+    """Describe a config error, without any values from the config as they may be secret"""
+    if isinstance(error, ValidationError):
+        first, *others = error.errors(
+            include_url=False, include_context=False, include_input=False
+        )
+        message = first["msg"]
+        if first["loc"]:
+            message = f"{'.'.join(map(str, first['loc']))}: {message}"
+
+        if others:
+            message += f" (and {len(others)} more)"
+
+        return message
+
+    if isinstance(error, FileNotFoundError):
+        return "Config file not found"
+
+    if isinstance(error, OSError) and error.strerror:
+        return error.strerror
+
+    return type(error).__name__
+
+
 @hook.command("rehash", "reload", permissions=["botcontrol"])
-async def rehash_config(bot: AbstractBot) -> str:
+async def rehash_config(bot: AbstractBot, reply: EventReply) -> str:
     """- Rehash config"""
-    await bot.reload_config()
+    try:
+        await bot.reload_config()
+    except Exception as e:
+        reply(f"Error reloading config: {format_config_error(e)}")
+        raise
+
     return "Config reloaded."
 
 

@@ -3,8 +3,9 @@ import sys
 import time
 from collections.abc import Generator, Mapping
 from pathlib import Path
-from typing import Annotated, Any, NotRequired, TypeAlias
+from typing import Annotated, Any, NoReturn, NotRequired, TypeAlias
 
+import anyio.to_thread
 from annotated_types import Gt, Lt
 from pydantic import AliasChoices, BaseModel, Field
 from typing_extensions import TypedDict, deprecated, override
@@ -226,7 +227,10 @@ class Config(Mapping[str, Any]):
         self._api_keys: dict[str, str | None] = {}
 
         # populate self with config data
-        self._config: CloudBotConfig = self._load_config()
+        try:
+            self._config: CloudBotConfig = self._load_config_sync()
+        except FileNotFoundError:
+            self._exit_missing_config()
 
     @property
     def config(self) -> CloudBotConfig:
@@ -257,26 +261,39 @@ class Config(Mapping[str, Any]):
             self._api_keys[name] = value
             return value
 
-    def _load_config(self) -> CloudBotConfig:
-        if not self.path.exists():
-            # if there is no config, show an error and die
-            logger.critical("No config file found, bot shutting down!")
-            print("No config file found! Bot shutting down in five seconds.")
-            print("Copy 'config.default.json' to 'config.json' for defaults.")
-            print(
-                "For help, see htps://github.com/TotallyNotRobots/CloudBot. "
-                "Thank you for using CloudBot!"
-            )
-            time.sleep(5)
-            sys.exit()
+    @staticmethod
+    def _exit_missing_config() -> NoReturn:
+        """Show an error and die, the bot can't start without a config"""
+        logger.critical("No config file found, bot shutting down!")
+        print("No config file found! Bot shutting down in five seconds.")
+        print("Copy 'config.default.json' to 'config.json' for defaults.")
+        print(
+            "For help, see htps://github.com/TotallyNotRobots/CloudBot. "
+            "Thank you for using CloudBot!"
+        )
+        time.sleep(5)
+        sys.exit()
 
+    def _load_config_sync(self) -> CloudBotConfig:
         out = CloudBotConfig.model_validate_json(
             self.path.read_text(encoding="utf-8")
         )
         logger.debug("Config loaded from file.")
         return out
 
-    def load_config(self) -> None:
-        """(re)loads the bot config from the config file"""
+    async def load_config(self) -> None:
+        """(re)loads the bot config from the config file, without blocking the event loop
+
+        If the file is missing or invalid, this raises and the current values are kept.
+        """
+        await anyio.to_thread.run_sync(self.load_config_sync)
+
+    def load_config_sync(self) -> None:
+        """(re)loads the bot config from the config file
+
+        This method uses blocking I/O, so can only be called from worker threads
+
+        If the file is missing or invalid, this raises and the current values are kept.
+        """
+        self._config = self._load_config_sync()
         self._api_keys.clear()
-        self._config = self._load_config()

@@ -865,7 +865,7 @@ class CloudBot(AbstractBot):
 
     async def reload_config(self) -> None:
         async with self._reloading_lock:
-            self.config_manager.load_config()
+            await self.config_manager.load_config()
 
             conn_configs = self.get_connection_configs()
             # reload connections
