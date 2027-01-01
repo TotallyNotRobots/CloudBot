@@ -9,15 +9,13 @@ from typing import TYPE_CHECKING, final
 
 from sqlalchemy import insert, select
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import database
 from cloudbot.util.pager import CommandPager, paginated_list
 
 if TYPE_CHECKING:
-    from sqlalchemy.orm import Session
-
     from cloudbot.client import Client
     from cloudbot.event_functions import EventMessage
 

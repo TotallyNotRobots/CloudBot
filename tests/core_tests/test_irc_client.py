@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import anyio
 import pytest
-from anyio.abc import SocketAttribute
+from anyio.abc import SocketAttribute, SocketStream
 
 from cloudbot.client import ClientClosedError, ClientConnectError
 from cloudbot.clients import irc
@@ -23,8 +23,6 @@ from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-
-    from anyio.abc import SocketStream
 
     from cloudbot.clients.irc import _IrcProtocol
     from tests.util.mock_bot import CloudBotLogCaptureFixture, MockBot

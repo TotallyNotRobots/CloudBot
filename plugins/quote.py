@@ -7,14 +7,12 @@ from typing import TYPE_CHECKING, final
 
 from sqlalchemy import func, insert, not_, select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from cloudbot import hook
 from cloudbot.util import database
 
 if TYPE_CHECKING:
-    from sqlalchemy.orm import Session
-
     from cloudbot.event import CommandEvent
 
 
