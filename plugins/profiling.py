@@ -9,6 +9,9 @@ from typing import TYPE_CHECKING
 from cloudbot import hook
 from cloudbot.util import web
 
+if TYPE_CHECKING:
+    from cloudbot.event_functions import EventAsyncCall
+
 try:  # pragma: no cover
     import pympler
     import pympler.muppy
@@ -76,13 +79,18 @@ def get_thread_dump() -> str:
 
         code.append("")  # new line
 
-    return web.paste("\n".join(code))
+    return "\n".join(code)
+
+
+def upload_and_print(dump: str) -> None:
+    print(web.paste(dump))
 
 
 @hook.command("threaddump", autohelp=False, permissions=["botcontrol"])
-async def threaddump_command() -> str:
+async def threaddump_command(async_call: EventAsyncCall) -> str:
     """- Return a full thread dump"""
-    return get_thread_dump()
+    # Take the dump on the main thread, only the upload needs a worker thread
+    return await async_call(web.paste, get_thread_dump())
 
 
 @hook.command("objtypes", autohelp=False, permissions=["botcontrol"])
@@ -132,6 +140,14 @@ if sys.platform == "linux":  # pragma: no cover
     # The handler is called with two arguments: the signal number and the current stack frame
     # These parameters should NOT be removed
     def debug(sig, frame) -> None:  # pyrefly: ignore[unused-parameter, implicit-any-parameter]  # noqa: ARG001
-        print(get_thread_dump())
+        # Signal handlers run on the main thread, so take the dump here, but
+        # uploading it here would block the event loop. Use a new thread rather than
+        # scheduling it on the loop, so that this still works if the loop is stuck.
+        threading.Thread(
+            target=upload_and_print,
+            args=(get_thread_dump(),),
+            name="thread-dump",
+            daemon=True,
+        ).start()
 
     signal.signal(signal.SIGUSR1, debug)  # Register handler
