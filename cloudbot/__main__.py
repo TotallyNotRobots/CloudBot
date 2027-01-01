@@ -21,7 +21,10 @@ def restart_bot(original_wd: Path) -> None:
         # sleep one second for timeouts
         time.sleep(1)
         os.chdir(original_wd)
-        args = sys.argv
+        # `sys.argv` has the path of this file instead of `-m cloudbot`, and
+        # running that directly means `cloudbot` can't be imported
+        # https://docs.python.org/3/library/sys.html#sys.orig_argv
+        args = sys.orig_argv[1:]
         logger.info("Restarting Bot")
         logger.debug("Restart arguments: %s", args)
         for f in [sys.stdout, sys.stderr]:

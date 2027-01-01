@@ -57,7 +57,10 @@ class TestMain:
 class TestRestart:
     @pytest.fixture(autouse=True)
     def execv(self, monkeypatch: pytest.MonkeyPatch) -> Generator[MagicMock]:
-        monkeypatch.setattr(sys, "argv", ["cloudbot", "--foo"])
+        monkeypatch.setattr(sys, "argv", ["/bot/cloudbot/__main__.py", "--foo"])
+        monkeypatch.setattr(
+            sys, "orig_argv", ["python3", "-m", "cloudbot", "--foo"]
+        )
         with (
             patch("cloudbot.__main__.os.execv") as mocked,
             patch("cloudbot.__main__.logging.shutdown"),
@@ -74,7 +77,7 @@ class TestRestart:
 
         assert Path.cwd() == tmp_path.resolve()
         assert execv.mock_calls == [
-            call(sys.executable, [sys.executable, "cloudbot", "--foo"])
+            call(sys.executable, [sys.executable, "-m", "cloudbot", "--foo"])
         ]
 
     @pytest.mark.parametrize(
