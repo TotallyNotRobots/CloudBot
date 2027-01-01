@@ -73,6 +73,33 @@ class LoadStatus(Enum):
     FAILED = auto()
 
 
+def _unregister_tables_and_mappers(
+    tables: Iterable[Table], mappers: Iterable[Any]
+) -> None:
+    """Remove tables from global metadata and dispose their ORM mappers."""
+    registry = getattr(database.Base, "registry", None)
+    for mapper in mappers:
+        if registry is not None and hasattr(registry, "_managers"):
+            manager = mapper.class_manager
+            registry._managers.pop(manager, None)
+            registry._dispose_manager_and_mapper(manager)
+
+    for table in tables:
+        if (
+            table.key in database.metadata.tables
+            and database.metadata.tables[table.key] is table
+        ):
+            database.metadata.remove(table)
+
+
+def _get_registered_mappers() -> set[Any]:
+    registry = getattr(database.Base, "registry", None)
+    if registry is None:
+        return set()
+
+    return set(registry.mappers)
+
+
 def _get_exc_info() -> ExcInfo | None:
     exc_info = sys.exc_info()
     if exc_info[0] is None:
@@ -409,21 +436,48 @@ class PluginManager:
             await self.unload_plugin(file_path)
 
         module_name = f"plugins.{title}"
+        existing_tables = set(database.metadata.tables.values())
+        existing_mappers = _get_registered_mappers()
         try:
             plugin_module = self._load_mod(module_name)
         except Exception:
+            new_tables = [
+                table
+                for table in list(database.metadata.tables.values())
+                if table not in existing_tables
+            ]
+            new_mappers = [
+                mapper
+                for mapper in _get_registered_mappers()
+                if mapper not in existing_mappers
+            ]
+            _unregister_tables_and_mappers(new_tables, new_mappers)
             logger.exception("Error loading %s:", title)
             return LoadResult(
                 status=LoadStatus.FAILED, exc_info=_get_exc_info()
             )
 
-        # create the plugin
-        plugin = Plugin(str(file_path), file_name, title, plugin_module)
+        try:
+            # create the plugin
+            plugin = Plugin(str(file_path), file_name, title, plugin_module)
 
-        # create database tables, one plugin at a time. SQLite only allows one
-        # writer, and the others would time out if they have to wait too long
-        async with self._create_tables_lock:
-            await plugin.create_tables(self.bot)
+            # create database tables, one plugin at a time. SQLite only allows one
+            # writer, and the others would time out if they have to wait too long
+            async with self._create_tables_lock:
+                await plugin.create_tables(self.bot)
+        except BaseException:
+            new_tables = [
+                table
+                for table in list(database.metadata.tables.values())
+                if table not in existing_tables
+            ]
+            new_mappers = [
+                mapper
+                for mapper in _get_registered_mappers()
+                if mapper not in existing_mappers
+            ]
+            _unregister_tables_and_mappers(new_tables, new_mappers)
+            raise
 
         return plugin
 
@@ -913,5 +967,10 @@ class Plugin:
             # if there are any tables
             logger.info("Unregistering tables for %s", self.title)
 
-            for table in self.tables:
-                database.metadata.remove(table)
+            table_set = set(self.tables)
+            mappers = [
+                mapper
+                for mapper in _get_registered_mappers()
+                if mapper.local_table in table_set
+            ]
+            _unregister_tables_and_mappers(self.tables, mappers)
