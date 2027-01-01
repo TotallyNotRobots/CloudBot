@@ -17,6 +17,7 @@ from typing_extensions import TypeVar
 
 from cloudbot import hook, plugin
 from cloudbot.event import CommandEvent, Event, EventType
+from cloudbot.hook import Priority
 from cloudbot.plugin import Plugin, PluginManager
 from cloudbot.util import database
 from tests.util.mock_module import MockModule
@@ -861,3 +862,181 @@ async def test_create_tables(
         ("cloudbot", 20, "Unregistering tables for test.py")
     ]
     assert plugin.mock_calls == []
+
+
+class TestUnloadDuringPostHook:
+    """Unloading a plugin cancels its post hooks, which shouldn't affect the hooks they were launched for"""
+
+    @staticmethod
+    async def load_plugins(
+        manager: PluginManager,
+        patch_import_module: PatchImportModule,
+        hooks: MockModule,
+        started: asyncio.Event,
+    ) -> None:
+        @hook.post_hook()
+        async def post_hook() -> None:
+            started.set()
+            await asyncio.Event().wait()
+
+        modules = {
+            "plugins.hooks": hooks,
+            "plugins.post": MockModule(post_hook=post_hook),
+        }
+        patch_import_module.side_effect = modules.__getitem__
+        for name in ("hooks", "post"):
+            await manager.load_plugin(manager.bot.plugin_dir / f"{name}.py")
+
+    async def test_unload_all(
+        self,
+        mock_manager: PluginManager,
+        patch_import_module: PatchImportModule,
+    ) -> None:
+        stopped: list[str] = []
+
+        @hook.on_stop()
+        async def first() -> None:
+            stopped.append("first")
+
+        @hook.on_stop()
+        async def second() -> None:
+            stopped.append("second")
+
+        await self.load_plugins(
+            mock_manager,
+            patch_import_module,
+            MockModule(first=first, second=second),
+            asyncio.Event(),
+        )
+        # Unloading this waits on the post hook, until that plugin is unloaded
+        async with asyncio.timeout(10):
+            await mock_manager.unload_all()
+
+        assert sorted(stopped) == ["first", "second"]
+        assert not mock_manager.plugins
+
+    async def test_launched_hook_succeeds(
+        self,
+        mock_manager: PluginManager,
+        patch_import_module: PatchImportModule,
+    ) -> None:
+        @hook.command("foo")
+        async def foo() -> None:
+            """- foo"""
+
+        started = asyncio.Event()
+        await self.load_plugins(
+            mock_manager, patch_import_module, MockModule(foo=foo), started
+        )
+        cmd_hook = mock_manager.commands["foo"]
+        event = Event(bot=mock_manager.bot, hook=cmd_hook)
+        async with asyncio.timeout(10):
+            task = asyncio.create_task(mock_manager.launch(cmd_hook, event))
+            await started.wait()
+            await mock_manager.unload_plugin(
+                mock_manager.bot.plugin_dir / "post.py"
+            )
+            assert await task is True
+
+    async def test_sieve_result_kept(
+        self,
+        mock_manager: PluginManager,
+        patch_import_module: PatchImportModule,
+    ) -> None:
+        called = False
+
+        @hook.command("foo")
+        async def foo() -> None:
+            """- foo"""
+            nonlocal called
+            called = True
+
+        @hook.sieve()
+        async def sieve(
+            _bot: AbstractBot, event: Event, _hook: Hook[Any, Any]
+        ) -> Event:
+            return event
+
+        started = asyncio.Event()
+        await self.load_plugins(
+            mock_manager,
+            patch_import_module,
+            MockModule(foo=foo, sieve=sieve),
+            started,
+        )
+        cmd_hook = mock_manager.commands["foo"]
+        event = Event(bot=mock_manager.bot, hook=cmd_hook)
+        async with asyncio.timeout(10):
+            task = asyncio.create_task(mock_manager.launch(cmd_hook, event))
+            await started.wait()
+            assert not called
+            await mock_manager.unload_plugin(
+                mock_manager.bot.plugin_dir / "post.py"
+            )
+            assert await task is True
+
+        assert called
+
+    async def test_cancelled_launch_stops(
+        self,
+        mock_manager: PluginManager,
+        patch_import_module: PatchImportModule,
+    ) -> None:
+        """Cancelling the launch itself must still stop it"""
+
+        @hook.command("foo")
+        async def foo() -> None:
+            """- foo"""
+
+        started = asyncio.Event()
+        await self.load_plugins(
+            mock_manager, patch_import_module, MockModule(foo=foo), started
+        )
+        cmd_hook = mock_manager.commands["foo"]
+        event = Event(bot=mock_manager.bot, hook=cmd_hook)
+        async with asyncio.timeout(10):
+            task = asyncio.create_task(mock_manager.launch(cmd_hook, event))
+            await started.wait()
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+
+    async def test_other_post_hooks_run(
+        self,
+        mock_manager: PluginManager,
+        patch_import_module: PatchImportModule,
+    ) -> None:
+        """Post hooks after the cancelled one shouldn't be skipped"""
+        called: list[str] = []
+
+        @hook.command("foo")
+        async def foo() -> None:
+            """- foo"""
+
+        @hook.post_hook(priority=Priority.LOWEST)
+        async def second() -> None:
+            called.append("second")
+
+        @hook.post_hook(priority=Priority.LOWEST)
+        async def third() -> None:
+            called.append("third")
+
+        started = asyncio.Event()
+        await self.load_plugins(
+            mock_manager,
+            patch_import_module,
+            MockModule(foo=foo, second=second, third=third),
+            started,
+        )
+        cmd_hook = mock_manager.commands["foo"]
+        event = Event(bot=mock_manager.bot, hook=cmd_hook)
+        async with asyncio.timeout(10):
+            task = asyncio.create_task(mock_manager.launch(cmd_hook, event))
+            await started.wait()
+            assert not called
+            await mock_manager.unload_plugin(
+                mock_manager.bot.plugin_dir / "post.py"
+            )
+            assert await task is True
+
+        assert sorted(called) == ["second", "third"]
