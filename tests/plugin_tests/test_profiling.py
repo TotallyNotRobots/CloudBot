@@ -88,3 +88,30 @@ class TestPasteThread:
         assert recorder.thread != threading.get_ident()
         assert self.main_thread_line() in recorder.data.splitlines()
         assert capsys.readouterr().out.endswith("https://example.com/dump\n")
+
+
+class TestGetName:
+    """Real thread dumps rarely include unknown threads, so test each case directly"""
+
+    def test_current_thread(self) -> None:
+        thread = threading.current_thread()
+        assert (
+            profiling.get_name(thread.ident)
+            == f"{thread.name} ({thread.ident}) - Current thread"
+        )
+
+    def test_other_thread(self) -> None:
+        stop = threading.Event()
+        thread = threading.Thread(target=stop.wait, args=(10,), name="foo")
+        thread.start()
+        try:
+            name = profiling.get_name(thread.ident)
+        finally:
+            stop.set()
+            thread.join()
+
+        assert name == f"foo ({thread.ident})"
+
+    def test_unknown_thread(self) -> None:
+        # Thread identifiers are never negative
+        assert profiling.get_name(-1) == "Unknown thread (-1)"
