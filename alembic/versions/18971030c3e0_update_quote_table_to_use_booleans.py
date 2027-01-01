@@ -13,8 +13,6 @@ from typing import TYPE_CHECKING
 import sqlalchemy as sa
 from alembic import op
 
-from cloudbot.util.database import Session
-
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
@@ -29,7 +27,8 @@ depends_on: str | Sequence[str] | None = None
 
 def upgrade() -> None:
     """Upgrade schema."""
-    inspector = sa.inspect(op.get_bind())
+    engine = op.get_bind()
+    inspector = sa.inspect(engine)
     old_table: TableClause = sa.table(
         "quote",
         sa.column("chan", sa.String(25)),
@@ -41,8 +40,7 @@ def upgrade() -> None:
     )
 
     if inspector.has_table(old_table.name):
-        with Session(bind=op.get_bind()) as session:
-            old_quotes = session.execute(sa.select(old_table)).fetchall()
+        old_quotes = engine.execute(sa.select(old_table)).fetchall()
 
         op.drop_table("new_quote", if_exists=True)
         new_table = op.create_table(
@@ -74,7 +72,8 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Downgrade schema."""
-    inspector = sa.inspect(op.get_bind())
+    engine = op.get_bind()
+    inspector = sa.inspect(engine)
     new_table: TableClause = sa.table(
         "new_quote",
         sa.column("chan", sa.String(25)),
@@ -86,8 +85,7 @@ def downgrade() -> None:
     )
 
     if inspector.has_table(new_table.name):
-        with Session(bind=op.get_bind()) as session:
-            new_quotes = session.execute(sa.select(new_table)).fetchall()
+        new_quotes = engine.execute(sa.select(new_table)).fetchall()
 
         op.drop_table("quote", if_exists=True)
         old_table = op.create_table(
