@@ -96,7 +96,7 @@ async def _launch_handler(subcmd, event: Event, **kwargs) -> None:
         return
 
     await async_util.run_func_with_args(
-        event.loop, handler, ChainMap[str, Any](event, kwargs)
+        event.bot, handler, ChainMap[str, Any](event, kwargs)
     )
 
 

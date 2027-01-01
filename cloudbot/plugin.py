@@ -736,8 +736,8 @@ class PluginManager:
         if inspect.iscoroutinefunction(func):
             coro = self._execute_hook_sync(func, event)
         else:
-            coro = self.bot.loop.run_in_executor(
-                None, self._execute_hook_threaded, func, event
+            coro = self.bot.run_in_worker_thread(
+                self._execute_hook_threaded, func, event
             )
 
         task = asyncio.ensure_future(coro)
@@ -817,9 +817,7 @@ class PluginManager:
         if inspect.iscoroutinefunction(func):
             coro = func(self.bot, event, hook)
         else:
-            coro = self.bot.loop.run_in_executor(
-                None, func, self.bot, event, hook
-            )
+            coro = self.bot.run_in_worker_thread(func, self.bot, event, hook)
 
         result, error = None, None
         task = asyncio.ensure_future(coro)

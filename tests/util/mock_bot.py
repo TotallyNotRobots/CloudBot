@@ -4,8 +4,6 @@ import asyncio
 import logging
 from asyncio import AbstractEventLoop
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
-from functools import partial
 from logging import Logger
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NotRequired, cast
@@ -67,9 +65,6 @@ class MockBot(AbstractBot):
         self.data_dir: str = str(self.data_path)
         self._memory: defaultdict[str, Any] = defaultdict()
         self._plugin_dir = self.base_dir / "plugins"
-        self._db_executor: ThreadPoolExecutor = ThreadPoolExecutor(
-            thread_name_prefix="db-"
-        )
         if loop:
             self.stopped_future: Awaitable[bool] | None = loop.create_future()
         else:
@@ -203,10 +198,7 @@ class MockBot(AbstractBot):
     async def run_in_db_worker_thread(
         self, func: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs
     ) -> _T:
-        """Run a synchronous function in a worker thread from the specified executor, awaiting its result asynchronously."""
-        return await self.loop.run_in_executor(
-            self._db_executor, partial(func, *args, **kwargs)
-        )
+        return await self.run_in_worker_thread(func, *args, **kwargs)
 
     @override
     async def remove_connection(self, name: str) -> bool:

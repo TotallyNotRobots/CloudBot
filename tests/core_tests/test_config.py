@@ -113,6 +113,15 @@ class TestConnectionMap:
             CloudBotConfig.model_validate(conf)
 
 
+class TestThreadCount:
+    @pytest.mark.parametrize("name", ["thread_count", "db_thread_count"])
+    @pytest.mark.parametrize("value", [0, -1])
+    def test_too_low(self, name: str, value: int) -> None:
+        """Nothing would ever run with a limit of 0"""
+        with pytest.raises(ValidationError, match="greater than 0"):
+            CloudBotConfig.model_validate({name: value})
+
+
 class TestReload:
     @pytest.fixture
     def config_file(self, tmp_path: Path) -> Path:

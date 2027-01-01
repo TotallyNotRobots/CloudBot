@@ -56,6 +56,7 @@ class ConfigBase(BaseModel, Mapping[str, Any], extra="allow"):
 
 
 Port: TypeAlias = Annotated[int, Gt(0), Lt(65536)]
+ThreadCount: TypeAlias = Annotated[int, Gt(0)]
 
 
 class ConnectionConfig(ConfigBase):
@@ -233,8 +234,8 @@ def _map_connections(connections: list[ConnConfig]) -> KeyFoldDict[ConnConfig]:
 
 # The input can contain passwords, so it shouldn't be shown in errors
 class CloudBotConfig(ConfigBase, hide_input_in_errors=True):
-    thread_count: int | None = None
-    db_thread_count: int = 5
+    thread_count: ThreadCount | None = None
+    db_thread_count: ThreadCount = 5
     connections: list[ConnConfig] = Field(default_factory=list)
     api_keys: dict[str, str | None] = Field(default_factory=dict)
     old_database: str | None = None

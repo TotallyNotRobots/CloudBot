@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Final, cast
 
-import anyio.to_thread
 import pytest
 from sqlalchemy.exc import IntegrityError
 
@@ -809,16 +808,16 @@ class TestSyncMethods:
             assert manager.has_perm_mask_sync(user, "bar", notice=False)
             assert not manager.has_perm_mask_sync(user, "baz", notice=False)
 
-        await anyio.to_thread.run_sync(run)
+        await mock_bot.run_in_worker_thread(run)
 
     async def test_changes(self, mock_db: MockDB, mock_bot: MockBot) -> None:
         manager = await self.make_manager(mock_bot)
         mask = "user!*@*"
 
-        await anyio.to_thread.run_sync(manager.add_group_sync, "foo")
+        await mock_bot.run_in_worker_thread(manager.add_group_sync, "foo")
         assert mock_db.get_data(Group) == [("testconn", "foo", False)]
 
-        assert await anyio.to_thread.run_sync(
+        assert await mock_bot.run_in_worker_thread(
             manager.add_user_to_group_sync, mask, "foo"
         )
         assert mock_db.get_data(GroupMember) == [
@@ -826,7 +825,7 @@ class TestSyncMethods:
         ]
         mock_db.session.remove()
 
-        assert await anyio.to_thread.run_sync(
+        assert await mock_bot.run_in_worker_thread(
             manager.remove_group_user_sync, "foo", "user!a@host"
         ) == [mask]
         assert mock_db.get_data(GroupMember) == []
