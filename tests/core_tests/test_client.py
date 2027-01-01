@@ -10,8 +10,11 @@ from typing_extensions import override
 from cloudbot.client import Client, ClientClosedError, Readiness
 from cloudbot.permissions import PermissionManager
 from tests.util.mock_conn import MockClient
+from tests.util.mock_irc_client import MockIrcClient
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from cloudbot.bot import AbstractBot
     from cloudbot.config import ConfigChannelList, ConnConfig
     from tests.util.mock_bot import MockBot
@@ -95,6 +98,19 @@ async def test_try_connect_closed(mock_bot: MockBot) -> None:
         await Client.try_connect(client)
 
     assert mock_connect.call_count == 1
+
+
+@pytest.mark.parametrize("cls", [MockClient, MockIrcClient])
+async def test_close(
+    mock_bot: MockBot, cls: Callable[[AbstractBot], Client]
+) -> None:
+    """A client can't be connected again after it is closed"""
+    client = await mock_bot.build_client(cls)
+    assert not client.closed
+    client.close()
+    assert client.closed
+    assert not client.active
+    assert client.cancelled_future.done()
 
 
 async def test_try_connect(mock_bot: MockBot) -> None:

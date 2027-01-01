@@ -360,9 +360,24 @@ class PluginManager:
         )
 
     async def unload_all(self) -> None:
-        await asyncio.gather(
-            *[self.unload_plugin(path) for path in self.plugins]
-        )
+        """Unload every plugin, an error in one doesn't stop the others"""
+
+        async def _unload(path: str) -> None:
+            # `gather` uses a task group, so an error would cancel the others
+            # https://anyio.readthedocs.io/en/stable/tasks.html
+            try:
+                await self.unload_plugin(path)
+            except asyncio.CancelledError:
+                current_task = asyncio.current_task()
+                if current_task is not None and current_task.cancelling():
+                    raise
+
+                # Only a hook in this plugin was cancelled
+                logger.warning("Unloading plugin %s was cancelled", path)
+            except Exception:
+                logger.exception("Error unloading plugin %s", path)
+
+        await anyio.gather(*[_unload(path) for path in self.plugins])
 
     def _load_mod(
         self, name: str, *, reload: bool = True, mark_loaded: bool = True

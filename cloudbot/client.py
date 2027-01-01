@@ -199,7 +199,8 @@ class Client(ABC):
         """
         Permanently prevent this client from connecting, and wake any pending connection retry.
 
-        This does not close an existing connection, use quit() and close() for that.
+        This does not close an existing connection, use quit() and close() for that. Closing a client
+        also calls this.
         """
         self._closed = True
         self._active = False
@@ -219,8 +220,10 @@ class Client(ABC):
     def close(self) -> None:
         """
         Disconnects from the server, only for use when this Client object will *not* ever be connected again
+
+        Subclasses must call this before disconnecting, so that the client can't reconnect.
         """
-        raise NotImplementedError
+        self.mark_closed()
 
     @abstractmethod
     def message(self, target: str, *text: str) -> None:

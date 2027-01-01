@@ -104,6 +104,7 @@ class MockClient(Client):
 
     @override
     def close(self) -> None:
+        super().close()
         self._client.close()
 
     @override

@@ -10,12 +10,11 @@ from cloudbot import hook
 from cloudbot.event import CommandEvent, Event
 from cloudbot.plugin import Plugin
 from plugins.core import plugin_control
-from tests.util import HookResult, wrap_hook_response_async
+from tests.util import HookResult, PatchImportModule, wrap_hook_response_async
 from tests.util.mock_conn import MockClient
 from tests.util.mock_module import MockModule
 
 if TYPE_CHECKING:
-    from tests.util import PatchImportModule
     from tests.util.mock_bot import MockBot
 
 

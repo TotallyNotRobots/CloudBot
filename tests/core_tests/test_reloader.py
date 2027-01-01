@@ -11,6 +11,7 @@ from watchdog.events import (
     FileDeletedEvent,
     FileModifiedEvent,
     FileMovedEvent,
+    FileSystemEvent,
 )
 
 from cloudbot.bot import CloudBot
@@ -19,8 +20,6 @@ from cloudbot.reloader import ConfigReloader, PluginReloader
 
 if TYPE_CHECKING:
     from collections.abc import Generator
-
-    from watchdog.events import FileSystemEvent
 
     from tests.util.mock_bot import CloudBotLogCaptureFixture, MockBot
 

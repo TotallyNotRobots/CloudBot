@@ -271,7 +271,7 @@ class IrcClient(Client):
 
             sleep_time = random.randrange(self._timeout)
             canceller = asyncio.shield(self.cancelled_future)
-            with suppress(asyncio.CancelledError, TimeoutError):
+            with suppress(TimeoutError):
                 await asyncio.wait_for(canceller, timeout=sleep_time)
 
     @override
@@ -358,6 +358,7 @@ class IrcClient(Client):
 
     @override
     def close(self) -> None:
+        super().close()
         self.quit()
         if self._protocol:
             self._protocol.close()
