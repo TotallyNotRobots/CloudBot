@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, patch
 
 import pytest
-from typing_extensions import ParamSpec, TypeVar
 
 from cloudbot.util.func_utils import call_with_args
 
@@ -109,10 +108,6 @@ def wrap_hook_response(
     return results
 
 
-_P = ParamSpec("_P")
-_T = TypeVar("_T")
-
-
 async def wrap_hook_response_async(
     func: Callable[..., Any],
     event: Event,
@@ -124,11 +119,6 @@ async def wrap_hook_response_async(
     """
     if results is None:
         results = []
-
-    async def async_call(
-        func: Callable[_P, _T], *args: _P.args, **kwargs: _P.kwargs
-    ) -> _T:
-        return func(*args, **kwargs)
 
     def add_result(
         name: str, value: tuple[Any], data: dict[str, Any] | None = None
@@ -151,15 +141,8 @@ async def wrap_hook_response_async(
     patch_notice_or_pm = patch.object(event.conn, "notice_or_pm", notice_or_pm)
     patch_message = patch.object(event.conn, "message", message)
     patch_action = patch.object(event.conn, "action", action)
-    patch_async_call = patch.object(event, "async_call", async_call)
 
-    with (
-        patch_action,
-        patch_message,
-        patch_notice,
-        patch_notice_or_pm,
-        patch_async_call,
-    ):
+    with patch_action, patch_message, patch_notice, patch_notice_or_pm:
         async with event.async_session():
             res = call_with_args(func, event)  # pyrefly: ignore[explicit-any-use] Hook functions can return anything
             if inspect.isawaitable(res):
