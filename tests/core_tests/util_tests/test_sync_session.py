@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import anyio.to_thread
 import pytest
 from sqlalchemy import Column, String, Table, insert, select
 from sqlalchemy.exc import IntegrityError
@@ -45,12 +44,13 @@ class TestSharedSession:
 
     async def test_uncommitted_rows(
         self,
+        mock_bot: MockBot,
         mock_db: MockDB,
         table: Table,
         db: sa_orm.Session,
         async_db: AsyncSession,
     ) -> None:
-        await anyio.to_thread.run_sync(
+        await mock_bot.run_in_worker_thread(
             db.execute, insert(table).values(a="foo")
         )
 
@@ -64,37 +64,50 @@ class TestSharedSession:
 
     async def test_commit(
         self,
+        mock_bot: MockBot,
         mock_db: MockDB,
         table: Table,
         db: sa_orm.Session,
         async_db: AsyncSession,
     ) -> None:
         await async_db.execute(insert(table).values(a="foo"))
-        await anyio.to_thread.run_sync(db.commit)
+        await mock_bot.run_in_worker_thread(db.commit)
         assert mock_db.get_data(table) == [("foo",)]
 
     async def test_rollback(
-        self, table: Table, db: sa_orm.Session, async_db: AsyncSession
+        self,
+        mock_bot: MockBot,
+        table: Table,
+        db: sa_orm.Session,
+        async_db: AsyncSession,
     ) -> None:
         await async_db.execute(insert(table).values(a="foo"))
-        await anyio.to_thread.run_sync(db.rollback)
+        await mock_bot.run_in_worker_thread(db.rollback)
         res = await async_db.execute(select(table))
         assert res.all() == []
 
 
 class TestTransactions:
     async def test_begin_commits(
-        self, mock_db: MockDB, table: Table, db: sa_orm.Session
+        self,
+        mock_bot: MockBot,
+        mock_db: MockDB,
+        table: Table,
+        db: sa_orm.Session,
     ) -> None:
         def run() -> None:
             with db.begin():
                 db.execute(insert(table).values(a="foo"))
 
-        await anyio.to_thread.run_sync(run)
+        await mock_bot.run_in_worker_thread(run)
         assert mock_db.get_data(table) == [("foo",)]
 
     async def test_begin_rolls_back_on_error(
-        self, mock_db: MockDB, table: Table, db: sa_orm.Session
+        self,
+        mock_bot: MockBot,
+        mock_db: MockDB,
+        table: Table,
+        db: sa_orm.Session,
     ) -> None:
         def run() -> None:
             with db.begin():
@@ -102,12 +115,16 @@ class TestTransactions:
                 raise ValueError("test error")
 
         with pytest.raises(ValueError, match="test error"):
-            await anyio.to_thread.run_sync(run)
+            await mock_bot.run_in_worker_thread(run)
 
         assert mock_db.get_data(table) == []
 
     async def test_nested_rollback_keeps_outer(
-        self, mock_db: MockDB, table: Table, db: sa_orm.Session
+        self,
+        mock_bot: MockBot,
+        mock_db: MockDB,
+        table: Table,
+        db: sa_orm.Session,
     ) -> None:
         def insert_duplicate() -> None:
             with db.begin_nested():
@@ -120,11 +137,15 @@ class TestTransactions:
 
             db.commit()
 
-        await anyio.to_thread.run_sync(run)
+        await mock_bot.run_in_worker_thread(run)
         assert mock_db.get_data(table) == [("foo",)]
 
     async def test_session_context_closes(
-        self, mock_db: MockDB, table: Table, db: sa_orm.Session
+        self,
+        mock_bot: MockBot,
+        mock_db: MockDB,
+        table: Table,
+        db: sa_orm.Session,
     ) -> None:
         def run() -> bool:
             with db as session:
@@ -132,13 +153,17 @@ class TestTransactions:
 
             return db.in_transaction()
 
-        assert not await anyio.to_thread.run_sync(run)
+        assert not await mock_bot.run_in_worker_thread(run)
         assert mock_db.get_data(table) == []
 
 
 class TestQuery:
     async def test_query(
-        self, mock_db: MockDB, table: Table, db: sa_orm.Session
+        self,
+        mock_bot: MockBot,
+        mock_db: MockDB,
+        table: Table,
+        db: sa_orm.Session,
     ) -> None:
         mock_db.add_row(table, a="foo")
         mock_db.add_row(table, a="bar")
@@ -149,7 +174,7 @@ class TestQuery:
                 row.a for row in query.order_by(table.c.a).all()
             ]
 
-        assert await anyio.to_thread.run_sync(run) == (2, ["bar", "foo"])
+        assert await mock_bot.run_in_worker_thread(run) == (2, ["bar", "foo"])
 
 
 class TestEventLoop:

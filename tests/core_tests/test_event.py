@@ -489,7 +489,7 @@ class TestDatabaseSession:
     async def test_shared_session(self, mock_bot: MockBot) -> None:
         event = self.make_event(mock_bot, "db", "async_db")
         async with event.async_session():
-            await anyio.to_thread.run_sync(
+            await mock_bot.run_in_worker_thread(
                 event["db"].execute, text("SELECT 1")
             )
             assert event.async_db.in_transaction()
@@ -601,6 +601,6 @@ class TestDatabaseSession:
 
         assert sessions[0].in_transaction()
         resume.set()
-        assert await anyio.to_thread.run_sync(finished.wait, 10)
+        assert await mock_bot.run_in_worker_thread(finished.wait, 10)
         assert results == [2]
         assert not sessions[0].in_transaction()

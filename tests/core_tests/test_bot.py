@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import threading
+import time
 from contextlib import contextmanager
 from copy import deepcopy
 from itertools import product
@@ -9,7 +11,7 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock, Mock, call, patch
 
 import alembic.config
-import anyio
+import anyio.to_thread
 import pytest
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
@@ -60,10 +62,12 @@ from tests.util.mock_db import MockDB
 from tests.util.mock_irc_client import MockIrcClient
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator, Callable, Generator
+    from collections.abc import AsyncGenerator, Awaitable, Callable, Generator
 
     from sqlalchemy.engine.interfaces import DBAPIConnection
     from sqlalchemy.pool import ConnectionPoolEntry
+
+    from cloudbot.typedefs import AsyncCallable
 
 
 async def test_loop_not_set_in_loop(tmp_path: Path, mock_db: MockDB) -> None:
@@ -1107,6 +1111,158 @@ class TestRun:
             await bot.run()
 
         assert bot.async_db_engine.pool is not pool
+
+
+class TestWorkerThreads:
+    @staticmethod
+    async def count_threads(
+        run: AsyncCallable[[Callable[[], None]], None], tasks: int
+    ) -> int:
+        """Run multiple functions at once, returning the most that were running together"""
+        lock = threading.Lock()
+        running = 0
+        most = 0
+
+        def func() -> None:
+            nonlocal running, most
+            with lock:
+                running += 1
+                most = max(most, running)
+
+            time.sleep(0.05)
+            with lock:
+                running -= 1
+
+        with anyio.fail_after(10):
+            async with anyio.create_task_group() as tg:
+                for _ in range(tasks):
+                    tg.start_soon(run, func)
+
+        return most
+
+    @staticmethod
+    async def run_bot(
+        tmp_path: Path,
+        config: dict[str, Any],
+        init: Callable[[CloudBot], Awaitable[None]],
+    ) -> None:
+        (tmp_path / "data").mkdir(exist_ok=True)
+        with patch_config({"connections": [], **config}):
+            bot = CloudBot(loop=asyncio.get_running_loop(), base_dir=tmp_path)
+
+        async def init_routine() -> None:
+            await init(bot)
+            assert bot.stopped_future is not None
+            bot.stopped_future.set_result(False)
+
+        with patch.object(bot, "_init_routine", init_routine):
+            await bot.run()
+
+        bot.observer.stop()
+
+    async def test_thread_count(self, tmp_path: Path) -> None:
+        """The limit also applies to threads which aren't started by the bot"""
+        results: list[int] = []
+
+        async def init(bot: CloudBot) -> None:
+            results.append(
+                await self.count_threads(bot.run_in_worker_thread, 6)
+            )
+            results.append(
+                await self.count_threads(anyio.to_thread.run_sync, 6)
+            )
+
+        await self.run_bot(tmp_path, {"thread_count": 2}, init)
+        assert results == [2, 2]
+
+    async def test_host_lookup_with_all_threads_busy(
+        self, tmp_path: Path
+    ) -> None:
+        """Hooks in every worker thread should be able to connect to PostgreSQL
+
+        psycopg uses `loop.getaddrinfo` to find the server, which runs in the
+        event loop's executor. If hooks used that too, they would all be waiting
+        for a lookup which can't start until one of them finishes.
+        https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.loop.getaddrinfo
+        """
+        threads = 2
+        all_running = threading.Barrier(threads)
+        results: list[bool] = []
+
+        async def init(bot: CloudBot) -> None:
+            async def lookup() -> bool:
+                with anyio.fail_after(5):
+                    return bool(await bot.loop.getaddrinfo("localhost", 5432))
+
+            def hook_func() -> None:
+                all_running.wait(5)
+                results.append(bot.run_coro_from_thread(lookup))
+
+            async with anyio.create_task_group() as tg:
+                for _ in range(threads):
+                    tg.start_soon(bot.run_in_worker_thread, hook_func)
+
+        await self.run_bot(tmp_path, {"thread_count": threads}, init)
+        assert results == [True] * threads
+
+    async def test_thread_count_not_set(self, tmp_path: Path) -> None:
+        limiter = anyio.to_thread.current_default_thread_limiter()
+        default = limiter.total_tokens
+        results: list[float] = []
+
+        async def init(_bot: CloudBot) -> None:
+            results.append(limiter.total_tokens)
+
+        await self.run_bot(tmp_path, {}, init)
+        assert results == [default]
+
+    async def test_db_thread_count(self, tmp_path: Path) -> None:
+        results: list[int] = []
+
+        async def init(bot: CloudBot) -> None:
+            results.append(
+                await self.count_threads(bot.run_in_db_worker_thread, 6)
+            )
+
+        await self.run_bot(
+            tmp_path, {"thread_count": 1, "db_thread_count": 3}, init
+        )
+        assert results == [3]
+
+    async def test_result(self, mock_bot: MockBot) -> None:
+        def func(a: int, *, b: str) -> tuple[int, str, int]:
+            return a, b, threading.get_ident()
+
+        a, b, ident = await mock_bot.run_in_worker_thread(func, 1, b="foo")
+        assert (a, b) == (1, "foo")
+        assert ident != threading.get_ident()
+
+    async def test_error(self, mock_bot: MockBot) -> None:
+        def func() -> None:
+            raise ValueError("foo")
+
+        with pytest.raises(ValueError, match="foo"):
+            await mock_bot.run_in_worker_thread(func)
+
+    async def test_cancel_waits(self, mock_bot: MockBot) -> None:
+        """The bot cancels all tasks when it stops, which shouldn't kill any running hooks"""
+        started = anyio.Event()
+        finished = False
+
+        def func() -> None:
+            nonlocal finished
+            mock_bot.loop.call_soon_threadsafe(started.set)
+            time.sleep(0.1)
+            finished = True
+
+        task = asyncio.create_task(mock_bot.run_in_worker_thread(func))
+        with anyio.fail_after(10):
+            await started.wait()
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+
+        assert finished
 
 
 async def test_admin_log(mock_bot: MockBot) -> None:

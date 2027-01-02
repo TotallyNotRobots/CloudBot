@@ -34,9 +34,8 @@ async def _call(
     if inspect.iscoroutinefunction(func):
         return await wrap_hook_response_async(func, event, results=results)
 
-    loop = asyncio.get_running_loop()
-    return await loop.run_in_executor(
-        None, wrap_hook_response, func, event, results
+    return await event.bot.run_in_worker_thread(
+        wrap_hook_response, func, event, results
     )
 
 

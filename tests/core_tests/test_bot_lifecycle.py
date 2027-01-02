@@ -10,6 +10,7 @@ import time
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, call, patch
 
+import anyio.from_thread
 import anyio.lowlevel
 import pytest
 
@@ -290,18 +291,18 @@ class TestCtrlC:
 
     def test_closing_database(self, lifecycle: Lifecycle) -> None:
         bot = lifecycle.bot
-        shutdown = bot._db_executor.shutdown
+        close_database = bot._close_database
 
-        def interrupted() -> None:
-            shutdown()
-            raise KeyboardInterrupt
+        async def interrupted() -> None:
+            signal.raise_signal(signal.SIGINT)
+            await close_database()
 
         async def on_load() -> None:
             await bot.stop("Bye", restart=True)
 
         lifecycle.on_load = on_load
         pool = bot.async_db_engine.pool
-        with patch.object(bot._db_executor, "shutdown", interrupted):
+        with patch.object(bot, "_close_database", interrupted):
             assert lifecycle.run() is False
 
         # This is replaced when the engine is closed
@@ -467,13 +468,14 @@ class TestCleanup:
 
         # This is replaced when the engine is closed
         assert bot.async_db_engine.pool is not pool
-        for executor in (bot.executor, bot._db_executor):
-            with pytest.raises(RuntimeError, match="after shutdown"):
-                executor.submit(int)
 
-    def test_waits_for_worker_threads(self, lifecycle: Lifecycle) -> None:
+    @pytest.mark.parametrize("db_thread", [True, False])
+    def test_waits_for_worker_threads(
+        self, lifecycle: Lifecycle, db_thread: bool
+    ) -> None:
         """Hooks which are still running can use the database"""
         bot = lifecycle.bot
+        tasks: list[asyncio.Task[None]] = []
         unloaded = threading.Event()
         results: list[object] = []
 
@@ -481,19 +483,32 @@ class TestCleanup:
             async with bot.async_db_engine.connect() as conn:
                 return await conn.scalar(text("SELECT 5"))
 
-        def hook() -> None:
+        def hook(started: Event) -> None:
+            anyio.from_thread.run_sync(started.set)
             assert unloaded.wait(5)
             # Give the bot time to close the database, if it doesn't wait
             time.sleep(0.05)
             results.append(bot.run_coro_from_thread(query))
 
         async def on_load() -> None:
-            bot.loop.run_in_executor(None, hook)
+            started = Event()
+            run = (
+                bot.run_in_db_worker_thread
+                if db_thread
+                else bot.run_in_worker_thread
+            )
+            tasks.append(asyncio.create_task(run(hook, started)))
+            await started.wait()
             await bot.stop()
+
+        def unload_all() -> None:
+            # Unloading a plugin cancels its hooks
+            tasks[0].cancel()
+            unloaded.set()
 
         pool = bot.async_db_engine.pool
         lifecycle.on_load = on_load
-        lifecycle.unload_all.side_effect = unloaded.set
+        lifecycle.unload_all.side_effect = unload_all
         assert lifecycle.run() is False
         assert results == [5]
         new_pool = bot.async_db_engine.pool
@@ -514,8 +529,10 @@ class TestCleanup:
         pool = bot.async_db_engine.pool
         unloaded = threading.Event()
         closed: list[bool] = []
+        tasks: list[asyncio.Task[None]] = []
 
-        def hook() -> None:
+        def hook(started: Event) -> None:
+            anyio.from_thread.run_sync(started.set)
             assert unloaded.wait(5)
             deadline = time.monotonic() + 2
             while (
@@ -526,7 +543,11 @@ class TestCleanup:
             closed.append(bot.async_db_engine.pool is not pool)
 
         async def on_load() -> None:
-            bot.loop.run_in_executor(None, hook)
+            started = Event()
+            tasks.append(
+                asyncio.create_task(bot.run_in_worker_thread(hook, started))
+            )
+            await started.wait()
             await bot.stop()
 
         close_database = bot._close_database

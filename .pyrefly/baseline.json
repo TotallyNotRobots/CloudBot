@@ -295,7 +295,7 @@
       "severity": "error"
     },
     {
-      "column": 49,
+      "column": 48,
       "path": "plugins/core/cap.py",
       "name": "bad-argument-type",
       "concise_description": "Argument `Event` is not assignable to parameter `*maps` with type `MutableMapping[str, Any]` in function `collections.ChainMap.__init__`",

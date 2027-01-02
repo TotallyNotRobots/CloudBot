@@ -13,7 +13,6 @@ import warnings
 from abc import ABC, abstractmethod
 from asyncio import AbstractEventLoop
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from logging import Logger
 from pathlib import Path
@@ -21,7 +20,7 @@ from typing import TYPE_CHECKING, Any, Concatenate, Final, Self, final
 
 import anyio
 import anyio.to_thread
-from anyio import move_on_after
+from anyio import CapacityLimiter, move_on_after
 from sqlalchemy import delete, insert, make_url, select
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.ext.asyncio import create_async_engine
@@ -113,16 +112,18 @@ class AbstractBot(ABC):
     async def run_in_worker_thread(
         self, func: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs
     ) -> _T:
-        """Run a synchronous function in a worker thread, awaiting its result asynchronously."""
-        return await self.loop.run_in_executor(
-            None, partial(func, *args, **kwargs)
-        )
+        """Run a synchronous function in a worker thread, awaiting its result asynchronously.
+
+        If this is cancelled, it still waits for the function to finish. Otherwise,
+        anything which is running when the bot stops would be killed part way through.
+        """
+        return await anyio.to_thread.run_sync(partial(func, *args, **kwargs))
 
     @abstractmethod
     async def run_in_db_worker_thread(
         self, func: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs
     ) -> _T:
-        """Run a synchronous function in a worker thread from the specified executor, awaiting its result asynchronously."""
+        """Run a synchronous function in a worker thread, using the separate limit for database threads."""
         raise NotImplementedError
 
     async def build_client(
@@ -388,6 +389,22 @@ def get_loop_factory(
     return None
 
 
+async def wait_for_threads(limiter: CapacityLimiter) -> None:
+    """Wait until none of the limiter's worker threads are running"""
+    borrowers: list[object] = []
+    try:
+        # Each thread uses a token until it finishes, so nothing is running once
+        # this has all of them
+        # https://anyio.readthedocs.io/en/stable/threads.html#adjusting-the-default-maximum-worker-thread-count
+        for _ in range(int(limiter.total_tokens)):
+            borrower = object()
+            await limiter.acquire_on_behalf_of(borrower)
+            borrowers.append(borrower)
+    finally:
+        for borrower in borrowers:
+            limiter.release_on_behalf_of(borrower)
+
+
 class CloudBot(AbstractBot):
     def __init__(
         self, *, loop: AbstractEventLoop | None = None, base_dir: StrPath
@@ -435,12 +452,8 @@ class CloudBot(AbstractBot):
         super().__init__(config=Config(), loop=loop)
         logger.debug("Config system initialised.")
 
-        self.executor: ThreadPoolExecutor = ThreadPoolExecutor(
-            max_workers=self.settings.thread_count
-        )
-
-        self._db_executor: ThreadPoolExecutor = ThreadPoolExecutor(
-            max_workers=self.settings.db_thread_count, thread_name_prefix="db-"
+        self._db_thread_limiter: CapacityLimiter = CapacityLimiter(
+            self.settings.db_thread_count
         )
 
         self.old_db: str | None = self.settings.old_database
@@ -600,12 +613,11 @@ class CloudBot(AbstractBot):
         """
         try:
             with move_on_after(THREAD_SHUTDOWN_TIMEOUT):
-                # Before Python 3.12, cancelling `loop.shutdown_default_executor()`
-                # blocks the event loop until the threads finish
-                # https://github.com/python/cpython/blob/3.11/Lib/asyncio/base_events.py
-                await anyio.to_thread.run_sync(
-                    self.executor.shutdown, abandon_on_cancel=True
+                default_limiter = (
+                    anyio.to_thread.current_default_thread_limiter()
                 )
+                for limiter in (default_limiter, self._db_thread_limiter):
+                    await wait_for_threads(limiter)
         finally:
             await self.async_db_engine.dispose()
 
@@ -628,15 +640,12 @@ class CloudBot(AbstractBot):
             signal.signal(signal.SIGINT, signal.default_int_handler)
 
         try:
-            try:
-                return anyio.run(
-                    self.run,
-                    backend_options={
-                        "loop_factory": get_loop_factory(self.settings.database)
-                    },
-                )
-            finally:
-                self._db_executor.shutdown()
+            return anyio.run(
+                self.run,
+                backend_options={
+                    "loop_factory": get_loop_factory(self.settings.database)
+                },
+            )
         except KeyboardInterrupt:
             if not self._closed:
                 raise
@@ -658,7 +667,11 @@ class CloudBot(AbstractBot):
         """
         self._loop = asyncio.get_running_loop()
         self.stopped_future = asyncio.Future[bool]()
-        self.loop.set_default_executor(self.executor)
+        if self.settings.thread_count is not None:
+            # This is only for the current event loop, so can't be set earlier
+            limiter = anyio.to_thread.current_default_thread_limiter()
+            limiter.total_tokens = self.settings.thread_count
+
         self.set_main_thread_ident()
         self._run_task = asyncio.current_task()
         try:
@@ -1137,7 +1150,7 @@ class CloudBot(AbstractBot):
     async def run_in_db_worker_thread(
         self, func: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs
     ) -> _T:
-        """Run a synchronous function in a worker thread from the specified executor, awaiting its result asynchronously."""
-        return await self.loop.run_in_executor(
-            self._db_executor, partial(func, *args, **kwargs)
+        """Run a synchronous function in a worker thread, using the separate limit for database threads."""
+        return await anyio.to_thread.run_sync(
+            partial(func, *args, **kwargs), limiter=self._db_thread_limiter
         )
