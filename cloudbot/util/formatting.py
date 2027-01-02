@@ -47,11 +47,10 @@ License for final section (all code after the "DJANGO LICENCE" comment):
 
 from __future__ import annotations
 
-import copy
 import re
 import warnings
 from html.parser import HTMLParser
-from typing import TYPE_CHECKING, Any, AnyStr
+from typing import TYPE_CHECKING, Any, AnyStr, Final
 
 from typing_extensions import Protocol, override
 
@@ -389,18 +388,74 @@ def get_text_list(list_: Sequence[str], last_word: str = "or") -> str:
     return f"{', '.join([*list_][:-1])} {last_word} {list_[-1]}"
 
 
+# The parts of some text which would be formatted as Markdown, see
+# https://github.github.com/gfm/#inlines
+MARKDOWN_SPECIAL_RE: Final = re.compile(
+    r"""
+    # A backslash would be part of the link, so these are handled separately
+    # https://github.github.com/gfm/#autolinks-extension-
+    (?P<url>
+        <https?://[^\s<>]+>
+        |
+        (?:https?://|(?<![^\s*_~(])www\.)
+        [^\W_][^\s<]*
+    )
+    # This would be part of the link without a space before it
+    (?P<after_url><?)
+    | [\\`*\[<|~]
+    # Underscores inside of a word, like foo_bar, aren't formatted
+    | (?<!\w)_++
+    | _++(?![^\W_])
+    # HTML entities
+    | &(?=\#?\w{1,40};)
+    """,
+    re.VERBOSE,
+)
+
+
+def escape_markdown_cell(text: str) -> str:
+    """
+    Escape text so that it's shown unchanged in a cell of a Markdown table
+
+    >>> escape_markdown_cell("a|b *c* foo_bar")
+    'a\\\\|b \\\\*c\\\\* foo_bar'
+
+    Newlines would end the row, so they're replaced with a space
+
+    >>> escape_markdown_cell("foo\\nbar")
+    'foo bar'
+
+    :param text: The text to escape
+    :return: The escaped text, on a single line
+    """
+
+    def _escape(match: re.Match[str]) -> str:
+        if url := match["url"]:
+            after = r" \<" if match["after_url"] else ""
+            return url.replace("|", "\\|") + after
+
+        return "".join(f"\\{char}" for char in match[0])
+
+    lines = re.split(r"[\r\n]+", text.strip("\r\n"))
+    text = " ".join(line.strip(" \t") for line in lines)
+    return MARKDOWN_SPECIAL_RE.sub(_escape, text)
+
+
 def gen_markdown_table(
     headers: Sequence[str], rows: Sequence[Sequence[str]]
 ) -> str:
     """
     Generates a Markdown formatted table from the data
+
+    The headers and cells are escaped, so they should be plain text
     """
-    rows = copy.copy(list(rows))
-    rows.insert(0, headers)
+    rows = [
+        [escape_markdown_cell(cell) for cell in row] for row in (headers, *rows)
+    ]
     rotated = zip(*reversed(rows))
 
     sizes = tuple(max(*map(len, l), 3) for l in rotated)
-    rows.insert(1, tuple(("-" * size) for size in sizes))
+    rows.insert(1, ["-" * size for size in sizes])
     lines = [
         f"| {' | '.join((cell.ljust(sizes[i]) for i, cell in enumerate(row)))} |"
         for row in rows

@@ -5,6 +5,7 @@ import pytest
 from cloudbot.util.formatting import (
     chunk_str,
     dict_format,
+    escape_markdown_cell,
     gen_markdown_table,
     get_text_list,
     ireplace,
@@ -228,14 +229,104 @@ def test_smart_split() -> None:
     ]
 
 
-def test_gen_md_table() -> None:
-    headers = ["ColumnA", "Column B"]
-    data = [["1", "2"], ["3", "4"]]
-    expected = """
-    | ColumnA | Column B |
-    | ------- | -------- |
-    | 1       | 2        |
-    | 3       | 4        |
-    """
+class TestGenMarkdownTable:
+    def test_table(self) -> None:
+        headers = ["ColumnA", "Column B"]
+        data = [["1", "2"], ["3", "4"]]
+        expected = """
+        | ColumnA | Column B |
+        | ------- | -------- |
+        | 1       | 2        |
+        | 3       | 4        |
+        """
 
-    assert gen_markdown_table(headers, data) == dedent(expected).strip()
+        assert gen_markdown_table(headers, data) == dedent(expected).strip()
+        # The data shouldn't be changed
+        assert headers == ["ColumnA", "Column B"]
+        assert data == [["1", "2"], ["3", "4"]]
+
+    def test_no_rows(self) -> None:
+        assert gen_markdown_table(["A"], []) == "| A   |\n| --- |"
+
+    def test_escaped(self) -> None:
+        """Columns should be aligned after escaping the cells"""
+        headers = ["A|B", "C"]
+        data = [("foo\nbar", "*"), ("|||", "d")]
+        expected = r"""
+        | A\|B    | C   |
+        | ------- | --- |
+        | foo bar | \*  |
+        | \|\|\|  | d   |
+        """
+
+        assert gen_markdown_table(headers, data) == dedent(expected).strip()
+
+
+class TestEscapeMarkdownCell:
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("a|b", r"a\|b"),
+            (r"a\|b", r"a\\\|b"),
+            ("*a* **b**", r"\*a\* \*\*b\*\*"),
+            ("_a_ __b__", r"\_a\_ \_\_b\_\_"),
+            ("`a`", r"\`a\`"),
+            ("~~a~~", r"\~\~a\~\~"),
+            ("[a](b) ![c](d)", r"\[a](b) !\[c](d)"),
+            ("<b>a</b>", r"\<b>a\</b>"),
+            ("&lt; &#60; &#x3c;", r"\&lt; \&#60; \&#x3c;"),
+        ],
+    )
+    def test_escaped(self, text: str, expected: str) -> None:
+        assert escape_markdown_cell(text) == expected
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "foo bar",
+            "plugins/core/chan_log.py",
+            "foo__bar",
+            "a & b; c > d",
+            "#foo - bar + 1. (baz)!",
+        ],
+    )
+    def test_unchanged(self, text: str) -> None:
+        assert escape_markdown_cell(text) == text
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("a\nb", "a b"),
+            ("a \r\n\r\n b", "a b"),
+            ("\na\n", "a"),
+            # IRC formatting, which str.split() treats as whitespace
+            ("\x1da\x1d\nb", "\x1da\x1d b"),
+        ],
+    )
+    def test_newlines(self, text: str, expected: str) -> None:
+        assert escape_markdown_cell(text) == expected
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            (
+                "https://example.com/_a_/*b*?c=~d&lt;",
+                "https://example.com/_a_/*b*?c=~d&lt;",
+            ),
+            # The backslash would be part of the link
+            ("www.example.com/a_ b_", r"www.example.com/a_ b\_"),
+            ("https://example.com/a|b", r"https://example.com/a\|b"),
+            ("*https://example.com/*", r"\*https://example.com/*"),
+            ("[a](https://example.com/_b)", r"\[a](https://example.com/_b)"),
+            ("https://example.com/<b>", r"https://example.com/ \<b>"),
+            ("<https://example.com/_a_>", "<https://example.com/_a_>"),
+            # Not links
+            ("http://_a_", r"http://\_a\_"),
+            ("http:// _a_", r"http:// \_a\_"),
+            ("awww.example.com/_a_", r"awww.example.com/\_a\_"),
+        ],
+    )
+    def test_links(self, text: str, expected: str) -> None:
+        """Escaping a link would change where it goes"""
+        assert escape_markdown_cell(text) == expected
