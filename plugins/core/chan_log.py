@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import re
 import traceback
-from collections.abc import Iterable, Mapping
+from collections.abc import Container, Iterable, Mapping
 from typing import TYPE_CHECKING, Any, Final
 from urllib.parse import quote, quote_plus
 
@@ -18,6 +18,10 @@ if TYPE_CHECKING:
     from cloudbot.event_functions import EventAdminLog
 
 REDACTED: Final = "[redacted]"
+
+# The longest line to include in the event paste, so that one large value
+# doesn't hide the rest
+MAX_LINE_LENGTH: Final = 10_000
 
 # Replacing anything shorter would also replace parts of normal words
 MIN_SECRET_LENGTH: Final = 6
@@ -123,7 +127,9 @@ def is_dunder(name: str) -> bool:
 AttrList = Iterable[tuple[str, Any]]
 
 
-def dump_attrs(obj: object, ignore_dunder: bool = False) -> AttrList:
+def dump_attrs(
+    obj: object, ignore_dunder: bool = False, skip: Container[str] = ()
+) -> AttrList:
     """
     Dump a list of tuples of (name, value) for all attributes on an object
 
@@ -147,11 +153,15 @@ def dump_attrs(obj: object, ignore_dunder: bool = False) -> AttrList:
 
     :param obj: The object to retrieve attributes from
     :param ignore_dunder: Whether to ignore "dunder" fields and methods
+    :param skip: The names of attributes which shouldn't be read
     :return: An iterable of (name, value) tuples for each attribute on `obj`
     """
     for name in get_attrs(obj):
         if ignore_dunder and is_dunder(name):
             # Ignore dunder fields
+            continue
+
+        if name in skip:
             continue
 
         try:
@@ -189,13 +199,26 @@ def format_requests_exc(exc: RequestException) -> Iterable[str]:
     :return: An iterable of lines representing the formatted data
     """
 
-    def _format(title, obj):
+    def _format(
+        title: str, obj: object, skip: Container[str] = ()
+    ) -> Iterable[str]:
         if obj is not None:
             yield title
-            yield from indent(format_attrs(obj))
+            yield from indent(format_attrs(obj, ignore_dunder=True, skip=skip))
 
     yield from _format("Request Info", exc.request)
-    yield from _format("Response Info", exc.response)
+
+    # This is the same as `content`
+    skip = {"_content"}
+    # With `stream=True`, these would download the rest of the response
+    # https://requests.readthedocs.io/en/latest/user/advanced/#body-content-workflow
+    not_read = getattr(exc.response, "_content", None) is False
+    if not_read:
+        skip |= {"content", "text", "apparent_encoding"}
+
+    yield from _format("Response Info", exc.response, skip)
+    if not_read:
+        yield "  content = <not downloaded>"
 
 
 SPECIAL_CASES = {RequestException: format_requests_exc}
@@ -250,7 +273,9 @@ def format_error_chain(
             next_exc = next_exc.__context__
 
 
-def format_attrs(obj: object, ignore_dunder: bool = False) -> Iterable[str]:
+def format_attrs(
+    obj: object, ignore_dunder: bool = False, skip: Container[str] = ()
+) -> Iterable[str]:
     """
     Format an object's attributes in an easy to read, multi-line format
 
@@ -262,9 +287,10 @@ def format_attrs(obj: object, ignore_dunder: bool = False) -> Iterable[str]:
 
     :param obj: The object to inspect
     :param ignore_dunder: Whether to hide dunder methods/fields
+    :param skip: The names of attributes which shouldn't be read
     :return: An iterable of lines of formatted data
     """
-    for k, v in dump_attrs(obj, ignore_dunder=ignore_dunder):
+    for k, v in dump_attrs(obj, ignore_dunder=ignore_dunder, skip=skip):
         yield f"{k} = {safe_repr(v)}"
 
 
@@ -362,6 +388,25 @@ def redact(text: str, secrets: Iterable[str]) -> str:
     return text
 
 
+def truncate_lines(text: str, max_length: int = MAX_LINE_LENGTH) -> str:
+    """
+    Shorten any lines which are too long
+
+    >>> truncate_lines("foo\\nfoobar", 3)
+    'foo\\nfoo... [truncated, 6 characters]'
+
+    :param text: The text to shorten the lines of
+    :param max_length: The longest line to leave unchanged
+    :return: The text with the long lines shortened
+    """
+    return "\n".join(
+        line
+        if len(line) <= max_length
+        else f"{line[:max_length]}... [truncated, {len(line):,} characters]"
+        for line in text.split("\n")
+    )
+
+
 @hook.post_hook()
 def on_hook_end(
     error,
@@ -373,12 +418,18 @@ def on_hook_end(
     if error is None:
         return
 
-    # Errors from requests have the URL and headers, which can have API keys
-    secrets = set(find_secrets(bot.settings.model_dump()))
     should_broadcast = True
     messages = [
         f"Error occurred in {launched_hook.plugin.title}.{launched_hook.function_name}"
     ]
+
+    try:
+        # Errors from requests have the URL and headers, which can have API keys
+        secrets = set(find_secrets(bot.settings.model_dump()))
+    except Exception:
+        # The rest of the error could have secrets which can't be removed
+        admin_log(f"{messages[0]}: {error[0].__name__}", should_broadcast)
+        raise
 
     try:
         lines = traceback.format_exception(*error)
@@ -404,7 +455,8 @@ def on_hook_end(
         lines.append("Error data:")
         lines.extend(indent(format_error_chain(exc)))
 
-        url = web.paste(redact("\n".join(lines), secrets))
+        # Truncating first could leave part of a secret, which wouldn't be found
+        url = web.paste(truncate_lines(redact("\n".join(lines), secrets)))
         messages.append(f"Event: {url}")
     except Exception as e:
         msg = format_exception_line(e)
