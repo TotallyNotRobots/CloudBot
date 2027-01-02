@@ -154,7 +154,13 @@ def dump_attrs(obj: object, ignore_dunder: bool = False) -> AttrList:
             # Ignore dunder fields
             continue
 
-        yield (name, getattr(obj, name, None))
+        try:
+            value = getattr(obj, name, None)
+        except Exception as e:
+            # Properties can raise anything, that shouldn't hide the rest
+            value = f"<error getting value: {format_exception_line(e)}>"
+
+        yield (name, value)
 
 
 def indent(lines: Iterable[str], size: int = 2, char: str = " "):
@@ -196,7 +202,7 @@ SPECIAL_CASES = {RequestException: format_requests_exc}
 
 
 def format_error_data(exc: BaseException) -> Iterable[str]:
-    yield repr(exc)
+    yield safe_repr(exc)
     yield from indent(format_attrs(exc, ignore_dunder=True))
 
     for typ, func in SPECIAL_CASES.items():
@@ -206,22 +212,42 @@ def format_error_data(exc: BaseException) -> Iterable[str]:
     yield ""
 
 
-def format_error_chain(exc: Exception) -> Iterable[str]:
+def format_error_chain(
+    exc: BaseException, seen: set[int] | None = None
+) -> Iterable[str]:
     """
     Format a whole chain of exceptions, going up the list for
-    each cause/context exception
+    each cause/context exception, until one is repeated
+
+    The exceptions in a group are formatted after the group. Like in a
+    traceback, the context isn't included if it was hidden with `from None`.
 
     :param exc: The exception to format
+    :param seen: The ids of exceptions which were already formatted
     :return: An iterable of lines of the formatted data from the exception
     """
     next_exc: BaseException | None = exc
-    while next_exc is not None:
+    # The chain can loop, such as with `raise e from e`
+    if seen is None:
+        seen = set()
+
+    while next_exc is not None and id(next_exc) not in seen:
+        seen.add(id(next_exc))
         yield from format_error_data(next_exc)
+        if isinstance(next_exc, BaseExceptionGroup):
+            yield "Exceptions in this group:"
+            for sub_exc in next_exc.exceptions:
+                yield from indent(format_error_chain(sub_exc, seen))
+
         # Get "direct cause of" or
         # "during handling of ..., another exception occurred" stack
-        cause = next_exc.__cause__
-        context = next_exc.__context__
-        next_exc = cause or context
+        if next_exc.__cause__ is not None:
+            next_exc = next_exc.__cause__
+        elif next_exc.__suppress_context__:
+            # https://docs.python.org/3/library/exceptions.html#BaseException.__suppress_context__
+            next_exc = None
+        else:
+            next_exc = next_exc.__context__
 
 
 def format_attrs(obj: object, ignore_dunder: bool = False) -> Iterable[str]:
@@ -239,7 +265,23 @@ def format_attrs(obj: object, ignore_dunder: bool = False) -> Iterable[str]:
     :return: An iterable of lines of formatted data
     """
     for k, v in dump_attrs(obj, ignore_dunder=ignore_dunder):
-        yield f"{k} = {v!r}"
+        yield f"{k} = {safe_repr(v)}"
+
+
+def safe_repr(obj: object) -> str:
+    """
+    Get the repr of an object, or a description of the error if that fails
+
+    >>> safe_repr("foo")
+    "'foo'"
+
+    :param obj: The object to format
+    :return: The repr, or the error
+    """
+    try:
+        return repr(obj)
+    except Exception as e:
+        return f"<error in repr: {format_exception_line(e)}>"
 
 
 def format_exception_line(exc: BaseException) -> str:
@@ -346,7 +388,8 @@ def on_hook_end(
         messages.append(f"Error occurred while formatting error {msg}")
     else:
         try:
-            url = web.paste(redact("\n".join(lines), secrets))
+            # These already end with newlines
+            url = web.paste(redact("".join(lines), secrets))
             messages.append(f"Traceback: {url}")
         except Exception as e:
             msg = format_exception_line(e)

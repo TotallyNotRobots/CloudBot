@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from itertools import chain
+from itertools import chain, islice
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, call, patch
 
 import pytest
 import requests
+from typing_extensions import override
 
 from cloudbot.event import Event, PostHookEvent
 from plugins.core import chan_log
@@ -38,11 +39,128 @@ def test_format_exception_chain() -> None:
             except ValueError as e:
                 raise err1 from e
         except ValueError:
-            raise err2 from None
+            raise err2  # noqa: B904 # This sets the context
     except ValueError as e:
         assert list(chan_log.format_error_chain(e)) == list(  # noqa: PT017
             chain(_get_data(err2), _get_data(err1), _get_data(err))
         )
+
+
+class TestFormatErrorChain:
+    @staticmethod
+    def get_errors(exc: Exception) -> list[str]:
+        # The limit stops a failure from using all of the memory
+        lines = islice(chan_log.format_error_chain(exc), 1000)
+        return [line for line in lines if line and not line.startswith(" ")]
+
+    def test_from_self(self) -> None:
+        err = ValueError("foo")
+        with pytest.raises(ValueError, match="foo"):
+            raise err from err
+
+        assert self.get_errors(err) == ["ValueError('foo')"]
+
+    def test_loop(self) -> None:
+        first = ValueError("first")
+        second = ValueError("second")
+        first.__cause__ = second
+        second.__cause__ = first
+        assert self.get_errors(first) == [
+            "ValueError('first')",
+            "ValueError('second')",
+        ]
+
+    def test_from_none(self) -> None:
+        """The hidden exception isn't in the traceback, so don't show it here"""
+
+        def fail() -> None:
+            try:
+                int("hidden")
+            except ValueError:
+                raise TypeError("shown") from None
+
+        with pytest.raises(TypeError, match="shown") as exc_info:
+            fail()
+
+        assert isinstance(exc_info.value.__context__, ValueError)
+        assert self.get_errors(exc_info.value) == ["TypeError('shown')"]
+
+    def test_group(self) -> None:
+        cause = TypeError("cause")
+        first = ValueError("first")
+        first.__cause__ = cause
+        group = ExceptionGroup(
+            "outer", [first, ExceptionGroup("inner", [KeyError("second")])]
+        )
+        group.__cause__ = OSError("group cause")
+        # Only the exceptions, not their attributes
+        lines = [
+            line
+            for line in chan_log.format_error_chain(group)
+            if line and " = " not in line
+        ]
+        assert lines == [
+            repr(group),
+            "Exceptions in this group:",
+            "  ValueError('first')",
+            "  TypeError('cause')",
+            f"  {group.exceptions[1]!r}",
+            "  Exceptions in this group:",
+            "    KeyError('second')",
+            "OSError('group cause')",
+        ]
+
+    def test_group_loop(self) -> None:
+        err = ValueError("foo")
+        group = ExceptionGroup("group", [err])
+        err.__context__ = group
+        assert self.get_errors(group) == [
+            repr(group),
+            "Exceptions in this group:",
+        ]
+
+    def test_repr_error(self) -> None:
+        class BadError(Exception):
+            @override
+            def __repr__(self) -> str:
+                raise ValueError("foo")
+
+        assert self.get_errors(BadError()) == [
+            "<error in repr: ValueError: foo>"
+        ]
+
+
+class TestFormatAttrs:
+    def test_property_error(self) -> None:
+        class Foo:
+            a = 1
+
+            @property
+            def b(self) -> int:
+                raise RuntimeError("foo")
+
+            c = 3
+
+        assert list(chan_log.format_attrs(Foo(), ignore_dunder=True)) == [
+            "a = 1",
+            "b = '<error getting value: RuntimeError: foo>'",
+            "c = 3",
+        ]
+
+    def test_repr_error(self) -> None:
+        class Bad:
+            @override
+            def __repr__(self) -> str:
+                raise RuntimeError("foo")
+
+        class Foo:
+            a = Bad()
+            b = 2
+
+        assert list(chan_log.format_attrs(Foo(), ignore_dunder=True)) == [
+            "a = <error in repr: RuntimeError: foo>",
+            "b = 2",
+        ]
 
 
 class TestFindSecrets:
@@ -215,6 +333,10 @@ class TestOnHookEnd:
             "Traceback: <traceback>",
             "Event: <event>",
         ]
+        lines = patch_paste.mock_calls[0].args[0].splitlines()
+        assert lines[0] == "Traceback (most recent call last):"
+        assert lines[-1] == "ValueError: hook error"
+        assert "" not in lines
 
     async def test_multiline_error(
         self, mock_bot: MockBot, patch_paste: MagicMock
