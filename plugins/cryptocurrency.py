@@ -18,7 +18,7 @@ from contextlib import contextmanager
 from decimal import Decimal
 from numbers import Number
 from operator import attrgetter
-from threading import Condition
+from threading import Condition, Lock
 from typing import TYPE_CHECKING, Any
 
 from cachetools import TTLCache, cachedmethod
@@ -26,6 +26,7 @@ from coinmarketcap import APIConnectionError, CMCError, CoinMarketCap
 
 from cloudbot import hook
 from cloudbot.util import colors, web
+from cloudbot.util.formatting import gen_markdown_table
 from cloudbot.util.func_utils import call_with_args
 
 if TYPE_CHECKING:
@@ -83,6 +84,12 @@ class CoinMarketCapAPI:
         self.show_btc = False
         self.cache = TTLCache(maxsize=100, ttl=86400)
         self.cache_condition = Condition()
+        # The last map which was pasted, and the URL of the paste
+        self.currency_paste: (
+            tuple[dict[str, list[CryptocurrencyMapCryotocurrencyObject]], str]
+            | None
+        ) = None
+        self.currency_paste_lock = Lock()
 
     @property
     def api(self) -> CoinMarketCap:
@@ -105,15 +112,30 @@ class CoinMarketCapAPI:
     def get_currency_sign(self, currency: str) -> str:
         return self.get_fiat_currency_map()[currency].sign
 
-    def get_quote(self, symbol: str, currency: str = "USD") -> CryptoQuoteV3DTO:
+    def find_coin(self, query: str) -> CryptocurrencyMapCryotocurrencyObject:
+        """
+        Find a coin by its symbol, or by its ID if `query` starts with `#`
+
+        IDs need the prefix because some symbols are also numbers
+        """
+        query = query.upper()
+        currency_map = self.get_crypto_currency_map()
+        if query.startswith("#"):
+            for coins in currency_map.values():
+                for coin in coins:
+                    if query == f"#{coin.id}":
+                        return coin
+        elif query in currency_map:
+            return currency_map[query][0]
+
+        raise UnknownSymbolError(query)
+
+    def get_quote(self, query: str, currency: str = "USD") -> CryptoQuoteV3DTO:
         if not self.api_key:
             # The list of fiat currencies isn't available without a key
             raise MissingAPIKeyError
 
-        symbol = symbol.upper()
-        coins = self.get_crypto_currency_map().get(symbol)
-        if not coins:
-            raise UnknownSymbolError(symbol)
+        coin = self.find_coin(query)
 
         if currency not in self.get_fiat_currency_map():
             raise UnknownFiatCurrencyError(currency)
@@ -123,14 +145,14 @@ class CoinMarketCapAPI:
         # Multiple coins can have the same symbol, but the ID is unique
         with self.connect() as client:
             data = client.cryptocurrency.quotes_latest(
-                id=str(coins[0].id), convert=convert
+                id=str(coin.id), convert=convert
             )
 
         if data.status:
             raise_for_status(data.status)
 
         if not data.data:
-            raise APIError(f"No quote returned for {symbol}")
+            raise APIError(f"No quote returned for {coin.symbol}")
 
         return data.data[0]
 
@@ -189,6 +211,40 @@ class CoinMarketCapAPI:
 
         return dict(coins)
 
+    def get_currency_list_url(self) -> str:
+        """
+        Get the URL of a paste with every coin, this only changes when the
+        cached map does
+        """
+        currency_map = self.get_crypto_currency_map()
+        with self.currency_paste_lock:
+            if (
+                self.currency_paste is None
+                or self.currency_paste[0] is not currency_map
+            ):
+                # Multiple coins can have the same symbol, the ID can be used to
+                # look up any of them
+                table = gen_markdown_table(
+                    ["Symbol", "ID", "Name"],
+                    [
+                        # Names can have newlines
+                        (
+                            coin.symbol,
+                            f"#{coin.id}",
+                            " ".join(coin.name.split()),
+                        )
+                        for _, coins in sorted(currency_map.items())
+                        for coin in coins
+                    ],
+                )
+                # Raise an error if this fails, so that it isn't cached
+                url = web.paste(
+                    table, web.Syntax.MARKDOWN, raise_on_no_paste=True
+                )
+                self.currency_paste = (currency_map, url)
+
+            return self.currency_paste[1]
+
 
 api = CoinMarketCapAPI()
 
@@ -225,7 +281,7 @@ def alias_wrapper(alias: Alias) -> Callable[[str, CommandEvent], str]:
 # main command
 @hook.command("crypto", "cryptocurrency")
 def crypto_command(text: str, event: CommandEvent) -> str:
-    """<symbol> [currency] - Returns current value of a cryptocurrency"""
+    """<symbol|#id> [currency] - Returns current value of a cryptocurrency, IDs are listed in the currencies command"""
     args = text.split()
     ticker = args.pop(0)
 
@@ -302,19 +358,13 @@ def format_price(price: float) -> str:
 def currency_list(event: CommandEvent) -> str:
     """- List all available currencies from the API"""
     try:
-        currency_map = api.get_crypto_currency_map()
+        url = api.get_currency_list_url()
+    except web.NoPasteException as e:
+        return str(e)
     except APIError:
         event.reply("Unknown API error")
         raise
 
-    lst = [
-        f"{coin.symbol: <10} {coin.name}"
-        for _, coins in sorted(currency_map.items())
-        for coin in coins
-    ]
-    lst.insert(0, "Symbol     Name")
-
-    url = web.paste("\n".join(lst))
     return f"Available currencies: {url}"
 
 

@@ -24,6 +24,7 @@ from responses import Response
 from typing_extensions import override
 
 from cloudbot.event import CommandEvent, Event
+from cloudbot.util.web import NoPasteException, Syntax
 from plugins import cryptocurrency
 from tests.util import HookResult, wrap_hook_response
 from tests.util.mock_conn import MockClient
@@ -547,6 +548,44 @@ class TestSymbolLookup:
             id="5176", convert="USD,BTC"
         )
 
+    @pytest.mark.parametrize(
+        ("query", "coin_id"),
+        [
+            ("#1", "1"),
+            ("#38692", "38692"),
+            # This is a symbol, not an ID
+            ("1", "30000"),
+        ],
+    )
+    def test_id(
+        self,
+        mock_bot: MockBot,
+        monkeypatch: pytest.MonkeyPatch,
+        query: str,
+        coin_id: str,
+    ) -> None:
+        mock_api = init_response(mock_bot, monkeypatch)
+        mock_api.cryptocurrency.map.return_value.data = [
+            _make_coin(1, "BTC", "Bitcoin", 1),
+            _make_coin(38692, "BTC", "Bitcoin Second Chance", 2478),
+            _make_coin(30000, "1", "One", 3000),
+        ]
+        cryptocurrency.api.get_quote(query, "USD")
+        mock_api.cryptocurrency.quotes_latest.assert_called_once_with(
+            id=coin_id, convert="USD,BTC"
+        )
+
+    @pytest.mark.parametrize("query", ["#2", "#", "#foo", "#BTC", "2"])
+    async def test_unknown(
+        self, mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch, query: str
+    ) -> None:
+        mock_api = init_response(mock_bot, monkeypatch)
+        event = await _get_event(mock_bot, query)
+        assert wrap_hook_response(cryptocurrency.crypto_command, event) == [
+            HookResult("return", f"Unknown cryptocurrency {query.upper()!r}")
+        ]
+        mock_api.cryptocurrency.quotes_latest.assert_not_called()
+
 
 class TestAPIErrors:
     @pytest.mark.parametrize(
@@ -655,6 +694,45 @@ class TestCache:
 
 
 class TestListCurrencies:
+    async def check_list(self, mock_bot: MockBot, expected: str) -> None:
+        event = await _get_event(mock_bot)
+        assert wrap_hook_response(cryptocurrency.currency_list, event) == [
+            HookResult("return", expected)
+        ]
+
+    async def test_paste_cached(
+        self,
+        patch_paste: MagicMock,
+        mock_bot: MockBot,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        init_response(mock_bot, monkeypatch)
+        patch_paste.side_effect = ["<first>", "<second>"]
+        for _ in range(2):
+            await self.check_list(mock_bot, "Available currencies: <first>")
+
+        # The list could have changed once the cached map expires
+        cryptocurrency.api.cache.clear()
+        for _ in range(2):
+            await self.check_list(mock_bot, "Available currencies: <second>")
+
+        assert patch_paste.call_count == 2
+
+    async def test_paste_error(
+        self,
+        patch_paste: MagicMock,
+        mock_bot: MockBot,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """A failed paste should be tried again the next time"""
+        init_response(mock_bot, monkeypatch)
+        patch_paste.side_effect = [
+            NoPasteException("Unable to paste data"),
+            "<paste>",
+        ]
+        await self.check_list(mock_bot, "Unable to paste data")
+        await self.check_list(mock_bot, "Available currencies: <paste>")
+
     async def test_list(
         self,
         patch_paste: MagicMock,
@@ -665,7 +743,7 @@ class TestListCurrencies:
             mock_bot, monkeypatch, fiat_map=False, quote=False, api_key=False
         )
         mock_api.cryptocurrency.map.return_value.data = [
-            _make_coin(5176, "XAUt", "Tether Gold", 40),
+            _make_coin(5176, "XAUt", "Tether\nGold", 40),
             _make_coin(1027, "ETH", "Ethereum", 2),
             _make_coin(38692, "BTC", "Bitcoin Second Chance", 2478),
             _make_coin(1, "BTC", "Bitcoin", 1),
@@ -676,11 +754,14 @@ class TestListCurrencies:
             HookResult("return", "Available currencies: <paste>")
         ]
         patch_paste.assert_called_once_with(
-            "Symbol     Name\n"
-            "BTC        Bitcoin\n"
-            "BTC        Bitcoin Second Chance\n"
-            "ETH        Ethereum\n"
-            "XAUt       Tether Gold"
+            "| Symbol | ID     | Name                  |\n"
+            "| ------ | ------ | --------------------- |\n"
+            "| BTC    | #1     | Bitcoin               |\n"
+            "| BTC    | #38692 | Bitcoin Second Chance |\n"
+            "| ETH    | #1027  | Ethereum              |\n"
+            "| XAUt   | #5176  | Tether Gold           |",
+            Syntax.MARKDOWN,
+            raise_on_no_paste=True,
         )
         assert mock_api.mock_calls == [call.cryptocurrency.map(), call.close()]
 
