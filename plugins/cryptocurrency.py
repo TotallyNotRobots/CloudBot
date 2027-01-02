@@ -13,20 +13,23 @@ License:
 from __future__ import annotations
 
 import typing
+from collections import defaultdict
+from contextlib import contextmanager
 from decimal import Decimal
 from numbers import Number
-from operator import itemgetter
+from operator import attrgetter
+from threading import Condition
 from typing import TYPE_CHECKING, Any
 
 from cachetools import TTLCache, cachedmethod
-from coinmarketcap import CoinMarketCap
+from coinmarketcap import APIConnectionError, CMCError, CoinMarketCap
 
 from cloudbot import hook
 from cloudbot.util import colors, web
 from cloudbot.util.func_utils import call_with_args
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Generator
 
     from coinmarketcap.models import (
         APIStatusObject,
@@ -57,6 +60,11 @@ class UnknownFiatCurrencyError(APIError):
         self.name = name
 
 
+class MissingAPIKeyError(APIError):
+    def __init__(self) -> None:
+        super().__init__("No CoinMarketCap API key is configured")
+
+
 def _static_key(key: str) -> typing.Callable[..., tuple[str]]:
     def _key(_self) -> tuple[str]:
         return (key,)
@@ -74,6 +82,7 @@ class CoinMarketCapAPI:
         self.api_key = api_key
         self.show_btc = False
         self.cache = TTLCache(maxsize=100, ttl=86400)
+        self.cache_condition = Condition()
 
     @property
     def api(self) -> CoinMarketCap:
@@ -82,12 +91,28 @@ class CoinMarketCapAPI:
 
         return CoinMarketCap(environment="public")
 
+    @contextmanager
+    def connect(self) -> Generator[CoinMarketCap]:
+        """
+        Open a client, and raise any errors from its requests as an `APIError`
+        """
+        try:
+            with self.api as client:
+                yield client
+        except (CMCError, APIConnectionError) as e:
+            raise APIError(str(e)) from e
+
     def get_currency_sign(self, currency: str) -> str:
         return self.get_fiat_currency_map()[currency].sign
 
     def get_quote(self, symbol: str, currency: str = "USD") -> CryptoQuoteV3DTO:
+        if not self.api_key:
+            # The list of fiat currencies isn't available without a key
+            raise MissingAPIKeyError
+
         symbol = symbol.upper()
-        if symbol not in self.get_crypto_currency_map():
+        coins = self.get_crypto_currency_map().get(symbol)
+        if not coins:
             raise UnknownSymbolError(symbol)
 
         if currency not in self.get_fiat_currency_map():
@@ -95,46 +120,74 @@ class CoinMarketCapAPI:
 
         convert = f"{currency},BTC" if self.show_btc else currency
 
-        with self.api as api:
-            data = api.cryptocurrency.quotes_latest(
-                symbol=symbol, convert=convert
+        # Multiple coins can have the same symbol, but the ID is unique
+        with self.connect() as client:
+            data = client.cryptocurrency.quotes_latest(
+                id=str(coins[0].id), convert=convert
             )
 
         if data.status:
             raise_for_status(data.status)
+
+        if not data.data:
+            raise APIError(f"No quote returned for {symbol}")
 
         return data.data[0]
 
     def get_cache(self) -> TTLCache[Any, Any]:
         return self.cache
 
-    @cachedmethod(cache=get_cache, key=_static_key("fiat"))
+    def get_cache_condition(self) -> Condition:
+        return self.cache_condition
+
+    # Using `condition` makes other threads wait for the first request, `lock`
+    # would only protect the cache
+    # https://cachetools.readthedocs.io/en/stable/#cachetools.cached
+    @cachedmethod(
+        cache=get_cache, key=_static_key("fiat"), condition=get_cache_condition
+    )
     def get_fiat_currency_map(self) -> dict[str, FiatMapFiatObject]:
-        with self.api as api:
-            data = api.tools.fiat_map()
+        with self.connect() as client:
+            data = client.tools.fiat_map()
 
         if data.status:
             raise_for_status(data.status)
 
-        if data.data:
-            return {d.symbol: d for d in data.data}
+        if not data.data:
+            # Returning an empty map would cache it
+            raise APIError("No fiat currencies returned")
 
-        return {}
+        return {d.symbol: d for d in data.data}
 
-    @cachedmethod(cache=get_cache, key=_static_key("crypto"))
+    @cachedmethod(
+        cache=get_cache,
+        key=_static_key("crypto"),
+        condition=get_cache_condition,
+    )
     def get_crypto_currency_map(
         self,
-    ) -> dict[str, CryptocurrencyMapCryotocurrencyObject]:
-        with self.api as api:
-            data = api.cryptocurrency.map()
+    ) -> dict[str, list[CryptocurrencyMapCryotocurrencyObject]]:
+        """
+        Get the coins for each uppercase symbol, with the best ranked coin first
+        """
+        with self.connect() as client:
+            data = client.cryptocurrency.map()
 
         if data.status:
             raise_for_status(data.status)
 
-        if data.data:
-            return {d.symbol: d for d in data.data}
+        if not data.data:
+            # Returning an empty map would cache it
+            raise APIError("No cryptocurrencies returned")
 
-        return {}
+        coins: dict[str, list[CryptocurrencyMapCryotocurrencyObject]] = (
+            defaultdict(list)
+        )
+        for coin in sorted(data.data, key=attrgetter("rank")):
+            # Some symbols are mixed-case, such as XAUt
+            coins[coin.symbol.upper()].append(coin)
+
+        return dict(coins)
 
 
 api = CoinMarketCapAPI()
@@ -184,6 +237,8 @@ def crypto_command(text: str, event: CommandEvent) -> str:
         return f"Unknown fiat currency {e.name!r}"
     except UnknownSymbolError as e:
         return f"Unknown cryptocurrency {e.name!r}"
+    except MissingAPIKeyError as e:
+        return e.msg
     except APIError:
         event.reply("Unknown API error")
         raise
@@ -244,11 +299,19 @@ def format_price(price: float) -> str:
 
 
 @hook.command("currencies", "currencylist", autohelp=False)
-def currency_list() -> str:
+def currency_list(event: CommandEvent) -> str:
     """- List all available currencies from the API"""
-    currency_map = api.get_crypto_currency_map()
-    currencies = sorted(currency_map.items(), key=itemgetter(0))
-    lst = [f"{symbol: <10} {data.name}" for symbol, data in currencies]
+    try:
+        currency_map = api.get_crypto_currency_map()
+    except APIError:
+        event.reply("Unknown API error")
+        raise
+
+    lst = [
+        f"{coin.symbol: <10} {coin.name}"
+        for _, coins in sorted(currency_map.items())
+        for coin in coins
+    ]
     lst.insert(0, "Symbol     Name")
 
     url = web.paste("\n".join(lst))

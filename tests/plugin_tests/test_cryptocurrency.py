@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, call
 
 import pytest
-from coinmarketcap import CoinMarketCap
+from coinmarketcap import APIConnectionError, CoinMarketCap, ForbiddenError
 from coinmarketcap._generated.coinmarketcap_pro_api.models import (
     CryptoQuoteV3DTO,
     Quote,
@@ -65,7 +67,10 @@ def init_response(
     mock_api.__exit__ = CoinMarketCap.__exit__
 
     monkeypatch.setattr(cryptocurrency.CoinMarketCapAPI, "api", mock_api)
-    # cryptocurrency.init_api(mock_bot)
+    # These are set by init_api(), restore them after the test
+    monkeypatch.setattr(cryptocurrency.api, "api_key", None)
+    monkeypatch.setattr(cryptocurrency.api, "show_btc", False)
+    cryptocurrency.init_api(mock_bot)
 
     cryptocurrency.api.cache.clear()
     cryptocurrency.api.show_btc = show_btc
@@ -181,7 +186,7 @@ def test_api(monkeypatch: pytest.MonkeyPatch, mock_bot: MockBot) -> None:
         call.close(),
         call.tools.fiat_map(),
         call.close(),
-        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD,BTC"),
+        call.cryptocurrency.quotes_latest(id="1", convert="USD,BTC"),
         call.close(),
     ]
 
@@ -238,7 +243,7 @@ async def test_crypto_cmd(
         call.close(),
         call.tools.fiat_map(),
         call.close(),
-        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD,BTC"),
+        call.cryptocurrency.quotes_latest(id="1", convert="USD,BTC"),
         call.close(),
     ]
 
@@ -312,7 +317,7 @@ async def test_btc_alias(
         call.close(),
         call.tools.fiat_map(),
         call.close(),
-        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD,BTC"),
+        call.cryptocurrency.quotes_latest(id="1", convert="USD,BTC"),
         call.close(),
     ]
 
@@ -336,7 +341,7 @@ async def test_btc_alias_neg_change(
         call.close(),
         call.tools.fiat_map(),
         call.close(),
-        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD,BTC"),
+        call.cryptocurrency.quotes_latest(id="1", convert="USD,BTC"),
         call.close(),
     ]
 
@@ -360,7 +365,7 @@ async def test_btc_alias_no_change(
         call.close(),
         call.tools.fiat_map(),
         call.close(),
-        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD,BTC"),
+        call.cryptocurrency.quotes_latest(id="1", convert="USD,BTC"),
         call.close(),
     ]
 
@@ -384,7 +389,7 @@ async def test_no_show_btc(
         call.close(),
         call.tools.fiat_map(),
         call.close(),
-        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD"),
+        call.cryptocurrency.quotes_latest(id="1", convert="USD"),
         call.close(),
     ]
 
@@ -476,15 +481,217 @@ async def test_cmd_api_error(
         call.close(),
         call.tools.fiat_map(),
         call.close(),
-        call.cryptocurrency.quotes_latest(symbol="BTC", convert="USD,BTC"),
+        call.cryptocurrency.quotes_latest(id="1", convert="USD,BTC"),
         call.close(),
     ]
 
 
-def test_list_currencies(
-    patch_paste, mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    mock_api = init_response(mock_bot, monkeypatch, fiat_map=False, quote=False)
-    cryptocurrency.currency_list()
-    patch_paste.assert_called_with("Symbol     Name\nBTC        bitcoin")
-    assert mock_api.mock_calls == [call.cryptocurrency.map(), call.close()]
+def _make_coin(
+    coin_id: int, symbol: str, name: str, rank: int
+) -> CryptocurrencyMapCryotocurrencyObject:
+    return CryptocurrencyMapCryotocurrencyObject(
+        id=coin_id, name=name, rank=rank, slug=name.lower(), symbol=symbol
+    )
+
+
+async def _get_event(mock_bot: MockBot, text: str = "") -> CommandEvent:
+    conn = await mock_bot.build_client(MockClient)
+    hook = MagicMock()
+    return CommandEvent(
+        text=text,
+        cmd_prefix=".",
+        triggered_command="crypto",
+        hook=hook,
+        base_event=Event(
+            bot=mock_bot,
+            conn=conn,
+            channel="#foo",
+            nick="foobaruser",
+            hook=hook,
+        ),
+    )
+
+
+class TestSymbolLookup:
+    @pytest.mark.parametrize("best_first", [True, False])
+    def test_quote_uses_best_rank(
+        self,
+        mock_bot: MockBot,
+        monkeypatch: pytest.MonkeyPatch,
+        best_first: bool,
+    ) -> None:
+        mock_api = init_response(mock_bot, monkeypatch)
+        coins = [
+            _make_coin(1, "BTC", "Bitcoin", 1),
+            _make_coin(38692, "BTC", "Bitcoin Second Chance", 2478),
+        ]
+        mock_api.cryptocurrency.map.return_value.data = (
+            coins if best_first else coins[::-1]
+        )
+        cryptocurrency.api.get_quote("btc", "USD")
+        mock_api.cryptocurrency.quotes_latest.assert_called_once_with(
+            id="1", convert="USD,BTC"
+        )
+
+    @pytest.mark.parametrize("symbol", ["XAUt", "xaut", "XAUT"])
+    def test_mixed_case(
+        self, mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch, symbol: str
+    ) -> None:
+        mock_api = init_response(mock_bot, monkeypatch)
+        mock_api.cryptocurrency.map.return_value.data = [
+            _make_coin(2, "XAUT", "Other", 500),
+            _make_coin(5176, "XAUt", "Tether Gold", 40),
+        ]
+        cryptocurrency.api.get_quote(symbol, "USD")
+        mock_api.cryptocurrency.quotes_latest.assert_called_once_with(
+            id="5176", convert="USD,BTC"
+        )
+
+
+class TestAPIErrors:
+    @pytest.mark.parametrize(
+        "error",
+        [ForbiddenError(403, message="foo"), APIConnectionError("foo")],
+        ids=["response", "connection"],
+    )
+    @pytest.mark.parametrize("request_name", ["crypto", "fiat", "quote"])
+    async def test_crypto(
+        self,
+        mock_bot: MockBot,
+        monkeypatch: pytest.MonkeyPatch,
+        error: Exception,
+        request_name: str,
+    ) -> None:
+        mock_api = init_response(mock_bot, monkeypatch)
+        method = {
+            "crypto": mock_api.cryptocurrency.map,
+            "fiat": mock_api.tools.fiat_map,
+            "quote": mock_api.cryptocurrency.quotes_latest,
+        }[request_name]
+        method.side_effect = error
+        event = await _get_event(mock_bot, "BTC USD")
+        res: list[HookResult] = []
+        with pytest.raises(cryptocurrency.APIError, match="foo") as exc_info:
+            wrap_hook_response(cryptocurrency.crypto_command, event, res)
+
+        assert exc_info.value.__cause__ is error
+        assert res == [("message", ("#foo", "(foobaruser) Unknown API error"))]
+        assert mock_api.mock_calls[-1] == call.close()
+
+    async def test_no_quote(
+        self, mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        mock_api = init_response(mock_bot, monkeypatch)
+        empty: list[CryptoQuoteV3DTO] = []
+        mock_api.cryptocurrency.quotes_latest.return_value.data = empty
+        event = await _get_event(mock_bot, "BTC USD")
+        res: list[HookResult] = []
+        with pytest.raises(cryptocurrency.APIError, match="No quote returned"):
+            wrap_hook_response(cryptocurrency.crypto_command, event, res)
+
+        assert res == [("message", ("#foo", "(foobaruser) Unknown API error"))]
+
+    async def test_no_key(
+        self, mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        mock_api = init_response(mock_bot, monkeypatch, api_key=False)
+        event = await _get_event(mock_bot, "BTC USD")
+        assert wrap_hook_response(cryptocurrency.crypto_command, event) == [
+            HookResult("return", "No CoinMarketCap API key is configured")
+        ]
+        assert mock_api.mock_calls == []
+
+
+class TestCache:
+    @pytest.mark.parametrize("name", ["crypto", "fiat"])
+    def test_empty(
+        self, mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch, name: str
+    ) -> None:
+        """An empty response shouldn't be used until the cache expires"""
+        mock_api = init_response(mock_bot, monkeypatch)
+        method, get_map = {
+            "crypto": (
+                mock_api.cryptocurrency.map,
+                cryptocurrency.api.get_crypto_currency_map,
+            ),
+            "fiat": (
+                mock_api.tools.fiat_map,
+                cryptocurrency.api.get_fiat_currency_map,
+            ),
+        }[name]
+        response = method.return_value
+        data = response.data
+        empty: list[object] = []
+        response.data = empty
+        with pytest.raises(cryptocurrency.APIError, match="returned"):
+            get_map()
+
+        response.data = data
+        assert len(get_map()) == 1
+        assert len(get_map()) == 1
+        assert method.call_count == 2
+
+    def test_concurrent(
+        self, mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Commands which run at the same time should share one request"""
+        mock_api = init_response(mock_bot, monkeypatch)
+        response = mock_api.cryptocurrency.map.return_value
+
+        def slow_map() -> CryptocurrencyMapResponseModel:
+            time.sleep(0.2)
+            return response
+
+        mock_api.cryptocurrency.map.side_effect = slow_map
+        with ThreadPoolExecutor(4) as executor:
+            futures = [
+                executor.submit(cryptocurrency.api.get_crypto_currency_map)
+                for _ in range(4)
+            ]
+            results = [future.result(timeout=10) for future in futures]
+
+        assert [list(result) for result in results] == [["BTC"]] * 4
+        assert mock_api.cryptocurrency.map.call_count == 1
+
+
+class TestListCurrencies:
+    async def test_list(
+        self,
+        patch_paste: MagicMock,
+        mock_bot: MockBot,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        mock_api = init_response(
+            mock_bot, monkeypatch, fiat_map=False, quote=False, api_key=False
+        )
+        mock_api.cryptocurrency.map.return_value.data = [
+            _make_coin(5176, "XAUt", "Tether Gold", 40),
+            _make_coin(1027, "ETH", "Ethereum", 2),
+            _make_coin(38692, "BTC", "Bitcoin Second Chance", 2478),
+            _make_coin(1, "BTC", "Bitcoin", 1),
+        ]
+        patch_paste.return_value = "<paste>"
+        event = await _get_event(mock_bot)
+        assert wrap_hook_response(cryptocurrency.currency_list, event) == [
+            HookResult("return", "Available currencies: <paste>")
+        ]
+        patch_paste.assert_called_once_with(
+            "Symbol     Name\n"
+            "BTC        Bitcoin\n"
+            "BTC        Bitcoin Second Chance\n"
+            "ETH        Ethereum\n"
+            "XAUt       Tether Gold"
+        )
+        assert mock_api.mock_calls == [call.cryptocurrency.map(), call.close()]
+
+    async def test_error(
+        self, mock_bot: MockBot, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        mock_api = init_response(mock_bot, monkeypatch)
+        mock_api.cryptocurrency.map.side_effect = APIConnectionError("foo")
+        event = await _get_event(mock_bot)
+        res: list[HookResult] = []
+        with pytest.raises(cryptocurrency.APIError, match="foo"):
+            wrap_hook_response(cryptocurrency.currency_list, event, res)
+
+        assert res == [("message", ("#foo", "(foobaruser) Unknown API error"))]
