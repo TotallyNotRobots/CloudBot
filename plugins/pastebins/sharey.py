@@ -1,4 +1,5 @@
 from contextlib import suppress
+from typing import Final
 
 import requests
 from pydantic import BaseModel, ValidationError
@@ -12,6 +13,13 @@ from cloudbot.util.web import (
     ServiceHTTPError,
     Syntax,
     pastebins,
+)
+
+# Longer pastes are rejected, "Max paste: 1,000,000 chars"
+# https://sharey.org/faq
+MAX_PASTE_LENGTH: Final = 1_000_000
+TRUNCATED_MESSAGE: Final = (
+    f"\n[Truncated, the limit is {MAX_PASTE_LENGTH:,} characters]"
 )
 
 
@@ -50,6 +58,13 @@ class Sharey(Pastebin):
         request_data = ShareyPasteRequest(
             content=data, syntax=_sharey_syntax_map.get(syntax)
         )
+        # The limit is in characters, so this has to be done after decoding
+        if len(request_data.content) > MAX_PASTE_LENGTH:
+            end = MAX_PASTE_LENGTH - len(TRUNCATED_MESSAGE)
+            request_data.content = (
+                request_data.content[:end] + TRUNCATED_MESSAGE
+            )
+
         try:
             with requests.post(
                 self.url,

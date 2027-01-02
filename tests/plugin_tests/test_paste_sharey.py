@@ -136,6 +136,41 @@ def test_data_params(
     assert json.loads(body) == {"content": "test data"}
 
 
+@pytest.mark.parametrize(
+    ("data", "char", "truncated"),
+    [
+        ("a" * 1_000_000, "a", False),
+        ("a" * 1_000_001, "a", True),
+        # The limit is in characters, not bytes
+        (("\u2603" * 1_000_000).encode(), "\u2603", False),
+        (("\u2603" * 1_000_001).encode(), "\u2603", True),
+    ],
+    ids=["at_limit", "too_long", "at_limit_bytes", "too_long_bytes"],
+)
+def test_long_paste(
+    mock_requests: RequestsMock,
+    paster: sharey.Sharey,
+    data: str | bytes,
+    char: str,
+    truncated: bool,
+) -> None:
+    mock_requests.add(
+        "POST",
+        "https://sharey.org/api/paste",
+        json={"url": "https://sharey.org/foobar"},
+    )
+    assert paster.paste(data, Syntax.TEXT) == "https://sharey.org/foobar"
+    body = _get_body(mock_requests.calls[0].request.body)
+    assert body is not None
+    content = json.loads(body)["content"]
+    # The message has to fit in the limit too
+    assert len(content) == 1_000_000
+    message = content.lstrip(char)
+    assert message == (
+        "\n[Truncated, the limit is 1,000,000 characters]" if truncated else ""
+    )
+
+
 def test_paste_error(
     mock_requests: RequestsMock, paster: sharey.Sharey
 ) -> None:
