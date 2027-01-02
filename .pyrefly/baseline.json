@@ -379,20 +379,6 @@
       "severity": "error"
     },
     {
-      "column": 17,
-      "path": "plugins/core/chan_log.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_format` is missing an annotation for parameter `title`",
-      "severity": "error"
-    },
-    {
-      "column": 24,
-      "path": "plugins/core/chan_log.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`_format` is missing an annotation for parameter `obj`",
-      "severity": "error"
-    },
-    {
       "column": 5,
       "path": "plugins/core/chan_log.py",
       "name": "implicit-any-parameter",

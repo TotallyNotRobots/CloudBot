@@ -162,6 +162,70 @@ class TestFormatAttrs:
             "b = 2",
         ]
 
+    def test_skip(self) -> None:
+        class Foo:
+            a = 1
+
+            @property
+            def b(self) -> int:
+                raise AssertionError("This shouldn't be read")
+
+        assert list(
+            chan_log.format_attrs(Foo(), ignore_dunder=True, skip={"b"})
+        ) == ["a = 1"]
+
+
+class TestFormatRequestsExc:
+    @staticmethod
+    def get_error(*, stream: bool) -> requests.HTTPError:
+        response = requests.get("https://example.com/", stream=stream)
+        with pytest.raises(requests.HTTPError) as exc_info:
+            response.raise_for_status()
+
+        return exc_info.value
+
+    def test_response(self, mock_requests: RequestsMock) -> None:
+        mock_requests.add(
+            "GET", "https://example.com/", status=500, body="the body"
+        )
+        lines = list(chan_log.format_requests_exc(self.get_error(stream=False)))
+        assert "Request Info" in lines
+        assert "  url = 'https://example.com/'" in lines
+        assert "Response Info" in lines
+        assert "  status_code = 500" in lines
+        assert [line for line in lines if "the body" in line] == [
+            "  content = b'the body'",
+            "  text = 'the body'",
+        ]
+        assert not [line for line in lines if line.startswith("  __")]
+
+    def test_stream(self, mock_requests: RequestsMock) -> None:
+        """Formatting the error shouldn't download the response"""
+        mock_requests.add(
+            "GET", "https://example.com/", status=500, body="the body"
+        )
+        error = self.get_error(stream=True)
+        lines = list(chan_log.format_requests_exc(error))
+        assert "  status_code = 500" in lines
+        assert lines[-1] == "  content = <not downloaded>"
+        assert not [line for line in lines if "the body" in line]
+        # It can still be read after this
+        assert error.response is not None
+        assert error.response.raw.read() == b"the body"
+
+    def test_no_response(self) -> None:
+        assert (
+            list(chan_log.format_requests_exc(requests.ConnectionError("foo")))
+            == []
+        )
+
+
+class TestTruncateLines:
+    def test_lengths(self) -> None:
+        assert chan_log.truncate_lines("abc\n\nabcd\nab", 3) == (
+            "abc\n\nabc... [truncated, 4 characters]\nab"
+        )
+
 
 class TestFindSecrets:
     async def test_config(self, mock_bot_factory: MockBotFactory) -> None:
@@ -294,13 +358,10 @@ def _request_error() -> requests.HTTPError:
 
 
 class TestOnHookEnd:
-    async def run_hook(
-        self, mock_bot: MockBot, error: Exception | None = None
-    ) -> list[str]:
-        """Run the hook for a hook which failed, and return the messages it logs"""
-        if error is None:
-            error = ValueError("hook error")
-
+    async def get_event(
+        self, mock_bot: MockBot, error: Exception
+    ) -> PostHookEvent[None]:
+        """Get the event for a hook which failed"""
         conn = await mock_bot.build_client(MockClient)
         launched_hook = MagicMock()
         launched_hook.plugin.title = "foo"
@@ -309,13 +370,22 @@ class TestOnHookEnd:
         with pytest.raises(type(error)) as exc_info:
             raise error
 
-        event = PostHookEvent(
+        return PostHookEvent(
             hook=MagicMock(),
             base_event=launched_event,
             launched_hook=launched_hook,
             launched_event=launched_event,
             error=(exc_info.type, exc_info.value, exc_info.tb),
         )
+
+    async def run_hook(
+        self, mock_bot: MockBot, error: Exception | None = None
+    ) -> list[str]:
+        """Run the hook for a hook which failed, and return the messages it logs"""
+        if error is None:
+            error = ValueError("hook error")
+
+        event = await self.get_event(mock_bot, error)
         with patch.object(mock_bot, "admin_log") as admin_log:
             assert wrap_hook_response(chan_log.on_hook_end, event) == []
 
@@ -376,6 +446,42 @@ class TestOnHookEnd:
             "Error occurred while formatting error TypeError: can't format",
             "Event: <event>",
         ]
+
+    async def test_long_value(
+        self, mock_bot_factory: MockBotFactory, patch_paste: MagicMock
+    ) -> None:
+        """The rest of the error should be shown, without part of a secret"""
+        bot = mock_bot_factory(config={"api_keys": {"foo": "config-value"}})
+        patch_paste.return_value = "<paste>"
+        # The secret is where the line is truncated
+        error = ValueError("a" * (chan_log.MAX_LINE_LENGTH - 20))
+        error.args = (f"{error.args[0]}config-value{'b' * 100}",)
+        error.__cause__ = TypeError("the cause")
+        await self.run_hook(bot, error)
+        paste = patch_paste.mock_calls[1].args[0]
+        assert "characters]\n" in paste
+        assert "config" not in paste
+        assert "TypeError('the cause')" in paste
+
+    async def test_secrets_error(
+        self, mock_bot: MockBot, patch_paste: MagicMock
+    ) -> None:
+        """Nothing which could have a secret is shown if they can't be found"""
+        event = await self.get_event(mock_bot, ValueError("hook error"))
+        with (
+            patch.object(mock_bot, "admin_log") as admin_log,
+            patch(
+                "plugins.core.chan_log.find_secrets",
+                side_effect=TypeError("bad config"),
+            ),
+            pytest.raises(TypeError, match="bad config"),
+        ):
+            wrap_hook_response(chan_log.on_hook_end, event)
+
+        assert admin_log.mock_calls == [
+            call("Error occurred in foo.bar: ValueError")
+        ]
+        assert patch_paste.mock_calls == []
 
     async def test_redacts_secrets(
         self,
