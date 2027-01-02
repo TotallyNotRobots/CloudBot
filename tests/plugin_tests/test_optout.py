@@ -292,17 +292,18 @@ def test_format() -> None:
         optout.OptOut(network="foo", chan="#foobar*", hook="my.*", allow=False),
     ]
 
-    expected = """\
+    expected = r"""
 | Channel Pattern | Hook Pattern | Allowed |
 | --------------- | ------------ | ------- |
 | #other          | my.hook      | true    |
 | #baz            | my.hook      | true    |
-| #foo*           | my.*         | false   |
-| #foobar         | my.*         | true    |
-| #fooba*         | my.*         | false   |
-| #foobar*        | my.*         | false   |"""
+| #foo\*          | my.\*        | false   |
+| #foobar         | my.\*        | true    |
+| #fooba\*        | my.\*        | false   |
+| #foobar\*       | my.\*        | false   |
+"""
 
-    assert optout.format_optout_list(optouts) == expected
+    assert optout.format_optout_list(optouts) == expected.strip()
 
 
 class TestSetOptOut:
