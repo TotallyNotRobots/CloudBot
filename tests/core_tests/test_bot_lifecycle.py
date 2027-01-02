@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import signal
+import sys
+import threading
+import time
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, call, patch
 
@@ -12,8 +15,10 @@ import pytest
 
 # `Lifecycle.run` patches `anyio.sleep`, which doesn't affect this
 from anyio import Event, sleep
+from sqlalchemy import text
+from sqlalchemy.pool import QueuePool
 
-from cloudbot.bot import CloudBot
+from cloudbot.bot import CloudBot, get_loop_factory
 from cloudbot.client import ClientConnectError
 from cloudbot.clients.irc import IrcClient
 from tests.util.mock_config import MockConfig
@@ -295,15 +300,12 @@ class TestCtrlC:
             await bot.stop("Bye", restart=True)
 
         lifecycle.on_load = on_load
-        with (
-            patch.object(bot._db_executor, "shutdown", interrupted),
-            patch.object(
-                bot.db_engine, "dispose", wraps=bot.db_engine.dispose
-            ) as dispose,
-        ):
+        pool = bot.async_db_engine.pool
+        with patch.object(bot._db_executor, "shutdown", interrupted):
             assert lifecycle.run() is False
 
-        assert dispose.mock_calls == [call()]
+        # This is replaced when the engine is closed
+        assert bot.async_db_engine.pool is not pool
 
     def test_ignored_by_shell(self, lifecycle: Lifecycle) -> None:
         """Shell scripts start background commands with SIGINT ignored"""
@@ -456,16 +458,129 @@ class TestCleanup:
             await bot.stop()
 
         lifecycle.on_load = on_load
-        with patch.object(
-            bot.db_engine, "dispose", wraps=bot.db_engine.dispose
-        ) as dispose:
-            if fail:
-                with pytest.raises(ValueError, match="foo"):
-                    lifecycle.run()
-            else:
+        pool = bot.async_db_engine.pool
+        if fail:
+            with pytest.raises(ValueError, match="foo"):
                 lifecycle.run()
+        else:
+            lifecycle.run()
 
-        assert dispose.mock_calls == [call()]
+        # This is replaced when the engine is closed
+        assert bot.async_db_engine.pool is not pool
         for executor in (bot.executor, bot._db_executor):
             with pytest.raises(RuntimeError, match="after shutdown"):
                 executor.submit(int)
+
+    def test_waits_for_worker_threads(self, lifecycle: Lifecycle) -> None:
+        """Hooks which are still running can use the database"""
+        bot = lifecycle.bot
+        unloaded = threading.Event()
+        results: list[object] = []
+
+        async def query() -> object:
+            async with bot.async_db_engine.connect() as conn:
+                return await conn.scalar(text("SELECT 5"))
+
+        def hook() -> None:
+            assert unloaded.wait(5)
+            # Give the bot time to close the database, if it doesn't wait
+            time.sleep(0.05)
+            results.append(bot.run_coro_from_thread(query))
+
+        async def on_load() -> None:
+            bot.loop.run_in_executor(None, hook)
+            await bot.stop()
+
+        pool = bot.async_db_engine.pool
+        lifecycle.on_load = on_load
+        lifecycle.unload_all.side_effect = unloaded.set
+        assert lifecycle.run() is False
+        assert results == [5]
+        new_pool = bot.async_db_engine.pool
+        assert new_pool is not pool
+        # Nothing connected after it was closed
+        assert isinstance(new_pool, QueuePool)
+        assert new_pool.checkedin() == 0
+
+    @pytest.mark.parametrize("ctrl_c", [True, False])
+    def test_stuck_thread(
+        self,
+        lifecycle: Lifecycle,
+        monkeypatch: pytest.MonkeyPatch,
+        ctrl_c: bool,
+    ) -> None:
+        """The database should be closed if a hook doesn't finish in time"""
+        bot = lifecycle.bot
+        pool = bot.async_db_engine.pool
+        unloaded = threading.Event()
+        closed: list[bool] = []
+
+        def hook() -> None:
+            assert unloaded.wait(5)
+            deadline = time.monotonic() + 2
+            while (
+                bot.async_db_engine.pool is pool and time.monotonic() < deadline
+            ):
+                time.sleep(0.01)
+
+            closed.append(bot.async_db_engine.pool is not pool)
+
+        async def on_load() -> None:
+            bot.loop.run_in_executor(None, hook)
+            await bot.stop()
+
+        close_database = bot._close_database
+
+        async def interrupted() -> None:
+            # This is only handled once it is waiting for the hook
+            press_ctrl_c()
+            await close_database()
+
+        if ctrl_c:
+            monkeypatch.setattr(bot, "_close_database", interrupted)
+        else:
+            monkeypatch.setattr("cloudbot.bot.THREAD_SHUTDOWN_TIMEOUT", 0.05)
+
+        lifecycle.on_load = on_load
+        lifecycle.unload_all.side_effect = unloaded.set
+        assert lifecycle.run() is False
+        assert closed == [True]
+
+
+class TestGetLoopFactory:
+    @pytest.mark.parametrize("platform", ["linux", "win32"])
+    def test_sqlite(
+        self, monkeypatch: pytest.MonkeyPatch, platform: str
+    ) -> None:
+        monkeypatch.setattr(sys, "platform", platform)
+        assert get_loop_factory("sqlite:///cloudbot.db") is None
+
+    def test_postgres(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(sys, "platform", "linux")
+        assert get_loop_factory("postgresql://localhost/foo") is None
+
+    @pytest.mark.parametrize("scheme", ["postgresql", "postgresql+psycopg"])
+    def test_postgres_windows(
+        self, monkeypatch: pytest.MonkeyPatch, scheme: str
+    ) -> None:
+        monkeypatch.setattr(sys, "platform", "win32")
+        factory = get_loop_factory(f"{scheme}://localhost/foo")
+        assert factory is asyncio.SelectorEventLoop
+
+    def test_used(self, lifecycle: Lifecycle) -> None:
+        loops: list[asyncio.AbstractEventLoop] = []
+
+        def loop_factory() -> asyncio.AbstractEventLoop:
+            loop = asyncio.SelectorEventLoop()
+            loops.append(loop)
+            return loop
+
+        async def on_load() -> None:
+            assert asyncio.get_running_loop() is loops[0]
+            await lifecycle.bot.stop()
+
+        lifecycle.on_load = on_load
+        with patch("cloudbot.bot.get_loop_factory", return_value=loop_factory):
+            assert lifecycle.run() is False
+
+        assert len(loops) == 1

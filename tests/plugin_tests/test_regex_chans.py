@@ -13,7 +13,7 @@ from cloudbot.hook import HookType
 from cloudbot.plugin import Plugin
 from cloudbot.plugin_hooks import CommandHook, EventHook, RegexHook
 from plugins.core import regex_chans
-from tests.util import wrap_hook_response
+from tests.util import wrap_hook_response_async
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
@@ -590,7 +590,9 @@ class SetStatusBase:
 
         with mock_db.session() as session:
             event.db = session
-            results = wrap_hook_response(self.get_command_hook(), event)
+            results = await wrap_hook_response_async(
+                self.get_command_hook(), event
+            )
 
         assert results == self.get_expected_results()
 

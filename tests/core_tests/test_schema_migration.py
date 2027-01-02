@@ -10,6 +10,7 @@ import pytest
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from sqlalchemy import Engine, event, inspect, text
+from sqlalchemy.pool import Pool
 
 from cloudbot.db import db_init, get_db_version, get_schema_version
 from cloudbot.util import database
@@ -102,10 +103,15 @@ async def test_init_closes_connections(
     def on_close(dbapi_conn: object, _record: object) -> None:
         closed.append(dbapi_conn)
 
-    event.listen(mock_db.engine, "connect", on_connect)
-    event.listen(mock_db.engine, "close", on_close)
-    with patch("cloudbot.db.CloudBot", return_value=bot):
-        assert db_init() is upgrade_schema
+    # The engines are created by `db_init`, so this has to apply to all of them
+    event.listen(Pool, "connect", on_connect)
+    event.listen(Pool, "close", on_close)
+    try:
+        with patch("cloudbot.db.CloudBot", return_value=bot):
+            assert db_init() is upgrade_schema
+    finally:
+        event.remove(Pool, "connect", on_connect)
+        event.remove(Pool, "close", on_close)
 
     assert opened
     assert closed == opened
@@ -176,7 +182,7 @@ class TestDatabaseMove:
 
     @pytest.fixture
     def old_db(self, tmp_path: Path) -> Generator[MockDB]:
-        with MockDB(f"sqlite:///{tmp_path / 'old.db'!s}", True) as db:
+        with MockDB(f"sqlite:///{tmp_path / 'old.db'!s}") as db:
             yield db
 
     @staticmethod

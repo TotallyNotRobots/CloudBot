@@ -14,7 +14,7 @@ from cloudbot.plugin import Plugin
 from cloudbot.plugin_hooks import CommandHook
 from plugins import duckhunt
 from plugins.duckhunt import ChannelState
-from tests.util import with_frozen_time, wrap_hook_response
+from tests.util import with_frozen_time, wrap_hook_response_async
 from tests.util.mock_conn import MockClient
 from tests.util.mock_db import MockDB, with_mock_db
 from tests.util.mock_irc_client import MockIrcClient
@@ -400,7 +400,7 @@ async def test_duck_stats(mock_db: MockDB, mock_bot: MockBot) -> None:
         ],
     )
 
-    res = wrap_hook_response(duckhunt.duck_stats, event)
+    res = await wrap_hook_response_async(duckhunt.duck_stats, event)
     assert res == [
         (
             "message",

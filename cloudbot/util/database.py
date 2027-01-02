@@ -5,6 +5,7 @@ database - contains variables set by cloudbot to be easily access
 from __future__ import annotations
 
 import logging
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Final, overload
 
@@ -14,25 +15,23 @@ from sqlalchemy import (
     Connection,
     MetaData,
     Table,
+    create_engine,
     inspect,
     make_url,
 )
-from sqlalchemy import orm as sa_orm
-from sqlalchemy.orm import (
-    DeclarativeBase,
-    MappedAsDataclass,
-    close_all_sessions,
-    scoped_session,
-    sessionmaker,
-)
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.orm import DeclarativeBase, MappedAsDataclass
 from sqlalchemy.sql.base import ReadOnlyColumnCollection
 from typing_extensions import TypeVar
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
+
     from sqlalchemy.engine import Engine
     from sqlalchemy.engine.mock import MockConnection
+    from sqlalchemy.ext.asyncio import AsyncEngine
 
-__all__ = ("Base", "Session", "base", "configure", "metadata")
+__all__ = ("Base", "base", "configure", "metadata")
 
 logger = logging.getLogger("cloudbot")
 
@@ -48,12 +47,12 @@ metadata: MetaData = Base.metadata
 # Used as the connection for rows which were added before the table stored the
 # connection, these apply to every connection
 ANY_CONNECTION: Final = ""
-Session: scoped_session[sa_orm.Session] = scoped_session(
-    sessionmaker(future=True)
-)
 
-# Session not scoped to a thread, more useful with context managers
-make_session: sessionmaker[sa_orm.Session] = sessionmaker(future=True)
+# Expired attributes can't be loaded again outside of an `await`, so keep the
+# values of objects after they are committed
+make_async_session: async_sessionmaker[AsyncSession] = async_sessionmaker(
+    expire_on_commit=False
+)
 
 
 class UnsupportedDatabaseError(ValueError):
@@ -121,11 +120,27 @@ def get_async_url(url: str | URL) -> URL:
     )
 
 
-def configure(bind: Engine | None = None) -> None:
-    close_all_sessions()
-    Session.remove()
-    Session.configure(bind=bind)
-    make_session.configure(bind=bind)
+@contextmanager
+def temporary_sync_engine(url: str | URL) -> Generator[Engine]:
+    """Create a sync engine, closing all of its connections afterwards
+
+    SQLite only allows one writer at a time, so closing the sync engines before
+    the async engine is used stops them from competing for the lock. This should
+    only be used during startup.
+
+    https://www.sqlite.org/wal.html#concurrency
+    https://www.sqlite.org/faq.html#q5
+    """
+    engine = create_engine(get_sync_url(url))
+    try:
+        yield engine
+    finally:
+        engine.dispose()
+
+
+def configure(bind: AsyncEngine | None = None) -> None:
+    """Set the engine used by new sessions"""
+    make_async_session.configure(bind=bind)
 
 
 _T = TypeVar("_T", bound=ReadOnlyColumnCollection[str, Column[Any]])

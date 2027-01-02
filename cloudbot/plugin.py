@@ -5,6 +5,7 @@ import importlib
 import inspect
 import logging
 import sys
+import warnings
 from asyncio import Task
 from collections import defaultdict
 from contextlib import contextmanager
@@ -41,7 +42,6 @@ from cloudbot.plugin_hooks import (
     hook_name_to_plugin,
 )
 from cloudbot.util import LOADED_ATTR, database
-from cloudbot.util.database import create_table
 from cloudbot.util.func_utils import call_with_args
 
 if TYPE_CHECKING:
@@ -435,8 +435,11 @@ class PluginManager:
         # create the plugin
         plugin = Plugin(str(file_path), file_name, title, plugin_module)
 
+        _warn_deprecated_args(plugin)
+
         # create database tables, one plugin at a time. SQLite only allows one
         # writer, and the others would time out if they have to wait too long
+        # https://www.sqlite.org/wal.html#concurrency
         async with self._create_tables_lock:
             await plugin.create_tables(self.bot)
 
@@ -875,8 +878,15 @@ class PluginManager:
         return await self._launch(hook, event)
 
 
-def _create_table(table: Table, bot: AbstractBot) -> None:
-    create_table(table, bot.db_engine, checkfirst=True)
+def _warn_deprecated_args(plugin: Plugin) -> None:
+    """Warn about hooks which use the sync database session"""
+    for hook in plugin.hooks.get_all():
+        if "db" in hook.required_args:
+            warnings.warn(
+                f"The 'db' argument used by {hook.description} is deprecated, use 'async_db' instead",
+                category=DeprecationWarning,
+                stacklevel=2,
+            )
 
 
 @contextmanager
@@ -917,8 +927,7 @@ class Plugin:
 
             logger.info("Registering tables for %s", self.title)
 
-            for table in self.tables:
-                await bot.loop.run_in_executor(None, _create_table, table, bot)
+            await bot.create_tables(self.tables)
 
     def unregister_tables(self, bot: AbstractBot) -> None:  # pyrefly: ignore[unused-parameter]  # noqa: ARG002
         """

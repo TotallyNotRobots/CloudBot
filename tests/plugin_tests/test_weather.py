@@ -13,7 +13,7 @@ from googlemaps.exceptions import ApiError
 from cloudbot.event import CommandEvent, Event
 from cloudbot.util.func_utils import call_with_args
 from plugins import weather
-from tests.util import HookResult, get_data_file, wrap_hook_response
+from tests.util import HookResult, get_data_file, wrap_hook_response_async
 from tests.util.mock_conn import MockClient
 
 if TYPE_CHECKING:
@@ -164,7 +164,7 @@ async def test_rounding(
 
     calls: list[HookResult] = [HookResult("message", ("#foo", out_text))]
 
-    assert wrap_hook_response(weather.weather, cmd_event) == calls
+    assert await wrap_hook_response_async(weather.weather, cmd_event) == calls
 
 
 async def test_no_keys(mock_bot: MockBot) -> None:
@@ -208,7 +208,7 @@ async def test_weather_no_args(
     cmd_event.hook.required_args = ["db"]
     cmd_event.hook.doc = "- foobar"
 
-    assert wrap_hook_response(weather.weather, cmd_event) == [
+    assert await wrap_hook_response_async(weather.weather, cmd_event) == [
         ("notice_or_pm", ("foobar", ".we - foobar"), {})
     ]
 
@@ -254,7 +254,7 @@ async def test_find_location(
         "APPID=abc12345abc12345abc12345abc12345&lang=en&lon=123.456&lat=30.123&exclude=minutely%2Chourly",
         json=get_test_data(),
     )
-    assert wrap_hook_response(weather.weather, cmd_event) == [
+    assert await wrap_hook_response_async(weather.weather, cmd_event) == [
         (
             "message",
             (
@@ -268,7 +268,7 @@ async def test_find_location(
             {},
         )
     ]
-    assert wrap_hook_response(weather.forecast, cmd_event) == [
+    assert await wrap_hook_response_async(weather.forecast, cmd_event) == [
         (
             "message",
             (
@@ -324,7 +324,7 @@ async def test_api_error(
 
     response: list[HookResult] = []
     with pytest.raises(ApiError):
-        wrap_hook_response(weather.weather, cmd_event, response)
+        await wrap_hook_response_async(weather.weather, cmd_event, response)
 
     assert response == [
         ("message", ("#foo", "(foobar) API Error occurred."), {})
@@ -366,10 +366,10 @@ async def test_no_owm_key(
     mock_bot.config_manager.load_config_sync()
     weather.create_maps_api(mock_bot)
     weather.create_owm_api(mock_bot)
-    assert wrap_hook_response(weather.weather, cmd_event) == [
+    assert await wrap_hook_response_async(weather.weather, cmd_event) == [
         ("return", "This command requires a OpenWeatherMap API key.")
     ]
-    assert wrap_hook_response(weather.forecast, cmd_event) == [
+    assert await wrap_hook_response_async(weather.forecast, cmd_event) == [
         ("return", "This command requires a OpenWeatherMap API key.")
     ]
 
@@ -410,10 +410,10 @@ async def test_no_google_key(
     weather.create_maps_api(mock_bot)
     weather.create_owm_api(mock_bot)
     mock_requests.reset()
-    assert wrap_hook_response(weather.weather, cmd_event) == [
+    assert await wrap_hook_response_async(weather.weather, cmd_event) == [
         ("return", "This command requires a Google Developers Console API key.")
     ]
-    assert wrap_hook_response(weather.forecast, cmd_event) == [
+    assert await wrap_hook_response_async(weather.forecast, cmd_event) == [
         ("return", "This command requires a Google Developers Console API key.")
     ]
 
@@ -535,7 +535,7 @@ async def test_parse_no_results(
     cmd_event.hook.required_args = ["event", "db"]
     cmd_event.hook.doc = "- foobar"
 
-    res = wrap_hook_response(weather.check_and_parse, cmd_event)
+    res = await wrap_hook_response_async(weather.check_and_parse, cmd_event)
     assert res == [("return", (None, "Unable to find location 'myloc'"))]
 
 

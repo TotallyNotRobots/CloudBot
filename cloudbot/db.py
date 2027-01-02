@@ -6,11 +6,11 @@ import alembic.command
 import alembic.config
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
-from sqlalchemy import Engine, create_engine, inspect
+from sqlalchemy import Engine, inspect
 
 import cloudbot
 from cloudbot.bot import AbstractBot, CloudBot, bot_instance
-from cloudbot.util.database import get_sync_url
+from cloudbot.util.database import temporary_sync_engine
 
 
 def get_db_version(cfg: alembic.config.Config) -> str:
@@ -67,18 +67,17 @@ def check_db_move(bot: AbstractBot, cfg: alembic.config.Config) -> bool:
         return True
 
     logger = logging.getLogger("cloudbot")
-    old_engine = create_engine(get_sync_url(old_db_url))
-    try:
+    with temporary_sync_engine(old_db_url) as old_engine:
         old_outdated = needs_schema_upgrade(cfg, old_engine)
-    finally:
-        old_engine.dispose()
 
     if old_outdated:
         logger.fatal(
             'Unable to migrate between databases, the schema of "old_database" is out of date! Set `"migrate_db": false` and `"database"` to the old database, then run `alembic upgrade heads` before trying again. NOTE: ALWAYS take a backup of the database before upgrading!'
         )
 
-    target_has_tables = has_tables(bot.db_engine)
+    with temporary_sync_engine(bot.async_db_engine.url) as engine:
+        target_has_tables = has_tables(engine)
+
     if target_has_tables:
         logger.fatal(
             'Unable to migrate between databases, the target "database" is not empty! Set `"database"` to an empty database, or set `"migrate_db": false` if the data has already been moved.'
@@ -88,17 +87,15 @@ def check_db_move(bot: AbstractBot, cfg: alembic.config.Config) -> bool:
 
 
 def db_init(bot: AbstractBot | None = None) -> bool:
-    if bot is not None:
-        return upgrade_db_schema(bot)
+    """Check and upgrade the database schema
 
-    bot = CloudBot(base_dir=Path.cwd())
-    try:
+    This uses its own sync connections, which are all closed before it returns
+    """
+    if bot is None:
+        bot = CloudBot(base_dir=Path.cwd())
         bot.plugin_manager.get_plugin_tables(bot.plugin_dir)
-        return upgrade_db_schema(bot)
-    finally:
-        # This bot is only used for the checks, so don't leave its connections
-        # open once the real one starts
-        bot.db_engine.dispose()
+
+    return upgrade_db_schema(bot)
 
 
 def upgrade_db_schema(bot: AbstractBot) -> bool:

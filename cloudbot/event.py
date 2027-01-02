@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import concurrent.futures
 import enum
 import logging
 from collections.abc import (
@@ -12,20 +11,23 @@ from collections.abc import (
 )
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
-from functools import cached_property, partial
+from functools import cached_property
 from typing import TYPE_CHECKING, Any, Generic, Self, overload
 
+import anyio
 from irclib.parser import Message, ParamList, TagList
 from typing_extensions import ParamSpec, TypeVar, deprecated, override
 
 from cloudbot.errors import EventNoConnError
-from cloudbot.util.database import Session
+from cloudbot.util import database
+from cloudbot.util.sync_session import make_sync_session
 
 if TYPE_CHECKING:
     import re
     from asyncio import AbstractEventLoop
 
     import sqlalchemy.orm as sa_orm
+    from sqlalchemy.ext.asyncio import AsyncSession
 
     from cloudbot.bot import AbstractBot
     from cloudbot.client import Client
@@ -163,8 +165,8 @@ class Event(Mapping[str, Any]):
                                 should be removed from the front.
         :param irc_ctcp_text: CTCP text if this message is a CTCP command
         """
+        self._async_db: AsyncSession | None = None
         self._db: sa_orm.Session | None = None
-        self.db_executor: concurrent.futures.Executor | None = None
         if bot is None:
             if base_event is None:
                 raise TypeError(
@@ -271,6 +273,10 @@ class Event(Mapping[str, Any]):
         return iter(self._keys())
 
     def __getitem__(self, item: str) -> Any:
+        if item == "db":
+            # Hooks which use this are warned about when they are loaded
+            return self._get_db()
+
         try:
             return getattr(self, item)
         except AttributeError as e:
@@ -292,50 +298,47 @@ class Event(Mapping[str, Any]):
         finally:
             self.close_threaded()
 
+    def _open_session(self) -> None:
+        """Create the database session, if the hook requires it
+
+        This doesn't connect to the database, that is done when the session is first used.
+        """
+        if self.hook is None:
+            raise ValueError("event.hook is required to prepare an event")
+
+        needs_db = "db" in self.hook.required_args
+        if needs_db or "async_db" in self.hook.required_args:
+            self._async_db = database.make_async_session()
+            if needs_db:
+                self._db = make_sync_session(self.bot, self._async_db)
+
     async def prepare(self) -> None:
         """
         Initializes this event to be run through it's hook
 
-        Mainly, initializes a database object on this event, if the hook requires it.
+        Mainly, initializes a database session on this event, if the hook requires it.
 
         This method is for when the hook is *not* threaded (event.hook.threaded is False).
         If you need to add a db to a threaded hook, use prepare_threaded.
         """
-
-        if self.hook is None:
-            raise ValueError("event.hook is required to prepare an event")
-
-        if "db" in self.hook.required_args:
-            # logger.debug("Opening database session for {}:threaded=False".format(self.hook.description))
-
-            # we're running a coroutine hook with a db, so initialise an executor pool
-            self.db_executor = concurrent.futures.ThreadPoolExecutor(1)
-            # be sure to initialize the db in the database executor, so it will be accessible in that thread.
-            self._db = await self.async_call(Session)
+        self._open_session()
 
     def prepare_threaded(self) -> None:
         """
         Initializes this event to be run through it's hook
 
-        Mainly, initializes the database object on this event, if the hook requires it.
+        Mainly, initializes the database session on this event, if the hook requires it.
 
         This method is for when the hook is threaded (event.hook.threaded is True).
         If you need to add a db to a coroutine hook, use prepare.
         """
-
-        if self.hook is None:
-            raise ValueError("event.hook is required to prepare an event")
-
-        if "db" in self.hook.required_args:
-            # logger.debug("Opening database session for {}:threaded=True".format(self.hook.description))
-
-            self._db = Session()
+        self._open_session()
 
     async def close(self) -> None:
         """
         Closes this event after running it through it's hook.
 
-        Mainly, closes the database connection attached to this event (if any).
+        Mainly, closes the database session attached to this event (if any).
 
         This method is for when the hook is *not* threaded (event.hook.threaded is False).
         If you need to add a db to a threaded hook, use close_threaded.
@@ -343,17 +346,18 @@ class Event(Mapping[str, Any]):
         if self.hook is None:
             raise ValueError("event.hook is required to close an event")
 
-        if self._db is not None:
-            # logger.debug("Closing database session for {}:threaded=False".format(self.hook.description))
-            # be sure the close the database in the database executor, as it is only accessible in that one thread
-            await self.async_call(self._db.close)
-            self._db = None
+        self._db = None
+        if self._async_db is not None:
+            session, self._async_db = self._async_db, None
+            # Finish closing the session even if the hook was cancelled
+            with anyio.CancelScope(shield=True):
+                await session.close()
 
     def close_threaded(self) -> None:
         """
         Closes this event after running it through it's hook.
 
-        Mainly, closes the database connection attached to this event (if any).
+        Mainly, closes the database session attached to this event (if any).
 
         This method is for when the hook is threaded (event.hook.threaded is True).
         If you need to add a db to a coroutine hook, use close.
@@ -361,17 +365,36 @@ class Event(Mapping[str, Any]):
         if self.hook is None:
             raise ValueError("event.hook is required to close an event")
 
-        if self._db is not None:
-            # logger.debug("Closing database session for {}:threaded=True".format(self.hook.description))
-            self._db.close()
-            self._db = None
+        self._db = None
+        if self._async_db is not None:
+            session, self._async_db = self._async_db, None
+            self.bot.run_coro_from_thread(session.close)
 
     @property
-    def db(self) -> sa_orm.Session:
+    def async_db(self) -> AsyncSession:
+        """The database session for this event, only set if the hook has an `async_db` argument"""
+        if self._async_db is None:
+            raise ValueError("DB not initialized")
+
+        return self._async_db
+
+    @async_db.setter
+    def async_db(self, value: AsyncSession) -> None:
+        self._async_db = value
+
+    def _get_db(self) -> sa_orm.Session:
         if self._db is None:
             raise ValueError("DB not initialized")
 
         return self._db
+
+    @property
+    @deprecated(
+        "db is deprecated, use async_db instead", category=DeprecationWarning
+    )
+    def db(self) -> sa_orm.Session:
+        """A sync wrapper around `async_db`, which can only be used from worker threads"""
+        return self._get_db()
 
     @db.setter
     def db(self, value: sa_orm.Session) -> None:
@@ -538,10 +561,7 @@ class Event(Mapping[str, Any]):
     async def async_call(
         self, func: Callable[_P, _T], *args: _P.args, **kwargs: _P.kwargs
     ) -> _T:
-        executor = self.db_executor if self.db_executor is not None else None
-
-        part = partial(func, *args, **kwargs)
-        return await self.loop.run_in_executor(executor, part)
+        return await self.bot.run_in_worker_thread(func, *args, **kwargs)
 
     def is_nick_valid(self, nick: str) -> bool:
         """

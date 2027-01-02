@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Final, cast
 
+import anyio.to_thread
 import pytest
 from sqlalchemy.exc import IntegrityError
 
@@ -773,3 +774,64 @@ class TestAnyConnection:
         assert ("net", "old", "new!*@*", False) in mock_db.get_data(GroupMember)
         assert await manager.get_user_permissions("new!a@b") == {"ignore"}
         assert await other.get_user_permissions("new!a@b") == set()
+
+
+class TestSyncMethods:
+    """Test the blocking versions of the methods, which are used by threaded hooks"""
+
+    @staticmethod
+    async def make_manager(mock_bot: MockBot) -> PermissionManager:
+        return PermissionManager(
+            await mock_bot.build_client(MockClient, name="testconn")
+        )
+
+    async def test_lookups(self, mock_db: MockDB, mock_bot: MockBot) -> None:
+        manager = await self.make_manager(mock_bot)
+        mock_db.add(
+            Group(
+                connection="testconn",
+                name="foo",
+                perms=[GroupPermission(name="bar")],
+                members=[GroupMember(mask="user!*@*")],
+            )
+        )
+        user = "user!a@host"
+
+        def run() -> None:
+            assert manager.get_groups_sync() == ["foo"]
+            assert manager.group_exists_sync("foo")
+            assert manager.get_group_permissions_sync("foo") == ["bar"]
+            assert manager.get_group_users_sync("foo") == ["user!*@*"]
+            assert manager.get_user_permissions_sync(user) == {"bar"}
+            assert manager.get_user_groups_sync(user) == ["foo"]
+            assert manager.get_perm_users_sync("bar") == ["user!*@*"]
+            assert manager.user_in_group_sync(user, "foo")
+            assert manager.has_perm_mask_sync(user, "bar", notice=False)
+            assert not manager.has_perm_mask_sync(user, "baz", notice=False)
+
+        await anyio.to_thread.run_sync(run)
+
+    async def test_changes(self, mock_db: MockDB, mock_bot: MockBot) -> None:
+        manager = await self.make_manager(mock_bot)
+        mask = "user!*@*"
+
+        await anyio.to_thread.run_sync(manager.add_group_sync, "foo")
+        assert mock_db.get_data(Group) == [("testconn", "foo", False)]
+
+        assert await anyio.to_thread.run_sync(
+            manager.add_user_to_group_sync, mask, "foo"
+        )
+        assert mock_db.get_data(GroupMember) == [
+            ("testconn", "foo", mask, False)
+        ]
+        mock_db.session.remove()
+
+        assert await anyio.to_thread.run_sync(
+            manager.remove_group_user_sync, "foo", "user!a@host"
+        ) == [mask]
+        assert mock_db.get_data(GroupMember) == []
+
+    async def test_use_on_loop_errors(self, mock_bot: MockBot) -> None:
+        manager = await self.make_manager(mock_bot)
+        with pytest.raises(RuntimeError, match="from the event loop"):
+            manager.get_groups_sync()

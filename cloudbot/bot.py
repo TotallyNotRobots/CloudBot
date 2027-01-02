@@ -6,6 +6,7 @@ import importlib
 import logging
 import re
 import signal
+import sys
 import threading
 import time
 import warnings
@@ -16,12 +17,14 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from logging import Logger
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Concatenate, Self, final
+from typing import TYPE_CHECKING, Any, Concatenate, Final, Self, final
 
 import anyio
+import anyio.to_thread
 from anyio import move_on_after
-from sqlalchemy import create_engine, delete, insert, select
+from sqlalchemy import delete, insert, make_url, select
 from sqlalchemy import inspect as sa_inspect
+from sqlalchemy.ext.asyncio import create_async_engine
 from typing_extensions import ParamSpec, TypeVar, deprecated, override
 from watchdog.observers import Observer
 
@@ -39,13 +42,14 @@ from cloudbot.permissions import Group, GroupMember, GroupPermission
 from cloudbot.plugin import PluginManager
 from cloudbot.reloader import ConfigReloader, PluginReloader
 from cloudbot.util import CLIENT_ATTR, database, formatting
-from cloudbot.util.database import create_table
+from cloudbot.util.database import create_table, get_table
 from cloudbot.util.mapping import KeyFoldDict, MapView
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine, Iterable, Mapping
 
-    from sqlalchemy.engine import Engine
+    from sqlalchemy import Connection, Table
+    from sqlalchemy.ext.asyncio import AsyncEngine
     from watchdog.observers.api import BaseObserver
 
     from cloudbot.plugin_hooks import Hook
@@ -54,6 +58,11 @@ if TYPE_CHECKING:
 __all__ = ["AbstractBot", "CloudBot", "bot", "bot_instance"]
 
 logger = logging.getLogger("cloudbot")
+
+# How many seconds to wait for hooks in worker threads when stopping, this is the
+# same as asyncio
+# https://docs.python.org/3/library/asyncio-runner.html#asyncio.run
+THREAD_SHUTDOWN_TIMEOUT: Final = 300
 
 _ClientT = TypeVar("_ClientT", bound=Client)
 _P = ParamSpec("_P")
@@ -68,13 +77,18 @@ class AbstractBot(ABC):
         self._loop: AbstractEventLoop | None = loop
         self._main_thread_ident = threading.get_ident()
 
-    def _create_core_tables(self) -> None:
-        create_table(Group, self.db_engine, checkfirst=True)
-        create_table(GroupPermission, self.db_engine, checkfirst=True)
-        create_table(GroupMember, self.db_engine, checkfirst=True)
-
     async def create_core_tables(self) -> None:
-        await self.run_in_db_worker_thread(self._create_core_tables)
+        await self.create_tables(
+            [get_table(cls) for cls in (Group, GroupPermission, GroupMember)]
+        )
+
+    async def create_tables(self, tables: Iterable[Table]) -> None:
+        """Create any tables which don't exist yet"""
+        async with self.async_db_engine.begin() as conn:
+            for table in tables:
+                await conn.run_sync(
+                    partial(create_table, table, checkfirst=True)
+                )
 
     def set_main_thread_ident(self) -> None:
         self._main_thread_ident = threading.get_ident()
@@ -170,7 +184,7 @@ class AbstractBot(ABC):
 
     @property
     @abstractmethod
-    def db_engine(self) -> Engine:
+    def async_db_engine(self) -> AsyncEngine:
         raise NotImplementedError
 
     @property
@@ -361,6 +375,19 @@ def get_cmd_regex(event: IncomingEvent) -> re.Pattern[str]:
     )
 
 
+def get_loop_factory(
+    database_url: str,
+) -> Callable[[], AbstractEventLoop] | None:
+    """Get the event loop needed for the database, or None to use the default"""
+    backend = make_url(database_url).get_backend_name()
+    if sys.platform == "win32" and backend == "postgresql":
+        # psycopg isn't compatible with the default event loop on Windows
+        # https://www.psycopg.org/psycopg3/docs/advanced/async.html
+        return asyncio.SelectorEventLoop
+
+    return None
+
+
 class CloudBot(AbstractBot):
     def __init__(
         self, *, loop: AbstractEventLoop | None = None, base_dir: StrPath
@@ -432,10 +459,10 @@ class CloudBot(AbstractBot):
 
         # setup db
         db_path = self.settings.database
-        self._db_engine: Engine = create_engine(
-            database.get_sync_url(db_path), future=True
+        self._async_db_engine: AsyncEngine = create_async_engine(
+            database.get_async_url(db_path)
         )
-        database.configure(self.db_engine)
+        database.configure(self.async_db_engine)
 
         logger.debug("Database system initialised.")
 
@@ -500,8 +527,8 @@ class CloudBot(AbstractBot):
 
     @property
     @override
-    def db_engine(self) -> Engine:
-        return self._db_engine
+    def async_db_engine(self) -> AsyncEngine:
+        return self._async_db_engine
 
     @override
     def get_plugin_manager(self) -> PluginManager:
@@ -563,16 +590,24 @@ class CloudBot(AbstractBot):
         await self.plugin_manager.unload_all()
         logger.debug("Unload complete")
 
-    def _close_database_sync(self) -> None:
-        """Close the database threads and connections.
+    async def _close_database(self) -> None:
+        """Close the database connections.
 
-        Hooks can use the database until the event loop is closed, so this must
-        only be called after that.
+        Hooks which are still running in worker threads can use the database, so
+        this waits for them first. That needs the event loop, and so does closing
+        the connections.
+        https://docs.sqlalchemy.org/en/21/orm/extensions/asyncio.html#using-multiple-asyncio-event-loops
         """
         try:
-            self._db_executor.shutdown()
+            with move_on_after(THREAD_SHUTDOWN_TIMEOUT):
+                # Before Python 3.12, cancelling `loop.shutdown_default_executor()`
+                # blocks the event loop until the threads finish
+                # https://github.com/python/cpython/blob/3.11/Lib/asyncio/base_events.py
+                await anyio.to_thread.run_sync(
+                    self.executor.shutdown, abandon_on_cancel=True
+                )
         finally:
-            self.db_engine.dispose()
+            await self.async_db_engine.dispose()
 
     def run_forever(self) -> bool:
         """Run the bot in a new event loop, until it is stopped.
@@ -594,9 +629,14 @@ class CloudBot(AbstractBot):
 
         try:
             try:
-                return anyio.run(self.run)
+                return anyio.run(
+                    self.run,
+                    backend_options={
+                        "loop_factory": get_loop_factory(self.settings.database)
+                    },
+                )
             finally:
-                self._close_database_sync()
+                self._db_executor.shutdown()
         except KeyboardInterrupt:
             if not self._closed:
                 raise
@@ -621,7 +661,13 @@ class CloudBot(AbstractBot):
         self.loop.set_default_executor(self.executor)
         self.set_main_thread_ident()
         self._run_task = asyncio.current_task()
+        try:
+            return await self._run_until_stopped()
+        finally:
+            await self._close_database()
 
+    async def _run_until_stopped(self) -> bool:
+        """Run the bot, and stop it if this is cancelled"""
         # Cancelling this stops the bot in the same way as any other stop, so
         # plugins which are still loading can finish first. That needs the bot
         # to be in its own task, which isn't cancelled.
@@ -765,7 +811,7 @@ class CloudBot(AbstractBot):
             # as they add data to the new database. Only the table definitions
             # are needed, so the plugins are imported but not loaded.
             self.plugin_manager.get_plugin_tables(self.plugin_dir)
-            self.migrate_db(old_db_url=self.old_db)
+            await self.migrate_db(old_db_url=self.old_db)
             if self.stopped_future:
                 self.stopped_future.set_result(False)
 
@@ -1039,16 +1085,16 @@ class CloudBot(AbstractBot):
 
             await asyncio.gather(*tasks)
 
-    def migrate_db(self, *, old_db_url: str) -> None:
+    async def migrate_db(self, *, old_db_url: str) -> None:
         """Move all data from the old database to the current one
 
         Data is only removed from the old database once everything is copied
+
+        This blocks the event loop while reading the old database, so can only
+        be used before the bot has started
         """
         logger.info("Migrating database")
-        engine: Engine = create_engine(
-            database.get_sync_url(old_db_url), future=True
-        )
-        try:
+        with database.temporary_sync_engine(old_db_url) as engine:
             inspector = sa_inspect(engine)
             # Sorted so that rows are added before anything which references them
             tables = [
@@ -1056,23 +1102,27 @@ class CloudBot(AbstractBot):
                 for table in database.metadata.sorted_tables
                 if inspector.has_table(table.name)
             ]
-            with engine.begin() as old_conn, self.db_engine.begin() as new_conn:
-                for table in tables:
-                    logger.info("Migrating table %s", table.name)
-                    old_data = [
-                        row._asdict() for row in old_conn.execute(select(table))
-                    ]
-                    if not old_data:
-                        continue
 
-                    create_table(table, new_conn, checkfirst=True)
-                    new_conn.execute(insert(table), old_data)
+            def copy_data(new_conn: Connection) -> None:
+                with engine.begin() as old_conn:
+                    for table in tables:
+                        logger.info("Migrating table %s", table.name)
+                        old_data = [
+                            row._asdict()
+                            for row in old_conn.execute(select(table))
+                        ]
+                        if not old_data:
+                            continue
+
+                        create_table(table, new_conn, checkfirst=True)
+                        new_conn.execute(insert(table), old_data)
+
+            async with self.async_db_engine.begin() as conn:
+                await conn.run_sync(copy_data)
 
             with engine.begin() as old_conn:
                 for table in reversed(tables):
                     old_conn.execute(delete(table))
-        finally:
-            engine.dispose()
 
     @property
     def plugin_dir(self) -> Path:

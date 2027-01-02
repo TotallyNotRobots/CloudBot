@@ -19,7 +19,7 @@ from cloudbot.plugin import Plugin
 from cloudbot.plugin_hooks import CommandHook
 from cloudbot.util import async_util
 from plugins import admin_bot
-from tests.util import HookResult, wrap_hook_response, wrap_hook_response_async
+from tests.util import HookResult, wrap_hook_response_async
 from tests.util.mock_conn import MockClient
 from tests.util.mock_irc_client import MockIrcClient
 from tests.util.mock_module import MockModule
@@ -139,7 +139,7 @@ async def test_join(
         ),
     )
 
-    res = wrap_hook_response(admin_bot.join, event)
+    res = await wrap_hook_response_async(admin_bot.join, event)
     assert res == [
         ("notice_or_pm", ("foobaruser", f"Attempting to join {chan}..."))
     ]
@@ -167,7 +167,7 @@ async def test_me(mock_bot: MockBot) -> None:
         ),
     )
 
-    res = wrap_hook_response(admin_bot.me, event)
+    res = await wrap_hook_response_async(admin_bot.me, event)
     assert res == []
 
     assert conn.mock_calls == [
@@ -212,9 +212,16 @@ async def test_remove_permission_user(
     session.add(group1)
 
     session.commit()
-    event = MagicMock()
-    event.conn = conn
-    event.nick = "foo"
+    hook = MagicMock()
+    event = CommandEvent(
+        text="thing1",
+        cmd_prefix=".",
+        triggered_command="deluser",
+        hook=hook,
+        base_event=Event(
+            conn=conn, bot=mock_bot, channel="#foo", nick="foo", hook=hook
+        ),
+    )
 
     assert mock_db.get_data(group_table) == [
         (conn.name, "foo", False),
@@ -231,11 +238,13 @@ async def test_remove_permission_user(
         (conn.name, "foo1", "bar", False),
     ]
 
-    admin_bot.remove_permission_user("thing1", event, conn)
-
-    assert event.mock_calls == [
-        call.reply("Removed thing1 from foo1"),
-        call.admin_log("foo used deluser remove thing1 from foo1."),
+    assert await wrap_hook_response_async(
+        admin_bot.remove_permission_user, event
+    ) == [("message", ("#foo", "(foo) Removed thing1 from foo1"))]
+    assert conn.mock_calls == [
+        call.admin_log(
+            "foo used deluser remove thing1 from foo1.", console=True
+        )
     ]
 
     assert mock_db.get_data(group_table) == [
@@ -427,9 +436,9 @@ async def test_get_permission_groups(
             hook=MagicMock(),
         ),
     )
-    assert wrap_hook_response(admin_bot.get_permission_groups, cmd_event) == [
-        ("return", "Valid groups: ['bar', 'baz', 'foo']")
-    ]
+    assert await wrap_hook_response_async(
+        admin_bot.get_permission_groups, cmd_event
+    ) == [("return", "Valid groups: ['bar', 'baz', 'foo']")]
     assert conn.mock_calls == []
 
 
@@ -475,9 +484,7 @@ class CommandTest:
             if async_util.iscoroutinefunction(hook_func):
                 out = await wrap_hook_response_async(hook_func, cmd_event)
             else:
-                out = await mock_bot.run_in_worker_thread(
-                    wrap_hook_response, hook_func, cmd_event
-                )
+                out = await wrap_hook_response_async(hook_func, cmd_event)
 
         return out, conn.mock_calls
 
@@ -540,7 +547,7 @@ class TestGetGroupPermissions:
                 hook=MagicMock(),
             ),
         )
-        assert wrap_hook_response(
+        assert await wrap_hook_response_async(
             admin_bot.get_group_permissions, cmd_event
         ) == [
             ("return", "Group foo has permissions ['perm1', 'perm2', 'perm3']")
@@ -573,7 +580,7 @@ class TestGetGroupPermissions:
                 hook=MagicMock(),
             ),
         )
-        assert wrap_hook_response(
+        assert await wrap_hook_response_async(
             admin_bot.get_group_permissions, cmd_event
         ) == [("return", "Group foo exists, but has no permissions")]
         assert conn.mock_calls == []
@@ -604,7 +611,7 @@ class TestGetGroupPermissions:
                 hook=MagicMock(),
             ),
         )
-        assert wrap_hook_response(
+        assert await wrap_hook_response_async(
             admin_bot.get_group_permissions, cmd_event
         ) == [("notice_or_pm", ("foobar", "Unknown group 'foo'"))]
         assert conn.mock_calls == []
@@ -663,9 +670,9 @@ class TestGetGroupUsers:
                 hook=MagicMock(),
             ),
         )
-        assert wrap_hook_response(admin_bot.get_group_users, cmd_event) == [
-            ("return", "Group foo has members: ['a!b@c', 'user!name@host']")
-        ]
+        assert await wrap_hook_response_async(
+            admin_bot.get_group_users, cmd_event
+        ) == [("return", "Group foo has members: ['a!b@c', 'user!name@host']")]
         assert conn.mock_calls == []
 
     async def test_no_users(self, mock_db: MockDB, mock_bot: MockBot) -> None:
@@ -694,9 +701,9 @@ class TestGetGroupUsers:
                 hook=MagicMock(),
             ),
         )
-        assert wrap_hook_response(admin_bot.get_group_users, cmd_event) == [
-            ("return", "Group foo exists, but has no members")
-        ]
+        assert await wrap_hook_response_async(
+            admin_bot.get_group_users, cmd_event
+        ) == [("return", "Group foo exists, but has no members")]
         assert conn.mock_calls == []
 
     async def test_no_group(self, mock_db: MockDB, mock_bot: MockBot) -> None:
@@ -725,9 +732,9 @@ class TestGetGroupUsers:
                 hook=MagicMock(),
             ),
         )
-        assert wrap_hook_response(admin_bot.get_group_users, cmd_event) == [
-            ("notice_or_pm", ("foobar", "Unknown group 'foo'"))
-        ]
+        assert await wrap_hook_response_async(
+            admin_bot.get_group_users, cmd_event
+        ) == [("notice_or_pm", ("foobar", "Unknown group 'foo'"))]
         assert conn.mock_calls == []
 
 
