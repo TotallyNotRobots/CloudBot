@@ -72,6 +72,10 @@ async def test_loop_not_set_in_loop(tmp_path: Path, mock_db: MockDB) -> None:
 
 
 def test_loop_not_set_out_of_loop(tmp_path: Path, mock_db: MockDB) -> None:
+    # Before Python 3.14, this creates a loop if one was never set, which depends
+    # on which tests have already run
+    # https://docs.python.org/3.13/library/asyncio-policy.html#asyncio.DefaultEventLoopPolicy
+    asyncio.set_event_loop(None)
     mock_bot = MockBot(base_dir=tmp_path, db=mock_db)
     with pytest.raises(RuntimeError, match="no current event loop"):
         assert mock_bot.loop is not None
