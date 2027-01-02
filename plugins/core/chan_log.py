@@ -181,6 +181,19 @@ def format_attrs(obj: object, ignore_dunder: bool = False) -> Iterable[str]:
         yield f"{k} = {v!r}"
 
 
+def format_exception_line(exc: BaseException) -> str:
+    """
+    Format an exception and its notes as a single line
+
+    >>> format_exception_line(ValueError("foo\\nbar"))
+    'ValueError: foo bar'
+
+    :param exc: The exception to format
+    :return: The formatted exception, without its traceback
+    """
+    return " ".join("".join(traceback.format_exception_only(exc)).split())
+
+
 @hook.post_hook()
 def on_hook_end(
     error, launched_hook, launched_event, admin_log: EventAdminLog
@@ -195,17 +208,16 @@ def on_hook_end(
 
     try:
         lines = traceback.format_exception(*error)
-        last_line = lines[-1]
-        messages.append(last_line.strip())
-    except Exception:
-        msg = traceback.format_exc()[-1]
+        messages.append(format_exception_line(error[1]))
+    except Exception as e:
+        msg = format_exception_line(e)
         messages.append(f"Error occurred while formatting error {msg}")
     else:
         try:
             url = web.paste("\n".join(lines))
             messages.append(f"Traceback: {url}")
-        except Exception:
-            msg = traceback.format_exc()[-1]
+        except Exception as e:
+            msg = format_exception_line(e)
             messages.append(f"Error occurred while gathering traceback {msg}")
 
     try:
@@ -219,8 +231,8 @@ def on_hook_end(
 
         url = web.paste("\n".join(lines))
         messages.append(f"Event: {url}")
-    except Exception:
-        msg = traceback.format_exc()[-1]
+    except Exception as e:
+        msg = format_exception_line(e)
         messages.append(f"Error occurred while gathering error data {msg}")
 
     for message in messages:
