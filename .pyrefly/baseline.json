@@ -400,20 +400,6 @@
       "severity": "error"
     },
     {
-      "column": 12,
-      "path": "plugins/core/chan_log.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`on_hook_end` is missing an annotation for parameter `launched_hook`",
-      "severity": "error"
-    },
-    {
-      "column": 27,
-      "path": "plugins/core/chan_log.py",
-      "name": "implicit-any-parameter",
-      "concise_description": "`on_hook_end` is missing an annotation for parameter `launched_event`",
-      "severity": "error"
-    },
-    {
       "column": 30,
       "path": "plugins/core/chan_track.py",
       "name": "implicit-any-parameter",

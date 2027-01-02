@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import json
+import re
 import traceback
-from collections.abc import Iterable
-from typing import TYPE_CHECKING, Any
+from collections.abc import Iterable, Mapping
+from typing import TYPE_CHECKING, Any, Final
+from urllib.parse import quote, quote_plus
 
 from requests.exceptions import RequestException
 
@@ -11,7 +14,65 @@ from cloudbot.event import Event
 from cloudbot.util import web
 
 if TYPE_CHECKING:
+    from cloudbot.bot import AbstractBot
     from cloudbot.event_functions import EventAdminLog
+
+REDACTED: Final = "[redacted]"
+
+# Replacing anything shorter would also replace parts of normal words
+MIN_SECRET_LENGTH: Final = 6
+
+SECRET_CONFIG_RE: Final = re.compile(r"pass|pw|key|secret|token", re.IGNORECASE)
+
+# These find secrets which aren't in the config, such as access tokens from an
+# API. The lengths are limited so that they stay fast for very large responses.
+SECRET_PATTERNS: Final = (
+    # Headers and JSON, {'Authorization': 'Bearer foo'}
+    re.compile(
+        r"""
+        (
+            (?P<name_quote>['"])
+            (?:
+                (?:proxy-)?authorization
+                | (?:set-)?cookie
+                | x-[\w-]{0,40}key
+                | [\w-]{0,40}(?:api[_-]?key|token|secret|passw(?:or)?d)
+            )
+            (?P=name_quote)
+            \s*:\s*b?
+            (?P<quote>['"])
+        )
+        (?:\\.|(?!(?P=quote))[^\\])*
+        """,
+        re.IGNORECASE | re.VERBOSE | re.DOTALL,
+    ),
+    # Query strings and form data, ?key=foo&bar=baz
+    re.compile(
+        r"""
+        ((?:[?&]|(?<=['"]))(?:[\w-]{0,40}(?:key|token|secret|passw(?:or)?d)|app_?id)=)
+        [^&\s'"<>\#]+
+        """,
+        re.IGNORECASE | re.VERBOSE,
+    ),
+    # Passwords in URLs, https://user:foo@example.com
+    re.compile(r"""(://[^/\s:@'"]{0,200}:)[^/\s@'"]{1,200}(?=@)"""),
+    # <Cookie session=foo for example.com/>
+    re.compile(
+        r"(<Cookie [^=<>\s]{1,200}=)[^<>]{0,5000}?(?= for [^<>\s]{1,300}/)"
+    ),
+    # Cookie(version=0, name='session', value='foo', port=None)
+    re.compile(
+        r"""
+        (
+            \bCookie\(version=\w{1,10},\s
+            name=(?:'[^']{0,200}'|"[^"]{0,200}"),\s
+            value=(?P<quote>['"])
+        )
+        (?:\\.|(?!(?P=quote))[^\\])*
+        """,
+        re.VERBOSE | re.DOTALL,
+    ),
+)
 
 
 def get_attrs(obj: object) -> list[str]:
@@ -194,13 +255,84 @@ def format_exception_line(exc: BaseException) -> str:
     return " ".join("".join(traceback.format_exception_only(exc)).split())
 
 
+def find_secrets(config: object, is_secret: bool = False) -> Iterable[str]:
+    """
+    Find the values in a config which shouldn't be shown to anyone
+
+    >>> list(
+    ...     find_secrets(
+    ...         {
+    ...             "api_keys": {"foo": "a"},
+    ...             "sasl": [{"password": "b", "user": "c"}],
+    ...         }
+    ...     )
+    ... )
+    ['a', 'b']
+
+    :param config: The dumped config, or a value from it
+    :param is_secret: Whether `config` is part of a secret value
+    :return: An iterable of the secrets
+    """
+    if isinstance(config, str):
+        if is_secret:
+            yield config
+    elif isinstance(config, Mapping):
+        for name, value in config.items():
+            yield from find_secrets(
+                value, is_secret or bool(SECRET_CONFIG_RE.search(str(name)))
+            )
+    elif isinstance(config, Iterable):
+        for value in config:
+            yield from find_secrets(value, is_secret)
+
+
+def redact(text: str, secrets: Iterable[str]) -> str:
+    """
+    Remove secrets from text which will be sent somewhere else
+
+    >>> redact("https://example.com/?q=foo&key=bar password1", ["password1"])
+    'https://example.com/?q=foo&key=[redacted] [redacted]'
+
+    :param text: The text to remove secrets from
+    :param secrets: Values to remove, in addition to anything which looks like a secret
+    :return: The text without any secrets
+    """
+    values = {
+        value
+        for secret in secrets
+        if len(secret) >= MIN_SECRET_LENGTH
+        for value in (
+            secret,
+            quote(secret, safe=""),
+            quote_plus(secret),
+            # Escaped in a string, without the quotes
+            repr(secret)[1:-1],
+            json.dumps(secret)[1:-1],
+        )
+    }
+    # Longest first, as a secret could contain another one
+    for value in sorted(values, key=len, reverse=True):
+        text = text.replace(value, REDACTED)
+
+    for pattern in SECRET_PATTERNS:
+        text = pattern.sub(rf"\g<1>{REDACTED}", text)
+
+    return text
+
+
 @hook.post_hook()
 def on_hook_end(
-    error, launched_hook, launched_event, admin_log: EventAdminLog
+    error,
+    launched_hook,
+    launched_event,
+    admin_log: EventAdminLog,
+    bot: AbstractBot,
 ) -> None:
     if error is None:
         return
 
+    # Errors from requests have the URL and headers, which can have API keys
+    secrets = set(find_secrets(bot.settings.model_dump()))
     should_broadcast = True
     messages = [
         f"Error occurred in {launched_hook.plugin.title}.{launched_hook.function_name}"
@@ -214,7 +346,7 @@ def on_hook_end(
         messages.append(f"Error occurred while formatting error {msg}")
     else:
         try:
-            url = web.paste("\n".join(lines))
+            url = web.paste(redact("\n".join(lines), secrets))
             messages.append(f"Traceback: {url}")
         except Exception as e:
             msg = format_exception_line(e)
@@ -229,11 +361,11 @@ def on_hook_end(
         lines.append("Error data:")
         lines.extend(indent(format_error_chain(exc)))
 
-        url = web.paste("\n".join(lines))
+        url = web.paste(redact("\n".join(lines), secrets))
         messages.append(f"Event: {url}")
     except Exception as e:
         msg = format_exception_line(e)
         messages.append(f"Error occurred while gathering error data {msg}")
 
     for message in messages:
-        admin_log(message, should_broadcast)
+        admin_log(redact(message, secrets), should_broadcast)
